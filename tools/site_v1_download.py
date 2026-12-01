@@ -210,6 +210,28 @@ def page(site, lang):
 {links}
 </section>
 
+<section class="dl-file card" aria-labelledby="kernel-612-title">
+<div class="dl-file-top">
+<div>
+<h2 id="kernel-612-title">raye-linux-6.12-6.12.119-x86_64.tar.xz</h2>
+<p class="dl-meta">{"Kernel Linux 6.12.119 LTS · 300.4 MB · 28 novembre 2026" if lang == "fr" else "Linux 6.12.119 LTS kernel · 300.4 MB · November 28, 2026"}</p>
+</div>
+<div class="dl-actions">
+<a class="btn btn-accent" href="https://dl.rayelinux.com/kernel/6.12/raye-linux-6.12-6.12.119-x86_64.tar.xz">{"Télécharger" if lang == "fr" else "Download"}</a>
+</div>
+</div>
+<dl class="dl-facts">
+<div><dt>SHA-256</dt><dd><code class="hash">530aa285849eb835626b96578760b1aea4709c2dabe5c10fb59ea2682ebb9c99</code></dd></div>
+<div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
+</dl>
+<ul class="dl-links">
+<li><a href="https://dl.rayelinux.com/kernel/6.12/">{"Dossier noyau 6.12" if lang == "fr" else "Kernel 6.12 folder"}</a></li>
+<li><a href="https://dl.rayelinux.com/kernel/6.12/SHA256SUMS">{t['sums']}</a></li>
+<li><a href="https://dl.rayelinux.com/kernel/6.12/SHA256SUMS.asc">{t['sig']}</a></li>
+<li><a href="https://dl.rayelinux.com/kernel/6.12/raye-linux-6.12-6.12.119-x86_64.tar.xz.asc">{t['sig']} (.tar.xz)</a></li>
+</ul>
+</section>
+
 {accept}<div class="dl-grid">
 <section class="card dl-card" aria-labelledby="verify-title">
 <h2 id="verify-title">{t['verify']}</h2>

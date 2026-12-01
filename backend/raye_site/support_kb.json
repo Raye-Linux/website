@@ -157,40 +157,47 @@
   {
    "id": "download:fr:1.0",
    "lang": "fr",
+   "text": "Kernel Linux 6.12.119 LTS · 300.4 MB · 28 novembre 2026\n\nTélécharger\n\nSHA-256\n\n530aa285849eb835626b96578760b1aea4709c2dabe5c10fb59ea2682ebb9c99\n\nEmpreinte de la clé\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nDossier noyau 6.12\n\nSHA256SUMS\n\nSignature\n\nSignature (.tar.xz)",
+   "title": "raye-linux-6.12-6.12.119-x86_64.tar.xz",
+   "url": "/telecharger/#kernel-612-title"
+  },
+  {
+   "id": "download:fr:2.0",
+   "lang": "fr",
    "text": "Sauvegardez vos fichiers importants avant d'installer : l'installation peut effacer tout le disque choisi.\n\nLe logiciel est fourni « tel quel », sans garantie, comme le prévoient ses licences libres. Dans toute la mesure permise par la loi, Raye Linux et ses contributeurs ne sont pas responsables des dommages ou pertes de données liés à son téléchargement, son installation ou son utilisation.\n\nVous êtes responsable de l'ordinateur sur lequel vous l'installez.\n\nEn téléchargeant, vous acceptez les conditions d'utilisation.\n\n Je confirme avoir lu ces avertissements et avoir sauvegardé mes données.\n\nJ'accepte, télécharger l'ISO\nAnnuler",
    "title": "Avant de télécharger",
    "url": "/telecharger/#accept-title"
   },
   {
-   "id": "download:fr:2.0",
+   "id": "download:fr:3.0",
    "lang": "fr",
    "text": "Vérifiez que la liste des sommes vient bien de Raye Linux. La commande doit afficher « Good signature » :\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nVérifiez l'image. La commande doit afficher « OK » :\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Vérifier le téléchargement",
    "url": "/telecharger/#verify-title"
   },
   {
-   "id": "download:fr:3.0",
+   "id": "download:fr:4.0",
    "lang": "fr",
    "text": "Rufus : choisissez l'ISO et, quand il le demande, écrivez-la en mode image DD. Le mode ISO donne une clé qui ne démarre pas.\n\nbalenaEtcher : choisissez l'ISO, puis la clé, puis Flash.\n\ndd : remplacez sdX par votre clé et vérifiez deux fois avec lsblk : tout ce qu'elle contient sera effacé.\n\nsudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nDémarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. Installer.",
    "title": "Créer une clé USB",
    "url": "/telecharger/#usb-title"
   },
   {
-   "id": "download:fr:4.0",
+   "id": "download:fr:5.0",
    "lang": "fr",
    "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
   {
-   "id": "download:fr:5.0",
+   "id": "download:fr:6.0",
    "lang": "fr",
    "text": "Au premier démarrage sous Secure Boot, passer au noyau de Raye demande d'inscrire une clé sur un écran bleu, une seule fois : page Installer.\n\nLes cartes AMD RX 400 et 500 et les cartes NVIDIA à 144 Hz ont des correctifs que je n'ai pas pu essayer sur une vraie carte. Si l'écran reste noir, choisissez « Safe graphics » sur la clé.\n\nLes programmes .exe : le premier lancement prend quelques secondes, et tous ne fonctionnent pas.\n\nHors ligne, les Paramètres indiquent que les mises à jour n'ont pas pu être vérifiées.",
    "title": "Ce qu'il faut savoir",
    "url": "/telecharger/#known-title"
   },
   {
-   "id": "download:fr:6.0",
+   "id": "download:fr:7.0",
    "lang": "fr",
    "text": "Dites-moi quel ordinateur vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran aide beaucoup.\n\nLe signaler sur Discord, dans #bugs · Ou écrivez à\nbonjour@rayelinux.com",
    "title": "Signaler un problème",
@@ -766,40 +773,47 @@
   {
    "id": "download:en:1.0",
    "lang": "en",
+   "text": "Linux 6.12.119 LTS kernel · 300.4 MB · November 28, 2026\n\nDownload\n\nSHA-256\n\n530aa285849eb835626b96578760b1aea4709c2dabe5c10fb59ea2682ebb9c99\n\nKey fingerprint\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nKernel 6.12 folder\n\nSHA256SUMS\n\nSignature\n\nSignature (.tar.xz)",
+   "title": "raye-linux-6.12-6.12.119-x86_64.tar.xz",
+   "url": "/en/download/#kernel-612-title"
+  },
+  {
+   "id": "download:en:2.0",
+   "lang": "en",
    "text": "Back up your important files before you install: installing can erase the whole disk you pick.\n\nThe software is provided “as is”, without warranty, as its free licenses say. To the fullest extent the law allows, Raye Linux and its contributors are not liable for any damage or data loss that comes from downloading, installing or using it.\n\nYou are responsible for the computer you install it on.\n\nBy downloading, you accept the terms of use.\n\n I have read these warnings and backed up my data.\n\nI agree, download the ISO\nCancel",
    "title": "Before you download",
    "url": "/en/download/#accept-title"
   },
   {
-   "id": "download:en:2.0",
+   "id": "download:en:3.0",
    "lang": "en",
    "text": "Check that the checksum list really comes from Raye Linux. It must say “Good signature”:\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nCheck the image. It must say “OK”:\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Check the download",
    "url": "/en/download/#verify-title"
   },
   {
-   "id": "download:en:3.0",
+   "id": "download:en:4.0",
    "lang": "en",
    "text": "Rufus: choose the ISO and, when asked, write it in DD image mode. ISO mode gives a stick that doesn't start.\n\nbalenaEtcher: choose the ISO, then the stick, then Flash.\n\ndd: replace sdX with your stick and check twice with lsblk: everything on it will be erased.\n\nsudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nThen start the computer from the stick, often with F12, F11, F8 or Esc at power on. Install.",
    "title": "Make a USB stick",
    "url": "/en/download/#usb-title"
   },
   {
-   "id": "download:en:4.0",
+   "id": "download:en:5.0",
    "lang": "en",
    "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
   {
-   "id": "download:en:5.0",
+   "id": "download:en:6.0",
    "lang": "en",
    "text": "On the first start under Secure Boot, moving to Raye's kernel asks you to enroll a key on a blue screen, once: Install page.\n\nThe AMD RX 400 and 500 cards and NVIDIA cards at 144 Hz have fixes I couldn't try on a real card. If the screen stays black, pick “Safe graphics” on the stick.\n\n.exe programs: the first launch takes a few seconds, and not all of them work.\n\nOffline, Settings say that updates couldn't be checked.",
    "title": "What to know",
    "url": "/en/download/#known-title"
   },
   {
-   "id": "download:en:6.0",
+   "id": "download:en:7.0",
    "lang": "en",
    "text": "Tell me what computer you have, what you did, what you expected and what happened. A photo of the screen helps a lot.\n\nReport it on Discord, in #bugs · Or write to\nbonjour@rayelinux.com",
    "title": "Report a problem",
@@ -2353,7 +2367,7 @@
   "en/11-chromebooks.md": "0b0a8099e4fe5196",
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/desktop/index.html": "d2aedc4ecaf8121a",
-  "en/download/index.html": "36035f1f21218a18",
+  "en/download/index.html": "65bca702872750ae",
   "en/games/index.html": "3f13a6cb48bd68e8",
   "en/hardware/index.html": "0439ffb868eb3471",
   "en/install/index.html": "ba58d7047b20d3ca",
@@ -2384,7 +2398,7 @@
   "programmes-windows/index.html": "0b51f58c9edc5d43",
   "questions/index.html": "e78ca48d87099860",
   "securite/index.html": "71eed8c1d2996e0f",
-  "telecharger/index.html": "a3d6afd844d9e36e",
+  "telecharger/index.html": "2c8c1bd80f093858",
   "vieux-pc/index.html": "40fae0c4e5955e62"
  }
 }

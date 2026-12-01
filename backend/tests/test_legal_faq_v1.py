@@ -106,8 +106,7 @@ class LegalFaqTests(unittest.TestCase):
             with self.subTest(page=rel):
                 self.assertNotRegex(text, r"\b1\.2\b")
                 self.assertRegex(text, r"1\.1")
-        for rel in ("en/roadmap", "feuille-de-route"):
-            self.assertNotIn("V1.2", page(rel))
+        # The roadmap has its own V1.2 section since 2026-11-27 (owner's choice).
 
 
 if __name__ == "__main__":
