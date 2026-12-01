@@ -1,259 +1,259 @@
 {
-  "intro": "What's coming to Raye Linux, in order. Community ideas always come first: share yours in #ideas. ✅ done · 🔨 in progress · 🕒 planned",
-  "sections": [
-    {
-      "title": "✅ V1 · end of November",
-      "color": "9b6bff",
-      "items": [
-        [
-          "done",
-          "Raye Linux 1.0 is out, with the 1.0.1 and 1.0.2 updates: everything it brought is in #release-notes and on rayelinux.com/en/whats-new"
-        ]
-      ]
-    },
-    {
-      "title": "🕒 V1.1 · early December",
-      "color": "8a8f98",
-      "items": [
-        [
-          "planned",
-          "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
-        ],
-        [
-          "planned",
-          "Fix: the Home folder in File Explorer opens right away, without lag"
-        ],
-        [
-          "planned",
-          "Fix: the terminal no longer crashes or loses lines when you scroll up"
-        ],
-        [
-          "planned",
-          "Temporary files cleaned up on their own and smartly, so the disk never fills up"
-        ],
-        [
-          "planned",
-          "Fix: App Installer opens downloaded .deb packages (like OpenCode's) instead of saying it can't open the file"
-        ],
-        [
-          "planned",
-          "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
-        ],
-        [
-          "planned",
-          "Fix: messages in Windows programs' file windows are shown in full, not cut off"
-        ],
-        [
-          "planned",
-          "SPICE (to view virtual machines) works out of the box, nothing to set up"
-        ],
-        [
-          "planned",
-          "Fix: Raye starts with the right display in virtual machines"
-        ],
-        [
-          "planned",
-          "A real Raye error screen instead of the text-only blue screen"
-        ],
-        [
-          "planned",
-          "Secure Boot: Raye's key enrolled easily and automatically, no commands to type"
-        ],
-        [
-          "planned",
-          "Taskbars on several screens show the same apps in the same order"
-        ],
-        [
-          "planned",
-          "Community idea: bigger icons in Start, with a size setting"
-        ],
-        [
-          "planned",
-          "Community idea: more blur, like Windows' acrylic, on the taskbar, Start, menus and panels"
-        ],
-        [
-          "planned",
-          "Community idea: a lock screen you can customize (picture, clock, what it shows)"
-        ],
-        [
-          "planned",
-          "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
-        ],
-        [
-          "planned",
-          "Community idea: Horizon (Minecraft Java rewritten in Rust, faster) in the Store, with Game Mode while you play"
-        ],
-        [
-          "planned",
-          "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
-        ],
-        [
-          "doing",
-          "Fix for the flicker on NVIDIA cards at 144 Hz"
-        ],
-        [
-          "doing",
-          "Fix for older AMD cards (RX 400/500) stuck on a black screen or low resolution"
-        ],
-        [
-          "done",
-          "Fix for the sign-in screen that shows only its background on some PCs (it still works when you type your password)"
-        ],
-        [
-          "planned",
-          "Fix: a Windows program installed by double-click always shows up in Start and as installed in the Store, even if the PC went to sleep or was turned off during setup, and its space is never lost"
-        ],
-        [
-          "planned",
-          "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
-        ],
-        [
-          "planned",
-          "Fix: Windows apps from the Store are checked after install, so a missing file (like FL Studio's \"QuickFontCache DLL not found\") is caught and repaired by itself, for every app"
-        ],
-        [
-          "planned",
-          "Fix: Bluetooth devices with no screen or code (adapters, headphones) pair without asking for a PIN or saying the code does not match"
-        ],
-        [
-          "planned",
-          "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
-        ],
-        [
-          "planned",
-          "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
-        ],
-        [
-          "planned",
-          "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website"
-        ],
-        [
-          "planned",
-          "Welcome app after install: quick setup (drivers, updates, apps, Raye account, look) and where to get help"
-        ],
-        [
-          "planned",
-          "Raye Community complete, built on Matrix: end-to-end encryption everywhere (your Raye account handles the keys), images and videos, private messages, the same channels as the Discord server and support tickets, a layout like Discord's with older messages as you scroll, who's online and a status (online, idle, do not disturb, invisible), your Raye profile picture, its own right-click menu, bots and commands with Raye Assistant answering, staff tools, then it replaces the Discord server"
-        ],
-        [
-          "planned",
-          "Every language: all of Raye translated"
-        ],
-        [
-          "planned",
-          "Raye WinLayer: Raye's Windows layer, faster with ntsync, a ready recipe for each tested app (components installed by themselves), and a diagnosis that suggests a fix when an app crashes"
-        ],
-        [
-          "planned",
-          "An automated lab that installs and tests Windows apps on its own, compares them with Windows and fixes what breaks"
-        ],
-        [
-          "planned",
-          "Raye WinLayer engine: new parts built by Raye on the ReactOS foundation take over step by step, first for console tools and small apps"
-        ],
-        [
-          "planned",
-          "Raye WinLayer tuned for Raye: the Raye kernel's speedups, lab-tested recipes sent to every Raye PC, and graphics drivers already in place"
-        ],
-        [
-          "planned",
-          "Raye WinLayer: programs that need the original .NET Framework or Edge's WebView2 start too"
-        ],
-        [
-          "planned",
-          "Raye WinLayer: the first program opens fast after install, and installers no longer show an old-style gray window"
-        ],
-        [
-          "doing",
-          "40+ popular Windows apps in the Store, each one tested, and \"Optimized for Raye\" badges"
-        ],
-        [
-          "planned",
-          "Windows programs: a Raye window with a progress bar when one gets ready, showing each step live (preparing, installing, setting up) instead of a single notification"
-        ],
-        [
-          "planned",
-          "Forgot your password? Reset it from the sign-in screen, with a recovery key made in Setup or with your Raye account"
-        ],
-        [
-          "planned",
-          "Taskbar: a transparency slider and an apps-only taskbar"
-        ],
-        [
-          "planned",
-          "Join the team: links to your past work in the form, a starting trust score that grows with your work, emails at each step; accepting someone gives their Discord role, then access step by step (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
-        ],
-        [
-          "planned",
-          "Raye Team panel: new moderators and team members start on probation, then get full access and their own staff key by email (Raye account plus key to sign in); people already in the team are added and told by private message"
-        ],
-        [
-          "planned",
-          "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
-        ],
-        [
-          "planned",
-          "Raye's own code forge (Forgejo) for all the source code, with issues and pull requests; GitHub, Codeberg and GitLab stay as mirrors"
-        ],
-        [
-          "planned",
-          "A new website: a simpler, hand-made look with one real screenshot on the home page, an honest \"Is Raye for you?\" part, and full documentation with a sidebar and search (install, updates, games, Windows programs, help)"
-        ],
-        [
-          "planned",
-          "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
-        ],
-        [
-          "planned",
-          "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
-        ]
-      ]
-    },
-    {
-      "title": "🕒 V1.2 · December",
-      "items": [
-        [
-          "planned",
-          "Arch edition, kept in sync with the Ubuntu edition"
-        ],
-        [
-          "planned",
-          "Raye WinLayer engine: real console tools, the registry and small apps without the heavy Windows parts run on Raye's own engine (experimental)"
-        ],
-        [
-          "planned",
-          "Raye ASIO: low-latency audio for music apps like FL Studio, through PipeWire"
-        ]
-      ],
-      "color": "8a8f98"
-    },
-    {
-      "title": "🕒 V1.3 · December",
-      "color": "8a8f98",
-      "items": [
-        [
-          "planned",
-          "Raye WinLayer: Direct3D 9, 10 and 11 games on Raye's own engine, and a published list of real apps tested and compared"
-        ],
-        [
-          "planned",
-          "Raye WinLayer: the common Windows parts (COM, controls, Explorer pieces) rewritten by Raye, app by app from the lab's list"
-        ]
-      ]
-    },
-    {
-      "title": "🕒 Later",
-      "color": "8a8f98",
-      "items": [
-        [
-          "planned",
-          "Budgie desktop as another choice"
-        ],
-        [
-          "planned",
-          "More desktops to choose from: GNOME and niri, with a Windows look"
-        ]
-      ]
-    }
-  ]
+ "intro": "What's coming to Raye Linux, in order. Community ideas always come first: share yours in #ideas. ✅ done · 🔨 in progress · 🕒 planned",
+ "sections": [
+  {
+   "title": "✅ V1 · end of November",
+   "color": "9b6bff",
+   "items": [
+    [
+     "done",
+     "Raye Linux 1.0 is out, with the 1.0.1 and 1.0.2 updates: everything it brought is in #release-notes and on rayelinux.com/en/whats-new"
+    ]
+   ]
+  },
+  {
+   "title": "🕒 V1.1 · early December",
+   "color": "8a8f98",
+   "items": [
+    [
+     "planned",
+     "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
+    ],
+    [
+     "planned",
+     "Fix: the Home folder in File Explorer opens right away, without lag"
+    ],
+    [
+     "doing",
+     "Fix: the terminal no longer crashes or loses lines when you scroll up"
+    ],
+    [
+     "planned",
+     "Temporary files cleaned up on their own and smartly, so the disk never fills up"
+    ],
+    [
+     "planned",
+     "Fix: App Installer opens downloaded .deb packages (like OpenCode's) instead of saying it can't open the file"
+    ],
+    [
+     "planned",
+     "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
+    ],
+    [
+     "planned",
+     "Fix: messages in Windows programs' file windows are shown in full, not cut off"
+    ],
+    [
+     "planned",
+     "SPICE (to view virtual machines) works out of the box, nothing to set up"
+    ],
+    [
+     "planned",
+     "Fix: Raye starts with the right display in virtual machines"
+    ],
+    [
+     "planned",
+     "A real Raye error screen instead of the text-only blue screen"
+    ],
+    [
+     "planned",
+     "Secure Boot: Raye's key enrolled easily and automatically, no commands to type"
+    ],
+    [
+     "planned",
+     "Taskbars on several screens show the same apps in the same order"
+    ],
+    [
+     "planned",
+     "Community idea: bigger icons in Start, with a size setting"
+    ],
+    [
+     "planned",
+     "Community idea: more blur, like Windows' acrylic, on the taskbar, Start, menus and panels"
+    ],
+    [
+     "planned",
+     "Community idea: a lock screen you can customize (picture, clock, what it shows)"
+    ],
+    [
+     "planned",
+     "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
+    ],
+    [
+     "planned",
+     "Community idea: Horizon (Minecraft Java rewritten in Rust, faster) in the Store, with Game Mode while you play"
+    ],
+    [
+     "planned",
+     "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
+    ],
+    [
+     "doing",
+     "Fix for the flicker on NVIDIA cards at 144 Hz"
+    ],
+    [
+     "doing",
+     "Fix for older AMD cards (RX 400/500) stuck on a black screen or low resolution"
+    ],
+    [
+     "done",
+     "Fix for the sign-in screen that shows only its background on some PCs (it still works when you type your password)"
+    ],
+    [
+     "planned",
+     "Fix: a Windows program installed by double-click always shows up in Start and as installed in the Store, even if the PC went to sleep or was turned off during setup, and its space is never lost"
+    ],
+    [
+     "planned",
+     "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
+    ],
+    [
+     "planned",
+     "Fix: Windows apps from the Store are checked after install, so a missing file (like FL Studio's \"QuickFontCache DLL not found\") is caught and repaired by itself, for every app"
+    ],
+    [
+     "planned",
+     "Fix: Bluetooth devices with no screen or code (adapters, headphones) pair without asking for a PIN or saying the code does not match"
+    ],
+    [
+     "planned",
+     "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
+    ],
+    [
+     "planned",
+     "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
+    ],
+    [
+     "planned",
+     "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website"
+    ],
+    [
+     "planned",
+     "Welcome app after install: quick setup (drivers, updates, apps, Raye account, look) and where to get help"
+    ],
+    [
+     "planned",
+     "Raye Community complete, built on Matrix: end-to-end encryption everywhere (your Raye account handles the keys), images and videos, private messages, the same channels as the Discord server and support tickets, a layout like Discord's with older messages as you scroll, who's online and a status (online, idle, do not disturb, invisible), your Raye profile picture, its own right-click menu, bots and commands with Raye Assistant answering, staff tools, then it replaces the Discord server"
+    ],
+    [
+     "planned",
+     "Every language: all of Raye translated"
+    ],
+    [
+     "planned",
+     "Raye WinLayer: Raye's Windows layer, faster with ntsync, a ready recipe for each tested app (components installed by themselves), and a diagnosis that suggests a fix when an app crashes"
+    ],
+    [
+     "planned",
+     "An automated lab that installs and tests Windows apps on its own, compares them with Windows and fixes what breaks"
+    ],
+    [
+     "planned",
+     "Raye WinLayer engine: new parts built by Raye on the ReactOS foundation take over step by step, first for console tools and small apps"
+    ],
+    [
+     "planned",
+     "Raye WinLayer tuned for Raye: the Raye kernel's speedups, lab-tested recipes sent to every Raye PC, and graphics drivers already in place"
+    ],
+    [
+     "planned",
+     "Raye WinLayer: programs that need the original .NET Framework or Edge's WebView2 start too"
+    ],
+    [
+     "planned",
+     "Raye WinLayer: the first program opens fast after install, and installers no longer show an old-style gray window"
+    ],
+    [
+     "doing",
+     "40+ popular Windows apps in the Store, each one tested, and \"Optimized for Raye\" badges"
+    ],
+    [
+     "planned",
+     "Windows programs: a Raye window with a progress bar when one gets ready, showing each step live (preparing, installing, setting up) instead of a single notification"
+    ],
+    [
+     "planned",
+     "Forgot your password? Reset it from the sign-in screen, with a recovery key made in Setup or with your Raye account"
+    ],
+    [
+     "planned",
+     "Taskbar: a transparency slider and an apps-only taskbar"
+    ],
+    [
+     "planned",
+     "Join the team: links to your past work in the form, a starting trust score that grows with your work, emails at each step; accepting someone gives their Discord role, then access step by step (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
+    ],
+    [
+     "planned",
+     "Raye Team panel: new moderators and team members start on probation, then get full access and their own staff key by email (Raye account plus key to sign in); people already in the team are added and told by private message"
+    ],
+    [
+     "planned",
+     "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
+    ],
+    [
+     "planned",
+     "Raye's own code forge (Forgejo) for all the source code, with issues and pull requests; GitHub, Codeberg and GitLab stay as mirrors"
+    ],
+    [
+     "planned",
+     "A new website: a simpler, hand-made look with one real screenshot on the home page, an honest \"Is Raye for you?\" part, and full documentation with a sidebar and search (install, updates, games, Windows programs, help)"
+    ],
+    [
+     "planned",
+     "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
+    ],
+    [
+     "planned",
+     "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
+    ]
+   ]
+  },
+  {
+   "title": "🕒 V1.2 · December",
+   "items": [
+    [
+     "planned",
+     "Arch edition, kept in sync with the Ubuntu edition"
+    ],
+    [
+     "planned",
+     "Raye WinLayer engine: real console tools, the registry and small apps without the heavy Windows parts run on Raye's own engine (experimental)"
+    ],
+    [
+     "planned",
+     "Raye ASIO: low-latency audio for music apps like FL Studio, through PipeWire"
+    ]
+   ],
+   "color": "8a8f98"
+  },
+  {
+   "title": "🕒 V1.3 · December",
+   "color": "8a8f98",
+   "items": [
+    [
+     "planned",
+     "Raye WinLayer: Direct3D 9, 10 and 11 games on Raye's own engine, and a published list of real apps tested and compared"
+    ],
+    [
+     "planned",
+     "Raye WinLayer: the common Windows parts (COM, controls, Explorer pieces) rewritten by Raye, app by app from the lab's list"
+    ]
+   ]
+  },
+  {
+   "title": "🕒 Later",
+   "color": "8a8f98",
+   "items": [
+    [
+     "planned",
+     "Budgie desktop as another choice"
+    ],
+    [
+     "planned",
+     "More desktops to choose from: GNOME and niri, with a Windows look"
+    ]
+   ]
+  }
+ ]
 }
