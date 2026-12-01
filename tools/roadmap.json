@@ -20,7 +20,7 @@
      "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
     ],
     [
-     "doing",
+     "done",
      "Fix: the Home folder in File Explorer opens right away, without lag"
     ],
     [
