@@ -2,9 +2,7 @@
 through new -> in review -> accepted / declined, keep internal notes.
 
 Who may come in:
-  * a member of the team with their personal staff key (team.py), and, when
-    their member is linked to a Raye account, that account signed in too
-    (X-Raye-Account): the key alone, or the account alone, is refused;
+  * the Raye account (staff_auth.py): a session opened from a signed ticket;
   * a Raye account with the "staff" role, when the account server is online
     (GET /v1/me answers roles: ["staff", ...] and a verified email);
   * until then, the admin token: one long random string in
@@ -85,7 +83,7 @@ class Staff:
     def enabled(self):
         return (bool(self.token) or bool(self.auth and self.auth.enabled())
                 or bool(self.accounts and self.accounts.ready())
-                or bool(self.team and self.team.has_keys()))
+)
 
     # who is asking
 
@@ -107,18 +105,6 @@ class Staff:
             return None
         if self.auth and bearer.startswith("rss_"):
             return self.auth.session(bearer)
-        if self.team and bearer.startswith("rst_"):
-            found = self.team.by_key(bearer)
-            if found is None:
-                return None
-            discord, account_id = found
-            if account_id:
-                if not (account_token and self.accounts and self.accounts.ready()):
-                    return None
-                checked = self.accounts.check(account_token)
-                if not checked or checked[0] != account_id:
-                    return None
-            return "key:" + discord
         if self.token and hmac.compare_digest(bearer.encode(), self.token.encode()):
             name = (claimed_name or "").strip()
             return name if NAME_RE.match(name) else ""

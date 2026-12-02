@@ -211,7 +211,7 @@ JS = r"""
     card.appendChild(el('span', LEVELS[m.level] + ' / score ' + m.score, 'tag'));
     var dl = el('dl');
     [['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')], ['Email', m.email || ''],
-     ['GitHub', m.github || ''], ['Access', m.roles.join(', ')], ['Joined', when(m.joined_at)], ['Staff key', m.has_key ? 'issued ' + when(m.key_at) : ''],
+     ['GitHub', m.github || ''], ['Access', m.roles.join(', ')], ['Joined', when(m.joined_at)],
      ['Start score', (m.start_reasons || []).join('\n')]].forEach(function (p) {
       if (!p[1]) return; dl.appendChild(el('dt', p[0])); var dd = el('dd', p[1]); dd.className = 'why'; dl.appendChild(dd);
     });
@@ -241,7 +241,6 @@ JS = r"""
       if (m.probation) post('End probation (gives the full role)', 'flag', { field: 'probation', value: false }, 'End the probation of ' + m.discord + '?');
       post('Set GitHub login', 'github', function () { var l = window.prompt('GitHub login (empty to clear)', m.github || ''); return l === null ? null : { login: l }; }, null, true);
       if (owner && !m.level3) post('Open level 3 (servers)', 'flag', { field: 'level3', value: true }, 'Give ' + m.discord + ' access to the servers?', true);
-      if (owner && !m.probation) post(m.has_key ? 'New staff key (old one dies)' : 'Send a staff key', 'key', {}, 'Mail a new staff key to ' + m.discord + '?', true);
       post('Revoke everything', 'revoke', {}, 'Remove every access of ' + m.discord + ' now?', true);
     }
     d.appendChild(acts);

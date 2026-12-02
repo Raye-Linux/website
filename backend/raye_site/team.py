@@ -17,12 +17,9 @@ adjustment from the local AI when it answers), then events: merged pull
 requests, green builds, staff notes. One red flag freezes it. Level 2 needs
 70 and three days as a member; level 3 is always one click of the owner."""
 
-import hashlib
-import hmac
 import json
 import logging
 import re
-import secrets
 import time
 import urllib.parse
 import urllib.request
@@ -46,7 +43,6 @@ STAFF_ROLES = ("moderator",)
 LEVEL2_SCORE, MIN_DAYS = 70, 3
 START_MAX = 60
 EVENT_MAX = 25
-KEY_PREFIX = "rst_"
 URL = re.compile(r"https?://[^\s<>\"']{4,200}", re.I)
 WORK_HOSTS = ("github.com", "gitlab.com", "codeberg.org", "git.rayelinux.com",
               "sr.ht", "crowdin.com", "weblate.org", "transifex.com")
@@ -68,7 +64,7 @@ CREATE TABLE IF NOT EXISTS members (
     level3         INTEGER NOT NULL DEFAULT 0,
     joined_at      REAL NOT NULL,
     revoked_at     REAL,
-    key_hash       TEXT,
+    key_hash       TEXT,   -- unused since sign-in with the Raye account (2026-12-02)
     key_at         REAL
 );
 CREATE TABLE IF NOT EXISTS member_events (
@@ -188,10 +184,6 @@ def ai_review(url, model, app, opener=None, timeout=25):
         return None
 
 
-def hash_key(key):
-    return hashlib.sha256(key.encode()).hexdigest()
-
-
 class Team:
     def __init__(self, store, clock=time.time, ai=None):
         self.store = store          # applications.Store: the same SQLite file
@@ -240,7 +232,8 @@ class Team:
                 " ORDER BY id DESC LIMIT 30", (discord,))]
         m["roles"] = json.loads(m["roles"])
         m["start_reasons"] = json.loads(m["start_reasons"])
-        m["has_key"] = bool(m.pop("key_hash"))
+        m.pop("key_hash", None)
+        m.pop("key_at", None)
         m["level"] = self.level(m)
         return m
 
@@ -249,7 +242,8 @@ class Team:
             rows = [dict(r) for r in conn.execute("SELECT * FROM members ORDER BY joined_at DESC")]
         for m in rows:
             m["roles"] = json.loads(m["roles"])
-            m["has_key"] = bool(m.pop("key_hash"))
+            m.pop("key_hash", None)
+            m.pop("key_at", None)
             m["level"] = self.level(m)
             for k in ("start_reasons", "email", "account_id"):
                 m.pop(k, None)
@@ -376,26 +370,9 @@ class Team:
                 if kind in ("discord", "badge"):
                     self._queue(conn, discord, kind, value, "remove")
             conn.execute("UPDATE members SET status = 'revoked', revoked_at = ?, roles = '[]',"
-                         " key_hash = NULL, level3 = 0 WHERE discord = ?", (self.clock(), discord))
+                         " level3 = 0 WHERE discord = ?", (self.clock(), discord))
             self._event(conn, discord, 0, "revoked: every access removed", by)
         return True
-
-    # the staff key: sent once by mail, only its hash is kept
-
-    def issue_key(self, discord, by, owner=False):
-        """A new key for a member allowed in the panel; the old one dies.
-        Returns the key, or None when this member may not have one."""
-        m = self.member(discord)
-        if not m or m["status"] != "active" or m["probation"] or not m["email"]:
-            return None
-        if not owner and not {"site:" + r for r in STAFF_ROLES} & set(m["roles"]):
-            return None
-        key = KEY_PREFIX + secrets.token_urlsafe(32)
-        with closing(self._connect()) as conn, conn:
-            conn.execute("UPDATE members SET key_hash = ?, key_at = ? WHERE discord = ?",
-                         (hash_key(key), self.clock(), discord))
-            self._event(conn, discord, 0, "staff key issued", by)
-        return key
 
     def by_account(self, account_id):
         """The active member linked to this Raye account, or None."""
@@ -406,23 +383,6 @@ class Team:
             return None
         return {"discord": row["discord"], "probation": row["probation"],
                 "roles": json.loads(row["roles"])}
-
-    def has_keys(self):
-        with closing(self._connect()) as conn:
-            return conn.execute("SELECT 1 FROM members WHERE key_hash IS NOT NULL"
-                                " AND status = 'active' LIMIT 1").fetchone() is not None
-
-    def by_key(self, key):
-        """(discord, account_id) of the active member holding this key, or None."""
-        if not isinstance(key, str) or not key.startswith(KEY_PREFIX) or len(key) > 100:
-            return None
-        h = hash_key(key)
-        with closing(self._connect()) as conn:
-            for r in conn.execute("SELECT discord, account_id, key_hash FROM members WHERE"
-                                  " status = 'active' AND probation = 0 AND key_hash IS NOT NULL"):
-                if hmac.compare_digest(r["key_hash"], h):
-                    return r["discord"], r["account_id"]
-        return None
 
     def last_application(self, discord):
         """The reference of the newest accepted application with an address."""
@@ -435,11 +395,8 @@ class Team:
     # mails to applicants (sent by team_mail.Sender)
 
     def queue_mail(self, app_id, kind, secret=None):
-        """received / accepted / declined once per application; a key mail
-        replaces an older one still waiting."""
+        """received / accepted / declined / system: once per application."""
         with closing(self._connect()) as conn, conn:
-            if kind == "key":
-                conn.execute("DELETE FROM app_mail WHERE app_id = ? AND kind = 'key'", (app_id,))
             conn.execute("INSERT OR IGNORE INTO app_mail (app_id, kind, secret, at)"
                          " VALUES (?,?,?,?)", (app_id, kind, secret, self.clock()))
 

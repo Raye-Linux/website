@@ -7,7 +7,7 @@ import unittest
 from raye_site import applications as apps
 from raye_site import staff as st
 from raye_site import team as tm
-from raye_site.team_mail import Sender, build
+from raye_site.team_mail import Sender
 
 from helpers import Clock, FakeSMTP, TempDir, make_certs, make_config, write_smtp_env
 
@@ -112,10 +112,8 @@ class TeamTests(unittest.TestCase):
     def test_moderators_start_in_probation_without_the_role(self):
         self.staff.act(self.submit(role="moderator", discord="mod.one"), "accepted", "owner")
         self.assertEqual(self.grants(), [])
-        self.assertIsNone(self.team.issue_key("mod.one", "owner"))
         self.team.set_flag("mod.one", "probation", False, "owner")
         self.assertEqual(self.grants(), [("discord", "moderator", "add")])
-        self.assertIsNotNone(self.team.issue_key("mod.one", "owner"))
 
     def test_level_2_needs_70_and_three_days_and_no_red_flag(self):
         self.staff.act(self.submit(), "accepted", "owner")
@@ -137,38 +135,6 @@ class TeamTests(unittest.TestCase):
                                               ("badge", "developer", "remove")])
         self.assertEqual(self.team.member("dev.one")["level"], -1)
 
-    def test_a_staff_key_signs_in_and_dies_when_replaced_or_revoked(self):
-        self.staff.act(self.submit(role="moderator", discord="mod.one"), "accepted", "owner")
-        self.team.set_flag("mod.one", "probation", False, "owner")
-        key = self.team.issue_key("mod.one", "owner")
-        self.assertTrue(self.staff.enabled())
-        self.assertEqual(self.staff.authenticate("1.2.3.4", key, None), "key:mod.one")
-        newer = self.team.issue_key("mod.one", "owner")
-        with self.assertRaises(st.Forbidden):
-            self.staff.authenticate("1.2.3.4", key, None)
-        self.team.revoke("mod.one", "owner")
-        with self.assertRaises(st.Forbidden):
-            self.staff.authenticate("1.2.3.4", newer, None)
-
-    def test_a_key_of_a_linked_member_also_needs_the_account(self):
-        class Accounts:
-            def ready(self):
-                return True
-
-            def check(self, token):
-                return ("acc-1234", "x@y.z") if token == "good-account-token" else None
-
-        self.staff.accounts = Accounts()
-        self.staff.act(self.submit(role="moderator", discord="mod.one"), "accepted", "owner")
-        self.team.set_flag("mod.one", "probation", False, "owner")
-        with self.store._connect() as conn:
-            conn.execute("UPDATE members SET account_id = 'acc-1234'")
-        key = self.team.issue_key("mod.one", "owner")
-        with self.assertRaises(st.Forbidden):
-            self.staff.authenticate("1.2.3.4", key, None)
-        self.assertEqual(self.staff.authenticate("1.2.3.5", key, None, "good-account-token"),
-                         "key:mod.one")
-
     def test_mails_go_out_in_the_applicant_language(self):
         self.staff.act(self.submit(lang="fr"), "accepted", "owner")
         out, msgs = self.send_all()
@@ -177,19 +143,6 @@ class TeamTests(unittest.TestCase):
         self.assertIn("contact@rayelinux.com", msgs[1]["From"])
         self.assertIn("pull request", msgs[1].get_body(("plain",)).get_content())
         self.assertEqual(self.team.mail_due(), [])
-
-    def test_the_key_mail_holds_the_key_and_it_is_not_kept(self):
-        ref = self.submit(role="moderator", discord="mod.one")
-        self.staff.act(ref, "accepted", "owner")
-        self.team.set_flag("mod.one", "probation", False, "owner")
-        key = self.team.issue_key("mod.one", "owner")
-        self.team.queue_mail(ref, "key", secret=key)
-        self.assertIn(key, build("key", self.store.get(ref), key=key)
-                      .get_body(("plain",)).get_content())
-        self.send_all()
-        with self.store._connect() as conn:
-            self.assertEqual(conn.execute("SELECT count(*) FROM app_mail WHERE secret IS NOT NULL")
-                             .fetchone()[0], 0)
 
     def test_existing_members_are_told_once(self):
         from raye_site import grants

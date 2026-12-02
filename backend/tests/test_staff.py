@@ -107,7 +107,7 @@ class PanelTests(unittest.TestCase):
             r, _ = self.call("GET", "/api/staff/me")
             self.assertEqual(r.status, 200)
 
-    def test_accepting_makes_a_member_and_only_the_owner_hands_out_keys(self):
+    def test_accepting_makes_a_member(self):
         r, j = self.call("POST", "/api/staff/applications/%s/state" % self.ref,
                          {"action": "accepted"})
         self.assertEqual(r.status, 200)
@@ -117,11 +117,6 @@ class PanelTests(unittest.TestCase):
         with self.store_conn() as conn:   # queued (it may already be waiting for a retry)
             kinds = [r[0] for r in conn.execute("SELECT kind FROM app_mail")]
         self.assertIn("accepted", kinds)
-        key = team.issue_key("ana.tests", "owner", owner=True)
-        r, j = self.call("GET", "/api/staff/me", token=key, name="")
-        self.assertEqual((r.status, j["staff"], j["owner"]), (200, "key:ana.tests", False))
-        r, j = self.call("POST", "/api/staff/members/ana.tests/key", {}, token=key, name="")
-        self.assertEqual((r.status, j["error"]), (403, "owner_only"))
 
     def test_the_badge_route_needs_the_token_and_the_account_machine(self):
         app = self.httpd.app

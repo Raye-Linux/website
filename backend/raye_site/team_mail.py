@@ -1,5 +1,6 @@
 """Mails to people who apply to the Raye Team: received, accepted (the
-whole onboarding, so nobody writes it by hand), declined, and the staff key.
+whole onboarding, so nobody writes it by hand), declined, and the one-time
+note to people already in the team.
 English, or French when the application was sent from a French page.
 Sent from contact@rayelinux.com through the same SMTP account as the site;
 mailcow lets that account send as contact@ (sender ACL)."""
@@ -74,8 +75,8 @@ T = {
         ],
         "moderator": "You start in probation: you can read the staff channels and your "
                      "moderation actions are seen by a confirmed moderator. When your score "
-                     "is high enough, you get the full Moderator role and a personal key to "
-                     "the staff panel.",
+                     "is high enough, you get the full Moderator role and the staff panel, "
+                     "where you sign in with your Raye account.",
         "next_title": "What to do now",
         "next": [
             "Join the Discord server if you're not there yet: {discord}",
@@ -87,15 +88,6 @@ T = {
             "You're already part of the Raye Team, thank you! We've set up a system so access "
             "grows fairly and safely, and nothing you have today is taken away.",
             "Your access today: {access}. Your Trust Score: {score} (level {level}).",
-        ],
-        "key_subject": "Your Raye Team panel key",
-        "key": [
-            "Here is your personal key for the Raye Team panel. It is yours only: never share "
-            "it, and nobody from the team will ever ask for it.",
-            "{key}",
-            "Open {panel} and sign in with this key. We keep only a fingerprint of it: if you "
-            "lose it, ask for a new one and this one stops working.",
-            "Didn't expect this email? Tell us by replying, and we'll cancel the key.",
         ],
     },
     "fr": {
@@ -148,8 +140,8 @@ T = {
         ],
         "moderator": "Vous commencez en probation : vous lisez les salons du staff et vos "
                      "actions de modération sont vues par un modérateur confirmé. Quand votre "
-                     "score est assez haut, vous recevez le rôle Moderator complet et une clé "
-                     "personnelle pour le panneau du staff.",
+                     "score est assez haut, vous recevez le rôle Moderator complet et le panneau du "
+                     "staff, où vous entrez avec votre compte Raye.",
         "next_title": "Et maintenant",
         "next": [
             "Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
@@ -163,26 +155,13 @@ T = {
             "aujourd'hui ne vous est retiré.",
             "Vos accès aujourd'hui : {access}. Votre score de confiance : {score} (niveau {level}).",
         ],
-        "key_subject": "Votre clé du panneau de la Raye Team",
-        "key": [
-            "Voici votre clé personnelle pour le panneau de la Raye Team. Elle est à vous "
-            "seul : ne la donnez jamais, et personne de l'équipe ne vous la demandera.",
-            "{key}",
-            "Ouvrez {panel} et connectez-vous avec cette clé. Nous n'en gardons qu'une "
-            "empreinte : si vous la perdez, demandez-en une nouvelle et celle-ci cessera de "
-            "fonctionner.",
-            "Vous n'attendiez pas ce courriel ? Dites-le-nous en répondant, et nous annulerons "
-            "la clé.",
-        ],
     },
 }
 
 
 def _blocks(t, kind, values):
-    """[(tag, body)]: 'p' a paragraph, 'h' a title, 'li' a list, 'key' the key."""
-    out = []
-    for s in t[kind]:
-        out.append(("key" if s == "{key}" else "p", s.format(**values)))
+    """[(tag, body)]: 'p' a paragraph, 'h' a title, 'li' a list."""
+    out = [("p", s.format(**values)) for s in t[kind]]
     if kind in ("accepted", "system"):
         how = t["how"] if kind == "accepted" else t["how"][1:]
         out.append(("h", t["how_title"]))
@@ -208,7 +187,7 @@ def access_text(roles, lang):
     return ", ".join(words) or {"en": "none yet", "fr": "aucun pour l'instant"}[lang]
 
 
-def build(kind, app, sender=TEAM_SENDER, score=None, key=None, member=None):
+def build(kind, app, sender=TEAM_SENDER, score=None, member=None):
     """The EmailMessage for one application (a row of applications)."""
     lang = "fr" if app.get("lang") == "fr" else "en"
     t = T[lang]
@@ -219,7 +198,7 @@ def build(kind, app, sender=TEAM_SENDER, score=None, key=None, member=None):
         note = {"en": " is being given", "fr": " est en cours d'attribution"}
     values = {"name": app["discord"], "role": role, "ref": app["id"], "role_id": app["role"],
               "score": "—" if score is None else score, "discord": DISCORD, "github": GITHUB,
-              "panel": PANEL, "key": key or "", "role_note": note[lang],
+              "panel": PANEL, "role_note": note[lang],
               "access": access_text((member or {}).get("roles", []), lang),
               "level": (member or {}).get("level", 0)}
     blocks = _blocks(t, kind, values)
@@ -257,10 +236,6 @@ def _html(lang, subject, hello, blocks, sign):
         elif tag == "li":
             items = "".join(f'<li style="margin:0 0 8px;">{html.escape(x)}</li>' for x in body)
             parts.append(f'<ul style="margin:0 0 12px;padding-left:20px;">{items}</ul>')
-        elif tag == "key":
-            parts.append('<p style="margin:0 0 12px;font-family:monospace;font-size:15px;'
-                         'background:#F5F4F7;padding:10px;border-radius:6px;'
-                         f'word-break:break-all;">{html.escape(body)}</p>')
         else:
             parts.append(f'<p style="margin:0 0 12px;">{html.escape(body)}</p>')
     return f"""<!DOCTYPE html>
@@ -315,8 +290,7 @@ class Sender:
                     continue
                 member = self.team.member(app["discord"]) or {}
                 try:
-                    msg = build(job["kind"], app, self.sender, member.get("score"),
-                                job.get("secret"), member)
+                    msg = build(job["kind"], app, self.sender, member.get("score"), member)
                     send(settings, msg, app["email"], self.config.smtp_tls_name,
                          self.config.smtp_cafile)
                 except smtplib.SMTPRecipientsRefused as exc:

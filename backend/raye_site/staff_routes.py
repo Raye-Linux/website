@@ -12,11 +12,9 @@
     POST /api/staff/members/<discord>/event         {"points", "reason", "red"}
     POST /api/staff/members/<discord>/flag          {"field": probation|frozen|level3, "value"}
     POST /api/staff/members/<discord>/revoke        every access removed at once
-    POST /api/staff/members/<discord>/key           a new staff key, sent by mail
     POST /api/staff/members/<discord>/github        {"login"}
 
-Level 3 and staff keys are for the owner only (the admin token); a member
-signs in with their own key (and their Raye account when it is linked).
+Level 3 is for the owner only (the admin token or a "staff" Raye account).
 
 The credential goes in `Authorization: Bearer ...`; with the admin token the
 caller also gives `X-Staff-Name`."""
@@ -132,9 +130,8 @@ def handle(h, method, path, query):
 
 
 def _owner(who):
-    # the admin token and "staff" accounts are the owner's side; keys and
-    # other accounts are members
-    return not who.startswith(("key:", "account:"))
+    # the admin token and "staff" accounts are the owner's side
+    return not who.startswith("account:")
 
 
 def _member_action(sf, who, name, action, fields, ok, fail):
@@ -150,22 +147,11 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             done = team.set_flag(name, field, fields.get("value") is True, who)
         elif action == "revoke":
             target = team.member(name) or {}
-            if not _owner(who) and (target.get("has_key") or target.get("level3")):
+            if not _owner(who) and target.get("level3"):
                 return fail(403, "owner_only")
             done = team.revoke(name, who)
         elif action == "github":
             done = team.set_github(name, (fields.get("login") or "").strip(), who)
-        elif action == "key":
-            if not _owner(who):
-                return fail(403, "owner_only")
-            key = team.issue_key(name, who, owner=True)
-            if key is None:
-                return fail(409, "cannot")
-            ref = team.last_application(name)
-            if ref is None:
-                return fail(409, "cannot")
-            team.queue_mail(ref, "key", secret=key)
-            done = True
         else:
             return fail(404, "not_found")
     except (ValueError, TypeError):
