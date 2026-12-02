@@ -61,6 +61,7 @@ FR = {
     "V1 Beta 2 · out November 21": "V1 Bêta 2 · sortie le 21 novembre",
     "V1 final": "V1 finale",
     "V1 · end of November": "V1 · fin novembre",
+    "Raye Team panel: the team adds someone by hand (no application needed), gives or removes roles, including an admin role, and links a member's Raye account later": "Panneau de l'équipe Raye : l'équipe ajoute quelqu'un à la main (sans candidature), donne ou retire des rôles, dont un rôle admin, et relie plus tard le compte Raye d'un membre",
     "Fix: TikTok LIVE Studio (Windows app) shows a black window, and screen capture sees every screen": "Correctif : TikTok LIVE Studio (programme Windows) affiche une fenêtre noire, et la capture d'écran voit tous les écrans",
     "Fix: the built-in microphone array of Intel laptops sounds clean, like on Windows": "Correctif : le réseau de micros intégré des portables Intel a un son propre, comme sous Windows",
     "Raye account: a short wait between two sign-in codes by email, so they never land in spam": "Compte Raye : un court délai entre deux codes de connexion par courriel, pour qu'ils n'arrivent jamais dans les indésirables",
