@@ -12,14 +12,15 @@ HTML = """<!doctype html>
 <header><h1>Raye Team panel</h1><p id="who" class="muted"></p></header>
 <main>
 <section id="login">
-<form id="login-form" autocomplete="off">
-<p>This panel is for the Raye Team. Sign in with your personal staff key. The owner signs in with a name and the admin token.</p>
-<label>Staff key or admin token <input id="token" type="password" required></label>
-<label>Your name (admin token only) <input id="name" minlength="3" maxlength="40"></label>
-<label>Raye account token (if your key is linked to an account) <input id="account" type="password"></label>
-<button type="submit">Sign in</button>
+<p>This panel is for the Raye Team.</p>
+<p><a class="button" href="/api/staff/auth/start">Sign in with my Raye account</a></p>
 <p id="login-error" role="alert" class="error"></p>
-</form></section>
+<details><summary class="muted">Owner backup sign-in</summary>
+<form id="login-form" autocomplete="off">
+<label>Admin token <input id="token" type="password" required></label>
+<label>Your name <input id="name" minlength="3" maxlength="40"></label>
+<button type="submit">Sign in</button>
+</form></details></section>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Lists"></nav>
 <div class="cols">
@@ -40,6 +41,7 @@ header,main{max-width:1100px;margin:0 auto;padding:12px 16px}h1{font-size:1.3rem
 .muted{color:var(--mute)}.error{color:var(--bad);min-height:1.5em}
 label{display:block;margin:10px 0}input,textarea,select{width:100%;max-width:420px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
 textarea{max-width:none;min-height:80px}
+a.button{display:inline-block;background:var(--acc);color:#0b0e1c;border-radius:6px;padding:10px 18px;font-weight:600;text-decoration:none}
 button{background:var(--acc);color:#0b0e1c;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
 button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}button:focus-visible,input:focus-visible,textarea:focus-visible,li button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#tabs button[aria-pressed=true]{background:var(--acc);color:#0b0e1c}#tabs button{background:var(--card);color:var(--fg);border:1px solid var(--line)}
@@ -80,14 +82,18 @@ JS = r"""
     });
   }
 
-  function signOut() { sessionStorage.removeItem(KEY); creds = null; $('app').hidden = true; $('login').hidden = false; $('who').textContent = ''; }
+  function signOut() {
+    if (creds && creds.token && creds.token.indexOf('rss_') === 0) {
+      fetch('/api/staff/auth/signout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: creds.token }) });
+    }
+    sessionStorage.removeItem(KEY); creds = null; $('app').hidden = true; $('login').hidden = false; $('who').textContent = ''; }
 
   function signIn(c) {
     creds = c;
     return api('GET', 'me').then(function (j) {
       if (!j.ok) {
         creds = null;
-        var m = { denied: 'Wrong name or token.', limited: 'Too many tries. Wait ten minutes.', name: 'Give a name of 3 to 40 letters or digits.', staff_off: 'The panel is switched off.' };
+        var m = { denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.', name: 'Give a name of 3 to 40 letters or digits.', staff_off: 'The panel is switched off.' };
         $('login-error').textContent = m[j.error] || 'Cannot sign in.';
         return;
       }
@@ -255,9 +261,22 @@ JS = r"""
 
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    signIn({ name: $('name').value.trim(), token: $('token').value.trim(), account: $('account').value.trim() });
-    $('token').value = ''; $('account').value = '';
+    signIn({ name: $('name').value.trim(), token: $('token').value.trim() });
+    $('token').value = '';
   });
+  // back from the Raye account site: the ticket is in the fragment, never sent to a server log
+  if (location.hash.indexOf('#ticket=') === 0) {
+    var ticket = decodeURIComponent(location.hash.slice(8));
+    history.replaceState(null, '', '/api/staff/panel');
+    fetch('/api/staff/auth/session', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticket: ticket }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.ok) { signIn({ token: j.token }); return; }
+        $('login-error').textContent = j.error === 'not_staff'
+          ? 'This Raye account is not part of the Raye Team panel.' : 'Sign-in failed. Try again.';
+      });
+  }
   $('signout').addEventListener('click', signOut);
   $('logbox').addEventListener('toggle', function () {
     if (!$('logbox').open) return;

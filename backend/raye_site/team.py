@@ -397,6 +397,16 @@ class Team:
             self._event(conn, discord, 0, "staff key issued", by)
         return key
 
+    def by_account(self, account_id):
+        """The active member linked to this Raye account, or None."""
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT discord, probation, roles FROM members WHERE account_id = ?"
+                               " AND status = 'active'", (account_id,)).fetchone()
+        if row is None:
+            return None
+        return {"discord": row["discord"], "probation": row["probation"],
+                "roles": json.loads(row["roles"])}
+
     def has_keys(self):
         with closing(self._connect()) as conn:
             return conn.execute("SELECT 1 FROM members WHERE key_hash IS NOT NULL"

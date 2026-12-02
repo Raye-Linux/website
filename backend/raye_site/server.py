@@ -16,7 +16,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import (applications, bugs, community, internal_routes, moderation, pages, staff,
-               staff_routes, support, team, team_mail)
+               staff_auth, staff_routes, support, team, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -141,6 +141,8 @@ class App:
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
+        self.staff.auth = staff_auth.StaffAuth(
+            staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock)
         self.community = community.Community(config.discord_invite, clock)
 
 

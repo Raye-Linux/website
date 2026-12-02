@@ -80,9 +80,11 @@ class Staff:
         self.accounts = accounts
         self.clock = clock
         self.fails = RateLimiter(FAILS_PER_10_MIN, 600, clock)
+        self.auth = None            # staff_auth.StaffAuth: sign in with the Raye account
 
     def enabled(self):
-        return (bool(self.token) or bool(self.accounts and self.accounts.ready())
+        return (bool(self.token) or bool(self.auth and self.auth.enabled())
+                or bool(self.accounts and self.accounts.ready())
                 or bool(self.team and self.team.has_keys()))
 
     # who is asking
@@ -103,6 +105,8 @@ class Staff:
     def _who(self, bearer, claimed_name, account_token=None):
         if not bearer or len(bearer) > 600:
             return None
+        if self.auth and bearer.startswith("rss_"):
+            return self.auth.session(bearer)
         if self.team and bearer.startswith("rst_"):
             found = self.team.by_key(bearer)
             if found is None:

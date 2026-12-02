@@ -40,6 +40,8 @@ def handle(h, method, path, query):
     tail = path[len("/api/staff/"):]
     # the page and its two files hold no data: anyone may fetch them,
     # nothing in them works without the token
+    if method == "GET" and tail == "auth/callback":
+        tail = "panel"          # the panel page, whose script takes the ticket
     if method == "GET" and tail in ("panel", "panel.js", "panel.css"):
         kind = {"panel": ("text/html; charset=utf-8", HTML),
                 "panel.js": ("text/javascript; charset=utf-8", JS),
@@ -54,6 +56,8 @@ def handle(h, method, path, query):
         h._json(status, {"ok": False, "error": code}, {**NOINDEX, **(extra or {})})
 
     sf = app.staff
+    if tail.startswith("auth/"):
+        return _auth(h, method, tail[5:], sf, fail)
     if not sf.enabled():
         return fail(503, "staff_off")
     bearer = h.headers.get("Authorization", "")
@@ -128,7 +132,8 @@ def handle(h, method, path, query):
 
 
 def _owner(who):
-    # the admin token is the owner's; keys and accounts are members
+    # the admin token and "staff" accounts are the owner's side; keys and
+    # other accounts are members
     return not who.startswith(("key:", "account:"))
 
 
@@ -170,3 +175,41 @@ def _member_action(sf, who, name, action, fields, ok, fail):
     sf.record(who, "member " + action, None, name)
     sf.on_change()
     return ok({"member": team.member(name)})
+
+
+def _auth(h, method, step, sf, fail):
+    """Sign in with the Raye account (staff_auth.py)."""
+    from . import staff_auth as sa
+    auth = sf.auth
+    if not auth or not auth.enabled():
+        return fail(503, "staff_off")
+    if method == "GET" and step == "start":
+        state = auth.new_state()
+        cookie = ("%s=%s; Path=/api/staff/; Max-Age=600; HttpOnly; Secure; SameSite=Lax"
+                  % (sa.STATE_COOKIE, state))
+        return h._send(302, b"", "text/plain; charset=utf-8",
+                       {**NOINDEX, "Location": sa.ACCOUNT_SITE + "?state=" + state,
+                        "Set-Cookie": cookie, "Referrer-Policy": "no-referrer"})
+    if method != "POST" or h.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+        return fail(404, "not_found")
+    try:
+        _, fields = h._read_body(8192)
+    except Exception:
+        return fail(400, "bad_request")
+    if step == "signout":
+        auth.close(fields.get("token"))
+        return h._json(200, {"ok": True}, NOINDEX)
+    if step != "session":
+        return fail(404, "not_found")
+    cookies = dict(c.strip().split("=", 1) for c in h.headers.get("Cookie", "").split(";")
+                   if "=" in c)
+    payload = auth.check(fields.get("ticket"), cookies.get(sa.STATE_COOKIE))
+    if payload is None:
+        return fail(401, "denied")
+    who = auth.who(payload)
+    if who is None:
+        return fail(403, "not_staff")
+    sf.record(who, "sign in")
+    clear = "%s=; Path=/api/staff/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" % sa.STATE_COOKIE
+    return h._json(200, {"ok": True, "token": auth.open_session(who)},
+                   {**NOINDEX, "Set-Cookie": clear})
