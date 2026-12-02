@@ -231,7 +231,6 @@ def build(kind, app, sender=TEAM_SENDER, score=None, key=None, member=None):
     msg["Reply-To"] = REPLY_TO
     msg["Date"] = formatdate(localtime=False)
     msg["Message-ID"] = make_msgid(domain="rayelinux.com")
-    msg["Content-Language"] = lang
     msg["Auto-Submitted"] = "auto-generated"
     text = [hello, ""]
     for tag, body in blocks:
@@ -245,6 +244,7 @@ def build(kind, app, sender=TEAM_SENDER, score=None, key=None, member=None):
     msg.set_content("\n".join(text) + "\n", cte="quoted-printable")
     msg.add_alternative(_html(lang, subject, hello, blocks, t["sign"]), subtype="html",
                         cte="quoted-printable")
+    msg["Content-Language"] = lang      # after the body: set_content drops Content-* headers
     return msg
 
 

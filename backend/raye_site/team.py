@@ -24,6 +24,7 @@ import logging
 import re
 import secrets
 import time
+import urllib.parse
 import urllib.request
 from contextlib import closing
 
@@ -114,6 +115,10 @@ def links_of(text):
     return [u.rstrip(".,);") for u in URL.findall(text or "")][:3]
 
 
+def _host(url):
+    return (urllib.parse.urlsplit(url).hostname or "").lower()
+
+
 def role_key(granted):
     """'discord:Raye Developer' -> 'discord:raye_developer', 'badge x' -> 'badge:x'."""
     kind, sep, value = granted.partition(":")
@@ -129,8 +134,9 @@ def start_score(app, ai=None):
     """(score, reasons) from an application. ai is an optional
     (adjustment, reason) from the local model, clamped to +-15."""
     score, reasons = 20, ["base 20"]
-    links = links_of(app.get("links", ""))
-    work = [u for u in links if any(h in u.lower() for h in WORK_HOSTS)]
+    links = list(dict.fromkeys(links_of(app.get("links", ""))))
+    work = [u for u in links if _host(u) in WORK_HOSTS
+            or any(_host(u).endswith("." + h) for h in WORK_HOSTS)]
     if work:
         pts = min(20, 10 * len(work))
         score += pts
