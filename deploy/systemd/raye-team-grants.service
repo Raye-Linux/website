@@ -10,5 +10,5 @@ ExecStart=/usr/bin/python3 -E -s -B /opt/raye/site/backend/raye-team-grants
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/var/lib/private/raye-site
-ProtectHome=yes
+ProtectHome=read-only
 PrivateTmp=yes
