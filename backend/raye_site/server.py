@@ -15,7 +15,8 @@ import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import applications, bugs, community, moderation, pages, staff, staff_routes, support
+from . import (applications, bugs, community, moderation, pages, staff, staff_routes, support,
+               team, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -130,8 +131,32 @@ class App:
         self.join = applications.Applications(
             join_store, config.join_webhook_paths, clock,
             accounts=applications.Accounts(config.account_api_url))
-        self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock)
+        self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
+            config.support_ollama_url, config.support_model, a))
+        self.team.init()
+        self.team_mail = team_mail.Sender(self.team, join_store, config)
+        self.join.on_created = self._applied
+        self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
+                                 team=self.team, on_change=self.team_mail.soon)
         self.community = community.Community(config.discord_invite, clock)
+
+
+    def _applied(self, ref):
+        """A new application: the "received" mail, then its start score
+        (the local AI can take a while, so not in the request)."""
+        self.team.queue_mail(ref, "received")
+
+        def work():
+            try:
+                self.team.score_application(ref)
+            except Exception:   # the score is worked out again at acceptance
+                log.exception("start score failed")
+            self.team_mail.process_once()
+
+        if self.join.background:
+            threading.Thread(target=work, daemon=True).start()
+        else:
+            work()
 
 
 class BadRequest(Exception):
@@ -605,6 +630,7 @@ def main() -> int:
             time.sleep(600)
             try:
                 httpd.app.join.deliver_pending()
+                httpd.app.team_mail.process_once()
             except Exception:   # never let this thread die
                 log.exception("staff channel retry failed")
 

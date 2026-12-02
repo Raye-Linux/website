@@ -2,6 +2,9 @@
 through new -> in review -> accepted / declined, keep internal notes.
 
 Who may come in:
+  * a member of the team with their personal staff key (team.py), and, when
+    their member is linked to a Raye account, that account signed in too
+    (X-Raye-Account): the key alone, or the account alone, is refused;
   * a Raye account with the "staff" role, when the account server is online
     (GET /v1/me answers roles: ["staff", ...] and a verified email);
   * until then, the admin token: one long random string in
@@ -19,6 +22,7 @@ The log keeps no address and no text of the applications; the notes die with
 their application (deletion, purge)."""
 
 import hmac
+import json
 import logging
 import re
 import secrets
@@ -67,24 +71,28 @@ class Forbidden(Exception):
 
 
 class Staff:
-    def __init__(self, store, token_paths=(), accounts=None, clock=time.time):
+    def __init__(self, store, token_paths=(), accounts=None, clock=time.time, team=None,
+                 on_change=None):
         self.store = store
+        self.team = team
+        self.on_change = on_change or (lambda: None)
         self.token = load_token(token_paths)
         self.accounts = accounts
         self.clock = clock
         self.fails = RateLimiter(FAILS_PER_10_MIN, 600, clock)
 
     def enabled(self):
-        return bool(self.token) or bool(self.accounts and self.accounts.ready())
+        return (bool(self.token) or bool(self.accounts and self.accounts.ready())
+                or bool(self.team and self.team.has_keys()))
 
     # who is asking
 
-    def authenticate(self, ip, bearer, claimed_name):
+    def authenticate(self, ip, bearer, claimed_name, account_token=None):
         """(staff name) or raises Forbidden('limited'|'denied'|'name')."""
         # only failures are counted: a good staff member is never limited
         if self.fails.over(ip):
             raise Forbidden("limited")
-        who = self._who(bearer, claimed_name)
+        who = self._who(bearer, claimed_name, account_token)
         if who is None:
             self.fails.hit(ip)
             raise Forbidden("denied")
@@ -92,9 +100,21 @@ class Staff:
             raise Forbidden("name")
         return who
 
-    def _who(self, bearer, claimed_name):
+    def _who(self, bearer, claimed_name, account_token=None):
         if not bearer or len(bearer) > 600:
             return None
+        if self.team and bearer.startswith("rst_"):
+            found = self.team.by_key(bearer)
+            if found is None:
+                return None
+            discord, account_id = found
+            if account_id:
+                if not (account_token and self.accounts and self.accounts.ready()):
+                    return None
+                checked = self.accounts.check(account_token)
+                if not checked or checked[0] != account_id:
+                    return None
+            return "key:" + discord
         if self.token and hmac.compare_digest(bearer.encode(), self.token.encode()):
             name = (claimed_name or "").strip()
             return name if NAME_RE.match(name) else ""
@@ -127,7 +147,7 @@ class Staff:
         return {"ref": row["id"], "state": state_of(row), "role": row["role"],
                 "lang": row["lang"], "discord": row["discord"],
                 "created_at": row["created_at"], "decided_at": row["decided_at"],
-                "role_given_at": row["role_given_at"]}
+                "role_given_at": row["role_given_at"], "start_score": row.get("start_score")}
 
     def list(self, state=None, role=None):
         if state is not None and state not in STATES:
@@ -161,6 +181,8 @@ class Staff:
         data.update(email=row["email"], account=bool(row["account_id"]),
                     languages=row["languages"], skills=row["skills"], why=row["why"],
                     decided_by=row["decided_by"], decision_note=row["decision_note"],
+                    links=row.get("links") or "",
+                    start_reasons=json.loads(row.get("start_reasons") or "[]"),
                     notes=self.notes(ref))
         return data
 
@@ -184,13 +206,19 @@ class Staff:
                     (now if action == "in_review" else None, ref)).rowcount > 0
         elif action == "accepted":
             ok = self.store.decide(ref, "approved", staff, note)
+            if ok and self.team:
+                self.team.accept(self.store.get(ref), staff)
         elif action == "declined":
             ok = self.store.decide(ref, "declined", staff, note)
+            if ok and self.team:
+                self.team.queue_mail(ref, "declined")
         elif action == "role_given":
             ok = self.store.role_given(ref)
         if not ok:
             return None
         self.record(staff, action, ref)
+        if action in ("accepted", "declined"):
+            self.on_change()
         # a move that is not a decision has no decision note: what came with
         # it is an internal note, not something to drop on the floor
         if action in ("in_review", "new", "role_given") and isinstance(note, str) and note.strip():

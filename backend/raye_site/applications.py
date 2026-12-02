@@ -43,7 +43,7 @@ from .validate import normalise_email, truthy
 
 log = logging.getLogger(__name__)
 
-CONSENT_VERSION = "2026-11-20"
+CONSENT_VERSION = "2026-12-02"
 MAX_BODY = 8192
 
 # the roles of the site, in the order of the pages, and the key of the
@@ -135,7 +135,10 @@ CREATE TABLE IF NOT EXISTS staff_log (
 
 FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "skills", "why",
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
-          "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at")
+          "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
+          "links", "start_score", "start_reasons")
+LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
+WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
 
 
 def discord_name(raw):
@@ -188,6 +191,7 @@ def validate(fields):
     app["languages"] = _text(fields, "languages", LANGUAGES_MAX)
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
+    app["links"] = work_links(fields.get("links"))
     if role == "translator" and not app["languages"]:
         raise ValueError("languages")
     if sum(len(LINK.findall(app[k])) for k in ("languages", "skills", "why")) > LINKS_MAX:
@@ -195,6 +199,19 @@ def validate(fields):
     if not truthy(fields.get("consent")):
         raise ValueError("consent")
     return app
+
+
+def work_links(raw):
+    """The "links to your past work" field: up to three https addresses,
+    one per line or separated by spaces. Raises ValueError("work_links")."""
+    if raw is None or raw == "":
+        return ""
+    if not isinstance(raw, str) or len(raw) > LINKS_FIELD_MAX:
+        raise ValueError("work_links")
+    links = raw.split()
+    if len(links) > 3 or not all(WORK_LINK.match(u) for u in links):
+        raise ValueError("work_links")
+    return "\n".join(links)
 
 
 class Store:
@@ -220,6 +237,11 @@ class Store:
                 cols = [r[1] for r in conn.execute("PRAGMA table_info(applications)")]
                 if "in_review_at" not in cols:
                     conn.execute("ALTER TABLE applications ADD COLUMN in_review_at REAL")
+                # links to past work and the start trust score (team.py), added later
+                for col, kind in (("links", "TEXT NOT NULL DEFAULT ''"), ("start_score", "INTEGER"),
+                                  ("start_reasons", "TEXT")):
+                    if col not in cols:
+                        conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
         finally:
             os.umask(old)
 
@@ -240,9 +262,11 @@ class Store:
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
-                " skills, why, consent_version, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                " skills, why, links, consent_version, created_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
-                 app["languages"], app["skills"], app["why"], CONSENT_VERSION, now))
+                 app["languages"], app["skills"], app["why"], app.get("links", ""),
+                 CONSENT_VERSION, now))
             return ref, True
 
     @staticmethod
@@ -459,6 +483,7 @@ class Applications:
         self.opener = opener or urllib.request.build_opener()
         self.accounts = accounts or Accounts(None)
         self.background = background
+        self.on_created = None      # callable(ref): mail and start score (server.py)
         self.limiter = RateLimiter(PER_IP_HOUR, 3600, clock)
         self.everyone = RateLimiter(ALL_HOUR, 3600, clock)
         self._sending = threading.Lock()
@@ -478,6 +503,8 @@ class Applications:
         if created:
             log.info("application stored (%s)", app["role"])
             self.notify_soon()
+            if self.on_created:
+                self.on_created(ref)
         return ref
 
     def notify_soon(self):

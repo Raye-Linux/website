@@ -7,6 +7,16 @@
     POST /api/staff/applications/<ref>/state        {"action": in_review|new|accepted|declined|role_given, "note"}
     POST /api/staff/applications/<ref>/note         {"text"}
     GET  /api/staff/log                             what staff did
+    GET  /api/staff/members                         the team, with level and score
+    GET  /api/staff/members/<discord>               one member: score history, access
+    POST /api/staff/members/<discord>/event         {"points", "reason", "red"}
+    POST /api/staff/members/<discord>/flag          {"field": probation|frozen|level3, "value"}
+    POST /api/staff/members/<discord>/revoke        every access removed at once
+    POST /api/staff/members/<discord>/key           a new staff key, sent by mail
+    POST /api/staff/members/<discord>/github        {"login"}
+
+Level 3 and staff keys are for the owner only (the admin token); a member
+signs in with their own key (and their Raye account when it is linked).
 
 The credential goes in `Authorization: Bearer ...`; with the admin token the
 caller also gives `X-Staff-Name`."""
@@ -49,7 +59,8 @@ def handle(h, method, path, query):
     bearer = h.headers.get("Authorization", "")
     bearer = bearer[7:].strip() if bearer[:7].lower() == "bearer " else ""
     try:
-        who = sf.authenticate(h._ip(), bearer, h.headers.get("X-Staff-Name"))
+        who = sf.authenticate(h._ip(), bearer, h.headers.get("X-Staff-Name"),
+                              h.headers.get("X-Raye-Account"))
     except st.Forbidden as exc:
         code = str(exc)
         if code == "limited":
@@ -64,7 +75,8 @@ def handle(h, method, path, query):
     parts = tail.split("/")
     if method == "GET":
         if tail == "me":
-            return ok({"staff": who, "counts": sf.counts(), "roles": apps.ROLE_NAMES})
+            return ok({"staff": who, "owner": _owner(who), "counts": sf.counts(),
+                       "roles": apps.ROLE_NAMES})
         if tail == "applications":
             try:
                 return ok({"applications": sf.list(query.get("state"), query.get("role"))})
@@ -75,6 +87,14 @@ def handle(h, method, path, query):
             return ok({"application": data}) if data else fail(404, "not_found")
         if tail == "log":
             return ok({"log": sf.log_rows()})
+        if tail == "members" and sf.team:
+            return ok({"members": sf.team.members()})
+        if len(parts) == 2 and parts[0] == "members" and sf.team:
+            m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
+            if m:
+                sf.record(who, "view member", None, m["discord"])
+                return ok({"member": m})
+            return fail(404, "not_found")
         return fail(404, "not_found")
 
     # POST: only JSON, so no form on another site can send it
@@ -102,4 +122,51 @@ def handle(h, method, path, query):
             except ValueError:
                 return fail(400, "note")
             return ok({"notes": sf.notes(ref)}) if found else fail(404, "not_found")
+    if len(parts) == 3 and parts[0] == "members" and sf.team and apps.discord_name(parts[1]):
+        return _member_action(sf, who, apps.discord_name(parts[1]), parts[2], fields, ok, fail)
     return fail(404, "not_found")
+
+
+def _owner(who):
+    # the admin token is the owner's; keys and accounts are members
+    return not who.startswith(("key:", "account:"))
+
+
+def _member_action(sf, who, name, action, fields, ok, fail):
+    team = sf.team
+    try:
+        if action == "event":
+            done = team.add_event(name, int(fields.get("points", 0)), fields.get("reason"), who,
+                                  red=fields.get("red") is True)
+        elif action == "flag":
+            field = fields.get("field")
+            if field == "level3" and not _owner(who):
+                return fail(403, "owner_only")
+            done = team.set_flag(name, field, fields.get("value") is True, who)
+        elif action == "revoke":
+            target = team.member(name) or {}
+            if not _owner(who) and (target.get("has_key") or target.get("level3")):
+                return fail(403, "owner_only")
+            done = team.revoke(name, who)
+        elif action == "github":
+            done = team.set_github(name, (fields.get("login") or "").strip(), who)
+        elif action == "key":
+            if not _owner(who):
+                return fail(403, "owner_only")
+            key = team.issue_key(name, who, owner=True)
+            if key is None:
+                return fail(409, "cannot")
+            ref = team.last_application(name)
+            if ref is None:
+                return fail(409, "cannot")
+            team.queue_mail(ref, "key", secret=key)
+            done = True
+        else:
+            return fail(404, "not_found")
+    except (ValueError, TypeError):
+        return fail(400, "bad_request")
+    if not done:
+        return fail(409, "cannot")
+    sf.record(who, "member " + action, None, name)
+    sf.on_change()
+    return ok({"member": team.member(name)})
