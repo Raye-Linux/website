@@ -16,12 +16,28 @@
    "color": "8a8f98",
    "items": [
     [
-     "planned",
+     "done",
      "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
     ],
     [
      "done",
      "Fix: the Home folder in File Explorer opens right away, without lag"
+    ],
+    [
+     "done",
+     "Fix: File Explorer keeps showing your network drives (NAS) when they are idle, and never freezes on them"
+    ],
+    [
+     "done",
+     "Fix: the sign-in screen waits for the graphics driver, so some AMD PCs no longer get a black sign-in screen or desktop"
+    ],
+    [
+     "done",
+     "Fix: your saved passwords keep opening after you change your sign-in password in Settings"
+    ],
+    [
+     "done",
+     "Fix: Windows games start on older graphics cards that can't run DirectX on Vulkan, using the OpenGL path instead"
     ],
     [
      "done",
