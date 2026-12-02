@@ -44,7 +44,7 @@
      "Fix: the terminal no longer crashes or loses lines when you scroll up"
     ],
     [
-     "planned",
+     "doing",
      "Temporary files cleaned up on their own and smartly, so the disk never fills up"
     ],
     [
@@ -52,7 +52,7 @@
      "Fix: App Installer opens downloaded .deb packages (like OpenCode's) instead of saying it can't open the file"
     ],
     [
-     "planned",
+     "doing",
      "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
     ],
     [
