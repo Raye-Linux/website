@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=02fd27ec47"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=f2f1b538ab" defer></script>
+<script src="/assets/v1.js?v=4ad4d3d705" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -140,6 +140,12 @@
 <p class="field-err" id="skills-err" data-err-for="skills"></p>
 </div>
 <div class="field">
+<label class="field-label" for="links">Links to your past work (optional)</label>
+<p class="field-hint" id="links-hint">Up to three https addresses: GitHub, GitLab, Codeberg, translations, projects. Work we can see counts in your starting score.</p>
+<textarea class="input textarea" id="links" name="links" aria-describedby="links-hint links-err" rows="2" maxlength="600" spellcheck="false" autocapitalize="off"></textarea>
+<p class="field-err" id="links-err" data-err-for="links"></p>
+</div>
+<div class="field">
 <label class="field-label" for="why">Why do you want to help? <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
 <p class="field-hint" id="why-hint">Between 30 and 1,500 characters.</p>
 <textarea class="input textarea" id="why" name="why" required aria-describedby="why-hint why-err" rows="5" minlength="30" maxlength="1500"></textarea>
@@ -147,7 +153,7 @@
 </div>
 <div class="checks">
 <label class="check"><input type="checkbox" name="consent" value="on" required aria-describedby="consent-err">
-<span><span class="req">I agree that the Raye Team keeps this application to review it, as the <a href="/en/privacy/#applications">privacy policy</a> says.</span> (required)</span></label>
+<span><span class="req">I agree that the Raye Team keeps this application to review it, as the <a href="/en/privacy/#applications">privacy policy</a> says. If I'm accepted, my Discord name and picture may appear on the Team page.</span> (required)</span></label>
 <p class="field-err" id="consent-err" data-err-for="consent"></p>
 </div>
 <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label>
