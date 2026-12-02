@@ -191,6 +191,19 @@ class TeamTests(unittest.TestCase):
             self.assertEqual(conn.execute("SELECT count(*) FROM app_mail WHERE secret IS NOT NULL")
                              .fetchone()[0], 0)
 
+    def test_existing_members_are_told_once(self):
+        from raye_site import grants
+        self.staff.act(self.submit(), "accepted", "owner")
+        self.assertEqual(self.team.announce(), [("dev.one", True, True)])
+        self.team.announce(send=True)
+        self.assertEqual(self.team.announce(send=True), [])
+        self.assertIn("system", [j["kind"] for j in self.team.mail_due()])
+        d = FakeDiscord({"dev.one": "900"})
+        grants.run_once(self.config.db_path, {"roles": {"raye_developer": "11"}}, d, self.clock)
+        self.assertEqual(d.dms, ["900"])
+        out, msgs = self.send_all()
+        self.assertIn("Trust Score", msgs[-1].get_body(("plain",)).get_content())
+
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
         self.store.decide(ref, "approved", "Techoraye")

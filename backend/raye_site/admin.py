@@ -70,6 +70,8 @@ def main(argv=None) -> int:
     ti = tsub.add_parser("import", help="members accepted before the trust score (dry run)")
     ti.add_argument("seed", help="staff-seed.json")
     ti.add_argument("--apply", action="store_true", help="really write them")
+    ta = tsub.add_parser("announce", help="tell existing members about the system, once each")
+    ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -155,6 +157,24 @@ def team_command(args, join) -> int:
         for m in group.members():
             print(f"{m['discord']}\t{m['status']}\tlevel {m['level']}\tscore {m['score']}\t"
                   f"{','.join(m['roles'])}")
+        return 0
+    if args.what == "announce":
+        from .team_mail import build, dm_text
+        group = tm.Team(join)
+        group.init()
+        todo = group.announce(send=args.send)
+        for name, mail, dm in todo:
+            print(f"{name}\t{'mail' if mail else 'no mail'}\tDiscord message if on the server")
+        if todo and not args.send:
+            name = next((n for n, mail, _ in todo if mail), todo[0][0])
+            m = group.member(name)
+            ref = group.last_application(name)
+            if ref:
+                msg = build("system", join.get(ref), score=m["score"], member=m)
+                print("\n--- sample mail to %s ---\nSubject: %s\n%s" % (
+                    name, msg["Subject"], msg.get_body(("plain",)).get_content()))
+            print("--- sample Discord message ---\n" + dm_text(m))
+        print(f"{'queued' if args.send else 'would tell'}: {len(todo)}")
         return 0
     with open(args.seed, encoding="utf-8") as f:
         seed = json.load(f)

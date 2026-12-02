@@ -82,6 +82,12 @@ T = {
             "Read the code and open your first pull request: {github}",
             "Questions? Reply to this email or ask in the team channels.",
         ],
+        "system_subject": "The Raye Team has a new way to grow access",
+        "system": [
+            "You're already part of the Raye Team, thank you! We've set up a system so access "
+            "grows fairly and safely, and nothing you have today is taken away.",
+            "Your access today: {access}. Your Trust Score: {score} (level {level}).",
+        ],
         "key_subject": "Your Raye Team panel key",
         "key": [
             "Here is your personal key for the Raye Team panel. It is yours only: never share "
@@ -150,6 +156,13 @@ T = {
             "Lisez le code et ouvrez votre première pull request : {github}",
             "Une question ? Répondez à ce courriel ou demandez dans les salons de l'équipe.",
         ],
+        "system_subject": "La Raye Team a une nouvelle façon d'ouvrir les accès",
+        "system": [
+            "Vous faites déjà partie de la Raye Team, merci ! Nous avons mis en place un système "
+            "pour que les accès s'ouvrent de façon juste et sûre, et rien de ce que vous avez "
+            "aujourd'hui ne vous est retiré.",
+            "Vos accès aujourd'hui : {access}. Votre score de confiance : {score} (niveau {level}).",
+        ],
         "key_subject": "Votre clé du panneau de la Raye Team",
         "key": [
             "Voici votre clé personnelle pour le panneau de la Raye Team. Elle est à vous "
@@ -170,17 +183,32 @@ def _blocks(t, kind, values):
     out = []
     for s in t[kind]:
         out.append(("key" if s == "{key}" else "p", s.format(**values)))
-    if kind == "accepted":
+    if kind in ("accepted", "system"):
+        how = t["how"] if kind == "accepted" else t["how"][1:]
         out.append(("h", t["how_title"]))
-        out.append(("li", [s.format(**values) for s in t["how"]]))
-        if values["role_id"] == "moderator":
+        out.append(("li", [s.format(**values) for s in how]))
+        if values["role_id"] == "moderator" and kind == "accepted":
             out.append(("p", t["moderator"]))
         out.append(("h", t["next_title"]))
         out.append(("li", [s.format(**values) for s in t["next"]]))
     return out
 
 
-def build(kind, app, sender=TEAM_SENDER, score=None, key=None):
+ACCESS = {"en": {"discord": "Discord role", "badge": "Raye account badge", "site": "team role"},
+          "fr": {"discord": "rôle Discord", "badge": "badge du compte Raye", "site": "rôle"}}
+
+
+def access_text(roles, lang):
+    """['discord:beta_tester', ...] in words, for a mail or a message."""
+    words = []
+    for r in roles:
+        kind, _, value = r.partition(":")
+        if kind in ("discord", "badge"):
+            words.append("%s %s" % (ACCESS[lang][kind], value.replace("_", " ").title()))
+    return ", ".join(words) or {"en": "none yet", "fr": "aucun pour l'instant"}[lang]
+
+
+def build(kind, app, sender=TEAM_SENDER, score=None, key=None, member=None):
     """The EmailMessage for one application (a row of applications)."""
     lang = "fr" if app.get("lang") == "fr" else "en"
     t = T[lang]
@@ -191,7 +219,9 @@ def build(kind, app, sender=TEAM_SENDER, score=None, key=None):
         note = {"en": " is being given", "fr": " est en cours d'attribution"}
     values = {"name": app["discord"], "role": role, "ref": app["id"], "role_id": app["role"],
               "score": "—" if score is None else score, "discord": DISCORD, "github": GITHUB,
-              "panel": PANEL, "key": key or "", "role_note": note[lang]}
+              "panel": PANEL, "key": key or "", "role_note": note[lang],
+              "access": access_text((member or {}).get("roles", []), lang),
+              "level": (member or {}).get("level", 0)}
     blocks = _blocks(t, kind, values)
     subject, hello = t[kind + "_subject"], t["hello"].format(**values)
     msg = EmailMessage()
@@ -246,6 +276,18 @@ def _html(lang, subject, hello, blocks, sign):
 """
 
 
+def dm_text(member):
+    """The short Discord message of the announcement, in English."""
+    return ("Hi {name}! The Raye Team now has a Trust Score system. Your access today: {access}. "
+            "Your score: {score} (level {level}). Nothing you have is taken away. Your score "
+            "grows with merged pull requests, green builds and useful tests and reports; at 70 "
+            "and after 3 days you get write access to the repositories through pull requests. "
+            "Every pull request is checked automatically. The details are in the email we sent "
+            "you. Questions: ask in the team channels.").format(
+        name=member["discord"], access=access_text(member["roles"], "en"),
+        score=member["score"], level=member["level"])
+
+
 class Sender:
     """Works through app_mail; a mail that cannot leave is retried."""
 
@@ -274,7 +316,7 @@ class Sender:
                 member = self.team.member(app["discord"]) or {}
                 try:
                     msg = build(job["kind"], app, self.sender, member.get("score"),
-                                job.get("secret"))
+                                job.get("secret"), member)
                     send(settings, msg, app["email"], self.config.smtp_tls_name,
                          self.config.smtp_cafile)
                 except smtplib.SMTPRecipientsRefused as exc:

@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS member_events (
 CREATE TABLE IF NOT EXISTS grants (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     discord  TEXT NOT NULL,
-    kind     TEXT NOT NULL CHECK (kind IN ('discord', 'badge')),
+    kind     TEXT NOT NULL CHECK (kind IN ('discord', 'badge', 'notice')),
     value    TEXT NOT NULL,
     op       TEXT NOT NULL CHECK (op IN ('add', 'remove')),
     state    TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'done', 'failed')),
@@ -95,7 +95,8 @@ CREATE INDEX IF NOT EXISTS grants_pending ON grants(state, kind);
 CREATE TABLE IF NOT EXISTS app_mail (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     app_id    TEXT NOT NULL,
-    kind      TEXT NOT NULL CHECK (kind IN ('received', 'accepted', 'declined', 'key')),
+    kind      TEXT NOT NULL CHECK (kind IN ('received', 'accepted', 'declined', 'key',
+                                            'system')),
     state     TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'sent', 'dropped')),
     tries     INTEGER NOT NULL DEFAULT 0,
     next_at   REAL NOT NULL DEFAULT 0,
@@ -445,6 +446,33 @@ class Team:
                          " WHERE id = ?",
                          (tries, self.clock() + min(3600, 60 * 2 ** tries), (error or "")[:200],
                           "dropped" if tries >= 12 else "pending", mail_id))
+
+    # telling the people already in the team about the new system, once each
+
+    def announce(self, send=False, by="owner"):
+        """[(discord, mail?, dm?)] for every active member not told yet. With
+        send, the mail and the Discord message are queued and the member is
+        marked, so it never goes twice."""
+        out = []
+        for m in self.members():
+            if m["status"] != "active":
+                continue
+            source = "announce:system:" + m["discord"]
+            with closing(self._connect()) as conn:
+                if conn.execute("SELECT 1 FROM member_events WHERE source = ?",
+                                (source,)).fetchone():
+                    continue
+            ref = self.last_application(m["discord"])
+            out.append((m["discord"], ref is not None, True))
+            if not send:
+                continue
+            with closing(self._connect()) as conn, conn:
+                self._event(conn, m["discord"], 0, "told about the trust score system", by,
+                            source=source)
+                self._queue(conn, m["discord"], "notice", "system", "add")
+            if ref:
+                self.queue_mail(ref, "system")
+        return out
 
     # the people accepted before this system
 
