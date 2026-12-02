@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 TEAM_SENDER = "Raye Linux Team <contact@rayelinux.com>"
 REPLY_TO = "contact@rayelinux.com"
-DISCORD = "https://discord.gg/TrxhUkabyB"
+DISCORD = "https://discord.gg/rayelinux"
 GITHUB = "https://github.com/Raye-Linux"
 PANEL = "https://www.rayelinux.com/api/staff/panel"
 
