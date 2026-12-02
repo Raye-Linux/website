@@ -22,11 +22,15 @@ def application(**over):
 
 
 class FakeDiscord:
-    def __init__(self, members):
+    def __init__(self, members, names=None):
         self.members, self.calls, self.dms = members, [], []
+        self.names = names or {v: k for k, v in members.items()}
 
     def find(self, name):
         return self.members.get(name)
+
+    def member(self, user):
+        return (200, self.names[user]) if user in self.names else (404, None)
 
     def role(self, user, role_id, add):
         self.calls.append((user, role_id, add))
@@ -156,6 +160,20 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(d.dms, ["900"])
         out, msgs = self.send_all()
         self.assertIn("Trust Score", msgs[-1].get_body(("plain",)).get_content())
+
+    def test_a_renamed_member_is_followed_by_id_and_a_stranger_gets_nothing(self):
+        from raye_site import grants
+        self.staff.act(self.submit(), "accepted", "owner")
+        conf = {"roles": {"raye_developer": "11"}}
+        grants.run_once(self.config.db_path, conf, FakeDiscord({"dev.one": "900"}), self.clock)
+        # dev.one becomes new.name; a stranger takes "dev.one"
+        d = FakeDiscord({"dev.one": "666", "new.name": "900"}, names={"900": "new.name"})
+        grants.run_once(self.config.db_path, conf, d, self.clock)
+        self.assertIsNone(self.team.member("dev.one"))
+        self.assertEqual(self.team.member("new.name")["discord_id"], "900")
+        self.team.revoke("new.name", "owner")
+        grants.run_once(self.config.db_path, conf, d, self.clock)
+        self.assertEqual(d.calls, [("900", "11", False)])          # never the stranger 666
 
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
