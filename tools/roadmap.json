@@ -104,14 +104,6 @@
      "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
     ],
     [
-     "doing",
-     "Fix for the flicker on NVIDIA cards at 144 Hz"
-    ],
-    [
-     "doing",
-     "Fix for older AMD cards (RX 400/500) stuck on a black screen or low resolution"
-    ],
-    [
      "done",
      "Fix for the sign-in screen that shows only its background on some PCs (it still works when you type your password)"
     ],
@@ -268,6 +260,14 @@
     [
      "planned",
      "More desktops to choose from: GNOME and niri, with a Windows look"
+    ],
+    [
+     "planned",
+     "Fix for the flicker on NVIDIA cards at 144 Hz"
+    ],
+    [
+     "planned",
+     "Fix for older AMD cards (RX 400/500) stuck on a black screen or low resolution"
     ]
    ]
   }
