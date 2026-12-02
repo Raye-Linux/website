@@ -20,6 +20,7 @@ requests, green builds, staff notes. One red flag freezes it. Level 2 needs
 import json
 import logging
 import re
+import secrets
 import time
 import urllib.parse
 import urllib.request
@@ -346,6 +347,112 @@ class Team:
                              (json.dumps(roles), discord))
             self._event(conn, discord, 0, "%s set to %d" % (field, bool(value)), by)
         return True
+
+    # added by hand from the panel (no application on the website)
+
+    def add_member(self, discord, email, role, by, lang="en"):
+        """A person the staff adds without an application: the same as an
+        accepted one (access queued, welcome mail). Returns the name, or None
+        when the role is unknown or the name is taken by an active member."""
+        from .applications import CONSENT_VERSION, normalise_email
+        if role not in LEVEL0_ROLES:
+            return None
+        m = self.member(discord)
+        if m and m["status"] == "active":
+            return None
+        email = normalise_email(email) if email else None
+        if not email:
+            return None
+        ref = secrets.token_hex(8)
+        with closing(self._connect()) as conn, conn:
+            conn.execute(
+                "INSERT INTO applications (id, role, lang, email, discord, why, consent_version,"
+                " status, created_at, decided_at, decided_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (ref, role, "fr" if lang == "fr" else "en", email, discord,
+                 "Added by the Raye Team from the staff panel.", "staff-added:" + CONSENT_VERSION,
+                 "approved", self.clock(), self.clock(), by[:80]))
+        return self.accept(self.store.get(ref), by)
+
+    def _role_grants(self, conn, discord, roles, role, op, probation):
+        keys = list(LEVEL0_ROLES.get(role, []))
+        if not probation:
+            keys += PROMOTED_ROLES.get(role, [])
+        badge = BADGES.get(role)
+        if op == "add":
+            for k in keys:
+                if "discord:" + k not in roles:
+                    roles.append("discord:" + k)
+                    self._queue(conn, discord, "discord", k, "add")
+            if badge and "badge:" + badge not in roles:
+                roles.append("badge:" + badge)
+                self._queue(conn, discord, "badge", badge, "add")
+            if "site:" + role not in roles:
+                roles.append("site:" + role)
+            return
+        others = [r[5:] for r in roles if r.startswith("site:") and r != "site:" + role]
+        still = {k for o in others for k in LEVEL0_ROLES.get(o, []) + PROMOTED_ROLES.get(o, [])}
+        for k in keys:
+            if "discord:" + k in roles and k not in still:
+                roles.remove("discord:" + k)
+                self._queue(conn, discord, "discord", k, "remove")
+        if badge and "badge:" + badge in roles and badge not in {BADGES.get(o) for o in others}:
+            roles.remove("badge:" + badge)
+            self._queue(conn, discord, "badge", badge, "remove")
+        if "site:" + role in roles:
+            roles.remove("site:" + role)
+
+    def change_role(self, discord, role, add, by):
+        """Give or take one role of the site from a member, with its access."""
+        if role not in LEVEL0_ROLES:
+            raise ValueError("role")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT roles, probation FROM members WHERE discord = ? AND"
+                               " status = 'active'", (discord,)).fetchone()
+            if row is None:
+                return False
+            roles = json.loads(row["roles"])
+            # a new moderator starts in probation, like an accepted one
+            new_staff = add and role in STAFF_ROLES and "site:" + role not in roles
+            if new_staff:
+                conn.execute("UPDATE members SET probation = 1 WHERE discord = ?", (discord,))
+            self._role_grants(conn, discord, roles, role, "add" if add else "remove",
+                              row["probation"] or new_staff)
+            conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
+            self._event(conn, discord, 0, "%s role %s" % (role, "given" if add else "taken"), by)
+        return True
+
+    def set_email(self, discord, email, by):
+        """The address that links the member to their Raye account (data-01
+        finds the account by it); a new address unlinks the old account."""
+        from .applications import normalise_email
+        email = normalise_email(email)
+        if not email:
+            raise ValueError("email")
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE members SET email = ?, account_id = CASE WHEN email = ? THEN"
+                             " account_id ELSE NULL END WHERE discord = ?",
+                             (email, email, discord)).rowcount
+            if n:
+                self._event(conn, discord, 0, "email changed (Raye account linked again by it)", by)
+        return n > 0
+
+    def unlinked(self):
+        """Active members with an address and no Raye account yet."""
+        with closing(self._connect()) as conn:
+            return [dict(r) for r in conn.execute(
+                "SELECT discord, email FROM members WHERE status = 'active' AND account_id IS NULL"
+                " AND email IS NOT NULL")]
+
+    def link_account(self, discord, account_id):
+        if not isinstance(account_id, str) or not re.fullmatch(r"[0-9a-fA-F-]{32,40}", account_id):
+            raise ValueError("account")
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE members SET account_id = ? WHERE discord = ? AND account_id"
+                             " IS NULL", (account_id.lower(), discord)).rowcount
+            if n:
+                self._event(conn, discord, 0, "Raye account linked", "data-01")
+        return n > 0
 
     def set_github(self, discord, login, by):
         if login and not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):

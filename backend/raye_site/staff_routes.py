@@ -13,6 +13,9 @@
     POST /api/staff/members/<discord>/flag          {"field": probation|frozen|level3, "value"}
     POST /api/staff/members/<discord>/revoke        every access removed at once
     POST /api/staff/members/<discord>/github        {"login"}
+    POST /api/staff/members/<discord>/role          {"role", "add": true|false}
+    POST /api/staff/members/<discord>/email         {"email"} (links the Raye account by it)
+    POST /api/staff/members                         {"discord", "email", "role", "lang"}: add by hand
 
 Level 3 is for the owner only (the admin token or a "staff" Raye account).
 
@@ -124,9 +127,26 @@ def handle(h, method, path, query):
             except ValueError:
                 return fail(400, "note")
             return ok({"notes": sf.notes(ref)}) if found else fail(404, "not_found")
+    if tail == "members" and sf.team:
+        role = fields.get("role")
+        if role in st_staff_roles() and not _owner(who):
+            return fail(403, "owner_only")
+        name = apps.discord_name(fields.get("discord"))
+        added = name and sf.team.add_member(name, fields.get("email"), role, who,
+                                            fields.get("lang") or "en")
+        if not added:
+            return fail(409, "cannot")
+        sf.record(who, "member added", None, added)
+        sf.on_change()
+        return ok({"member": sf.team.member(added)})
     if len(parts) == 3 and parts[0] == "members" and sf.team and apps.discord_name(parts[1]):
         return _member_action(sf, who, apps.discord_name(parts[1]), parts[2], fields, ok, fail)
     return fail(404, "not_found")
+
+
+def st_staff_roles():
+    from .team import STAFF_ROLES
+    return STAFF_ROLES
 
 
 def _owner(who):
@@ -150,6 +170,13 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             if not _owner(who) and target.get("level3"):
                 return fail(403, "owner_only")
             done = team.revoke(name, who)
+        elif action == "role":
+            role = fields.get("role")
+            if role in st_staff_roles() and not _owner(who):
+                return fail(403, "owner_only")
+            done = team.change_role(name, role, fields.get("add") is True, who)
+        elif action == "email":
+            done = team.set_email(name, fields.get("email"), who)
         elif action == "github":
             done = team.set_github(name, (fields.get("login") or "").strip(), who)
         else:

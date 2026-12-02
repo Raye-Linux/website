@@ -2,6 +2,8 @@
 
     GET  /api/team/internal/badges          pending Raye account badge changes
     POST /api/team/internal/badges/<id>     {"ok": true} or {"ok": false, "error": "..."}
+    GET  /api/team/internal/unlinked        members with an address and no Raye account yet
+    POST /api/team/internal/link            {"discord", "account_id"}
 
 Two locks: a bearer token (file team-internal-token, compared in constant
 time) and the caller's address, which must be one of Config.team_internal_ips
@@ -38,6 +40,15 @@ def handle(h, method, path):
     tail = path[len("/api/team/internal/"):]
     if method == "GET" and tail == "badges":
         return h._json(200, {"ok": True, "badges": app.team.badges_due()})
+    if method == "GET" and tail == "unlinked":
+        return h._json(200, {"ok": True, "members": app.team.unlinked()})
+    if method == "POST" and tail == "link":
+        try:
+            _, fields = h._read_body(2048)
+            done = app.team.link_account(str(fields.get("discord") or ""), fields.get("account_id"))
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200 if done else 404, {"ok": done})
     parts = tail.split("/")
     if method == "POST" and len(parts) == 2 and parts[0] == "badges" and ID.match(parts[1]):
         try:

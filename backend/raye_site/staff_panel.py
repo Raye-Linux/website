@@ -188,9 +188,25 @@ JS = r"""
     nc.appendChild(f); d.appendChild(nc);
   }
 
+  var SITE_ROLES = 'beta, public-beta, beta-dev, translator, developer, other, moderator';
+
+  function addMember() {
+    var name = window.prompt('Discord username of the person to add', ''); if (!name) return;
+    var email = window.prompt('Their email address (their Raye account is found by it)', ''); if (!email) return;
+    var role = window.prompt('Role: ' + SITE_ROLES, 'beta'); if (!role) return;
+    var lang = window.confirm('Send their welcome mail in French? (Cancel = English)') ? 'fr' : 'en';
+    api('POST', 'members', { discord: name, email: email, role: role.trim(), lang: lang }).then(function (j) {
+      if (!j.ok) { window.alert({ owner_only: 'Only the owner can add a moderator.', cannot: 'Not possible: check the name, the address and the role, or the person is already in the team.' }[j.error] || 'Failed.'); return; }
+      current = j.member.discord; loadTeam(); showMember(j.member);
+    });
+  }
+
   function loadTeam() {
     api('GET', 'members').then(function (j) {
       var ul = $('list'); ul.textContent = '';
+      var add = el('button', '+ Add a member'); add.type = 'button';
+      add.addEventListener('click', addMember);
+      var li0 = el('li'); li0.appendChild(add); ul.appendChild(li0);
       if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the team.'; return; }
       $('empty').hidden = j.members.length > 0; $('empty').textContent = 'Nobody yet.';
       j.members.forEach(function (m) {
@@ -227,7 +243,7 @@ JS = r"""
         if (confirmText && !window.confirm(confirmText)) return;
         var data = typeof body === 'function' ? body() : body; if (data === null) return;
         api('POST', 'members/' + encodeURIComponent(m.discord) + '/' + path, data).then(function (j) {
-          if (!j.ok) { window.alert({ owner_only: 'Only the owner can do this.', cannot: 'Not possible for this member now.' }[j.error] || 'Failed.'); return; }
+          if (!j.ok) { window.alert({ owner_only: 'Only the owner can do this.', cannot: 'Not possible for this member now.', bad_request: 'That value is not valid.' }[j.error] || 'Failed.'); return; }
           showMember(j.member); loadTeam();
         });
       });
@@ -242,6 +258,9 @@ JS = r"""
       post('Red flag', 'event', function () { var why = window.prompt('What was found? The score freezes.', ''); return why ? { points: 0, reason: why, red: true } : null; }, null, true);
       if (m.frozen) post('Unfreeze the score', 'flag', { field: 'frozen', value: false }, 'Unfreeze the score?', true);
       if (m.probation) post('End probation (gives the full role)', 'flag', { field: 'probation', value: false }, 'End the probation of ' + m.discord + '?');
+      post('Give a role', 'role', function () { var r = window.prompt('Role to give: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: true } : null; }, null, true);
+      post('Take a role', 'role', function () { var r = window.prompt('Role to take: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: false } : null; }, null, true);
+      post('Set email', 'email', function () { var e = window.prompt('Email of their Raye account', m.email || ''); return e ? { email: e.trim() } : null; }, null, true);
       post('Set GitHub login', 'github', function () { var l = window.prompt('GitHub login (empty to clear)', m.github || ''); return l === null ? null : { login: l }; }, null, true);
       if (owner && !m.level3) post('Open level 3 (servers)', 'flag', { field: 'level3', value: true }, 'Give ' + m.discord + ' access to the servers?', true);
       post('Revoke everything', 'revoke', {}, 'Remove every access of ' + m.discord + ' now?', true);

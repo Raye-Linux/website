@@ -175,6 +175,28 @@ class TeamTests(unittest.TestCase):
         grants.run_once(self.config.db_path, conf, d, self.clock)
         self.assertEqual(d.calls, [("900", "11", False)])          # never the stranger 666
 
+    def test_staff_adds_someone_by_hand_and_changes_their_roles(self):
+        self.assertEqual(self.team.add_member("new.one", "new@example.org", "beta", "owner"), "new.one")
+        self.assertIsNone(self.team.add_member("new.one", "new@example.org", "beta", "owner"))
+        self.assertIn("accepted", [j["kind"] for j in self.team.mail_due()])
+        self.team.change_role("new.one", "translator", True, "owner")
+        self.team.change_role("new.one", "beta", False, "owner")
+        m = self.team.member("new.one")
+        self.assertEqual(sorted(m["roles"]), ["discord:translator", "site:translator"])
+        self.assertIn(("discord", "beta_tester", "remove"), self.grants())
+        self.team.change_role("new.one", "moderator", True, "owner")
+        self.assertEqual(self.team.member("new.one")["probation"], 1)
+        self.assertNotIn(("discord", "moderator", "add"), self.grants())
+
+    def test_a_member_is_linked_to_their_account_by_email(self):
+        self.team.add_member("new.one", "new@example.org", "beta", "owner")
+        self.assertEqual(self.team.unlinked(), [{"discord": "new.one", "email": "new@example.org"}])
+        uid = "0f0e0d0c-0b0a-0908-0706-050403020100"
+        self.assertTrue(self.team.link_account("new.one", uid))
+        self.assertEqual(self.team.unlinked(), [])
+        self.team.set_email("new.one", "other@example.org", "owner")
+        self.assertIsNone(self.team.member("new.one")["account_id"])
+
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
         self.store.decide(ref, "approved", "Techoraye")
