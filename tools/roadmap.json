@@ -44,7 +44,7 @@
      "Fix: the terminal no longer crashes or loses lines when you scroll up"
     ],
     [
-     "doing",
+     "done",
      "Temporary files cleaned up on their own and smartly, so the disk never fills up"
     ],
     [
@@ -52,7 +52,7 @@
      "Fix: App Installer opens downloaded .deb packages (like OpenCode's) instead of saying it can't open the file"
     ],
     [
-     "doing",
+     "done",
      "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
     ],
     [
@@ -80,7 +80,7 @@
      "Taskbars on several screens show the same apps in the same order"
     ],
     [
-     "planned",
+     "doing",
      "Community idea: bigger icons in Start, with a size setting"
     ],
     [
@@ -88,7 +88,7 @@
      "Community idea: more blur, like Windows' acrylic, on the taskbar, Start, menus and panels"
     ],
     [
-     "planned",
+     "doing",
      "Community idea: a lock screen you can customize (picture, clock, what it shows)"
     ],
     [
@@ -96,7 +96,7 @@
      "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
     ],
     [
-     "planned",
+     "doing",
      "Community idea: Horizon (Minecraft Java rewritten in Rust, faster) in the Store, with Game Mode while you play"
     ],
     [
