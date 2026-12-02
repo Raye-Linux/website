@@ -21,6 +21,23 @@ def application(**over):
     return a
 
 
+class FakeDiscord:
+    def __init__(self, members):
+        self.members, self.calls, self.dms = members, [], []
+
+    def find(self, name):
+        return self.members.get(name)
+
+    def role(self, user, role_id, add):
+        self.calls.append((user, role_id, add))
+        return 204
+
+    def dm(self, user, text):
+        self.dms.append(user)
+        return True
+
+
+
 class TeamTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -191,6 +208,21 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.grants(), [])
         self.assertEqual(self.team.import_existing(seed), [])
 
+
+    def test_roles_are_applied_and_people_off_the_server_wait(self):
+        from raye_site import grants
+        self.staff.act(self.submit(), "accepted", "owner")
+        self.staff.act(self.submit(role="beta", discord="ghost.one"), "accepted", "owner")
+        conf = {"roles": {"raye_developer": "11", "beta_tester": "22"}, "dm": True}
+        d = FakeDiscord({"dev.one": "900"})
+        out = grants.run_once(self.config.db_path, conf, d, self.clock)
+        self.assertEqual((out["done"], out["waiting"]), (1, 1))
+        self.assertEqual((d.calls, d.dms), ([("900", "11", True)], ["900"]))
+        self.assertEqual(self.team.member("dev.one")["discord_id"], "900")
+        self.team.revoke("dev.one", "owner")
+        grants.run_once(self.config.db_path, conf, d, self.clock)
+        self.assertEqual(d.calls[-1], ("900", "11", False))
+        self.assertEqual(d.dms, ["900"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+"""Applies the queued Raye Team access on Discord (run by raye-team-grants.timer)."""
+import sys
+
+from raye_site.grants import main
+
+sys.exit(main())
