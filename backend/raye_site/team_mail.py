@@ -28,7 +28,7 @@ PANEL = "https://www.rayelinux.com/api/staff/panel"
 ROLE_FR = {"beta": "Testeur bêta (bêta privée)", "public-beta": "Testeur de la bêta publique",
            "beta-dev": "Testeur bêta Dev", "moderator": "Modérateur Discord",
            "translator": "Traducteur", "developer": "Développeur",
-           "other": "Design ou autre"}
+           "other": "Design ou autre", "team": "Raye Team", "admin": "Admin"}
 
 T = {
     "en": {

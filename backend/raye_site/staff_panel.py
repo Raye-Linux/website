@@ -188,7 +188,7 @@ JS = r"""
     nc.appendChild(f); d.appendChild(nc);
   }
 
-  var SITE_ROLES = 'beta, public-beta, beta-dev, translator, developer, other, moderator';
+  var SITE_ROLES = 'beta, public-beta, beta-dev, translator, developer, other, moderator, admin, team';
 
   function addMember() {
     var name = window.prompt('Discord username of the person to add', ''); if (!name) return;
@@ -260,7 +260,7 @@ JS = r"""
       if (m.probation) post('End probation (gives the full role)', 'flag', { field: 'probation', value: false }, 'End the probation of ' + m.discord + '?');
       post('Give a role', 'role', function () { var r = window.prompt('Role to give: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: true } : null; }, null, true);
       post('Take a role', 'role', function () { var r = window.prompt('Role to take: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: false } : null; }, null, true);
-      post('Set email', 'email', function () { var e = window.prompt('Email of their Raye account', m.email || ''); return e ? { email: e.trim() } : null; }, null, true);
+      if (!m.email) post('Invite by email', 'email', function () { var e = window.prompt('Their email: they get a link to create their Raye account, signed in right away'); return e ? { email: e.trim() } : null; }, null, true);
       post('Set GitHub login', 'github', function () { var l = window.prompt('GitHub login (empty to clear)', m.github || ''); return l === null ? null : { login: l }; }, null, true);
       if (owner && !m.level3) post('Open level 3 (servers)', 'flag', { field: 'level3', value: true }, 'Give ' + m.discord + ' access to the servers?', true);
       post('Revoke everything', 'revoke', {}, 'Remove every access of ' + m.discord + ' now?', true);

@@ -29,6 +29,15 @@ def main():
         token = f.read().strip()
     todo = call("GET", SITE, token).get("badges", [])
     for b in todo:
+        if b.get("kind") == "invite":
+            # an invitation to create a Raye account; "exists": already has one
+            p = subprocess.run([CLI, "invite", b["email"], b["badge"]],
+                               capture_output=True, text=True, timeout=60)
+            ok = p.returncode == 0
+            print("grant #%s invite: %s" % (b["id"], p.stdout.strip() if ok else "retry"))
+            call("POST", "%s/%s" % (SITE, b["id"]), token,
+                 {"ok": ok, "error": "" if ok else "account server error"})
+            continue
         verb = "grant" if b["op"] == "add" else "revoke"
         p = subprocess.run([CLI, "badge", verb, b["email"], b["badge"]],
                            capture_output=True, text=True, timeout=60)

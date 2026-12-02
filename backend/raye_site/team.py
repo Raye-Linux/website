@@ -35,12 +35,15 @@ LEVEL0_ROLES = {
     "beta": ["beta_tester"], "public-beta": ["public_beta_tester"],
     "beta-dev": ["beta_tester_dev"], "translator": ["translator"],
     "developer": ["raye_developer"], "other": ["contributor"], "moderator": [],
+    # given by the owner from the panel only, never through the website form
+    "team": ["team"], "admin": ["admin"],
 }
 PROMOTED_ROLES = {"moderator": ["moderator"]}
 # Raye Insider opens Beta with beta-tester or developer, Dev with developer only
 BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "developer",
-          "developer": "developer"}
-STAFF_ROLES = ("moderator",)
+          "developer": "developer", "team": "raye-team", "admin": "raye-team"}
+STAFF_ROLES = ("moderator",)               # start in probation
+OWNER_ROLES = ("moderator", "team", "admin")   # only the owner gives or takes them
 LEVEL2_SCORE, MIN_DAYS = 70, 3
 START_MAX = 60
 EVENT_MAX = 25
@@ -81,7 +84,7 @@ CREATE TABLE IF NOT EXISTS member_events (
 CREATE TABLE IF NOT EXISTS grants (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     discord  TEXT NOT NULL,
-    kind     TEXT NOT NULL CHECK (kind IN ('discord', 'badge', 'notice')),
+    kind     TEXT NOT NULL CHECK (kind IN ('discord', 'badge', 'notice', 'invite')),
     value    TEXT NOT NULL,
     op       TEXT NOT NULL CHECK (op IN ('add', 'remove')),
     state    TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'done', 'failed')),
@@ -197,6 +200,14 @@ class Team:
     def init(self):
         with closing(self._connect()) as conn:
             conn.executescript(SCHEMA)
+            old = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'grants'").fetchone()[0]
+            if "'invite'" not in old:   # a table made before invitations: same rows, wider check
+                conn.executescript(
+                    "BEGIN; ALTER TABLE grants RENAME TO grants_old; DROP INDEX grants_pending;"
+                    + SCHEMA.split("CREATE TABLE IF NOT EXISTS grants")[1].split(";")[0].join(
+                        ("CREATE TABLE grants", ";"))
+                    + "INSERT INTO grants SELECT * FROM grants_old; DROP TABLE grants_old;"
+                    " CREATE INDEX grants_pending ON grants(state, kind); COMMIT;")
 
     def _event(self, conn, discord, points, reason, by, red=0, source=None):
         conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source)"
@@ -371,7 +382,11 @@ class Team:
                 (ref, role, "fr" if lang == "fr" else "en", email, discord,
                  "Added by the Raye Team from the staff panel.", "staff-added:" + CONSENT_VERSION,
                  "approved", self.clock(), self.clock(), by[:80]))
-        return self.accept(self.store.get(ref), by)
+        added = self.accept(self.store.get(ref), by)
+        if added:
+            with closing(self._connect()) as conn, conn:
+                self._invite(conn, added, by)
+        return added
 
     def _role_grants(self, conn, discord, roles, role, op, probation):
         keys = list(LEVEL0_ROLES.get(role, []))
@@ -435,7 +450,17 @@ class Team:
                              (email, email, discord)).rowcount
             if n:
                 self._event(conn, discord, 0, "email changed (Raye account linked again by it)", by)
+                self._invite(conn, discord, by)
         return n > 0
+
+    def _invite(self, conn, discord, by):
+        """An invitation to create a Raye account, sent by the account server
+        (data-01) when the address has none yet; it names who invited."""
+        if not conn.execute("SELECT 1 FROM members WHERE discord = ? AND account_id IS NULL",
+                            (discord,)).fetchone():
+            return
+        name = re.sub(r"[^A-Za-z0-9 ._-]", "", by.split(":")[-1])[:40].strip() or "The Raye Team"
+        self._queue(conn, discord, "invite", name, "add")
 
     def unlinked(self):
         """Active members with an address and no Raye account yet."""
@@ -535,8 +560,9 @@ class Team:
         server finds the account by it)."""
         with closing(self._connect()) as conn:
             return [dict(r) for r in conn.execute(
-                "SELECT g.id, g.value AS badge, g.op, m.email FROM grants g JOIN members m"
-                " ON m.discord = g.discord WHERE g.kind = 'badge' AND g.state = 'pending'"
+                "SELECT g.id, g.kind, g.value AS badge, g.op, m.email FROM grants g JOIN members m"
+                " ON m.discord = g.discord WHERE g.kind IN ('badge', 'invite') AND g.state = 'pending'"
+                " AND g.tries < 20"
                 " AND m.email IS NOT NULL ORDER BY g.id LIMIT ?", (limit,))]
 
     def badge_result(self, grant_id, ok, error=None):
@@ -544,10 +570,10 @@ class Team:
         with closing(self._connect()) as conn, conn:
             if ok:
                 n = conn.execute("UPDATE grants SET state = 'done', error = NULL, done_at = ?"
-                                 " WHERE id = ? AND kind = 'badge'", (self.clock(), grant_id))
+                                 " WHERE id = ? AND kind IN ('badge', 'invite')", (self.clock(), grant_id))
             else:
                 n = conn.execute("UPDATE grants SET tries = tries + 1, error = ? WHERE id = ?"
-                                 " AND kind = 'badge'", ((error or "")[:200], grant_id))
+                                 " AND kind IN ('badge', 'invite')", ((error or "")[:200], grant_id))
         return n.rowcount > 0
 
     # telling the people already in the team about the new system, once each

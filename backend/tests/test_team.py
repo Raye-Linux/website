@@ -197,6 +197,16 @@ class TeamTests(unittest.TestCase):
         self.team.set_email("new.one", "other@example.org", "owner")
         self.assertIsNone(self.team.member("new.one")["account_id"])
 
+    def test_an_address_without_account_gets_one_invitation_naming_the_inviter(self):
+        self.team.add_member("new.one", "new@example.org", "beta", "staff:techoraye")
+        due = [b for b in self.team.badges_due() if b["kind"] == "invite"]
+        self.assertEqual([(b["badge"], b["email"]) for b in due], [("techoraye", "new@example.org")])
+        self.assertTrue(self.team.badge_result(due[0]["id"], True))
+        self.assertEqual([b for b in self.team.badges_due() if b["kind"] == "invite"], [])
+        self.team.link_account("new.one", "0f0e0d0c-0b0a-0908-0706-050403020100")
+        self.team.set_email("new.one", "new@example.org", "account:mod.one")   # same address: still linked
+        self.assertEqual([b for b in self.team.badges_due() if b["kind"] == "invite"], [])
+
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
         self.store.decide(ref, "approved", "Techoraye")

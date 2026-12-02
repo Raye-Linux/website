@@ -102,7 +102,9 @@ class StaffAuth:
             return "account:" + name
         if self.team:
             m = self.team.by_account(payload["sub"])
-            if m and not m["probation"] and "site:moderator" in m["roles"]:
+            if m and "site:team" in m["roles"]:
+                return "staff:" + m["discord"]          # the Raye Team: every right
+            if m and not m["probation"] and {"site:moderator", "site:admin"} & set(m["roles"]):
                 return "account:" + m["discord"]
         return None
 

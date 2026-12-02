@@ -145,8 +145,8 @@ def handle(h, method, path, query):
 
 
 def st_staff_roles():
-    from .team import STAFF_ROLES
-    return STAFF_ROLES
+    from .team import OWNER_ROLES
+    return OWNER_ROLES
 
 
 def _owner(who):

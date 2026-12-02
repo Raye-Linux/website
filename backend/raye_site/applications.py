@@ -62,6 +62,7 @@ ROLE_NAMES = {
     "beta": "Beta tester (private beta)", "public-beta": "Public beta tester",
     "beta-dev": "Beta tester Dev", "moderator": "Discord moderator",
     "translator": "Translator", "developer": "Developer", "other": "Designer or other",
+    "team": "Raye Team", "admin": "Admin",
 }
 STATUSES = ("pending", "approved", "declined", "withdrawn")
 DECISIONS = ("approved", "declined")
