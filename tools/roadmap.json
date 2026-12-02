@@ -60,19 +60,19 @@
      "Fix: messages in Windows programs' file windows are shown in full, not cut off"
     ],
     [
-     "planned",
+     "doing",
      "SPICE (to view virtual machines) works out of the box, nothing to set up"
     ],
     [
-     "planned",
+     "doing",
      "Fix: Raye starts with the right display in virtual machines"
     ],
     [
-     "planned",
+     "doing",
      "A real Raye error screen instead of the text-only blue screen"
     ],
     [
-     "planned",
+     "doing",
      "Secure Boot: Raye's key enrolled easily and automatically, no commands to type"
     ],
     [
@@ -128,7 +128,7 @@
      "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
     ],
     [
-     "planned",
+     "doing",
      "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
     ],
     [
