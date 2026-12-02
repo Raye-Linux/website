@@ -25,7 +25,7 @@ import roadmap_text  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 URL = "https://www.rayelinux.com"
 # the community server; a permanent invite to #welcome
-DISCORD = "https://discord.gg/TrxhUkabyB"
+DISCORD = "https://discord.gg/rayelinux"
 # Raye Community, Raye's own chat (open as a beta since 1.0)
 COMMUNITY_CHAT = "https://community.rayelinux.com/"
 RELEASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "release.json")

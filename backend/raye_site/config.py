@@ -13,7 +13,7 @@ DEFAULT_BUG_REVIEW_WEBHOOK = "/etc/raye-site/bug-review-webhook"
 DEFAULT_JOIN_WEBHOOK = "/etc/raye-site/join-webhook"
 # the staff panel's admin token (a secret), used until staff accounts exist
 DEFAULT_STAFF_TOKEN = "/etc/raye-site/staff-token"
-DEFAULT_DISCORD_INVITE = "TrxhUkabyB"
+DEFAULT_DISCORD_INVITE = "rayelinux"
 
 
 @dataclass(frozen=True)

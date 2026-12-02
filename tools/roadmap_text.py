@@ -61,6 +61,8 @@ FR = {
     "V1 Beta 2 · out November 21": "V1 Bêta 2 · sortie le 21 novembre",
     "V1 final": "V1 finale",
     "V1 · end of November": "V1 · fin novembre",
+    "Fix: Start comes back on the taskbar after \"Show Alternatives\" and back": "Correctif : Démarrer revient sur la barre des tâches après « Afficher les alternatives » et retour",
+    "Fix: the NVIDIA driver is offered and installs from Settings on the Raye kernel": "Correctif : le pilote NVIDIA est proposé et s'installe depuis les Paramètres sur le noyau Raye",
     "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry": "Correctif : l'Explorateur de fichiers affiche les disques internes du PC comme des disques, plus comme des clés USB, et n'affiche plus d'entrée « root »",
     "Fix: the Home folder in File Explorer opens right away, without lag": "Correctif : le dossier Accueil de l'Explorateur de fichiers s'ouvre tout de suite, sans ralentir",
     "Fix: File Explorer keeps showing your network drives (NAS) when they are idle, and never freezes on them": "Correctif : l'Explorateur de fichiers garde vos lecteurs réseau (NAS) affichés quand ils sont au repos, et ne fige plus jamais dessus",

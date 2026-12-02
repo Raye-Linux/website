@@ -155,7 +155,7 @@ LAUNCH = {
         "url": "https://www.rayelinux.com/en/download/",
     },
 }
-DISCORD = "https://discord.gg/TrxhUkabyB"
+DISCORD = "https://discord.gg/rayelinux"
 
 
 def build_launch(to: str, lang: str, unsub_url: str, sender: str) -> EmailMessage:
