@@ -67,6 +67,8 @@ JOIN_ANSWERS = {
                         "least)."},
     "languages": {"fr": "Indiquez les langues que vous pouvez traduire.",
                   "en": "Say which languages you can translate."},
+    "work_links": {"fr": "Liens : jusqu'à trois adresses https, une par ligne.",
+                   "en": "Links: up to three https addresses, one per line."},
     "links": {"fr": "Trop de liens dans le texte : trois au plus.",
               "en": "Too many links in the text: three at most."},
     "too_long": {"fr": "Un des champs est trop long.", "en": "One of the fields is too long."},

@@ -115,6 +115,8 @@ def apply_form(site, lang, role):
               required=role == "translator", attrs='type="text" maxlength="120"'),
         field("skills", f["skills"][lang], f["skills_hint"][lang], lang, kind="textarea",
               attrs='rows="3" maxlength="600"'),
+        field("links", f["links"][lang], f["links_hint"][lang], lang, kind="textarea",
+              attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"'),
         field("why", f["why"][lang], f["why_hint"][lang], lang, kind="textarea", required=True,
               attrs='rows="5" minlength="30" maxlength="1500"'),
         f'<div class="checks">\n<label class="check"><input type="checkbox" name="consent" '
