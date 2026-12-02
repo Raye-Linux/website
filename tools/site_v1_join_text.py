@@ -384,12 +384,19 @@ FORM = {
     "skills": L("Ce que vous savez faire", "What you're good at"),
     "skills_hint": L("En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.",
                      "In a few words: your hardware, your tools, what you've done before."),
+    "links": L("Liens vers vos travaux (facultatif)", "Links to your past work (optional)"),
+    "links_hint": L("Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, "
+                    "projets. Un travail qu'on peut voir compte dans votre score de départ.",
+                    "Up to three https addresses: GitHub, GitLab, Codeberg, translations, "
+                    "projects. Work we can see counts in your starting score."),
     "why": L("Pourquoi voulez-vous aider ?", "Why do you want to help?"),
     "why_hint": L("Entre 30 et 1 500 caractères.", "Between 30 and 1,500 characters."),
     "consent": L("J'accepte que la Raye Team garde cette candidature pour l'étudier, comme le "
-                 "dit la {privacy}.",
+                 "dit la {privacy}. Si je suis accepté, mon nom Discord et ma photo pourront "
+                 "paraître sur la page Équipe.",
                  "I agree that the Raye Team keeps this application to review it, as the "
-                 "{privacy} says."),
+                 "{privacy} says. If I'm accepted, my Discord name and picture may appear on "
+                 "the Team page."),
     "privacy_link": L("politique de confidentialité", "privacy policy"),
     "required": L("(obligatoire)", "(required)"),
     "hp": L("Ne remplissez pas ce champ", "Leave this field empty"),

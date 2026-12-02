@@ -47,6 +47,9 @@ class Config:
     # "Join the team": the staff channel webhook (a secret, never logged)
     join_webhook_paths: tuple = ()
     staff_token_paths: tuple = ()
+    # other lab machines (the account server applies Raye account badges)
+    team_internal_token_paths: tuple = ()
+    team_internal_ips: tuple = ("192.168.8.219",)
     # the Raye account server, to sign an application with an account;
     # unset while accounts are not online, and the form asks for an email
     account_api_url: str | None = None
@@ -100,6 +103,9 @@ class Config:
             bugs_guild=env.get("RAYE_BUGS_GUILD") if (env.get("RAYE_BUGS_GUILD") or "").isdigit() else None,
             join_webhook_paths=tuple(join_paths),
             staff_token_paths=tuple(staff_paths),
+            team_internal_token_paths=tuple(
+                ([os.path.join(creds, "smtp_team-internal-token")] if creds else [])
+                + [env.get("RAYE_SITE_TEAM_INTERNAL_TOKEN", "/etc/raye-site/team-internal-token")]),
             account_api_url=account_url(env.get("RAYE_ACCOUNT_API_URL")),
             discord_invite=env.get("RAYE_DISCORD_INVITE", DEFAULT_DISCORD_INVITE) or None,
         )

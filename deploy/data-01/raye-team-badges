@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+"""Gives and removes Raye account badges queued by rayelinux.com when people
+join or leave the Raye Team. Runs on the account server's machine (data-01)
+from raye-team-badges.timer, as raye-account with the server's environment.
+An address with no account yet is tried again on the next run."""
+import json
+import subprocess
+import sys
+import urllib.request
+
+SITE = "http://192.168.8.201:8080/api/team/internal/badges"
+TOKEN_FILE = "/etc/raye-team-badges/token"
+CLI = "/opt/raye/account/raye-account-server"
+
+
+def call(method, url, token, body=None):
+    req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": "Bearer " + token,
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read())
+
+
+def main():
+    with open(TOKEN_FILE, encoding="utf-8") as f:
+        token = f.read().strip()
+    todo = call("GET", SITE, token).get("badges", [])
+    for b in todo:
+        verb = "grant" if b["op"] == "add" else "revoke"
+        p = subprocess.run([CLI, "badge", verb, b["email"], b["badge"]],
+                           capture_output=True, text=True, timeout=60)
+        ok = p.returncode == 0
+        # never log the address: only the id, the badge and the result
+        print("grant #%s %s %s: %s" % (b["id"], verb, b["badge"], "done" if ok else "retry"))
+        error = "" if ok else ("no account yet" if "no account" in p.stderr + p.stdout
+                               else "account server error")
+        call("POST", "%s/%s" % (SITE, b["id"]), token, {"ok": ok, "error": error})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

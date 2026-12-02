@@ -14,7 +14,7 @@
   }
 
   // which field an answer of /api/join is about
-  var FIELD = { email: "email", discord: "discord", why_short: "why", links: "why",
+  var FIELD = { email: "email", discord: "discord", why_short: "why", links: "why", work_links: "links",
     languages: "languages", consent: "consent", account: "email",
     account_unavailable: "email" };
 

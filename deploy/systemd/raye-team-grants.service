@@ -1,0 +1,14 @@
+[Unit]
+Description=Raye Team access: queued Discord roles
+After=network-online.target raye-site.service
+
+[Service]
+Type=oneshot
+# root: it reads the bot token, which the site never sees
+WorkingDirectory=/opt/raye/site/backend
+ExecStart=/usr/bin/python3 -E -s -B /opt/raye/site/backend/raye-team-grants
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/private/raye-site
+ProtectHome=yes
+PrivateTmp=yes

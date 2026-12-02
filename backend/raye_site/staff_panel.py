@@ -13,9 +13,10 @@ HTML = """<!doctype html>
 <main>
 <section id="login">
 <form id="login-form" autocomplete="off">
-<p>This panel is for the Raye Team. Give your name and the staff token.</p>
-<label>Your name <input id="name" required minlength="3" maxlength="40"></label>
-<label>Staff token <input id="token" type="password" required></label>
+<p>This panel is for the Raye Team. Sign in with your personal staff key. The owner signs in with a name and the admin token.</p>
+<label>Staff key or admin token <input id="token" type="password" required></label>
+<label>Your name (admin token only) <input id="name" minlength="3" maxlength="40"></label>
+<label>Raye account token (if your key is linked to an account) <input id="account" type="password"></label>
 <button type="submit">Sign in</button>
 <p id="login-error" role="alert" class="error"></p>
 </form></section>
@@ -56,8 +57,9 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
-  var creds = null, state = 'new', current = null;
+  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['team', 'Team']];
+  var LEVELS = { '-1': 'revoked', 0: 'level 0', 1: 'level 1', 2: 'level 2', 3: 'level 3' };
+  var creds = null, state = 'new', current = null, owner = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -69,7 +71,9 @@ JS = r"""
   function when(ts) { return ts ? new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : ''; }
 
   function api(method, path, body) {
-    var opt = { method: method, headers: { 'Authorization': 'Bearer ' + creds.token, 'X-Staff-Name': creds.name }, cache: 'no-store' };
+    var opt = { method: method, headers: { 'Authorization': 'Bearer ' + creds.token }, cache: 'no-store' };
+    if (creds.name) opt.headers['X-Staff-Name'] = creds.name;
+    if (creds.account) opt.headers['X-Raye-Account'] = creds.account;
     if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
     return fetch('/api/staff/' + path, opt).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: 'bad_response' }; }).then(function (j) { j.status = r.status; return j; });
@@ -90,7 +94,8 @@ JS = r"""
       sessionStorage.setItem(KEY, JSON.stringify(c));
       $('login-error').textContent = '';
       $('login').hidden = true; $('app').hidden = false;
-      $('who').textContent = 'Signed in as ' + j.staff;
+      owner = !!j.owner;
+      $('who').textContent = 'Signed in as ' + j.staff + (owner ? ' (owner)' : '');
       drawTabs(j.counts); load();
     });
   }
@@ -98,7 +103,7 @@ JS = r"""
   function drawTabs(counts) {
     var nav = $('tabs'); nav.textContent = '';
     STATES.forEach(function (s) {
-      var b = el('button', s[1] + ' (' + (counts[s[0]] || 0) + ')');
+      var b = el('button', s[1] + (s[0] === 'team' ? '' : ' (' + (counts[s[0]] || 0) + ')'));
       b.type = 'button'; b.setAttribute('aria-pressed', String(s[0] === state));
       b.addEventListener('click', function () { state = s[0]; current = null; refresh(); });
       nav.appendChild(b);
@@ -108,12 +113,14 @@ JS = r"""
   function refresh() { api('GET', 'me').then(function (j) { if (j.ok) drawTabs(j.counts); }); load(); showDetail(null); }
 
   function load() {
+    if (state === 'team') return loadTeam();
     api('GET', 'applications?state=' + state).then(function (j) {
       var ul = $('list'); ul.textContent = '';
       if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the list.'; return; }
       $('empty').hidden = j.applications.length > 0; $('empty').textContent = 'Nothing here.';
       j.applications.forEach(function (a) {
-        var li = el('li'), b = el('button', a.role + ' / ' + a.discord + ' / ' + when(a.created_at));
+        var sc = a.start_score == null ? '' : ' / score ' + a.start_score;
+        var li = el('li'), b = el('button', a.role + ' / ' + a.discord + sc + ' / ' + when(a.created_at));
         b.type = 'button'; if (a.ref === current) b.setAttribute('aria-current', 'true');
         b.addEventListener('click', function () { current = a.ref; load(); open(a.ref); });
         li.appendChild(b); ul.appendChild(li);
@@ -131,7 +138,8 @@ JS = r"""
     card.appendChild(el('span', a.state.replace('_', ' '), 'tag'));
     var dl = el('dl');
     [['Reference', a.ref], ['Discord', a.discord], ['Email', a.email || (a.account ? 'Raye account' : '')], ['Languages', a.languages],
-     ['Skills', a.skills], ['Sent', when(a.created_at)], ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
+     ['Skills', a.skills], ['Links', a.links], ['Start score', a.start_score == null ? 'not worked out yet' : String(a.start_score)],
+     ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)], ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
      ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']].forEach(function (p) {
       if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1]));
     });
@@ -156,7 +164,7 @@ JS = r"""
     if (a.state === 'new') act('Start review', 'in_review', true);
     if (a.state === 'in_review') act('Back to new', 'new', true);
     if (a.state === 'new' || a.state === 'in_review') { act('Accept', 'accepted', false, true); act('Decline', 'declined', true, true); }
-    if (a.state === 'accepted' && !a.role_given_at) act('Mark the Discord role as given', 'role_given', true);
+    if (a.state === 'accepted') { var mb = el('button', 'Open the member'); mb.type = 'button'; mb.className = 'alt'; mb.addEventListener('click', function () { state = 'team'; refresh(); openMember(a.discord); }); acts.appendChild(mb); }
     d.appendChild(acts);
 
     var nc = el('div', null, 'card'); nc.appendChild(el('h3', 'Internal notes'));
@@ -171,8 +179,84 @@ JS = r"""
     nc.appendChild(f); d.appendChild(nc);
   }
 
+  function loadTeam() {
+    api('GET', 'members').then(function (j) {
+      var ul = $('list'); ul.textContent = '';
+      if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the team.'; return; }
+      $('empty').hidden = j.members.length > 0; $('empty').textContent = 'Nobody yet.';
+      j.members.forEach(function (m) {
+        var li = el('li'), b = el('button', m.discord + ' / ' + LEVELS[m.level] + ' / score ' + m.score + (m.probation ? ' / probation' : '') + (m.frozen ? ' / frozen' : ''));
+        b.type = 'button'; if (m.discord === current) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', function () { current = m.discord; loadTeam(); openMember(m.discord); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+    });
+  }
+
+  function openMember(name) {
+    api('GET', 'members/' + encodeURIComponent(name)).then(function (j) { showMember(j.ok ? j.member : null); });
+  }
+
+  function showMember(m) {
+    var d = $('detail'); d.textContent = '';
+    if (!m) { d.appendChild(el('p', 'Pick a member.', 'muted')); return; }
+    var card = el('div', null, 'card');
+    card.appendChild(el('h2', m.discord));
+    card.appendChild(el('span', LEVELS[m.level] + ' / score ' + m.score, 'tag'));
+    var dl = el('dl');
+    [['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')], ['Email', m.email || ''],
+     ['GitHub', m.github || ''], ['Access', m.roles.join(', ')], ['Joined', when(m.joined_at)], ['Staff key', m.has_key ? 'issued ' + when(m.key_at) : ''],
+     ['Start score', (m.start_reasons || []).join('\n')]].forEach(function (p) {
+      if (!p[1]) return; dl.appendChild(el('dt', p[0])); var dd = el('dd', p[1]); dd.className = 'why'; dl.appendChild(dd);
+    });
+    card.appendChild(dl); d.appendChild(card);
+
+    var acts = el('div', null, 'row');
+    function post(label, path, body, confirmText, alt) {
+      var b = el('button', label); b.type = 'button'; if (alt) b.className = 'alt';
+      b.addEventListener('click', function () {
+        if (confirmText && !window.confirm(confirmText)) return;
+        var data = typeof body === 'function' ? body() : body; if (data === null) return;
+        api('POST', 'members/' + encodeURIComponent(m.discord) + '/' + path, data).then(function (j) {
+          if (!j.ok) { window.alert({ owner_only: 'Only the owner can do this.', cannot: 'Not possible for this member now.' }[j.error] || 'Failed.'); return; }
+          showMember(j.member); loadTeam();
+        });
+      });
+      acts.appendChild(b);
+    }
+    if (m.status === 'active') {
+      post('Add to the score', 'event', function () {
+        var pts = window.prompt('Points, from -25 to 25', '5'); if (pts === null) return null;
+        var why = window.prompt('Why (kept in the history)', ''); if (!why) return null;
+        return { points: parseInt(pts, 10) || 0, reason: why };
+      });
+      post('Red flag', 'event', function () { var why = window.prompt('What was found? The score freezes.', ''); return why ? { points: 0, reason: why, red: true } : null; }, null, true);
+      if (m.frozen) post('Unfreeze the score', 'flag', { field: 'frozen', value: false }, 'Unfreeze the score?', true);
+      if (m.probation) post('End probation (gives the full role)', 'flag', { field: 'probation', value: false }, 'End the probation of ' + m.discord + '?');
+      post('Set GitHub login', 'github', function () { var l = window.prompt('GitHub login (empty to clear)', m.github || ''); return l === null ? null : { login: l }; }, null, true);
+      if (owner && !m.level3) post('Open level 3 (servers)', 'flag', { field: 'level3', value: true }, 'Give ' + m.discord + ' access to the servers?', true);
+      if (owner && !m.probation) post(m.has_key ? 'New staff key (old one dies)' : 'Send a staff key', 'key', {}, 'Mail a new staff key to ' + m.discord + '?', true);
+      post('Revoke everything', 'revoke', {}, 'Remove every access of ' + m.discord + ' now?', true);
+    }
+    d.appendChild(acts);
+
+    var h = el('div', null, 'card'); h.appendChild(el('h3', 'Score history'));
+    var ol = el('ol');
+    (m.events || []).forEach(function (e) { ol.appendChild(el('li', when(e.at) + ' ' + (e.points > 0 ? '+' : '') + e.points + ' ' + e.reason + ' (' + e.by + ')' + (e.red ? ' RED FLAG' : ''))); });
+    h.appendChild(ol);
+    if ((m.grants || []).length) {
+      h.appendChild(el('h3', 'Access changes'));
+      var gl = el('ol');
+      m.grants.forEach(function (g) { gl.appendChild(el('li', when(g.at) + ' ' + g.op + ' ' + g.kind + ':' + g.value + ' ' + g.state + (g.error ? ' (' + g.error + ')' : ''))); });
+      h.appendChild(gl);
+    }
+    d.appendChild(h);
+  }
+
   $('login-form').addEventListener('submit', function (e) {
-    e.preventDefault(); signIn({ name: $('name').value.trim(), token: $('token').value.trim() }); $('token').value = '';
+    e.preventDefault();
+    signIn({ name: $('name').value.trim(), token: $('token').value.trim(), account: $('account').value.trim() });
+    $('token').value = ''; $('account').value = '';
   });
   $('signout').addEventListener('click', signOut);
   $('logbox').addEventListener('toggle', function () {
