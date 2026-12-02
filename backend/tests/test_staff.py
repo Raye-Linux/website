@@ -123,6 +123,24 @@ class PanelTests(unittest.TestCase):
         r, j = self.call("POST", "/api/staff/members/ana.tests/key", {}, token=key, name="")
         self.assertEqual((r.status, j["error"]), (403, "owner_only"))
 
+    def test_the_badge_route_needs_the_token_and_the_account_machine(self):
+        app = self.httpd.app
+        self.call("POST", "/api/staff/applications/%s/state" % self.ref, {"action": "accepted"})
+        app.internal_token = "i" * 40
+        r, _ = self.call("GET", "/api/team/internal/badges", token="i" * 40, name="")
+        self.assertEqual(r.status, 404)                       # wrong machine
+        r, _ = self.call("GET", "/api/team/internal/badges", token="x" * 40, name="",
+                         ip="192.168.8.219")
+        self.assertEqual(r.status, 404)                       # wrong token
+        ok = dict(token="i" * 40, name="", ip="192.168.8.219")
+        r, j = self.call("GET", "/api/team/internal/badges", **ok)
+        self.assertEqual([(b["badge"], b["op"]) for b in j["badges"]], [("beta-tester", "add")])
+        r, j = self.call("POST", "/api/team/internal/badges/%d" % j["badges"][0]["id"],
+                         {"ok": True}, **ok)
+        self.assertEqual(r.status, 200)
+        r, j = self.call("GET", "/api/team/internal/badges", **ok)
+        self.assertEqual(j["badges"], [])
+
     def test_a_name_is_required_with_the_token(self):
         r, j = self.call("GET", "/api/staff/me", name="")
         self.assertEqual((r.status, j["error"]), (400, "name"))

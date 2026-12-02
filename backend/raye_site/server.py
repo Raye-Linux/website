@@ -15,8 +15,8 @@ import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import (applications, bugs, community, moderation, pages, staff, staff_routes, support,
-               team, team_mail)
+from . import (applications, bugs, community, internal_routes, moderation, pages, staff,
+               staff_routes, support, team, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -137,6 +137,7 @@ class App:
             config.support_ollama_url, config.support_model, a))
         self.team.init()
         self.team_mail = team_mail.Sender(self.team, join_store, config)
+        self.internal_token = internal_routes.load_token(config.team_internal_token_paths)
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
@@ -290,6 +291,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._text(200, "ok\n")
         if path.startswith("/api/staff/"):
             return staff_routes.handle(self, "GET", path, query)
+        if path.startswith("/api/team/internal/"):
+            return internal_routes.handle(self, "GET", path)
         if path == "/api/confirm":
             return self._link_page("confirm", query.get("t"))
         if path == "/api/unsubscribe":
@@ -319,6 +322,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._join()
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
+            if path.startswith("/api/team/internal/"):
+                return internal_routes.handle(self, "POST", path)
             if path not in ("/api/subscribe", "/api/confirm", "/api/unsubscribe"):
                 self.close_connection = True
                 return self._page(404, "not_found", None)

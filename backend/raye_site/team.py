@@ -39,7 +39,8 @@ LEVEL0_ROLES = {
     "developer": ["raye_developer"], "other": ["contributor"], "moderator": [],
 }
 PROMOTED_ROLES = {"moderator": ["moderator"]}
-BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "beta-tester",
+# Raye Insider opens Beta with beta-tester or developer, Dev with developer only
+BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "developer",
           "developer": "developer"}
 STAFF_ROLES = ("moderator",)
 LEVEL2_SCORE, MIN_DAYS = 70, 3
@@ -452,6 +453,28 @@ class Team:
                          " WHERE id = ?",
                          (tries, self.clock() + min(3600, 60 * 2 ** tries), (error or "")[:200],
                           "dropped" if tries >= 12 else "pending", mail_id))
+
+    # badges of the Raye account, applied on the account server's machine
+
+    def badges_due(self, limit=50):
+        """Pending badge changes with the member's address (the account
+        server finds the account by it)."""
+        with closing(self._connect()) as conn:
+            return [dict(r) for r in conn.execute(
+                "SELECT g.id, g.value AS badge, g.op, m.email FROM grants g JOIN members m"
+                " ON m.discord = g.discord WHERE g.kind = 'badge' AND g.state = 'pending'"
+                " AND m.email IS NOT NULL ORDER BY g.id LIMIT ?", (limit,))]
+
+    def badge_result(self, grant_id, ok, error=None):
+        """done, or tried again later (no account with that address yet)."""
+        with closing(self._connect()) as conn, conn:
+            if ok:
+                n = conn.execute("UPDATE grants SET state = 'done', error = NULL, done_at = ?"
+                                 " WHERE id = ? AND kind = 'badge'", (self.clock(), grant_id))
+            else:
+                n = conn.execute("UPDATE grants SET tries = tries + 1, error = ? WHERE id = ?"
+                                 " AND kind = 'badge'", ((error or "")[:200], grant_id))
+        return n.rowcount > 0
 
     # telling the people already in the team about the new system, once each
 
