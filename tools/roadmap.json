@@ -216,11 +216,11 @@
      "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ],
     [
-     "doing",
+     "done",
      "Fix: Start comes back on the taskbar after \"Show Alternatives\" and back"
     ],
     [
-     "doing",
+     "done",
      "Fix: the NVIDIA driver is offered and installs from Settings on the Raye kernel"
     ]
    ]
