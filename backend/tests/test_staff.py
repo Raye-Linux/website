@@ -104,6 +104,20 @@ class PanelTests(unittest.TestCase):
             r, _ = self.call("GET", "/api/staff/me")
             self.assertEqual(r.status, 200)
 
+    def test_accepting_makes_a_member_and_only_the_owner_hands_out_keys(self):
+        r, j = self.call("POST", "/api/staff/applications/%s/state" % self.ref,
+                         {"action": "accepted"})
+        self.assertEqual(r.status, 200)
+        r, j = self.call("GET", "/api/staff/members")
+        self.assertEqual([m["discord"] for m in j["members"]], ["ana.tests"])
+        team = self.httpd.app.team
+        self.assertIn("accepted", [m["kind"] for m in team.mail_due()])
+        key = team.issue_key("ana.tests", "owner", owner=True)
+        r, j = self.call("GET", "/api/staff/me", token=key, name="")
+        self.assertEqual((r.status, j["staff"], j["owner"]), (200, "key:ana.tests", False))
+        r, j = self.call("POST", "/api/staff/members/ana.tests/key", {}, token=key, name="")
+        self.assertEqual((r.status, j["error"]), (403, "owner_only"))
+
     def test_a_name_is_required_with_the_token(self):
         r, j = self.call("GET", "/api/staff/me", name="")
         self.assertEqual((r.status, j["error"]), (400, "name"))
