@@ -50,6 +50,9 @@ class PanelTests(unittest.TestCase):
         self.httpd.server_close()
         self.tmpctx.__exit__(None, None, None)
 
+    def store_conn(self):
+        return self.httpd.app.team._connect()
+
     def call(self, method, path, body=None, token=TOKEN, name=NAME, ip="198.51.100.7",
              ctype="application/json"):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
@@ -111,7 +114,9 @@ class PanelTests(unittest.TestCase):
         r, j = self.call("GET", "/api/staff/members")
         self.assertEqual([m["discord"] for m in j["members"]], ["ana.tests"])
         team = self.httpd.app.team
-        self.assertIn("accepted", [m["kind"] for m in team.mail_due()])
+        with self.store_conn() as conn:   # queued (it may already be waiting for a retry)
+            kinds = [r[0] for r in conn.execute("SELECT kind FROM app_mail")]
+        self.assertIn("accepted", kinds)
         key = team.issue_key("ana.tests", "owner", owner=True)
         r, j = self.call("GET", "/api/staff/me", token=key, name="")
         self.assertEqual((r.status, j["staff"], j["owner"]), (200, "key:ana.tests", False))
