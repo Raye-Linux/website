@@ -142,7 +142,7 @@ class App:
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.auth = staff_auth.StaffAuth(
-            staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock)
+            staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.community = community.Community(config.discord_invite, clock)
 
 

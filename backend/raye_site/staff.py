@@ -89,12 +89,15 @@ class Staff:
 
     def authenticate(self, ip, bearer, claimed_name, account_token=None):
         """(staff name) or raises Forbidden('limited'|'denied'|'name')."""
-        # only failures are counted: a good staff member is never limited
-        if self.fails.over(ip):
+        # a panel session ("rss_", 256 random bits) cannot be guessed: an ended
+        # one is not a failed try. Only the admin token is limited.
+        session = bool(self.auth) and bearer.startswith("rss_")
+        if not session and self.fails.over(ip):
             raise Forbidden("limited")
         who = self._who(bearer, claimed_name, account_token)
         if who is None:
-            self.fails.hit(ip)
+            if not session:
+                self.fails.hit(ip)
             raise Forbidden("denied")
         if who == "":
             raise Forbidden("name")

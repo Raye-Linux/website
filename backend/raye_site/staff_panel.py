@@ -93,6 +93,9 @@ JS = r"""
     return api('GET', 'me').then(function (j) {
       if (!j.ok) {
         creds = null;
+        if (c.token && c.token.indexOf('rss_') === 0) {   // the session ended: just show the button
+          sessionStorage.removeItem(KEY); return;
+        }
         var m = { denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.', name: 'Give a name of 3 to 40 letters or digits.', staff_off: 'The panel is switched off.' };
         $('login-error').textContent = m[j.error] || 'Cannot sign in.';
         return;

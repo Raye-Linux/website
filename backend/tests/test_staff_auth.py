@@ -50,6 +50,18 @@ class StaffAuthTests(unittest.TestCase):
         self.clock.advance(sa.SESSION_TTL + 1)
         self.assertIsNone(self.auth.session(token))
 
+    def test_a_session_survives_a_restart_when_kept_in_the_database(self):
+        from raye_site.applications import Store
+        from helpers import TempDir
+        with TempDir() as tmp:
+            store = Store(tmp + "/site.db", self.clock)
+            store.init()
+            token = sa.StaffAuth(None, clock=self.clock, store=store).open_session("staff:Ana")
+            again = sa.StaffAuth(None, clock=self.clock, store=store)
+            self.assertEqual(again.session(token), "staff:Ana")
+            again.close(token)
+            self.assertIsNone(again.session(token))
+
     def test_wrong_audience_state_expiry_or_key_are_refused(self):
         self.assertIsNone(self.auth.check(self.ticket(aud="raye-community"), self.state))
         self.assertIsNone(self.auth.check(self.ticket(), "o" * 24))

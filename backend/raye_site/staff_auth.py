@@ -10,7 +10,8 @@ public key (/etc/raye-site/staff-ticket.pub, 32 bytes base64url), audience
 "raye-staff", not expired, the state of this browser's cookie, a nonce never
 seen before. Who may enter: an account with the role "staff" (the owner and
 the Raye Team) or "moderator", or a team member linked to this account and
-out of probation. Sessions live in memory: a restart signs everyone out."""
+out of probation. Sessions are kept in the site's database (only their
+SHA-256), so a restart signs nobody out."""
 
 import base64
 import hashlib
@@ -46,11 +47,15 @@ def load_public_key(paths):
 
 
 class StaffAuth:
-    def __init__(self, public_key, team=None, clock=time.time):
+    def __init__(self, public_key, team=None, clock=time.time, store=None):
         self.key = public_key
         self.team = team
         self.clock = clock
-        self.sessions = {}      # sha256(token) -> (who, expires)
+        self.store = store      # applications.Store, for sessions that survive a restart
+        self.sessions = {}      # sha256(token) -> (who, expires), when there is no store
+        if store:
+            self._db("CREATE TABLE IF NOT EXISTS staff_sessions (hash TEXT PRIMARY KEY,"
+                     " who TEXT NOT NULL, expires REAL NOT NULL)")
         self.nonces = {}        # nonce -> expires
         self.lock = threading.Lock()
 
@@ -101,21 +106,38 @@ class StaffAuth:
                 return "account:" + m["discord"]
         return None
 
+    def _db(self, sql, args=()):
+        from contextlib import closing
+        with closing(self.store._connect()) as conn, conn:
+            return conn.execute(sql, args).fetchone()
+
     def open_session(self, who):
         token = "rss_" + secrets.token_urlsafe(32)
+        h, now = hashlib.sha256(token.encode()).hexdigest(), self.clock()
+        if self.store:
+            self._db("DELETE FROM staff_sessions WHERE expires < ?", (now,))
+            self._db("INSERT INTO staff_sessions (hash, who, expires) VALUES (?,?,?)",
+                     (h, who, now + SESSION_TTL))
+            return token
         with self.lock:
-            now = self.clock()
-            self.sessions = {h: v for h, v in self.sessions.items() if v[1] > now}
-            self.sessions[hashlib.sha256(token.encode()).hexdigest()] = (who, now + SESSION_TTL)
+            self.sessions = {k: v for k, v in self.sessions.items() if v[1] > now}
+            self.sessions[h] = (who, now + SESSION_TTL)
         return token
 
     def session(self, token):
         if not isinstance(token, str) or not token.startswith("rss_") or len(token) > 100:
             return None
-        with self.lock:
-            v = self.sessions.get(hashlib.sha256(token.encode()).hexdigest())
+        h = hashlib.sha256(token.encode()).hexdigest()
+        if self.store:
+            v = self._db("SELECT who, expires FROM staff_sessions WHERE hash = ?", (h,))
+        else:
+            with self.lock:
+                v = self.sessions.get(h)
         return v[0] if v and v[1] > self.clock() else None
 
     def close(self, token):
+        h = hashlib.sha256((token or "").encode()).hexdigest()
+        if self.store:
+            self._db("DELETE FROM staff_sessions WHERE hash = ?", (h,))
         with self.lock:
-            self.sessions.pop(hashlib.sha256((token or "").encode()).hexdigest(), None)
+            self.sessions.pop(h, None)

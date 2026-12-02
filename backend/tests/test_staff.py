@@ -102,6 +102,13 @@ class PanelTests(unittest.TestCase):
         r, _ = self.call("GET", "/api/staff/me")
         self.assertEqual(r.status, 200)
 
+    def test_an_ended_session_never_locks_anyone_out(self):
+        for _ in range(8):
+            r, j = self.call("GET", "/api/staff/me", token="rss_" + "x" * 43, name="")
+            self.assertEqual(r.status, 401)
+        r, _ = self.call("GET", "/api/staff/me")
+        self.assertEqual(r.status, 200)
+
     def test_good_use_is_never_limited(self):
         for _ in range(30):
             r, _ = self.call("GET", "/api/staff/me")
