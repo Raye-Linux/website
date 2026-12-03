@@ -92,6 +92,7 @@ FR = {
     "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website": "Raye Setup : les diapos affichées pendant l'installation utilisent les nouvelles captures du vrai système, les mêmes que sur le site",
     "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey": "Correctif : choisir un fichier depuis un navigateur ou une appli (« Choisir un fichier ») ouvre l'Explorateur de fichiers de Raye sans rendre grise la fenêtre derrière",
     "Fix: Open and Save windows show your files in Home again instead of \"Loading canceled\"": "Correctif : les fenêtres Ouvrir et Enregistrer affichent de nouveau vos fichiers dans Accueil au lieu de « Loading canceled »",
+    "Already out on the Dev and Beta channels: 35 fixes and community ideas (File Explorer, sign-in screen, Secure Boot, NVIDIA drivers, Bluetooth, Windows apps, Welcome app...), each one listed in #release-notes": "Déjà sortis sur les canaux Dev et Beta : 35 correctifs et idées de la communauté (Explorateur de fichiers, écran de connexion, Secure Boot, pilotes NVIDIA, Bluetooth, applis Windows, app de bienvenue...), chacun détaillé dans #release-notes",
     "Raye Linux 1.0 is out, with the 1.0.1 and 1.0.2 updates: everything it brought is in #release-notes and on rayelinux.com/en/whats-new": "Raye Linux 1.0 est sortie, avec les mises à jour 1.0.1 et 1.0.2 : tout ce qu'elle apporte est dans #release-notes et sur rayelinux.com/nouveautes",
     "Fix: choosing Indonesian (or any language Raye does not translate yet) no longer breaks the sign-in screen": "Correctif : choisir l'indonésien (ou toute langue que Raye ne traduit pas encore) ne casse plus l'écran de connexion",
     "Fix: Bluetooth devices with no screen or code (adapters, headphones) pair without asking for a PIN or saying the code does not match": "Correctif : les appareils Bluetooth sans écran ni code (adaptateurs, écouteurs) s'appairent sans demander de code PIN ni dire que le code ne correspond pas",
@@ -434,4 +435,14 @@ FR = {
         "les Paramètres, rien de ralenti",
     "Webcam, a built-in MIDI synth and Print to PDF for Windows programs":
         "Webcam, synthé MIDI intégré et Imprimer en PDF pour les programmes Windows",
+    'NVIDIA 620 modules for the Raye kernel, built and published automatically when a new NVIDIA driver comes out':
+        'Modules NVIDIA 620 pour le noyau Raye, construits et publiés automatiquement quand un nouveau pilote NVIDIA sort',
+    'Fix: an NVIDIA card left on nouveau gets the newest driver Raye has modules for':
+        'Correctif : une carte NVIDIA restée sur nouveau reçoit le pilote le plus récent pour lequel Raye a des modules',
+    'Fix: desktop zoomed in on some older graphics cards':
+        'Correctif : bureau zoomé sur certaines anciennes cartes graphiques',
+    'Fix: Device Portal turned on but unreachable (port 50443 never answered); Settings now shows when it is not running':
+        'Correctif : Device Portal activé mais injoignable (le port 50443 ne répondait jamais) ; les Paramètres indiquent maintenant quand il ne tourne pas',
+    'Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page':
+        'Correctif : les casques et écouteurs Bluetooth affichent une icône de casque dans le panneau Bluetooth, plus une page blanche',
 }

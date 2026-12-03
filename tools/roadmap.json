@@ -17,135 +17,27 @@
    "items": [
     [
      "done",
-     "Fix: choosing Indonesian (or any language Raye does not translate yet) no longer breaks the sign-in screen"
+     "Already out on the Dev and Beta channels: 35 fixes and community ideas (File Explorer, sign-in screen, Secure Boot, NVIDIA drivers, Bluetooth, Windows apps, Welcome app...), each one listed in #release-notes"
     ],
     [
-     "done",
-     "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
-    ],
-    [
-     "done",
-     "Fix: the Home folder in File Explorer opens right away, without lag"
-    ],
-    [
-     "done",
-     "Fix: File Explorer keeps showing your network drives (NAS) when they are idle, and never freezes on them"
-    ],
-    [
-     "done",
-     "Fix: the sign-in screen waits for the graphics driver, so some AMD PCs no longer get a black sign-in screen or desktop"
-    ],
-    [
-     "done",
-     "Fix: your saved passwords keep opening after you change your sign-in password in Settings"
-    ],
-    [
-     "done",
-     "Fix: Windows games start on older graphics cards that can't run DirectX on Vulkan, using the OpenGL path instead"
-    ],
-    [
-     "done",
-     "Fix: the terminal no longer crashes or loses lines when you scroll up"
-    ],
-    [
-     "done",
-     "Temporary files cleaned up on their own and smartly, so the disk never fills up"
-    ],
-    [
-     "done",
-     "Fix: App Installer opens downloaded .deb packages (like OpenCode's) instead of saying it can't open the file"
-    ],
-    [
-     "done",
-     "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
-    ],
-    [
-     "done",
-     "Fix: messages in Windows programs' file windows are shown in full, not cut off"
-    ],
-    [
-     "done",
-     "SPICE (to view virtual machines) works out of the box, nothing to set up"
-    ],
-    [
-     "done",
-     "Fix: Raye starts with the right display in virtual machines"
-    ],
-    [
-     "done",
-     "A real Raye error screen instead of the text-only blue screen"
-    ],
-    [
-     "done",
-     "Secure Boot: Raye's key enrolled easily and automatically, no commands to type"
-    ],
-    [
-     "done",
-     "Taskbars on several screens show the same apps in the same order"
-    ],
-    [
-     "done",
-     "Community idea: bigger icons in Start, with a size setting"
-    ],
-    [
-     "planned",
+     "doing",
      "Community idea: more blur, like Windows' acrylic, on the taskbar, Start, menus and panels"
     ],
     [
-     "done",
-     "Community idea: a lock screen you can customize (picture, clock, what it shows)"
-    ],
-    [
-     "planned",
+     "doing",
      "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
     ],
     [
-     "done",
-     "Community idea: Horizon (Minecraft Java rewritten in Rust, faster) in the Store, with Game Mode while you play"
-    ],
-    [
-     "planned",
+     "doing",
      "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
-    ],
-    [
-     "done",
-     "Fix for the sign-in screen that shows only its background on some PCs (it still works when you type your password)"
-    ],
-    [
-     "done",
-     "Fix: a Windows program installed by double-click always shows up in Start and as installed in the Store, even if the PC went to sleep or was turned off during setup, and its space is never lost"
     ],
     [
      "planned",
      "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
     ],
     [
-     "done",
-     "Fix: Windows apps from the Store are checked after install, so a missing file (like FL Studio's \"QuickFontCache DLL not found\") is caught and repaired by itself, for every app"
-    ],
-    [
-     "done",
-     "Fix: Bluetooth devices with no screen or code (adapters, headphones) pair without asking for a PIN or saying the code does not match"
-    ],
-    [
-     "done",
-     "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
-    ],
-    [
-     "done",
-     "Fix: Open and Save windows show your files in Home again instead of \"Loading canceled\""
-    ],
-    [
-     "done",
-     "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
-    ],
-    [
      "planned",
      "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website"
-    ],
-    [
-     "done",
-     "Welcome app after install: quick setup (drivers, updates, apps, Raye account, look) and where to get help"
     ],
     [
      "planned",
@@ -192,7 +84,7 @@
      "Forgot your password? Reset it from the sign-in screen, with a recovery key made in Setup or with your Raye account"
     ],
     [
-     "planned",
+     "doing",
      "Taskbar: a transparency slider and an apps-only taskbar"
     ],
     [
@@ -228,20 +120,12 @@
      "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ],
     [
-     "done",
-     "Fix: Start comes back on the taskbar after \"Show Alternatives\" and back"
+     "doing",
+     "Fix: Device Portal turned on but unreachable (port 50443 never answered); Settings now shows when it is not running"
     ],
     [
-     "done",
-     "Fix: the NVIDIA driver is offered and installs from Settings on the Raye kernel"
-    ],
-    [
-     "done",
-     "Fix: the built-in microphone array of Intel laptops sounds clean, like on Windows"
-    ],
-    [
-     "done",
-     "Raye account: a short wait between two sign-in codes by email, so they never land in spam"
+     "doing",
+     "Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page"
     ]
    ]
   },
