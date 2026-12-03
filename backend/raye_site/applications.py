@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS staff_log (
 FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "skills", "why",
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
-          "links", "start_score", "start_reasons")
+          "links", "start_score", "start_reasons", "github")
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
 WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
 
@@ -193,6 +193,7 @@ def validate(fields):
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
     app["links"] = work_links(fields.get("links"))
+    app["github"] = github_login(fields.get("github"))
     if role == "translator" and not app["languages"]:
         raise ValueError("languages")
     if sum(len(LINK.findall(app[k])) for k in ("languages", "skills", "why")) > LINKS_MAX:
@@ -200,6 +201,23 @@ def validate(fields):
     if not truthy(fields.get("consent")):
         raise ValueError("consent")
     return app
+
+
+GITHUB_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
+
+
+def github_login(raw):
+    """The GitHub account field: "name", "@name" or https://github.com/name.
+    "" when empty. Raises ValueError("github")."""
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return ""
+    if not isinstance(raw, str) or len(raw) > 100:
+        raise ValueError("github")
+    login = re.sub(r"^(?:https?://)?(?:www\.)?github\.com/", "", raw.strip(), flags=re.I)
+    login = login.lstrip("@").rstrip("/")
+    if not GITHUB_LOGIN.match(login):
+        raise ValueError("github")
+    return login
 
 
 def work_links(raw):
@@ -240,7 +258,7 @@ class Store:
                     conn.execute("ALTER TABLE applications ADD COLUMN in_review_at REAL")
                 # links to past work and the start trust score (team.py), added later
                 for col, kind in (("links", "TEXT NOT NULL DEFAULT ''"), ("start_score", "INTEGER"),
-                                  ("start_reasons", "TEXT")):
+                                  ("start_reasons", "TEXT"), ("github", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
         finally:
@@ -263,11 +281,11 @@ class Store:
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
-                " skills, why, links, consent_version, created_at)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                " skills, why, links, github, consent_version, created_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
-                 CONSENT_VERSION, now))
+                 app.get("github") or None, CONSENT_VERSION, now))
             return ref, True
 
     @staticmethod

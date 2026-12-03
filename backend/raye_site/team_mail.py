@@ -251,6 +251,14 @@ def _html(lang, subject, hello, blocks, sign):
 """
 
 
+GITHUB_ASK = ("Hi {name}! Raye developers now work on GitHub first. Please reply to this message "
+              "with your GitHub username (for example: octocat) so we can give you access. "
+              "No account yet? Create one at https://github.com/signup and reply when it's done.")
+GITHUB_THANKS = "Thanks! Your GitHub account {login} is saved in your Raye Team record."
+GITHUB_AGAIN = ("I couldn't read a GitHub username in that. Please reply with just your username, "
+                "for example: octocat")
+
+
 def dm_text(member):
     """The short Discord message of the announcement, in English."""
     return ("Hi {name}! The Raye Team now has a Trust Score system. Your access today: {access}. "

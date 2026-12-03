@@ -147,7 +147,7 @@ JS = r"""
     card.appendChild(el('span', a.state.replace('_', ' '), 'tag'));
     var dl = el('dl');
     [['Reference', a.ref], ['Discord', a.discord], ['Email', a.email || (a.account ? 'Raye account' : '')], ['Languages', a.languages],
-     ['Skills', a.skills], ['Links', a.links], ['Start score', a.start_score == null ? 'not worked out yet' : String(a.start_score)],
+     ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''], ['Start score', a.start_score == null ? 'not worked out yet' : String(a.start_score)],
      ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)], ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
      ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']].forEach(function (p) {
       if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1]));

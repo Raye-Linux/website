@@ -384,6 +384,9 @@ FORM = {
     "skills": L("Ce que vous savez faire", "What you're good at"),
     "skills_hint": L("En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.",
                      "In a few words: your hardware, your tools, what you've done before."),
+    "github": L("Votre compte GitHub (facultatif)", "Your GitHub account (optional)"),
+    "github_hint": L("Votre nom d'utilisateur. Les développeurs acceptés travaillent d'abord sur GitHub.",
+                     "Your username. Accepted developers start working on GitHub."),
     "links": L("Liens vers vos travaux (facultatif)", "Links to your past work (optional)"),
     "links_hint": L("Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, "
                     "projets. Un travail qu'on peut voir compte dans votre score de départ.",

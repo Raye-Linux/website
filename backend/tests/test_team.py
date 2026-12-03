@@ -207,6 +207,54 @@ class TeamTests(unittest.TestCase):
         self.team.set_email("new.one", "new@example.org", "account:mod.one")   # same address: still linked
         self.assertEqual([b for b in self.team.badges_due() if b["kind"] == "invite"], [])
 
+    def test_the_github_account_goes_from_the_form_to_the_member(self):
+        self.assertEqual(apps.github_login("https://github.com/Octo-Cat/"), "Octo-Cat")
+        self.assertEqual(apps.github_login("@octocat"), "octocat")
+        self.assertEqual(apps.github_login(""), "")
+        for bad in ("two words", "-x", "a" * 40, "https://gitlab.com/x"):
+            with self.assertRaises(ValueError):
+                apps.github_login(bad)
+        ref = self.submit(role="developer", github="octocat")
+        self.store.decide(ref, "approved", "Techoraye")
+        self.team.accept(self.store.get(ref), "owner")
+        name = self.store.get(ref)["discord"]
+        self.assertEqual(self.team.member(name)["github"], "octocat")
+        self.assertEqual([d["github"] for d in self.team.developers()], ["octocat"])
+        self.assertTrue(self.team.github_event("OCTOCAT", 5, "PR merged", "gh-pr:files#3"))
+        self.assertFalse(self.team.github_event("octocat", 5, "PR merged", "gh-pr:files#3"))
+        with self.assertRaises(ValueError):
+            self.team.github_event("octocat", 5, "x", "manual:1")
+        self.assertFalse(self.team.github_event("nobody", 5, "x", "gh-pr:files#4"))
+
+    def test_members_without_github_are_asked_once_and_their_reply_is_kept(self):
+        from raye_site import grants
+        self.team.add_member("new.one", "new@example.org", "developer", "owner")
+        self.assertEqual(self.team.ask_github(), ["new.one"])
+        self.assertEqual(self.team.ask_github(send=True), ["new.one"])
+        self.assertEqual(self.team.ask_github(send=True), [])
+        sent, replies = [], [{"id": "101", "author": {"id": "77"}, "content": "sure"},
+                             {"id": "102", "author": {"id": "77"}, "content": "github.com/octocat"}]
+
+        class FakeDiscord:
+            def find(self, name): return "77"
+            def member(self, user): return 200, "new.one"
+            def dm_open(self, user, text): sent.append(text); return ("c1", "100")
+            def dm(self, user, text): sent.append(text); return True
+            def call(self, method, path, body=None):
+                return 200, [r for r in replies if int(r["id"]) > int(path.split("after=")[1].split("&")[0])]
+        conf = {"roles": {}, "guild": "1"}
+        self.addCleanup(setattr, grants, "github_exists", grants.github_exists)
+        grants.github_exists = lambda login: login == "octocat"
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertIn("GitHub username", sent[0])
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(self.team.member("new.one")["github"], "octocat")
+        self.assertIn("octocat", sent[-1])
+        n = len(sent)
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(len(sent), n)          # answered: never read again
+        self.assertEqual(grants.reply_login("it is octocat"), None)
+
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
         self.store.decide(ref, "approved", "Techoraye")

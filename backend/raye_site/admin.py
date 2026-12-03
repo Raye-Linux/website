@@ -72,6 +72,8 @@ def main(argv=None) -> int:
     ti.add_argument("--apply", action="store_true", help="really write them")
     ta = tsub.add_parser("announce", help="tell existing members about the system, once each")
     ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
+    tg = tsub.add_parser("ask-github", help="ask members with no GitHub account, once, on Discord")
+    tg.add_argument("--send", action="store_true", help="really queue the Discord messages")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -157,6 +159,16 @@ def team_command(args, join) -> int:
         for m in group.members():
             print(f"{m['discord']}\t{m['status']}\tlevel {m['level']}\tscore {m['score']}\t"
                   f"{','.join(m['roles'])}")
+        return 0
+    if args.what == "ask-github":
+        from .team_mail import GITHUB_ASK
+        group = tm.Team(join)
+        group.init()
+        todo = group.ask_github(send=args.send)
+        print("\n".join(todo))
+        if todo and not args.send:
+            print("--- sample Discord message ---\n" + GITHUB_ASK.format(name=todo[0]))
+        print(f"{'queued' if args.send else 'would ask'}: {len(todo)}")
         return 0
     if args.what == "announce":
         from .team_mail import build, dm_text

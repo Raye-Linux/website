@@ -94,6 +94,14 @@ CREATE TABLE IF NOT EXISTS grants (
     done_at  REAL
 );
 CREATE INDEX IF NOT EXISTS grants_pending ON grants(state, kind);
+CREATE TABLE IF NOT EXISTS github_asks (
+    discord   TEXT PRIMARY KEY,
+    channel   TEXT NOT NULL,
+    after     TEXT NOT NULL,
+    asked_at  REAL NOT NULL,
+    nudged    INTEGER NOT NULL DEFAULT 0,
+    done_at   REAL
+);
 CREATE TABLE IF NOT EXISTS app_mail (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     app_id    TEXT NOT NULL,
@@ -280,16 +288,17 @@ class Team:
             if row is None:
                 conn.execute(
                     "INSERT INTO members (discord, account_id, email, lang, probation, score,"
-                    " start_reasons, joined_at) VALUES (?,?,?,?,?,?,?,?)",
+                    " start_reasons, joined_at, github) VALUES (?,?,?,?,?,?,?,?,?)",
                     (name, app.get("account_id"), app.get("email"), app["lang"], staff_role,
-                     score, json.dumps(reasons), self.clock()))
+                     score, json.dumps(reasons), self.clock(), app.get("github")))
             else:
                 conn.execute(
                     "UPDATE members SET status = 'active', revoked_at = NULL,"
                     " score = MAX(score, ?), probation = MAX(probation, ?),"
-                    " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?)"
-                    " WHERE discord = ?",
-                    (score, staff_role, app.get("email"), app.get("account_id"), name))
+                    " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
+                    " github = COALESCE(github, ?) WHERE discord = ?",
+                    (score, staff_role, app.get("email"), app.get("account_id"),
+                     app.get("github"), name))
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
                     roles.append("discord:" + key)
@@ -335,6 +344,25 @@ class Team:
             if n:
                 self._event(conn, discord, points, reason, by, int(red), source)
         return n > 0
+
+    def developers(self):
+        """For the GitHub tool: every member with a GitHub account."""
+        return [{"discord": m["discord"], "github": m["github"], "level": m["level"],
+                 "frozen": bool(m["frozen"]), "status": m["status"], "roles": m["roles"]}
+                for m in self.members() if m.get("github")]
+
+    def github_event(self, login, points, reason, source, red=False):
+        """Score from GitHub (merged PR, review, red flag), found by login.
+        The source must say it comes from GitHub; it never counts twice."""
+        if not re.fullmatch(r"(?:gh-pr|gh-review|red):[\w.:#/-]{3,200}", source or ""):
+            raise ValueError("source")
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT discord FROM members WHERE lower(github) = lower(?)"
+                               " AND status = 'active'", (login,)).fetchone()
+        if row is None:
+            return False
+        return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200], "github",
+                              red=red, source=source)
 
     def set_flag(self, discord, field, value, by):
         """Unfreeze, end probation (gives the promoted roles) or open level 3."""
@@ -601,6 +629,24 @@ class Team:
                 self._queue(conn, m["discord"], "notice", "system", "add")
             if ref:
                 self.queue_mail(ref, "system")
+        return out
+
+    def ask_github(self, send=False, by="owner"):
+        """Active members with no GitHub account yet, asked once each by a
+        Discord message (no mail); their reply fills the account in."""
+        out = []
+        for m in self.members():
+            if m["status"] != "active" or m.get("github"):
+                continue
+            source = "ask:github:" + m["discord"]
+            with closing(self._connect()) as conn, conn:
+                if conn.execute("SELECT 1 FROM member_events WHERE source = ?", (source,)).fetchone():
+                    continue
+                out.append(m["discord"])
+                if send:
+                    self._event(conn, m["discord"], 0, "asked for their GitHub account on Discord",
+                                by, source=source)
+                    self._queue(conn, m["discord"], "notice", "github", "add")
         return out
 
     # the people accepted before this system

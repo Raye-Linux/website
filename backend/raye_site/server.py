@@ -69,6 +69,8 @@ JOIN_ANSWERS = {
                   "en": "Say which languages you can translate."},
     "work_links": {"fr": "Liens : jusqu'à trois adresses https, une par ligne.",
                    "en": "Links: up to three https addresses, one per line."},
+    "github": {"fr": "Compte GitHub : seulement votre nom d'utilisateur (ou l'adresse de votre profil).",
+               "en": "GitHub account: just your username (or your profile address)."},
     "links": {"fr": "Trop de liens dans le texte : trois au plus.",
               "en": "Too many links in the text: three at most."},
     "too_long": {"fr": "Un des champs est trop long.", "en": "One of the fields is too long."},

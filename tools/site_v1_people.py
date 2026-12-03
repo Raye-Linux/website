@@ -115,6 +115,9 @@ def apply_form(site, lang, role):
               required=role == "translator", attrs='type="text" maxlength="120"'),
         field("skills", f["skills"][lang], f["skills_hint"][lang], lang, kind="textarea",
               attrs='rows="3" maxlength="600"'),
+        field("github", f["github"][lang], f["github_hint"][lang], lang,
+              attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
+                    'autocapitalize="off"'),
         field("links", f["links"][lang], f["links_hint"][lang], lang, kind="textarea",
               attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"'),
         field("why", f["why"][lang], f["why_hint"][lang], lang, kind="textarea", required=True,
