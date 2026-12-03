@@ -70,7 +70,8 @@ HELD = ("/telecharger/", "/en/download/")
 # the source page links to every copy of the code
 SOURCE = {rel_of(V.PAGES["source"]["path"][l]) for l in ("fr", "en")}
 SOURCE_HOSTS = ("https://github.com/Raye-Linux/", "https://codeberg.org/Raye-Linux/",
-                "https://gitlab.com/raye-linux/", "https://dl.rayelinux.com/git/")
+                "https://gitlab.com/raye-linux/", "https://dl.rayelinux.com/git/",
+                "https://git.rayelinux.com/Raye-Linux/")
 COMMUNITY = {rel_of(V.PAGES["community"]["path"][l]) for l in ("fr", "en")}
 # the licenses must name the parts they license (and the trademark notice);
 # tests/test_site.py checks these pages with the live site's rule

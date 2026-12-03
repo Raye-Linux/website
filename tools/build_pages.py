@@ -1301,7 +1301,8 @@ def legal(lang, page):
 
 
 # The source code page. Every repository is on GitHub and copied, commit for
-# commit, to Codeberg, GitLab and our own server (plain git over HTTPS).
+# commit, to Codeberg, GitLab, a copy on Cloudflare (dl.rayelinux.com/git) and our
+# own Forgejo server (git.rayelinux.com).
 # GitLab reserves the names "files" and "update", so those two carry a prefix there.
 REPOS = [
     ("iso", "The build of the installation image and the base packages.",
@@ -1334,22 +1335,22 @@ GITLAB_NAME = {"files": "raye-files", "update": "raye-update"}
 SOURCE = {
     "en": {"title": "Source code",
            "description": "All the source code of Raye Linux, free software: every repository, "
-                          "on GitHub, Codeberg, GitLab and our own server.",
+                          "on GitHub, Codeberg, GitLab, Cloudflare and our own server.",
            "lead": "Raye Linux is free software. All of its code is public, mostly under the GPL; "
                    "each repository says which licence applies. It lives on GitHub and is copied to "
-                   "three other places, so it stays available if one of them goes down.",
-           "clone": "To get a copy, clone from any of the four, for example from our own server:",
+                   "four other places, so it stays available if one of them goes down.",
+           "clone": "To get a copy, clone from any of the five, for example from our own server:",
            "where": "Where to find it", "repo": "Repository", "ours": "Raye server",
            "help": "Found a bug or want to suggest something? Tell us on "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> or at "
                    "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>."},
     "fr": {"title": "Code source",
            "description": "Tout le code source de Raye Linux, un logiciel libre : chaque dépôt, "
-                          "sur GitHub, Codeberg, GitLab et notre propre serveur.",
+                          "sur GitHub, Codeberg, GitLab, Cloudflare et notre propre serveur.",
            "lead": "Raye Linux est un logiciel libre. Tout son code est public, surtout sous licence GPL ; "
-                   "chaque dépôt indique la sienne. Il est sur GitHub et copié à trois autres endroits, "
+                   "chaque dépôt indique la sienne. Il est sur GitHub et copié à quatre autres endroits, "
                    "pour rester disponible si l'un d'eux tombe.",
-           "clone": "Pour en avoir une copie, clonez depuis n'importe lequel des quatre, par exemple depuis notre serveur :",
+           "clone": "Pour en avoir une copie, clonez depuis n'importe lequel des cinq, par exemple depuis notre serveur :",
            "where": "Où le trouver", "repo": "Dépôt", "ours": "Serveur Raye",
            "help": "Un bogue, une idée ? Dites-le-nous sur "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> ou à "
@@ -1364,7 +1365,8 @@ def source(lang):
         links = [("GitHub", f"https://github.com/Raye-Linux/{name}"),
                  ("Codeberg", f"https://codeberg.org/Raye-Linux/{name}"),
                  ("GitLab", f"https://gitlab.com/raye-linux/{GITLAB_NAME.get(name, name)}"),
-                 (s["ours"], f"https://dl.rayelinux.com/git/{name}.git")]
+                 ("Cloudflare", f"https://dl.rayelinux.com/git/{name}.git"),
+                 (s["ours"], f"https://git.rayelinux.com/Raye-Linux/{name}")]
         buttons = " · ".join(f'<a href="{url}" rel="noopener">{label}</a>' for label, url in links)
         rows.append(f'<tr><th scope="row">{name}</th><td>{fr if lang == "fr" else en}</td>'
                     f'<td class="source-links">{buttons}</td></tr>')
@@ -1377,7 +1379,7 @@ def source(lang):
 <h1>{s['title']}</h1>
 <p>{s['lead']}</p>
 <p>{s['clone']}</p>
-{pre("git clone https://dl.rayelinux.com/git/iso.git")}
+{pre("git clone https://git.rayelinux.com/Raye-Linux/iso.git")}
 <h2>{s['where']}</h2>
 <div class="table-wrap"><table class="source-table">
 <thead><tr><th scope="col">{s['repo']}</th><th scope="col"></th><th scope="col"></th></tr></thead>
