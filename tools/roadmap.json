@@ -16,6 +16,10 @@
    "color": "8a8f98",
    "items": [
     [
+     "doing",
+     "Fix: choosing Indonesian (or any language Raye does not translate yet) no longer breaks the sign-in screen"
+    ],
+    [
      "done",
      "Fix: File Explorer shows the PC's internal drives as drives, not as USB keys, and no longer lists a \"root\" entry"
     ],
