@@ -636,8 +636,8 @@ class Team:
         Discord message (no mail); their reply fills the account in."""
         out = []
         for m in self.members():
-            if m["status"] != "active" or m.get("github"):
-                continue
+            if m["status"] != "active" or m.get("github") or "site:team" in m["roles"]:
+                continue                     # the Raye Team sets its own from the panel
             source = "ask:github:" + m["discord"]
             with closing(self._connect()) as conn, conn:
                 if conn.execute("SELECT 1 FROM member_events WHERE source = ?", (source,)).fetchone():

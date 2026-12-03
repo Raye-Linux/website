@@ -259,12 +259,14 @@ class TeamTests(unittest.TestCase):
         from raye_site import grants
         self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
         self.team.add_member("tester.one", "t@example.org", "beta", "owner")
-        self.team.ask_github(send=True)
+        self.team.add_member("boss", "b@example.org", "developer", "owner")
+        self.team.change_role("boss", "team", True, "owner")
+        self.assertNotIn("boss", self.team.ask_github(send=True))
         sent = []
 
         class FakeDiscord:
-            def find(self, name): return {"dev.one": "1", "tester.one": "2"}[name]
-            def member(self, user): return 200, {"1": "dev.one", "2": "tester.one"}[user]
+            def find(self, name): return {"dev.one": "1", "tester.one": "2"}.get(name, "3")
+            def member(self, user): return 200, {"1": "dev.one", "2": "tester.one"}.get(user, "boss")
             def dm_open(self, user, text): sent.append((user, text)); return ("c" + user, "100")
             def dm(self, user, text): sent.append((user, text)); return True
             def call(self, method, path, body=None): return 200, []

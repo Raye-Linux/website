@@ -262,7 +262,8 @@ GITHUB_UNRANKED = ("We didn't get your GitHub username within 48 hours, so your 
 
 def needs_github(member):
     """Developers and translators must give their GitHub account in 48 hours."""
-    return bool({"site:developer", "site:translator"} & set(member["roles"]))
+    roles = set(member["roles"])
+    return bool({"site:developer", "site:translator"} & roles) and "site:team" not in roles
 
 
 def github_ask_text(member):
