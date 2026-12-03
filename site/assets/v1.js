@@ -15,7 +15,7 @@
 
   // which field an answer of /api/join is about
   var FIELD = { email: "email", discord: "discord", why_short: "why", links: "why", work_links: "links",
-    languages: "languages", consent: "consent", account: "email",
+    languages: "languages", consent: "consent", account: "email", github: "github",
     account_unavailable: "email" };
 
   function setupForm(form) {
