@@ -120,7 +120,7 @@
      "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ],
     [
-     "doing",
+     "done",
      "Fix: Device Portal turned on but unreachable (port 50443 never answered); Settings now shows when it is not running"
     ],
     [
