@@ -16,7 +16,7 @@
    "color": "8a8f98",
    "items": [
     [
-     "doing",
+     "done",
      "Fix: choosing Indonesian (or any language Raye does not translate yet) no longer breaks the sign-in screen"
     ],
     [
@@ -72,7 +72,7 @@
      "Fix: Raye starts with the right display in virtual machines"
     ],
     [
-     "doing",
+     "done",
      "A real Raye error screen instead of the text-only blue screen"
     ],
     [
