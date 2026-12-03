@@ -132,6 +132,10 @@
      "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
     ],
     [
+     "doing",
+     "Fix: Open and Save windows show your files in Home again instead of \"Loading canceled\""
+    ],
+    [
      "done",
      "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
     ],
