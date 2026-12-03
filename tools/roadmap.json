@@ -60,11 +60,11 @@
      "Store: apps that also come as a .deb package (like OpenCode) install from it with automatic updates, not only from Flathub"
     ],
     [
-     "planned",
+     "done",
      "Fix: messages in Windows programs' file windows are shown in full, not cut off"
     ],
     [
-     "doing",
+     "done",
      "SPICE (to view virtual machines) works out of the box, nothing to set up"
     ],
     [
@@ -128,11 +128,11 @@
      "Fix: Bluetooth devices with no screen or code (adapters, headphones) pair without asking for a PIN or saying the code does not match"
     ],
     [
-     "planned",
+     "done",
      "Fix: choosing a file from a browser or an app (\"Select file\") opens Raye's File Explorer without turning the window behind it grey"
     ],
     [
-     "doing",
+     "done",
      "Fix: the Devices page of the Raye account shows the version of Raye each PC really runs, kept up to date"
     ],
     [
