@@ -177,8 +177,8 @@ def _notice(conn, db_path, g, discord, clock):
         _mark(conn, g["id"], "done", "not on the Discord server", clock)
         return "done"
     if g["value"] == "github":
-        from .team_mail import GITHUB_ASK
-        sent = discord.dm_open(user, GITHUB_ASK.format(name=member["discord"]))
+        from .team_mail import github_ask_text
+        sent = discord.dm_open(user, github_ask_text(member))
         if sent:
             with conn:
                 conn.execute("INSERT OR REPLACE INTO github_asks (discord, channel, after, asked_at)"
@@ -191,6 +191,7 @@ def _notice(conn, db_path, g, discord, clock):
 
 
 ASK_DAYS = 14
+DEADLINE_HOURS = 48       # developers and translators: GitHub account or unranked
 URL_LOGIN = re.compile(r"github\.com/([A-Za-z0-9-]{1,39})", re.I)
 
 
@@ -231,10 +232,11 @@ def github_replies(conn, db_path, discord, clock):
     reply that holds a username fills the member's record."""
     from .applications import Store, github_login
     from .team import Team
-    from .team_mail import GITHUB_AGAIN, GITHUB_THANKS
+    from .team_mail import GITHUB_AGAIN, GITHUB_THANKS, GITHUB_UNRANKED, needs_github
     asks = conn.execute("SELECT a.*, m.discord_id FROM github_asks a JOIN members m"
                         " ON m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at > ?",
                         (clock() - ASK_DAYS * 86400,)).fetchall()
+    unsure = False
     for a in asks:
         _, msgs = discord.call("GET", "/channels/%s/messages?after=%s&limit=20" % (a["channel"], a["after"]))
         mine = sorted((m for m in msgs or [] if m.get("author", {}).get("id") == a["discord_id"]),
@@ -249,7 +251,8 @@ def github_replies(conn, db_path, discord, clock):
         last = mine[-1]["id"]
         real = github_exists(login) if login else False
         if real is None:
-            continue                     # GitHub not reachable: read the same replies next time
+            unsure = True                # GitHub not reachable: read the same replies next time
+            continue
         login = login if real else None
         if login:
             Team(Store(db_path)).set_github(a["discord"], login, "discord reply")
@@ -263,6 +266,24 @@ def github_replies(conn, db_path, discord, clock):
             with conn:
                 conn.execute("UPDATE github_asks SET nudged = 1, after = ? WHERE discord = ?",
                              (last, a["discord"]))
+
+    # after reading the replies: an answer sent in time always counts, and
+    # nobody is unranked while a reply could not be checked
+    if unsure:
+        return
+    team = Team(Store(db_path))
+    late = conn.execute("SELECT a.discord, m.discord_id FROM github_asks a JOIN members m ON"
+                        " m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at < ?"
+                        " AND m.status = 'active' AND m.github IS NULL",
+                        (clock() - DEADLINE_HOURS * 3600,)).fetchall()
+    for a in late:
+        member = team.member(a["discord"])
+        if member and needs_github(member):
+            team.revoke(a["discord"], "no GitHub account within 48 hours")
+            discord.dm(a["discord_id"], GITHUB_UNRANKED)
+            with conn:
+                conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ?",
+                             (clock(), a["discord"]))
 
 
 def discover(db_path, conf, discord, apply=False, clock=time.time):

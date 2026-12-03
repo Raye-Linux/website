@@ -255,6 +255,33 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(len(sent), n)          # answered: never read again
         self.assertEqual(grants.reply_login("it is octocat"), None)
 
+    def test_a_developer_without_github_after_48_hours_is_unranked(self):
+        from raye_site import grants
+        self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
+        self.team.add_member("tester.one", "t@example.org", "beta", "owner")
+        self.team.ask_github(send=True)
+        sent = []
+
+        class FakeDiscord:
+            def find(self, name): return {"dev.one": "1", "tester.one": "2"}[name]
+            def member(self, user): return 200, {"1": "dev.one", "2": "tester.one"}[user]
+            def dm_open(self, user, text): sent.append((user, text)); return ("c" + user, "100")
+            def dm(self, user, text): sent.append((user, text)); return True
+            def call(self, method, path, body=None): return 200, []
+        conf = {"roles": {}, "guild": "1"}
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        texts = dict(sent)
+        self.assertIn("48 hours", texts["1"])
+        self.assertNotIn("48 hours", texts["2"])
+        self.clock.advance(47 * 3600)
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(self.team.member("dev.one")["status"], "active")
+        self.clock.advance(2 * 3600)
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(self.team.member("dev.one")["status"], "revoked")
+        self.assertEqual(self.team.member("tester.one")["status"], "active")
+        self.assertIn("apply again", sent[-1][1])
+
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
         self.store.decide(ref, "approved", "Techoraye")

@@ -254,6 +254,21 @@ def _html(lang, subject, hello, blocks, sign):
 GITHUB_ASK = ("Hi {name}! Raye developers now work on GitHub first. Please reply to this message "
               "with your GitHub username (for example: octocat) so we can give you access. "
               "No account yet? Create one at https://github.com/signup and reply when it's done.")
+GITHUB_DEADLINE = (" Developers and translators: if we don't have your GitHub username within 48 hours, "
+                   "your role is removed and you will need to apply again.")
+GITHUB_UNRANKED = ("We didn't get your GitHub username within 48 hours, so your Raye Team role was "
+                   "removed. You can apply again any time: https://rayelinux.com/en/join/")
+
+
+def needs_github(member):
+    """Developers and translators must give their GitHub account in 48 hours."""
+    return bool({"site:developer", "site:translator"} & set(member["roles"]))
+
+
+def github_ask_text(member):
+    return GITHUB_ASK.format(name=member["discord"]) + (GITHUB_DEADLINE if needs_github(member) else "")
+
+
 GITHUB_THANKS = "Thanks! Your GitHub account {login} is saved in your Raye Team record."
 GITHUB_AGAIN = ("I couldn't read a GitHub username in that. Please reply with just your username, "
                 "for example: octocat")

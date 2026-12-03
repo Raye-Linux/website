@@ -161,13 +161,19 @@ def team_command(args, join) -> int:
                   f"{','.join(m['roles'])}")
         return 0
     if args.what == "ask-github":
-        from .team_mail import GITHUB_ASK
+        from .team_mail import github_ask_text
         group = tm.Team(join)
         group.init()
         todo = group.ask_github(send=args.send)
         print("\n".join(todo))
         if todo and not args.send:
-            print("--- sample Discord message ---\n" + GITHUB_ASK.format(name=todo[0]))
+            for name in todo:
+                m = group.member(name)
+                if "site:developer" in m["roles"] or "site:translator" in m["roles"]:
+                    print("--- sample Discord message (developer/translator) ---\n" + github_ask_text(m))
+                    break
+            print("--- sample Discord message (others) ---\n" + github_ask_text(
+                {"discord": todo[0], "roles": []}))
         print(f"{'queued' if args.send else 'would ask'}: {len(todo)}")
         return 0
     if args.what == "announce":
