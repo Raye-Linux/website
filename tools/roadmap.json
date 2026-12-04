@@ -88,19 +88,23 @@
      "Taskbar: a transparency slider and an apps-only taskbar"
     ],
     [
-     "planned",
-     "Join the team: links to your past work in the form, a starting trust score that grows with your work, emails at each step; accepting someone gives their Discord role, then access step by step (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
+     "done",
+     "Join the team: links to your past work in the form, a starting trust score that grows with your work, emails at each step, and accepting someone gives their Discord role"
     ],
     [
      "planned",
-     "Raye Team panel: new moderators and team members start on probation, then get full access and their own staff key by email (Raye account plus key to sign in); people already in the team are added and told by private message"
+     "Join the team: access step by step as the trust score grows (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
     ],
     [
      "doing",
+     "Raye Team panel: new moderators and team members start on probation, then get full access and sign in with their Raye account; people already in the team are added and told by private message"
+    ],
+    [
+     "done",
      "Raye Team panel: the team adds someone by hand (no application needed), gives or removes roles, including an admin role, and links a member's Raye account later"
     ],
     [
-     "planned",
+     "doing",
      "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
     ],
     [
