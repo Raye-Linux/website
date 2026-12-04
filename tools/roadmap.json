@@ -21,6 +21,10 @@
     ],
     [
      "doing",
+     "Donations through Open Collective: the money goes to the project (servers, domains, development tools, test hardware), never to one person, with a public ledger"
+    ],
+    [
+     "doing",
      "Community idea: more blur, like Windows' acrylic, on the taskbar, Start, menus and panels"
     ],
     [
@@ -128,7 +132,7 @@
      "Fix: Device Portal turned on but unreachable (port 50443 never answered); Settings now shows when it is not running"
     ],
     [
-     "doing",
+     "done",
      "Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page"
     ]
    ]
