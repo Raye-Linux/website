@@ -451,4 +451,6 @@ FR = {
         'Correctif : les casques et écouteurs Bluetooth affichent une icône de casque dans le panneau Bluetooth, plus une page blanche',
     'Fix: the brightness and volume pop-ups are cut off ("10" instead of "100")':
         'Correctif : les fenêtres de luminosité et de volume sont coupées (« 10 » au lieu de « 100 »)',
+    'Stable channel: a full review of everything now on Beta, security first, before it reaches every Raye PC (two problems found so far, fixes on the way)':
+        'Canal Stable : vérification complète de tout ce qui est en Beta, la sécurité d’abord, avant que ça arrive sur tous les PC Raye (deux problèmes trouvés pour l’instant, correctifs en cours)',
 }
