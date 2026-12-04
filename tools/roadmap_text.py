@@ -449,4 +449,6 @@ FR = {
         'Correctif : Device Portal activé mais injoignable (le port 50443 ne répondait jamais) ; les Paramètres indiquent maintenant quand il ne tourne pas',
     'Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page':
         'Correctif : les casques et écouteurs Bluetooth affichent une icône de casque dans le panneau Bluetooth, plus une page blanche',
+    'Fix: the brightness and volume pop-ups are cut off ("10" instead of "100")':
+        'Correctif : les fenêtres de luminosité et de volume sont coupées (« 10 » au lieu de « 100 »)',
 }
