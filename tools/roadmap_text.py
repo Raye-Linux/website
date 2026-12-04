@@ -454,4 +454,6 @@ FR = {
         'Correctif : les fenêtres de luminosité et de volume sont coupées (« 10 » au lieu de « 100 »)',
     'Stable channel: a full review of everything now on Beta, security first, before it reaches every Raye PC (two problems found so far, fixes on the way)':
         'Canal Stable : vérification complète de tout ce qui est en Beta, la sécurité d’abord, avant que ça arrive sur tous les PC Raye (deux problèmes trouvés pour l’instant, correctifs en cours)',
+    "Raye Community complete, built on Matrix: encryption, images, private messages, the Discord server's channels and support tickets, statuses, your Raye profile picture, bots with Raye Assistant and staff tools, then it replaces the Discord server":
+        "Raye Community complet, basé sur Matrix : chiffrement, images, messages privés, les salons et les tickets d'aide du serveur Discord, statuts, la photo de votre compte Raye, des bots avec Raye Assistant et des outils pour le staff, puis il remplace le serveur Discord",
 }
