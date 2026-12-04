@@ -358,10 +358,10 @@ def site_stats(lang):
     labels = (("complete", "téléchargements"), ("machines", "PC")) if lang == "fr" else (
               ("complete", "downloads"), ("machines", "PCs"))
     items = "".join(f'<div><dt>{label}</dt><dd data-stat="{key}">{num(s[key])}</dd></div>' for key, label in labels)
-    note = (f"Téléchargements terminés depuis le 14 novembre, comptés par Cloudflare : un par PC et par version. PC : toutes "
-            f"les machines qui ont cherché des mises à jour Raye depuis le 12 novembre. Au <span data-stat='date'>{date_text(lang, s['date'])}</span>."
+    note = (f"Téléchargements : toutes les copies complètes de l'image servies par Cloudflare depuis le 14 novembre. PC : toutes "
+            f"les adresses qui ont cherché des mises à jour Raye depuis le 12 novembre. Au <span data-stat='date'>{date_text(lang, s['date'])}</span>."
             if lang == "fr" else
-            f"Finished downloads since November 14, counted by Cloudflare: one per PC and per version. PCs: every machine "
+            f"Downloads: every full copy of the image served by Cloudflare since November 14. PCs: every address "
             f"that has checked for Raye updates since November 12. As of <span data-stat='date'>{date_text(lang, s['date'])}</span>.")
     return f'<dl class="site-stats">{items}</dl>\n<p class="site-stats-note">{note}</p>'
 
