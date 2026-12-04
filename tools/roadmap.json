@@ -36,19 +36,11 @@
      "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
     ],
     [
-     "doing",
-     "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
-    ],
-    [
-     "planned",
-     "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
-    ],
-    [
      "planned",
      "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website"
     ],
     [
-     "planned",
+     "doing",
      "Raye Community complete, built on Matrix: end-to-end encryption everywhere (your Raye account handles the keys), images and videos, private messages, the same channels as the Discord server and support tickets, a layout like Discord's with older messages as you scroll, who's online and a status (online, idle, do not disturb, invisible), your Raye profile picture, its own right-click menu, bots and commands with Raye Assistant answering, staff tools, then it replaces the Discord server"
     ],
     [
@@ -84,14 +76,6 @@
      "40+ popular Windows apps in the Store, each one tested, and \"Optimized for Raye\" badges"
     ],
     [
-     "planned",
-     "Windows programs: a Raye window with a progress bar when one gets ready, showing each step live (preparing, installing, setting up) instead of a single notification"
-    ],
-    [
-     "planned",
-     "Forgot your password? Reset it from the sign-in screen, with a recovery key made in Setup or with your Raye account"
-    ],
-    [
      "doing",
      "Taskbar: a transparency slider and an apps-only taskbar"
     ],
@@ -116,20 +100,12 @@
      "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
     ],
     [
+     "doing",
+     "Raye Team: roadmap tasks offered to each member by skill, with Accept and Decline buttons"
+    ],
+    [
      "planned",
      "Raye's own code forge (Forgejo) for all the source code, with issues and pull requests; GitHub, Codeberg and GitLab stay as mirrors"
-    ],
-    [
-     "planned",
-     "A new website: a simpler, hand-made look with one real screenshot on the home page, an honest \"Is Raye for you?\" part, and full documentation with a sidebar and search (install, updates, games, Windows programs, help)"
-    ],
-    [
-     "planned",
-     "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
-    ],
-    [
-     "planned",
-     "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ],
     [
      "done",
@@ -159,6 +135,34 @@
     [
      "planned",
      "Raye ASIO: low-latency audio for music apps like FL Studio, through PipeWire"
+    ],
+    [
+     "planned",
+     "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
+    ],
+    [
+     "planned",
+     "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
+    ],
+    [
+     "planned",
+     "Windows programs: a Raye window with a progress bar when one gets ready, showing each step live (preparing, installing, setting up) instead of a single notification"
+    ],
+    [
+     "planned",
+     "Forgot your password? Reset it from the sign-in screen, with a recovery key made in Setup or with your Raye account"
+    ],
+    [
+     "planned",
+     "A new website: a simpler, hand-made look with one real screenshot on the home page, an honest \"Is Raye for you?\" part, and full documentation with a sidebar and search (install, updates, games, Windows programs, help)"
+    ],
+    [
+     "planned",
+     "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
+    ],
+    [
+     "planned",
+     "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ]
    ],
    "color": "8a8f98"
