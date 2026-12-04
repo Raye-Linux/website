@@ -134,6 +134,10 @@
     [
      "done",
      "Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page"
+    ],
+    [
+     "doing",
+     "Fix: the brightness and volume pop-ups are cut off (\"10\" instead of \"100\")"
     ]
    ]
   },
