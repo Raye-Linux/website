@@ -505,7 +505,40 @@ class Team:
                              " IS NULL", (account_id.lower(), discord)).rowcount
             if n:
                 self._event(conn, discord, 0, "Raye account linked", "data-01")
+                self._resync_badges(conn, discord)
         return n > 0
+
+    def resync_badges(self, send=False):
+        """[(discord, [badges])] owed to linked members and not queued (members
+        imported before the system, grants that ran out of tries)."""
+        out = []
+        with closing(self._connect()) as conn, conn:
+            for (name,) in conn.execute("SELECT discord FROM members WHERE status = 'active'"
+                                        " AND account_id IS NOT NULL").fetchall():
+                todo = self._resync_badges(conn, name, send)
+                if todo:
+                    out.append((name, todo))
+            if not send:
+                conn.rollback()
+        return out
+
+    def _resync_badges(self, conn, discord, send=True):
+        roles = json.loads(conn.execute("SELECT roles FROM members WHERE discord = ?",
+                                        (discord,)).fetchone()[0])
+        owed = {BADGES[r[5:]] for r in roles if r[5:] in BADGES and r.startswith("site:")}
+        live = {v for (v,) in conn.execute(
+            "SELECT value FROM grants WHERE discord = ? AND kind = 'badge' AND op = 'add'"
+            " AND (state = 'done' OR (state = 'pending' AND tries < 20))", (discord,))}
+        todo = sorted(owed - live)
+        if send:
+            conn.execute("UPDATE grants SET state = 'failed' WHERE discord = ? AND kind = 'badge'"
+                         " AND state = 'pending' AND tries >= 20", (discord,))
+            for b in todo:
+                self._queue(conn, discord, "badge", b, "add")
+                if "badge:" + b not in roles:
+                    roles.append("badge:" + b)
+            conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
+        return todo
 
     def set_github(self, discord, login, by):
         if login and not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):

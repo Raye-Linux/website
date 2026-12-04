@@ -197,6 +197,16 @@ class TeamTests(unittest.TestCase):
         self.team.set_email("new.one", "other@example.org", "owner")
         self.assertIsNone(self.team.member("new.one")["account_id"])
 
+    def test_badges_owed_come_back_once_the_account_exists(self):
+        self.team.add_member("new.one", "new@example.org", "beta", "owner")
+        for b in [b for b in self.team.badges_due() if b["kind"] == "badge"] * 20:
+            self.team.badge_result(b["id"], False, "no account yet")
+        self.assertEqual([b for b in self.team.badges_due() if b["kind"] == "badge"], [])
+        self.team.link_account("new.one", "0f0e0d0c-0b0a-0908-0706-050403020100")
+        self.assertEqual([b["badge"] for b in self.team.badges_due() if b["kind"] == "badge"],
+                         ["beta-tester"])
+        self.assertEqual(self.team.resync_badges(send=True), [])
+
     def test_an_address_without_account_gets_one_invitation_naming_the_inviter(self):
         self.team.add_member("new.one", "new@example.org", "beta", "staff:techoraye")
         due = [b for b in self.team.badges_due() if b["kind"] == "invite"]

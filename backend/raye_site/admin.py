@@ -74,6 +74,8 @@ def main(argv=None) -> int:
     ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
     tg = tsub.add_parser("ask-github", help="ask members with no GitHub account, once, on Discord")
     tg.add_argument("--send", action="store_true", help="really queue the Discord messages")
+    tb = tsub.add_parser("badges", help="queue Raye account badges owed to linked members")
+    tb.add_argument("--send", action="store_true", help="really queue them")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -159,6 +161,12 @@ def team_command(args, join) -> int:
         for m in group.members():
             print(f"{m['discord']}\t{m['status']}\tlevel {m['level']}\tscore {m['score']}\t"
                   f"{','.join(m['roles'])}")
+        return 0
+    if args.what == "badges":
+        group = tm.Team(join)
+        group.init()
+        for name, todo in group.resync_badges(send=args.send):
+            print(f"{name}\t{','.join(todo)}")
         return 0
     if args.what == "ask-github":
         from .team_mail import github_ask_text
