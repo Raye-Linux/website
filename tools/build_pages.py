@@ -355,14 +355,14 @@ def site_stats(lang):
     except (OSError, ValueError):
         return ""
     num = (lambda n: f"{n:,}".replace(",", "\u202f")) if lang == "fr" else (lambda n: f"{n:,}")
-    labels = (("complete", "téléchargements"), ("machines", "PC actifs")) if lang == "fr" else (
-              ("complete", "downloads"), ("machines", "active PCs"))
+    labels = (("complete", "téléchargements"), ("machines", "PC")) if lang == "fr" else (
+              ("complete", "downloads"), ("machines", "PCs"))
     items = "".join(f'<div><dt>{label}</dt><dd data-stat="{key}">{num(s[key])}</dd></div>' for key, label in labels)
-    note = (f"Téléchargements terminés, comptés par Cloudflare depuis le 14 novembre. PC actifs : machines qui ont "
-            f"cherché des mises à jour Raye ces 14 derniers jours. Au <span data-stat='date'>{date_text(lang, s['date'])}</span>."
+    note = (f"Téléchargements terminés depuis le 14 novembre, comptés par Cloudflare : un par PC et par version. PC : toutes "
+            f"les machines qui ont cherché des mises à jour Raye depuis le 12 novembre. Au <span data-stat='date'>{date_text(lang, s['date'])}</span>."
             if lang == "fr" else
-            f"Finished downloads, counted by Cloudflare since November 14. Active PCs: machines that checked for "
-            f"Raye updates in the last 14 days. As of <span data-stat='date'>{date_text(lang, s['date'])}</span>.")
+            f"Finished downloads since November 14, counted by Cloudflare: one per PC and per version. PCs: every machine "
+            f"that has checked for Raye updates since November 12. As of <span data-stat='date'>{date_text(lang, s['date'])}</span>.")
     return f'<dl class="site-stats">{items}</dl>\n<p class="site-stats-note">{note}</p>'
 
 
