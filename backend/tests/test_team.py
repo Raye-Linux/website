@@ -139,6 +139,81 @@ class TeamTests(unittest.TestCase):
                                               ("badge", "developer", "remove")])
         self.assertEqual(self.team.member("dev.one")["level"], -1)
 
+    def senior_member(self, name="dev.one", role="developer", score=70):
+        self.team.import_existing({"members": [
+            {"discord": name, "role": role, "start_score": score},
+        ]})
+        self.clock.advance(3 * 86400)
+
+    def senior_turn(self, discord=None, roles=None):
+        from raye_site import grants
+        if discord is None:
+            discord = FakeDiscord({"dev.one": "900"})
+        if roles is None:
+            roles = {"senior_developer": "31"}
+        return grants.run_once(self.config.db_path, {"roles": roles}, discord, self.clock)
+
+    def test_senior_developer_is_queued_at_70(self):
+        self.senior_member(score=69)
+        self.senior_turn()
+        self.assertEqual(self.grants(), [])
+        self.team.add_event("dev.one", 1, "PR merged", "ci")
+        self.senior_turn()
+        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+
+    def test_senior_developer_is_removed_below_70(self):
+        self.senior_member()
+        d = FakeDiscord({"dev.one": "900"})
+        self.senior_turn(d)
+        self.team.add_event("dev.one", -1, "score correction", "owner")
+        self.senior_turn(d)
+        self.assertEqual(self.grants()[-1:], [("discord", "senior_developer", "remove")])
+        self.assertEqual(d.calls, [("900", "31", True), ("900", "31", False)])
+
+    def test_frozen_senior_developer_loses_the_role_at_80(self):
+        self.senior_member(score=80)
+        self.senior_turn()
+        self.team.set_flag("dev.one", "frozen", True, "owner")
+        self.senior_turn()
+        self.assertEqual(self.grants()[-1:], [("discord", "senior_developer", "remove")])
+
+    def test_senior_role_requires_the_site_role(self):
+        self.senior_member("no.track", role="", score=80)
+        self.senior_member(score=80)
+        d = FakeDiscord({"no.track": "901", "dev.one": "900"})
+        self.senior_turn(d)
+        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+        self.assertEqual(d.calls, [("900", "31", True)])
+
+    def test_lab_access_does_not_qualify_for_a_senior_role(self):
+        self.senior_member("lab.one", score=40)
+        self.team.set_flag("lab.one", "level3", True, "owner")
+        self.senior_member(score=70)
+        d = FakeDiscord({"lab.one": "901", "dev.one": "900"})
+        self.senior_turn(d)
+        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+        self.assertEqual(d.calls, [("900", "31", True)])
+
+    def test_missing_senior_role_is_logged_once_and_other_grants_continue(self):
+        self.senior_member()
+        self.senior_member("dev.two")
+        self.senior_member("translator.one", role="translator")
+        d = FakeDiscord({"dev.one": "900", "dev.two": "901", "translator.one": "902"})
+        with self.assertLogs("raye-team-grants", level="WARNING") as logs:
+            out = self.senior_turn(d, {"senior_translator": "32"})
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("senior_developer", logs.output[0])
+        self.assertEqual(out["failed"], 0)
+        self.assertEqual(d.calls, [("902", "32", True)])
+        self.assertEqual(self.grants(), [("discord", "senior_translator", "add")])
+
+    def test_two_turns_do_not_duplicate_a_pending_senior_grant(self):
+        self.senior_member()
+        d = FakeDiscord({})
+        self.assertEqual(self.senior_turn(d)["waiting"], 1)
+        self.assertEqual(self.senior_turn(d)["waiting"], 1)
+        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+
     def test_mails_go_out_in_the_applicant_language(self):
         self.staff.act(self.submit(lang="fr"), "accepted", "owner")
         out, msgs = self.send_all()
