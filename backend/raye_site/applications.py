@@ -208,9 +208,11 @@ GITHUB_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 def github_login(raw):
     """The GitHub account field: "name", "@name" or https://github.com/name.
-    "" when empty. Raises ValueError("github")."""
+    Required of everyone, translators included: without it the site cannot
+    invite the person to the organisation, and they land in the panel with no
+    way to contribute. Raises ValueError("github")."""
     if raw is None or (isinstance(raw, str) and not raw.strip()):
-        return ""
+        raise ValueError("github")
     if not isinstance(raw, str) or len(raw) > 100:
         raise ValueError("github")
     login = re.sub(r"^(?:https?://)?(?:www\.)?github\.com/", "", raw.strip(), flags=re.I)

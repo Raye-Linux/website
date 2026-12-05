@@ -16,7 +16,7 @@ def application(**over):
     a = {"role": "developer", "lang": "en", "email": "dev@example.org", "discord": "dev.one",
          "languages": "", "skills": "C, Rust, packaging Debian software for five years, and more.",
          "why": "I want to help. " * 20, "links": "https://github.com/someone/project",
-         "consent": True}
+         "github": "dev-one", "consent": True}
     a.update(over)
     return a
 
@@ -295,7 +295,8 @@ class TeamTests(unittest.TestCase):
     def test_the_github_account_goes_from_the_form_to_the_member(self):
         self.assertEqual(apps.github_login("https://github.com/Octo-Cat/"), "Octo-Cat")
         self.assertEqual(apps.github_login("@octocat"), "octocat")
-        self.assertEqual(apps.github_login(""), "")
+        with self.assertRaises(ValueError):   # requis de tout le monde depuis le 2026-12-05
+            apps.github_login("")
         for bad in ("two words", "-x", "a" * 40, "https://gitlab.com/x"):
             with self.assertRaises(ValueError):
                 apps.github_login(bad)

@@ -25,7 +25,7 @@ def good(**over):
     fields = {"role": "beta", "lang": "en", "email": "Ana@Example.org", "discord": "@ana.tests",
               "languages": "English, French", "skills": "I test software on two laptops.",
               "why": "I have used Raye since the first beta and I want to help find bugs.",
-              "consent": True}
+              "github": "ana-tests", "consent": True}
     fields.update(over)
     return fields
 
@@ -401,3 +401,38 @@ class JoinEndpointTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GithubRequiredTests(unittest.TestCase):
+    """A GitHub account is required of everyone, translators included: without
+    one the site cannot invite them to the organisation, and the member sits in
+    the panel with no way to contribute."""
+
+    def test_an_empty_github_account_is_refused(self):
+        for raw in ("", "   ", None):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError) as caught:
+                    apps.github_login(raw)
+                self.assertEqual(str(caught.exception), "github")
+
+    def test_a_translator_must_give_one_too(self):
+        with self.assertRaises(ValueError) as caught:
+            apps.validate(good(role="translator", github=""))
+        self.assertEqual(str(caught.exception), "github")
+
+    def test_a_valid_account_still_passes(self):
+        for raw, want in {"scribl0": "scribl0", "@HugMe-Tek": "HugMe-Tek",
+                          "https://github.com/Svznify": "Svznify",
+                          "github.com/ezzyqq/": "ezzyqq"}.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(apps.github_login(raw), want)
+
+    def test_the_form_no_longer_calls_it_optional(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "tools",
+                            "site_v1_join_text.py")
+        with open(path, encoding="utf-8") as f:
+            source = f.read()
+        line = [l for l in source.splitlines() if '"github": L(' in l]
+        self.assertTrue(line, "le libelle du champ github est introuvable")
+        self.assertNotIn("facultatif", line[0])
+        self.assertNotIn("optional", line[0])
