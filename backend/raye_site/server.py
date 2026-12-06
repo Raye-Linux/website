@@ -4,6 +4,7 @@ Listens on loopback only. nginx is the only client; it passes the real
 visitor address in X-Real-IP, which is trusted from loopback and nowhere
 else."""
 
+import base64
 import ipaddress
 import json
 import logging
@@ -17,8 +18,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import (applications, bugs, community, internal_routes, moderation, pages, staff,
-               staff_auth, staff_routes, support, team, team_avatars, team_mail)
+from . import (applications, bugs, community, internal_routes, join_oauth, moderation, pages,
+               staff, staff_auth, staff_routes, support, team, team_avatars, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -43,6 +44,7 @@ TEAM_GROUPS = (
                  "discord:public_beta_tester", "discord:senior_tester"}),
 )
 AVATAR_ROUTE = "/api/team/avatar/"
+AVATARS_BUNDLE_ROUTE = "/api/team/avatars"
 
 PAGE_CSP = ("default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; "
             "base-uri 'none'; frame-ancestors 'none'")
@@ -160,9 +162,18 @@ class App:
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.community = community.Community(config.discord_invite, clock)
+        oauth_base = config.oauth_base_url or config.site_url.replace(
+            "https://www.rayelinux.com", "https://rayelinux.com")
+        self.join_oauth = join_oauth.JoinOAuth(
+            oauth_base,
+            discord_paths=config.discord_oauth_paths,
+            github_paths=config.github_oauth_paths,
+            clock=clock,
+        )
         self.avatar_dir = Path(config.db_path).parent / "team-avatars"
         self._clock = clock
         self._team_cache = None
+        self._avatars_cache = None
         self._team_lock = threading.Lock()
 
     def public_team(self):
@@ -204,7 +215,38 @@ class App:
             payload = {"groups": [{"key": key, "members": members}
                                   for key, members in groups.items() if members]}
             self._team_cache = (now + 60, rows, payload)
+            self._avatars_cache = None
             return payload
+
+    def public_team_avatars(self):
+        payload = self.public_team()
+        with self._team_lock:
+            now = self._clock()
+            paths = sorted({
+                member["avatar"]
+                for group in payload["groups"]
+                for member in group["members"]
+                if member["avatar"]
+            })
+            if self._avatars_cache:
+                expires, cached_paths, bundle = self._avatars_cache
+                if now < expires and paths == cached_paths:
+                    return bundle
+            avatars = {}
+            for route in paths:
+                filename = route.removeprefix(AVATAR_ROUTE)
+                if not re.fullmatch(team_avatars.FILENAME, filename):
+                    continue
+                try:
+                    with (self.avatar_dir / filename).open("rb") as image:
+                        body = image.read(team_avatars.MAX_BYTES + 1)
+                    if len(body) <= team_avatars.MAX_BYTES and body.startswith(team_avatars.PNG):
+                        avatars[route] = "data:image/png;base64," + base64.b64encode(body).decode("ascii")
+                except OSError:
+                    continue
+            bundle = {"avatars": avatars}
+            self._avatars_cache = (now + 60, paths, bundle)
+            return bundle
 
 
     def _applied(self, ref):
@@ -365,8 +407,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/community":
             return self._json(*self.app.community.status(),
                               extra={"Cache-Control": "public, max-age=300"})
+        if path == "/api/oauth/status":
+            return self._oauth_status()
+        if path in ("/api/oauth/discord/start", "/api/oauth/github/start"):
+            return self._oauth_start(path.split("/")[3], query.get("return"))
+        if path in ("/api/oauth/discord/callback", "/api/oauth/github/callback"):
+            return self._oauth_callback(path.split("/")[3], query)
         if path == "/api/team/public":
             return self._json(200, self.app.public_team(),
+                              extra={"Cache-Control": "public, max-age=300"})
+        if path == AVATARS_BUNDLE_ROUTE:
+            return self._json(200, self.app.public_team_avatars(),
                               extra={"Cache-Control": "public, max-age=300"})
         if path.startswith(AVATAR_ROUTE):
             return self._team_avatar(path[len(AVATAR_ROUTE):])
@@ -387,7 +438,8 @@ class Handler(BaseHTTPRequestHandler):
                 with (self.app.avatar_dir / filename).open("rb") as image:
                     body = image.read(team_avatars.MAX_BYTES + 1)
                 if len(body) <= team_avatars.MAX_BYTES and body.startswith(team_avatars.PNG):
-                    return self._send(200, body, "image/png")
+                    return self._send(200, body, "image/png",
+                                      extra={"Cache-Control": "public, max-age=3600"})
             except OSError:
                 pass
         return self._page(404, "not_found", None)
@@ -404,6 +456,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._bug()
             if path == "/api/join":
                 return self._join()
+            if path == "/api/oauth/disconnect":
+                return self._oauth_disconnect()
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/team/internal/"):
@@ -521,10 +575,22 @@ class Handler(BaseHTTPRequestHandler):
         as_json = kind == "json" or "application/json" in self.headers.get("Accept", "")
         if fields.get("website"):
             return answer(200, "ok")  # a robot filled the hidden field
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        connected = self.app.join_oauth.connected(sid)
+        if connected["discord"]:
+            fields = dict(fields)
+            fields["discord"] = connected["discord"]["username"]
+        if connected["github"]:
+            fields = dict(fields)
+            fields["github"] = connected["github"]["username"]
         try:
             app = applications.validate(fields)
         except ValueError as exc:
             return answer(400, str(exc))
+        if connected["discord"]:
+            app["discord_verified"] = True
+        if connected["github"]:
+            app["github_verified"] = True
         # only well-formed applications count: a typo must not lock anyone out
         ip = self._ip()
         if not j.limiter.hit(ip):
@@ -536,7 +602,53 @@ class Handler(BaseHTTPRequestHandler):
             ref = j.submit(app)
         except ValueError as exc:
             return answer(400, str(exc))
+        self.app.join_oauth.clear(sid)
         return answer(200, "ok", ref=ref)
+
+    # OAuth connect for "Join the team" (Discord / GitHub)
+
+    def _oauth_cookie(self, sid: str) -> str:
+        return (f"{join_oauth.COOKIE_NAME}={sid}; HttpOnly; Secure; SameSite=Lax; "
+                f"Path=/api/; Max-Age={join_oauth.SESSION_TTL}")
+
+    def _oauth_status(self):
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        return self._json(200, self.app.join_oauth.status(sid))
+
+    def _oauth_start(self, provider: str, return_to: str | None):
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        started = self.app.join_oauth.start(provider, sid, return_to)
+        if started is None:
+            return self._json(503, {"ok": False, "error": "not_configured"})
+        new_sid, url = started
+        return self._send(302, b"", "text/plain; charset=utf-8", extra={
+            "Location": url,
+            "Set-Cookie": self._oauth_cookie(new_sid),
+        })
+
+    def _oauth_callback(self, provider: str, query: dict):
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        ret, ok = self.app.join_oauth.finish(provider, sid, query.get("code"), query.get("state"))
+        flag = f"oauth={provider}" if ok else f"oauth_error={provider}"
+        return self._send(302, b"", "text/plain; charset=utf-8", extra={
+            "Location": f"{ret}?{flag}#apply",
+        })
+
+    def _oauth_disconnect(self):
+        try:
+            kind, fields = self._read_body(1024)
+        except BadRequest as exc:
+            return self._reject(exc)
+        if kind != "json":
+            return self._json(415, {"ok": False, "error": "bad_request"})
+        provider = fields.get("provider")
+        if provider not in join_oauth.PROVIDERS:
+            return self._json(400, {"ok": False, "error": "bad_request"})
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        self.app.join_oauth.disconnect(sid, provider)
+        payload = self.app.join_oauth.status(sid)
+        payload["ok"] = True
+        return self._json(200, payload)
 
     # help bubble
 

@@ -61,10 +61,11 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 SystemCallErrorNumber=EPERM
-# loopback for nginx, the mail server, the model, and Discord's API (on
-# Cloudflare, 162.159.128.0/17) for bug reports; nothing else
+# loopback for nginx, the mail server, the model, Discord's API (on
+# Cloudflare, 162.159.128.0/17) and GitHub's API (140.82.112.0/20) for
+# bug reports and OAuth connect; nothing else
 IPAddressDeny=any
-IPAddressAllow=localhost @MAIL_IP@ @LLM_IP@ 162.159.128.0/17
+IPAddressAllow=localhost @MAIL_IP@ @LLM_IP@ 162.159.128.0/17 140.82.112.0/20
 MemoryMax=256M
 TasksMax=64
 

@@ -415,11 +415,15 @@ class Store:
 def staff_message(app):
     """The post for the private staff channel. No email address: it stays
     in the database and the staff panel."""
-    fields = [{"name": "Discord", "value": app["discord"], "inline": True},
+    discord_val = app["discord"] + (" (verified)" if app.get("discord_verified") else "")
+    fields = [{"name": "Discord", "value": discord_val, "inline": True},
               {"name": "Page language", "value": "French" if app["lang"] == "fr" else "English",
                "inline": True},
               {"name": "Contact", "inline": True,
                "value": "Raye account" if app.get("account_id") else "Email (in the staff panel)"}]
+    if app.get("github"):
+        gh_val = app["github"] + (" (verified)" if app.get("github_verified") else "")
+        fields.append({"name": "GitHub", "value": gh_val, "inline": True})
     if app["languages"]:
         fields.append({"name": "Languages", "value": app["languages"][:1024]})
     if app["skills"]:

@@ -86,12 +86,25 @@ class PublicTeamTests(unittest.TestCase):
         member(self.db, "newer", ["team"], 20, "123")
         (self.directory / "123.png").write_bytes(team_avatars.PNG)
         status, headers, body = self.get("/api/team/avatar/123.png")
-        self.assertEqual((status, headers["Content-Type"], body),
-                         (200, "image/png", team_avatars.PNG))
+        self.assertEqual((status, headers["Content-Type"], headers["Cache-Control"], body),
+                         (200, "image/png", "public, max-age=3600", team_avatars.PNG))
         for name in ("", "../123.png", "%31%32%33.png", "123.jpg", "123.png/extra",
                      "123.PNG", "999.png", "%EF%BC%91.png"):
             with self.subTest(name=name):
                 self.assertEqual(self.get("/api/team/avatar/" + name)[0], 404)
+
+    def test_avatar_bundle_and_revocation(self):
+        member(self.db, "newer", ["team"], 20, "123")
+        member(self.db, "other", ["developer"], 21, "456")
+        (self.directory / "123.png").write_bytes(team_avatars.PNG)
+        status, headers, body = self.get("/api/team/avatars")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "public, max-age=300")
+        payload = json.loads(body)
+        self.assertEqual(list(payload["avatars"].keys()), ["/api/team/avatar/123.png"])
+        self.assertTrue(payload["avatars"]["/api/team/avatar/123.png"].startswith("data:image/png;base64,"))
+        self.app.team.revoke("newer", "staff")
+        self.assertEqual(json.loads(self.get("/api/team/avatars")[2]), {"avatars": {}})
 
 
 class FakeDiscord:

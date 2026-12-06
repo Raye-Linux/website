@@ -13,6 +13,8 @@ DEFAULT_BUG_REVIEW_WEBHOOK = "/etc/raye-site/bug-review-webhook"
 DEFAULT_JOIN_WEBHOOK = "/etc/raye-site/join-webhook"
 # the staff panel's admin token (a secret), used until staff accounts exist
 DEFAULT_STAFF_TOKEN = "/etc/raye-site/staff-token"
+DEFAULT_DISCORD_OAUTH_ENV = "/etc/raye-site/discord-oauth.env"
+DEFAULT_GITHUB_OAUTH_ENV = "/etc/raye-site/github-oauth.env"
 DEFAULT_DISCORD_INVITE = "rayelinux"
 
 
@@ -58,6 +60,10 @@ class Config:
     account_api_url: str | None = None
     # the invite code whose public numbers the Community page shows
     discord_invite: str | None = None
+    # optional OAuth credentials for "Connect with Discord" / "Connect with GitHub" on Join forms
+    discord_oauth_paths: tuple = ()
+    github_oauth_paths: tuple = ()
+    oauth_base_url: str | None = None
 
     @classmethod
     def from_env(cls, env=None) -> "Config":
@@ -89,6 +95,13 @@ class Config:
         join_paths.append(env.get("RAYE_SITE_JOIN_WEBHOOK", DEFAULT_JOIN_WEBHOOK))
         staff_paths = [os.path.join(creds, "smtp_staff-token")] if creds else []
         staff_paths.append(env.get("RAYE_SITE_STAFF_TOKEN", DEFAULT_STAFF_TOKEN))
+        discord_oauth_paths = [os.path.join(creds, "smtp_discord-oauth.env")] if creds else []
+        discord_oauth_paths.append(env.get("RAYE_DISCORD_OAUTH_ENV", DEFAULT_DISCORD_OAUTH_ENV))
+        github_oauth_paths = [os.path.join(creds, "smtp_github-oauth.env")] if creds else []
+        github_oauth_paths.append(env.get("RAYE_GITHUB_OAUTH_ENV", DEFAULT_GITHUB_OAUTH_ENV))
+        oauth_base = (env.get("RAYE_OAUTH_BASE_URL") or "").strip().rstrip("/") or None
+        if oauth_base and not oauth_base.startswith("https://"):
+            raise ValueError("RAYE_OAUTH_BASE_URL must be https")
 
         return cls(
             db_path=db,
@@ -114,6 +127,9 @@ class Config:
                 + [env.get("RAYE_SITE_TEAM_INTERNAL_TOKEN", "/etc/raye-site/team-internal-token")]),
             account_api_url=account_url(env.get("RAYE_ACCOUNT_API_URL")),
             discord_invite=env.get("RAYE_DISCORD_INVITE", DEFAULT_DISCORD_INVITE) or None,
+            discord_oauth_paths=tuple(discord_oauth_paths),
+            github_oauth_paths=tuple(github_oauth_paths),
+            oauth_base_url=oauth_base,
         )
 
 
