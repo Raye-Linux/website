@@ -25,7 +25,7 @@ def good(**over):
     fields = {"role": "beta", "lang": "en", "email": "Ana@Example.org", "discord": "@ana.tests",
               "languages": "English, French", "skills": "I test software on two laptops.",
               "why": "I have used Raye since the first beta and I want to help find bugs.",
-              "github": "ana-tests", "consent": True}
+              "github": "ana-tests", "links": "https://github.com/ana/tests", "consent": True}
     fields.update(over)
     return fields
 
@@ -434,5 +434,41 @@ class GithubRequiredTests(unittest.TestCase):
             source = f.read()
         line = [l for l in source.splitlines() if '"github": L(' in l]
         self.assertTrue(line, "le libelle du champ github est introuvable")
+        self.assertNotIn("facultatif", line[0])
+        self.assertNotIn("optional", line[0])
+
+
+class WorkExamplesRequiredTests(unittest.TestCase):
+    """One to three examples of past work are required. Without them the panel
+    has nothing to judge: a form with only a name and a sentence of motivation
+    cannot be told apart from an empty one."""
+
+    def test_no_example_is_refused(self):
+        for raw in ("", "   ", None):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError) as caught:
+                    apps.work_links(raw)
+                self.assertEqual(str(caught.exception), "work_links")
+
+    def test_a_translator_must_give_one_too(self):
+        with self.assertRaises(ValueError) as caught:
+            apps.validate(good(role="translator", links=""))
+        self.assertEqual(str(caught.exception), "work_links")
+
+    def test_one_to_three_examples_pass(self):
+        self.assertEqual(apps.work_links("https://github.com/a/b"), "https://github.com/a/b")
+        self.assertEqual(apps.work_links("https://a.ca/x https://b.ca/y"),
+                         "https://a.ca/x\nhttps://b.ca/y")
+
+    def test_more_than_three_is_still_refused(self):
+        with self.assertRaises(ValueError):
+            apps.work_links("https://a.ca/1 https://a.ca/2 https://a.ca/3 https://a.ca/4")
+
+    def test_the_form_no_longer_calls_it_optional(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "tools",
+                            "site_v1_join_text.py")
+        with open(path, encoding="utf-8") as f:
+            line = [l for l in f.read().splitlines() if '"links": L(' in l]
+        self.assertTrue(line, "le libelle du champ links est introuvable")
         self.assertNotIn("facultatif", line[0])
         self.assertNotIn("optional", line[0])

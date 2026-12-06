@@ -223,10 +223,11 @@ def github_login(raw):
 
 
 def work_links(raw):
-    """The "links to your past work" field: up to three https addresses,
-    one per line or separated by spaces. Raises ValueError("work_links")."""
-    if raw is None or raw == "":
-        return ""
+    """The "links to your past work" field: one to three https addresses, one
+    per line or separated by spaces. Required: without an example the panel has
+    nothing to judge. Raises ValueError("work_links")."""
+    if raw is None or not str(raw).strip():
+        raise ValueError("work_links")
     if not isinstance(raw, str) or len(raw) > LINKS_FIELD_MAX:
         raise ValueError("work_links")
     links = raw.split()

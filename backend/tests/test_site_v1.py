@@ -535,7 +535,8 @@ class PeopleAndLegalTests(unittest.TestCase):
                       if t == "input" and a.get("type") == "hidden"}
             fields.update(email="ana@example.org", discord="ana.tests", languages="fr, en",
                           skills="", why="I would like to help with this part of Raye.",
-                          github="ana-tests", consent="on", website="")
+                          github="ana-tests", links="https://github.com/ana/tests",
+                          consent="on", website="")
             with self.subTest(page=rel):
                 self.assertEqual(self.apps.validate(fields)["role"], role)
 
