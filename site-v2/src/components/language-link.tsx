@@ -12,6 +12,10 @@ export function LanguageLink({ locale, label }: { locale: Locale; label: string 
   const localizedRoute = Object.values(routes).find((route) => route[locale] === normalizedPath);
   const href = localizedRoute?.[other] ?? (legacyLanguages as Record<string, string>)[normalizedPath] ?? locales[other].home;
 
+  const rememberLanguage = () => {
+    try { localStorage.setItem("raye-lang", other); } catch {}
+  };
+
   return (
     <a
       className="language-link"
@@ -20,9 +24,8 @@ export function LanguageLink({ locale, label }: { locale: Locale; label: string 
       lang={other}
       data-set-lang={other}
       aria-label={`${label} : ${locales[other].name}`}
-      onClick={() => {
-        try { localStorage.setItem("raye-lang", other); } catch {}
-      }}
+      onClick={rememberLanguage}
+      onAuxClick={rememberLanguage}
     >
       <Globe2 size={17} aria-hidden="true" />{other.toUpperCase()}
     </a>

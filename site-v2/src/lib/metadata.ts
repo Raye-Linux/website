@@ -9,7 +9,7 @@ export function homeMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL(siteOrigin), title: t.title, description: t.description,
     applicationName: "Raye Linux", icons: { icon: "/assets/favicon.svg" },
-    alternates: { canonical: locales[locale].home, languages: { fr: "/", en: "/en/", "x-default": "/" } },
+    alternates: { canonical: locales[locale].home, languages: { fr: "/", en: "/en/", "x-default": "/en/" } },
     openGraph: { type: "website", siteName: "Raye Linux", title: t.title, description: t.description, url: locales[locale].home, locale: locales[locale].og, alternateLocale: Object.entries(locales).filter(([key]) => key !== locale).map(([, value]) => value.og), images: [image] },
     twitter: { card: "summary_large_image", title: t.title, description: t.description, images: [image] },
   };

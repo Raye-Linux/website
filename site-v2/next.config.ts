@@ -2,8 +2,10 @@ import type { NextConfig } from "next";
 import legacyRoutes from "./src/content/legacy-routes.json";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   trailingSlash: true,
   poweredByHeader: false,
+  images: { unoptimized: true },
   redirects: async () => [
     { source: "/fr", destination: "/", permanent: true },
     { source: "/fr/:path*", destination: "/:path*/", permanent: true },
@@ -26,8 +28,6 @@ const nextConfig: NextConfig = {
     ] },
     { source: "/legacy/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
   ],
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

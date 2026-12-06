@@ -21,7 +21,9 @@ export const getLegacyPage = cache((pathname: string) => {
     title: decode(html.match(/<title>(.*?)<\/title>/)?.[1] ?? "Raye Linux"),
     description: decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ""),
     alternates: Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((match) => [match[1], match[2]])),
-    scripts: [...html.matchAll(/<script src="([^"]*)"/g)].map((match) => match[1]),
+    scripts: [...html.matchAll(/<script src="([^"]*)"/g)]
+      .map((match) => match[1])
+      .filter((src) => !src.startsWith("/assets/support.js") && !src.startsWith("/assets/lang.js")),
     structuredData: html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1],
   };
 });

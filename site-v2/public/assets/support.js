@@ -727,6 +727,7 @@
     else document.addEventListener("DOMContentLoaded", fn);
   }
   ready(function () {
+    if (document.getElementById("help-panel")) return;
     document.body.appendChild(button);
     document.body.appendChild(panel);
   });

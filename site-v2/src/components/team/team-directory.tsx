@@ -1,6 +1,7 @@
 import { teamMessages } from "@/content/team";
 import type { Locale } from "@/lib/locales";
 import type { TeamDirectoryResult } from "@/lib/team/schema";
+import { TeamAvatarsProvider } from "./team-avatars-context";
 import { TeamMemberRow } from "./team-member";
 
 const categoryOrder = ["team", "moderators", "developers", "translators", "contributors", "testers"] as const;
@@ -27,21 +28,23 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
   }
 
   return (
-    <div className="team-directory">
-      {categoryOrder.map((key) => {
-        const group = [...(groups.get(key) ?? [])].sort((a, b) => collator.compare(a.name, b.name));
-        if (!group.length) return null;
-        return (
-          <section className="team-role" data-role-key={key} key={key} aria-labelledby={`role-${key}`}>
-            <h2 id={`role-${key}`}>{teamMessages[locale].categories[key]}</h2>
-            <ul>
-              {group.map((member) => (
-                <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
+    <TeamAvatarsProvider>
+      <div className="team-directory">
+        {categoryOrder.map((key) => {
+          const group = [...(groups.get(key) ?? [])].sort((a, b) => collator.compare(a.name, b.name));
+          if (!group.length) return null;
+          return (
+            <section className="team-role" data-role-key={key} key={key} aria-labelledby={`role-${key}`}>
+              <h2 id={`role-${key}`}>{teamMessages[locale].categories[key]}</h2>
+              <ul>
+                {group.map((member) => (
+                  <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </TeamAvatarsProvider>
   );
 }
