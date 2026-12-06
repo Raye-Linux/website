@@ -1,0 +1,38 @@
+export const locales = {
+  fr: { name: "Français", home: "/", og: "fr_FR" },
+  en: { name: "English", home: "/en/", og: "en_GB" },
+} as const;
+
+export type Locale = keyof typeof locales;
+
+export const plannedLocales = { nb: "Norsk bokmål", sv: "Svenska" } as const;
+
+export const routes = {
+  desktop: { fr: "/bureau/", en: "/en/desktop/" },
+  windows: { fr: "/programmes-windows/", en: "/en/windows-programs/" },
+  games: { fr: "/jeux/", en: "/en/games/" },
+  updates: { fr: "/mises-a-jour/", en: "/en/updates/" },
+  security: { fr: "/securite/", en: "/en/security/" },
+  hardware: { fr: "/materiel/", en: "/en/hardware/" },
+  install: { fr: "/installer/", en: "/en/install/" },
+  download: { fr: "/telecharger/", en: "/en/download/" },
+  releases: { fr: "/versions/", en: "/en/releases/" },
+  team: { fr: "/equipe/", en: "/en/team/" },
+  community: { fr: "/communaute/", en: "/en/community/" },
+  join: { fr: "/rejoindre/", en: "/en/join/" },
+  source: { fr: "/code-source/", en: "/en/source/" },
+  about: { fr: "/a-propos/", en: "/en/about/" },
+  roadmap: { fr: "/feuille-de-route/", en: "/en/roadmap/" },
+  questions: { fr: "/questions/", en: "/en/questions/" },
+  privacy: { fr: "/confidentialite/", en: "/en/privacy/" },
+  legal: { fr: "/mentions-legales/", en: "/en/legal/" },
+  licenses: { fr: "/licences/", en: "/en/licenses/" },
+} satisfies Record<string, Record<Locale, string>>;
+
+export type PageKey = keyof typeof routes;
+export const pageHref = (page: PageKey, locale: Locale) => routes[page][locale];
+
+export const externalLinks = {
+  discord: "https://discord.gg/rayelinux",
+  github: "https://github.com/Raye-Linux",
+};
