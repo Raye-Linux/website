@@ -7,6 +7,7 @@ else."""
 import ipaddress
 import json
 import logging
+import re
 import signal
 import sys
 import threading
@@ -14,9 +15,10 @@ import time
 import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from . import (applications, bugs, community, internal_routes, moderation, pages, staff,
-               staff_auth, staff_routes, support, team, team_mail)
+               staff_auth, staff_routes, support, team, team_avatars, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -29,6 +31,18 @@ MAX_BODY = 4096
 SIGNUPS_PER_IP_HOUR = 5
 LINK_HITS_PER_IP = 30          # per 10 minutes, confirm and unsubscribe together
 GLOBAL_SIGNUPS_HOUR = 300      # all visitors together, protects the mail server
+
+TEAM_GROUPS = (
+    ("team", {"team", "admin", "discord:team", "discord:admin"}),
+    ("moderators", {"moderator", "discord:moderator", "discord:senior_moderator"}),
+    ("developers", {"developer", "beta-dev", "discord:raye_developer",
+                    "discord:beta_tester_dev", "discord:senior_developer"}),
+    ("translators", {"translator", "discord:translator", "discord:senior_translator"}),
+    ("contributors", {"other", "discord:contributor"}),
+    ("testers", {"beta", "public-beta", "discord:beta_tester",
+                 "discord:public_beta_tester", "discord:senior_tester"}),
+)
+AVATAR_ROUTE = "/api/team/avatar/"
 
 PAGE_CSP = ("default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; "
             "base-uri 'none'; frame-ancestors 'none'")
@@ -146,6 +160,51 @@ class App:
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.community = community.Community(config.discord_invite, clock)
+        self.avatar_dir = Path(config.db_path).parent / "team-avatars"
+        self._clock = clock
+        self._team_cache = None
+        self._team_lock = threading.Lock()
+
+    def public_team(self):
+        with self._team_lock:
+            try:
+                snapshot = json.loads((self.avatar_dir / team_avatars.ROSTER_FILE).read_text())
+            except (OSError, ValueError):
+                snapshot = None
+            rows = self.team.public_members() if snapshot is None else snapshot
+            now = self._clock()
+            if self._team_cache:
+                expires, previous_rows, payload = self._team_cache
+                if now < expires and rows == previous_rows:
+                    return payload
+            groups = {key: [] for key, _ in TEAM_GROUPS}
+            if snapshot is None:
+                members = []
+                for row in rows:
+                    roles = {role.removeprefix("site:") for role in json.loads(row["roles"])}
+                    settings = [key for key, group_roles in TEAM_GROUPS
+                                if roles & group_roles and (key != "moderators" or not row["probation"])]
+                    members.append((row["discord"], row["discord_id"], settings, []))
+            else:
+                members = snapshot
+            for name, discord_id, roles, role_names in members:
+                public_roles = [key for key in groups if key in roles]
+                if not public_roles:
+                    continue
+                filename = (discord_id or "") + ".png"
+                avatar = None
+                if (re.fullmatch(team_avatars.FILENAME, filename)
+                        and (self.avatar_dir / filename).is_file()):
+                    avatar = AVATAR_ROUTE + filename
+                entry = {"name": name, "avatar": avatar, "roles": public_roles}
+                if role_names:
+                    entry["role_names"] = role_names
+                for key in public_roles if snapshot is not None else public_roles[:1]:
+                    groups[key].append(entry)
+            payload = {"groups": [{"key": key, "members": members}
+                                  for key, members in groups.items() if members]}
+            self._team_cache = (now + 60, rows, payload)
+            return payload
 
 
     def _applied(self, ref):
@@ -198,7 +257,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        extra = extra or {}
+        if "Cache-Control" not in extra:
+            self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         if ctype.startswith("text/html") and "Content-Security-Policy" not in (extra or {}):
@@ -304,12 +365,31 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/community":
             return self._json(*self.app.community.status(),
                               extra={"Cache-Control": "public, max-age=300"})
+        if path == "/api/team/public":
+            return self._json(200, self.app.public_team(),
+                              extra={"Cache-Control": "public, max-age=300"})
+        if path.startswith(AVATAR_ROUTE):
+            return self._team_avatar(path[len(AVATAR_ROUTE):])
         if path == "/api/bugs":
             return self._json(*self.app.feed.topics())
         if path.startswith("/api/bugs/"):
             return self._json(*self.app.feed.topic(path[len("/api/bugs/"):]))
         if path in ("/api/subscribe", "/api/support/chat", "/api/support/bug", "/api/join"):
             return self._text(405, "method not allowed\n")
+        return self._page(404, "not_found", None)
+
+    def _team_avatar(self, filename):
+        if re.fullmatch(team_avatars.FILENAME, filename) and any(
+            member["avatar"] == AVATAR_ROUTE + filename
+            for group in self.app.public_team()["groups"] for member in group["members"]
+        ):
+            try:
+                with (self.app.avatar_dir / filename).open("rb") as image:
+                    body = image.read(team_avatars.MAX_BYTES + 1)
+                if len(body) <= team_avatars.MAX_BYTES and body.startswith(team_avatars.PNG):
+                    return self._send(200, body, "image/png")
+            except OSError:
+                pass
         return self._page(404, "not_found", None)
 
     def do_HEAD(self):

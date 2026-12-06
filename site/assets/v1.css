@@ -648,3 +648,40 @@ html { scroll-padding-top: 5rem; }
 .site-stats dd { margin: 0; color: var(--text-primary); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .site-stats dt { color: var(--text-tertiary); font-size: 0.85rem; }
 .site-stats-note { margin: 0.5rem 0 0; max-width: 42rem; color: var(--text-tertiary); font-size: 0.8rem; }
+
+/* Team roster */
+.article .team-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .8rem;
+  list-style: none;
+  padding: 0;
+}
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+  overflow-wrap: anywhere;
+}
+.team-role-names {
+  display: block;
+  color: var(--text-secondary);
+  margin-top: .15rem;
+}
+.team-avatar {
+  position: relative;
+  display: grid;
+  flex: 0 0 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.team-avatar img {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-card);
+  object-fit: cover;
+}

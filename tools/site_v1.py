@@ -443,6 +443,7 @@ class Site:
             for role, r in people.J.ROLES.items():
                 self.write(self.rel(r["page"], lang), people.role_page(self, lang, role), lang)
             self.write(self.rel("community", lang), people.community(self, lang), lang)
+            self.write(self.rel("team", lang), people.team(self, lang), lang)
             self.write(self.rel("rules", lang), people.rules(self, lang), lang)
             # the roadmap and source lists are built once, by build_pages.py
             rm = self.b.roadmap_text.PAGE[lang]

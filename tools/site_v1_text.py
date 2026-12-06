@@ -119,7 +119,7 @@ FOOTER = [
                                                     "download"]),
     (L("Le projet", "The project"), ["v1", "soon", "roadmap", "releases", "questions", "about",
                                       "source"]),
-    (L("Communauté", "Community"), ["community", "insider", "join", "rules"]),
+    (L("Communauté", "Community"), ["community", "insider", "join", "team", "rules"]),
     (L("Légal", "Legal"), ["privacy", "terms", "cookies", "betaterms", "notice", "licenses"]),
 ]
 

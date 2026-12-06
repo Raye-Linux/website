@@ -3,8 +3,8 @@ root from a timer (raye-team-grants.timer), never inside the web server:
 the bot token stays out of the site's process.
 
     /etc/raye-site/team-discord.json   {"guild": "...", "roles": {"beta_tester": "id", ...},
-                                        "token_file": "/opt/rivenbot/bot/config.json",
                                         "dm": false}
+    /etc/raye-site/discord-bot-token   raw Discord bot token
 
 A member not on the server yet stays pending and is tried again on the next
 run. Badge grants wait for the account server's side and are left alone.
@@ -21,9 +21,12 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import team_avatars
+
 log = logging.getLogger("raye-team-grants")
 
 API = "https://discord.com/api/v10"
+TOKEN_FILE = "/etc/raye-site/discord-bot-token"
 AGENT = "DiscordBot (https://www.rayelinux.com, 1.0)"
 MAX_TRIES = 2000          # about four days at one run every three minutes
 WELCOME = ("Welcome to the Raye Team! Your role is set. Everything about how the team works, "
@@ -87,23 +90,31 @@ class Discord:
 
 def run_once(db_path, conf, discord, clock=time.time):
     """Apply the pending Discord grants. Returns {"done", "waiting", "failed"}."""
+    from .applications import Store
+    from .team import Team
+
     out = {"done": 0, "waiting": 0, "failed": 0}
+    role_ids = conf["roles"]
     conn = sqlite3.connect(db_path, timeout=15)
     conn.row_factory = sqlite3.Row
     with closing(conn):
         follow_names(conn, discord)
         github_replies(conn, db_path, discord, clock)
+        missing = Team(Store(db_path), clock).reconcile_senior_roles(conn, role_ids)
         rows = conn.execute("SELECT g.*, m.discord_id FROM grants g LEFT JOIN members m"
                             " ON m.discord = g.discord WHERE g.state = 'pending' AND"
-                            " g.kind IN ('discord', 'notice') ORDER BY g.id LIMIT 50").fetchall()
+                            " g.kind IN ('discord', 'notice') ORDER BY g.id").fetchall()
+        processed = 0
         for g in rows:
+            role_id = role_ids.get(g["value"])
+            if g["kind"] == "discord" and not role_id:
+                missing.add(g["value"])
+                continue
+            if processed >= 50:
+                continue
+            processed += 1
             if g["kind"] == "notice":
                 out[_notice(conn, db_path, g, discord, clock)] += 1
-                continue
-            role_id = conf["roles"].get(g["value"])
-            if not role_id:
-                _mark(conn, g["id"], "failed", "no such role in team-discord.json", clock)
-                out["failed"] += 1
                 continue
             user = g["discord_id"] or discord.find(g["discord"])
             if user is None:
@@ -127,6 +138,8 @@ def run_once(db_path, conf, discord, clock=time.time):
                 why = "left the server" if status == 404 else "Discord answered %s" % status
                 _mark(conn, g["id"], "pending", why, clock)
                 out["waiting"] += 1
+        for key in sorted(missing):
+            log.warning("Discord role %s missing from team-discord.json; grants deferred", key)
     return out
 
 
@@ -344,13 +357,22 @@ def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     with open(args.conf, encoding="utf-8") as f:
         conf = json.load(f)
-    with open(conf.get("token_file", "/opt/rivenbot/bot/config.json"), encoding="utf-8") as f:
-        token = json.load(f)["token"]
+    if "token_file" in conf:
+        del conf["token_file"]
+        log.warning("Ignoring obsolete token_file in team-discord.json")
+    with open(TOKEN_FILE, encoding="utf-8") as f:
+        token = f.read().strip()
+    if not token:
+        p.exit(1, "Discord bot token file is empty\n")
     if args.discover:
         for name, keys in discover(args.db, conf, Discord(token, conf["guild"]), args.apply):
             print("%s\t%s" % (name, ",".join(keys)))
         return 0
     out = run_once(args.db, conf, Discord(token, conf["guild"]))
+    try:
+        team_avatars.sync_roster(args.db, Discord(token, conf["guild"]), conf["roles"])
+    except (OSError, ValueError, KeyError, TypeError):
+        log.warning("Could not synchronize the Discord roster")
     if any(out.values()):
         log.info("grants: %s", out)
     return 0

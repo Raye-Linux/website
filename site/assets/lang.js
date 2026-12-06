@@ -30,6 +30,7 @@
     "/rejoindre/traduction/": "/en/join/translator/",
     "/rejoindre/developpement/": "/en/join/developer/",
     "/rejoindre/design-et-autres/": "/en/join/design-and-more/",
+    "/equipe/": "/en/team/",
     "/communaute/": "/en/community/",
     "/regles/": "/en/rules/",
     "/conditions-beta/": "/en/beta-terms/",

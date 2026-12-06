@@ -148,3 +148,27 @@ def account_url(value):
         if parts.scheme != "http" or not loopback:
             raise ValueError("RAYE_ACCOUNT_API_URL must be https (or http on loopback)")
     return value.rstrip("/")
+
+
+@dataclass(frozen=True)
+class DiscordAIConfig:
+    ollama_url: str
+    model: str
+    help_channels: frozenset[int]
+    owner_id: int
+
+    @classmethod
+    def from_env(cls, env=None):
+        from .support import DEFAULT_MODEL
+
+        env = os.environ if env is None else env
+        url = support_url(env.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434"))
+        model = env.get("RAYE_AI_OLLAMA_MODEL", DEFAULT_MODEL).strip()
+        channels = frozenset(int(value) for value in env.get(
+            "RAYE_AI_HELP_CHANNELS", "1570839286687727711,1570841908136120407,1570839287728050206"
+        ).split(","))
+        owner = int(env.get("RAYE_AI_OWNER_ID", "1404671427960897609"))
+
+        if not url or not model or min(channels) <= 0 or owner <= 0:
+            raise ValueError("Invalid Discord AI settings")
+        return cls(url, model, channels, owner)

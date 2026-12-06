@@ -1,6 +1,5 @@
 {
   "guild": "1570836408745074770",
-  "token_file": "/opt/rivenbot/bot/config.json",
   "dm": false,
   "roles": {
     "beta_tester": "1573126541821607996",

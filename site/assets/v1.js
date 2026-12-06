@@ -115,10 +115,67 @@
       .catch(function () { /* the wait text stays: the button still works */ });
   }
 
+  function teamCard(member) {
+    var card = document.createElement("li");
+    card.className = "card team-member";
+    var avatar = document.createElement("span");
+    avatar.className = "team-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = Array.from(member.name)[0].toLocaleUpperCase();
+    if (/^\/api\/team\/avatar\/[0-9]+\.png$/.test(member.avatar)) {
+      var picture = document.createElement("img");
+      picture.alt = "";
+      picture.loading = "lazy";
+      picture.width = picture.height = 48;
+      picture.addEventListener("error", function () { picture.remove(); });
+      picture.src = member.avatar;
+      avatar.appendChild(picture);
+    }
+    var name = document.createElement("span");
+    name.textContent = member.name;
+    if (Array.isArray(member.role_names) && member.role_names.length) {
+      var roles = document.createElement("small");
+      roles.className = "team-role-names";
+      roles.textContent = member.role_names.join(" · ");
+      name.appendChild(roles);
+    }
+    card.append(avatar, name);
+    return card;
+  }
+
+  function setupTeam(box) {
+    var status = box.querySelector("[data-team-status]");
+    fetch("/api/team/public", { cache: "no-cache", headers: { "Accept": "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Team list unavailable");
+        return res.json();
+      })
+      .then(function (data) {
+        var shown = false;
+        box.querySelectorAll("[data-team-group]").forEach(function (section) {
+          var group = data.groups.find(function (item) {
+            return item.key === section.getAttribute("data-team-group");
+          });
+          if (!group || !group.members.length) return;
+          var list = section.querySelector("ul");
+          group.members.forEach(function (member) { list.appendChild(teamCard(member)); });
+          section.hidden = false;
+          shown = true;
+        });
+        status.textContent = shown ? "" : status.getAttribute("data-empty");
+        status.hidden = shown;
+      })
+      .catch(function () {
+        status.textContent = status.getAttribute("data-unavailable");
+      });
+  }
+
   ready(function () {
     var form = document.getElementById("join-form");
     if (form) setupForm(form);
     var live = document.querySelector("[data-community]");
     if (live) setupCommunity(live);
+    var team = document.querySelector("[data-team]");
+    if (team) setupTeam(team);
   });
 })();

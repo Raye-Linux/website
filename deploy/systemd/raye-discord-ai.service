@@ -1,0 +1,24 @@
+[Unit]
+Description=Raye Linux Discord support assistant
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=raye-discord-ai
+StateDirectoryMode=0700
+EnvironmentFile=/etc/raye-site/discord-ai.env
+LoadCredential=discord-bot-token:/etc/raye-site/discord-bot-token
+LoadCredentialEncrypted=anthropic-api-key
+WorkingDirectory=/opt/raye/site/backend
+ExecStart=/usr/bin/python3 -E -s -B -m raye_site.discord_gateway
+Restart=on-failure
+RestartSec=15s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

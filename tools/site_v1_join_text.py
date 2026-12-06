@@ -33,6 +33,7 @@ PAGES = {
               "name": L("Développeur", "Developer")},
     "jother": {"path": L("/rejoindre/design-et-autres/", "/en/join/design-and-more/"),
                "name": L("Design et autres", "Design and more")},
+    "team": {"path": L("/equipe/", "/en/team/"), "name": L("Équipe", "Team")},
     "community": {"path": L("/communaute/", "/en/community/"),
                   "name": L("Communauté", "Community")},
     "rules": {"path": L("/regles/", "/en/rules/"),
@@ -51,6 +52,23 @@ PAGES = {
                 "name": L("Feuille de route", "Roadmap")},
     "source": {"path": L("/code-source/", "/en/source/"),
                "name": L("Code source", "Source code")},
+}
+
+TEAM = {
+    "description": L("Les personnes qui développent, traduisent, testent et font vivre Raye Linux.",
+                     "Meet the people who develop, translate, test and contribute to Raye Linux."),
+    "link": L("Voir les membres de l'équipe", "Meet the team"),
+    "loading": L("Chargement de la liste des membres…", "Loading team members…"),
+    "empty": L("Il n'y a encore aucun membre à afficher.", "There are no members to show yet."),
+    "unavailable": L("La liste des membres est indisponible.", "The team list is unavailable."),
+    "groups": {
+        "team": L("Raye Team", "Raye Team"),
+        "moderators": L("Modération", "Moderators"),
+        "developers": L("Développement", "Developers"),
+        "translators": L("Traduction", "Translators"),
+        "contributors": L("Contributions", "Contributors"),
+        "testers": L("Tests", "Testers"),
+    },
 }
 
 # ------------------------------------------------------------- join: overview
@@ -384,10 +402,10 @@ FORM = {
     "skills": L("Ce que vous savez faire", "What you're good at"),
     "skills_hint": L("En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.",
                      "In a few words: your hardware, your tools, what you've done before."),
-    "github": L("Votre compte GitHub (facultatif)", "Your GitHub account (optional)"),
+    "github": L("Votre compte GitHub", "Your GitHub account"),
     "github_hint": L("Votre nom d'utilisateur. Les développeurs acceptés travaillent d'abord sur GitHub.",
                      "Your username. Accepted developers start working on GitHub."),
-    "links": L("Liens vers vos travaux (facultatif)", "Links to your past work (optional)"),
+    "links": L("Liens vers vos travaux : un a trois exemples", "Links to your past work: one to three examples"),
     "links_hint": L("Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, "
                     "projets. Un travail qu'on peut voir compte dans votre score de départ.",
                     "Up to three https addresses: GitHub, GitLab, Codeberg, translations, "

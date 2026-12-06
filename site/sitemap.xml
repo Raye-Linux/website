@@ -366,6 +366,20 @@
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/design-et-autres/"/>
 </url>
 <url>
+<loc>https://www.rayelinux.com/equipe/</loc>
+<lastmod>2026-11-26</lastmod>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/team/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/equipe/"/>
+</url>
+<url>
+<loc>https://www.rayelinux.com/en/team/</loc>
+<lastmod>2026-11-26</lastmod>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/team/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/equipe/"/>
+</url>
+<url>
 <loc>https://www.rayelinux.com/communaute/</loc>
 <lastmod>2026-11-26</lastmod>
 <xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/communaute/"/>

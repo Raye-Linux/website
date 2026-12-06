@@ -51,3 +51,30 @@ GPL-3.0-or-later (`LICENSE`).
 
 - Website: https://www.rayelinux.com
 - Discord: https://discord.gg/rayelinux (questions, bug reports, news)
+
+
+## Raye Linux Discord bot
+
+The support gateway lives in `backend/raye_site/discord_gateway.py`. The
+Discord role and avatar worker lives in `backend/raye_site/grants.py`, and the
+site serves its public roster at `/api/team/public`.
+
+The gateway uses Python with `discord.py` and `aiohttp`. Configure it with
+`deploy/discord-ai.env.example` and the systemd unit in `deploy/systemd/`.
+The Discord bot token and optional Claude API key are loaded at runtime as
+systemd credentials. When Claude is unavailable, the bot uses the configured
+Ollama endpoint. The sample Ollama address is loopback.
+
+## Source publishing
+
+`tools/publish_source.py` publishes the reviewed website `main` from a fixed,
+root-owned checkout on the Raye release host. It verifies GitHub, GitLab,
+Codeberg, Forgejo, and the Cloudflare Git mirror individually. The command
+takes no arguments. It uses host-managed credentials and publishes by
+fast-forward only.
+
+On the release host, authorized operators run
+`sudo /usr/local/sbin/raye-publish-source`. A host administrator can delegate
+that exact command to approved maintainers through the `raye-publishers`
+system group. Publishing access is assigned explicitly. A Trust Score, lab
+access, or Discord role alone grants no publishing access.

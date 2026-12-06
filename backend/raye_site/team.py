@@ -39,6 +39,12 @@ LEVEL0_ROLES = {
     "team": ["team"], "admin": ["admin"],
 }
 PROMOTED_ROLES = {"moderator": ["moderator"]}
+SENIOR_ROLES = {
+    "developer": ["senior_developer"],
+    "translator": ["senior_translator"],
+    "moderator": ["senior_moderator"],
+    "beta-dev": ["senior_tester"],
+}
 # Raye Insider opens Beta with beta-tester or developer, Dev with developer only
 BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "developer",
           "developer": "developer", "team": "raye-team", "admin": "raye-team"}
@@ -269,7 +275,50 @@ class Team:
                 m.pop(k, None)
         return rows
 
+    def public_members(self):
+        with closing(self._connect()) as conn:
+            return conn.execute(
+                "SELECT discord, discord_id, roles, probation FROM members"
+                " WHERE status = 'active' ORDER BY joined_at DESC, discord").fetchall()
+
     # acting
+
+    def reconcile_senior_roles(self, conn, role_ids):
+        """Queue changes to senior roles and return the missing role keys."""
+        missing = set()
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for row in conn.execute("SELECT * FROM members").fetchall():
+                roles = json.loads(row["roles"])
+                # Lab access does not affect the trust tier for Discord.
+                eligible = self.level(dict(row, roles=roles, level3=0)) >= 2
+                changed = False
+                for site_role, keys in SENIOR_ROLES.items():
+                    wanted = eligible and "site:" + site_role in roles
+                    for key in keys:
+                        role = "discord:" + key
+                        held = role in roles
+                        if not role_ids.get(key):
+                            if wanted != held:
+                                missing.add(key)
+                            continue
+                        op = "add" if wanted else "remove"
+                        # A delayed grant must not undo the current decision.
+                        conn.execute("DELETE FROM grants WHERE discord = ? AND kind = 'discord'"
+                                     " AND value = ? AND state = 'pending' AND op != ?",
+                                     (row["discord"], key, op))
+                        if wanted == held:
+                            continue
+                        if wanted:
+                            roles.append(role)
+                        else:
+                            roles.remove(role)
+                        self._queue(conn, row["discord"], "discord", key, op)
+                        changed = True
+                if changed:
+                    conn.execute("UPDATE members SET roles = ? WHERE discord = ?",
+                                 (json.dumps(roles), row["discord"]))
+        return missing
 
     def accept(self, app, staff):
         """An application was just accepted: make or update the member,

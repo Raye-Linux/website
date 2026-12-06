@@ -57,6 +57,7 @@ def join_index(site, lang):
     main = f"""{head_block(site, j['eyebrow'][lang], j['h1'][lang], t(site, j['lede'], lang), lang,
             wide=True)}
 <div class="article wide">
+<p><a href="{site.path('team', lang)}">{J.TEAM['link'][lang]}</a></p>
 <h2 id="roles">{j['roles_title'][lang]}</h2>
 <ul class="role-grid">
 {chr(10).join(cards)}
@@ -171,6 +172,25 @@ def role_page(site, lang, role):
 </nav>"""
     title = f"{site.name(key, lang)} · Raye Linux"
     return site.page(lang, key, title, t(site, r["summary"], lang), main, scripts=("v1.js",))
+
+
+def team(site, lang):
+    copy = J.TEAM
+    name = site.name("team", lang)
+    description = t(site, copy["description"], lang)
+    groups = "\n".join(
+        f'<section hidden data-team-group="{key}" aria-labelledby="group-{key}">\n'
+        f'<h2 id="group-{key}">{label[lang]}</h2>\n<ul class="team-members"></ul>\n</section>'
+        for key, label in copy["groups"].items())
+    main = f"""{head_block(site, "", name, description, lang, crumbs=['community'], here='team', wide=True)}
+<div class="article wide" data-team>
+<p data-team-status role="status" data-empty="{copy['empty'][lang]}"
+   data-unavailable="{copy['unavailable'][lang]}">{copy['loading'][lang]}</p>
+<noscript><p>{copy['unavailable'][lang]}</p></noscript>
+{groups}
+</div>"""
+    return site.page(lang, "team", f"{name} · Raye Linux", description, main,
+                     scripts=("v1.js",))
 
 
 # ---------------------------------------------------------------- community
