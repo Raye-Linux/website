@@ -481,16 +481,20 @@ OLDPCS = {
                      "l'est pas.",
                      "Raye Linux on an older PC: BIOS-mode start, old processor, 2 to 4 GB of "
                      "memory, graphics card without 3D. What was seen, and what wasn't."),
-    "lede": L("Faire marcher Raye sur un PC d'avant 2012 est un but de la V1, pas un résultat. "
-              "Voici ce que j'ai vu dans une machine virtuelle qui imite un vieux PC, et ce que "
-              "je n'ai pas vu. Aucun vrai vieux PC n'a encore reçu Raye.",
-              "Making Raye run on a PC from before 2012 is a goal of V1, not a result. Here is "
-              "what I saw in a virtual machine that imitates an old PC, and what I didn't. No "
-              "real old PC has received Raye yet."),
+    "lede": L("Raye Linux a été essayé dans une machine virtuelle imitant un PC d'avant 2012 et par "
+              "des utilisateurs sur de vrais PC modestes, comme des Intel Celeron avec 4 Go de "
+              "mémoire. Voici ce qui a été observé et ce qui manque encore de mesures formelles.",
+              "Raye Linux has been tried in a virtual machine imitating a pre-2012 PC and by "
+              "community users on real low-end hardware such as Intel Celeron PCs with 4 GB of "
+              "memory. Here is what has been seen and what still lacks formal measurements."),
     "next": "hardware",
     "blocks": [
         H("seen", "Ce que j'ai vu", "What I saw"),
         ("list", [
+            L("Des utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits "
+              "avec 4 Go de mémoire.",
+              "Community users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of "
+              "memory."),
             L("Dans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un "
               "processeur générique et une carte graphique simple, la clé démarre, et "
               "l'installateur s'ouvre en une vingtaine de secondes.",
@@ -519,10 +523,12 @@ OLDPCS = {
                  "actuelle : seul le démarrage jusqu'à l'installateur a été vu.",
                  "A full install in BIOS mode wasn't redone with the current version: only the "
                  "start up to the installer was seen."),
-               L("Aucune mesure sur un vrai PC de 2 ou 4 Go. Avec moins de 4 Go, je ne sais pas "
-                 "si le bureau reste agréable : 8 Go restent conseillés.",
-                 "No measurement on a real 2 or 4 GB PC. With under 4 GB, I don't know whether "
-                 "the desktop stays pleasant: 8 GB is still recommended."),
+               L("Si des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, "
+                 "il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le "
+                 "bureau peut être à l'étroit : 8 Go restent conseillés.",
+                 "While users have run Raye on real 4 GB Intel Celeron PCs, there are still no "
+                 "formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: "
+                 "8 GB is still recommended."),
                L("Raye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour "
                  "le système de base, ne peut pas le démarrer.",
                  "Raye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base "

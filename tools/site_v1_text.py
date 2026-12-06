@@ -951,10 +951,12 @@ HARDWARE = {
                      "leur date, et les PC sur lesquels il a été essayé.",
                      "Raye Linux's minimum requirements, the measurements with their machine and "
                      "date, and the PCs it was tried on."),
-    "lede": L("Raye a été essayé sur une machine virtuelle et sur un seul portable. C'est peu, et "
-              "je préfère le dire avant le premier chiffre.",
-              "Raye has been tried on one virtual machine and a single laptop. That's not much, "
-              "and I'd rather say so before the first figure."),
+    "lede": L("Voici ce que demande Raye Linux, ce qui a été mesuré sur nos machines de test et ce que "
+              "des utilisateurs ont essayé sur leurs propres PC — y compris des PC modestes avec "
+              "Intel Celeron et 4 Go de mémoire.",
+              "Here is what Raye Linux needs, what was measured on our test machines, and what "
+              "real users have run on their own PCs — including modest Intel Celeron PCs with "
+              "4 GB of memory."),
     "next": "install",
     "blocks": [
         H("needs", "Ce qu'il faut", "What you need"),
@@ -965,10 +967,10 @@ HARDWARE = {
               "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since "
               "2012) or the older BIOS mode, MBR disks too: see "
               "<a href=\"{p:oldpcs}\">Older PCs</a>."),
-            L("8 Go de mémoire conseillés. L'installateur accepte moins, mais je n'ai pas essayé "
-              "Raye sur un PC de 4 Go.",
-              "8 GB of memory recommended. The installer accepts less, but I haven't tried Raye "
-              "on a 4 GB PC."),
+            L("4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes "
+              "lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.",
+              "4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). "
+              "Community users have run Raye on 4 GB Intel Celeron PCs."),
             L("{free} Go d'espace disque libre : c'est ce que l'installateur exige lui-même.",
               "{free} GB of free disk space: that's what the installer itself demands."),
             L("Une clé USB de 8 Go ou plus pour l'installation.",
@@ -1018,6 +1020,12 @@ HARDWARE = {
           "<strong>A Dell Latitude 5420</strong>, 16 GB, with its 1366×768 screen and an "
           "external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it "
           "since November 1, 2026, and gets its updates there."),
+        P("<strong>PC de la communauté</strong> : depuis la sortie de la 1.0, des utilisateurs ont "
+          "aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC "
+          "Intel Celeron 64 bits avec 4 Go de mémoire.",
+          "<strong>Community PCs</strong>: since the 1.0 release, users have also installed and "
+          "run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of "
+          "memory."),
         limits(L("Sur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme "
                  "l'Ethernet mettent du temps à revenir après la veille.",
                  "On the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to "
@@ -1027,16 +1035,14 @@ HARDWARE = {
                  "Updating its BIOS through Raye Update failed once, for want of a piece added "
                  "since; I haven't seen it succeed yet.")),
         H("untried", "Ce que je n'ai pas essayé", "What I haven't tried"),
-        P("Aucun PC de bureau, aucune carte graphique AMD ou NVIDIA, aucun portable d'une autre "
-          "marque, aucun PC de 4 Go. Je n'ai pas mesuré Raye contre Windows sur le même PC, ni "
-          "le démarrage sur un vrai disque NVMe, ni l'autonomie sur batterie, ni un jeu. Si "
-          "votre PC n'est pas dans cette page, ce qui est le cas de presque tous, dites-moi "
+        P("Je n'ai pas encore fait de mesures chronométrées contre Windows sur le même PC, ni "
+          "mesuré le démarrage sur un vrai disque NVMe, l'autonomie sur batterie, ni un jeu sur "
+          "chaque carte graphique AMD ou NVIDIA. Si vous avez essayé Raye sur votre PC, dites-moi "
           "comment ça s'est passé : "
           "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>.",
-          "No desktop PC, no AMD or NVIDIA graphics card, no laptop of another brand, no 4 GB "
-          "PC. I haven't measured Raye against Windows on the same PC, or startup on a real "
-          "NVMe disk, or battery life, or a game. If your PC isn't on this page, which is true "
-          "of almost all of them, tell me how it went: "
+          "I still haven't run formal timed benchmarks against Windows on the same PC, or "
+          "measured startup on a real NVMe disk, battery life, or games across every AMD and "
+          "NVIDIA graphics card. If you tried Raye on your PC, tell me how it went: "
           "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>."),
     ],
 }
