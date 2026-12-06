@@ -1,0 +1,30 @@
+"use client";
+
+import { Globe2 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import legacyLanguages from "@/content/legacy-languages.json";
+import { locales, routes, type Locale } from "@/lib/locales";
+
+export function LanguageLink({ locale, label }: { locale: Locale; label: string }) {
+  const pathname = usePathname();
+  const other = locale === "fr" ? "en" : "fr";
+  const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  const localizedRoute = Object.values(routes).find((route) => route[locale] === normalizedPath);
+  const href = localizedRoute?.[other] ?? (legacyLanguages as Record<string, string>)[normalizedPath] ?? locales[other].home;
+
+  return (
+    <a
+      className="language-link"
+      href={href}
+      hrefLang={other}
+      lang={other}
+      data-set-lang={other}
+      aria-label={`${label} : ${locales[other].name}`}
+      onClick={() => {
+        try { localStorage.setItem("raye-lang", other); } catch {}
+      }}
+    >
+      <Globe2 size={17} aria-hidden="true" />{other.toUpperCase()}
+    </a>
+  );
+}
