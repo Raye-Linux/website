@@ -30,7 +30,7 @@ const fr: Messages = {
     { title: "Les mises à jour", body: "Les mises à jour qui le permettent s’installent pendant que vous travaillez. Pour les autres, vous choisissez « Mettre à jour et redémarrer ».", link: "Le fonctionnement des mises à jour", page: "updates" },
     { title: "Votre matériel", body: "Avant d’installer, consultez les configurations testées et les besoins du système. Les résultats mesurés sont accompagnés de leur machine et de leur date.", link: "Vérifier mon PC", page: "hardware" },
   ] },
-  community: { eyebrow: "Participer", title: "Contribuez à Raye Linux.", body: "Signalez un problème sur Discord ou rejoignez le projet pour contribuer au développement, aux traductions ou au design.", discord: "Discuter sur Discord", contribute: "Rejoindre le projet", source: "Explorer le code sur GitHub" },
+  community: { eyebrow: "Participer", title: "Contribuez à Raye Linux.", body: "Discutez, demandez de l'aide sur Raye Community ou rejoignez le projet pour contribuer au développement, aux traductions ou au design.", discord: "Ouvrir Raye Community", contribute: "Rejoindre le projet", source: "Explorer le code sur GitHub" },
   start: { eyebrow: "Installation", title: "Installer Raye Linux", body: "L’image d’installation, les instructions et les informations de compatibilité pour bien commencer.", guide: "Lire le guide d’installation" },
   footer: { tagline: "Un bureau Linux gratuit pour votre PC.", groups: [
     { title: "Raye Linux", links: [{ page: "desktop", label: "Le bureau" }, { page: "windows", label: "Applications Windows" }, { page: "games", label: "Jeux" }, { page: "download", label: "Télécharger" }] },
@@ -54,7 +54,7 @@ const en: Messages = {
     { title: "Updates", body: "Updates that can install while you work do just that. For the others, you choose when to select “Update and restart”.", link: "How updates work", page: "updates" },
     { title: "Your hardware", body: "Before installing, check the tested configurations and system requirements. Published measurements include the machine and date they came from.", link: "Check my PC", page: "hardware" },
   ] },
-  community: { eyebrow: "Get involved", title: "Contribute to Raye Linux.", body: "Report a problem on Discord or join the project to help with development, translation or design.", discord: "Talk on Discord", contribute: "Join the project", source: "Explore the code on GitHub" },
+  community: { eyebrow: "Get involved", title: "Contribute to Raye Linux.", body: "Chat, ask for help on Raye Community, or join the project to help with development, translation or design.", discord: "Open Raye Community", contribute: "Join the project", source: "Explore the code on GitHub" },
   start: { eyebrow: "Installation", title: "Install Raye Linux", body: "The installation image, instructions and compatibility details you need to get started.", guide: "Read the installation guide" },
   footer: { tagline: "A free Linux desktop for your PC.", groups: [
     { title: "Raye Linux", links: [{ page: "desktop", label: "The desktop" }, { page: "windows", label: "Windows applications" }, { page: "games", label: "Games" }, { page: "download", label: "Download" }] },

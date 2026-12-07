@@ -33,6 +33,7 @@ export type PageKey = keyof typeof routes;
 export const pageHref = (page: PageKey, locale: Locale) => routes[page][locale];
 
 export const externalLinks = {
-  discord: "https://discord.gg/rayelinux",
+  community: "https://community.rayelinux.com",
+  discord: "https://community.rayelinux.com",
   github: "https://github.com/Raye-Linux",
 };

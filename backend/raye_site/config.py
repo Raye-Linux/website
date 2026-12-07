@@ -60,6 +60,8 @@ class Config:
     account_api_url: str | None = None
     # the invite code whose public numbers the Community page shows
     discord_invite: str | None = None
+    # Raye Community (Matrix) stats URL; replaces Discord invite counts once live
+    community_stats_url: str | None = None
     # optional OAuth credentials for "Connect with Discord" / "Connect with GitHub" on Join forms
     discord_oauth_paths: tuple = ()
     github_oauth_paths: tuple = ()
@@ -127,6 +129,7 @@ class Config:
                 + [env.get("RAYE_SITE_TEAM_INTERNAL_TOKEN", "/etc/raye-site/team-internal-token")]),
             account_api_url=account_url(env.get("RAYE_ACCOUNT_API_URL")),
             discord_invite=env.get("RAYE_DISCORD_INVITE", DEFAULT_DISCORD_INVITE) or None,
+            community_stats_url=env.get("RAYE_COMMUNITY_STATS_URL", "https://community.rayelinux.com/api/stats") or None,
             discord_oauth_paths=tuple(discord_oauth_paths),
             github_oauth_paths=tuple(github_oauth_paths),
             oauth_base_url=oauth_base,

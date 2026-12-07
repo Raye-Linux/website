@@ -1,6 +1,6 @@
 import { messages } from "@/content/messages";
 import { externalLinks, pageHref, type Locale } from "@/lib/locales";
-import { Brand, DiscordIcon } from "./ui";
+import { Brand } from "./ui";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -15,8 +15,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <a href="mailto:bonjour@rayelinux.com">{t.footer.contact}</a>
             <div className="footer-social">
               <a href={externalLinks.github}>GitHub</a>
-              <a className="inline-flex items-center gap-1.5" href={externalLinks.discord}>
-                <DiscordIcon size={16} />Discord
+              <a className="inline-flex items-center gap-1.5" href={externalLinks.community}>
+                Raye Community
               </a>
             </div>
           </div>

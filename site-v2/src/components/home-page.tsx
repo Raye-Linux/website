@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { AppWindow, Check, Code2, Cpu, Download, RefreshCw } from "lucide-react";
+import { AppWindow, Check, Code2, Cpu, Download, MessageSquare, RefreshCw } from "lucide-react";
 import { messages } from "@/content/messages";
 import { externalLinks, pageHref, type Locale } from "@/lib/locales";
 import { DesktopGallery } from "./desktop-gallery";
-import { ButtonLink, DiscordIcon, Eyebrow } from "./ui";
+import { ButtonLink, Eyebrow } from "./ui";
 import { StructuredData } from "./structured-data";
 
 const featureIcons = [AppWindow, RefreshCw, Cpu];
@@ -100,8 +100,8 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="community-copy">
             <p>{t.community.body}</p>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink variant="secondary" href={externalLinks.discord}>
-                <DiscordIcon />{t.community.discord}
+              <ButtonLink variant="secondary" href={externalLinks.community}>
+                <MessageSquare size={18} aria-hidden="true" />{t.community.discord}
               </ButtonLink>
               <ButtonLink variant="secondary" href={pageHref("join", locale)}>
                 {t.community.contribute}

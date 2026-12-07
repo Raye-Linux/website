@@ -161,7 +161,7 @@ class App:
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
-        self.community = community.Community(config.discord_invite, clock)
+        self.community = community.Community(config.discord_invite, clock, stats_url=config.community_stats_url)
         oauth_base = config.oauth_base_url or config.site_url.replace(
             "https://www.rayelinux.com", "https://rayelinux.com")
         self.join_oauth = join_oauth.JoinOAuth(

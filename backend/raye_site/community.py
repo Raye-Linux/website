@@ -1,10 +1,9 @@
-"""The live numbers of the Discord server on the Community page.
+"""Live member counters for the Community page.
 
-The browser never talks to Discord: this server asks Discord's public
-invite address (the same one any invite link preview uses, no token),
-keeps the answer ten minutes, and passes on three things only: the server
-name and how many members are in it and online. No visitor address,
-cookie or identifier ever reaches Discord through the page."""
+Prefers Raye Community (Matrix) via `stats_url` (e.g.
+https://community.rayelinux.com/api/stats) and falls back to Discord's public
+invite endpoint when only a Discord invite is configured. The browser never
+talks directly to Discord."""
 
 import json
 import re
@@ -19,14 +18,37 @@ CODE = re.compile(r"^[A-Za-z0-9-]{2,32}$")
 
 
 class Community:
-    def __init__(self, invite, clock=time.time, opener=None):
+    def __init__(self, invite, clock=time.time, opener=None, stats_url=None):
         self.invite = invite if isinstance(invite, str) and CODE.match(invite) else None
+        self.stats_url = (
+            stats_url.strip()
+            if isinstance(stats_url, str) and stats_url.strip().startswith(("https://", "http://127.0.0.1:", "http://localhost:"))
+            else None
+        )
         self.clock = clock
         self.opener = opener or urllib.request.build_opener()
         self.cached = None          # (time, payload)
         self.lock = threading.Lock()
 
-    def _fetch(self):
+    def _fetch_matrix(self):
+        req = urllib.request.Request(self.stats_url, headers={"Accept": "application/json",
+                                                              "User-Agent": "rayelinux.com"})
+        try:
+            with self.opener.open(req, timeout=TIMEOUT) as r:
+                data = json.loads(r.read(100_000))
+        except (urllib.error.HTTPError, OSError, ValueError):
+            return None
+        if not isinstance(data, dict) or not data.get("ok"):
+            return None
+        members = data.get("members")
+        if not isinstance(members, int) or not (0 <= members < 10_000_000):
+            return None
+        name = data.get("name") if isinstance(data.get("name"), str) else "Raye Linux"
+        url = data.get("url") if isinstance(data.get("url"), str) and data["url"].startswith("https://") else "https://community.rayelinux.com"
+        return {"ok": True, "name": name[:100], "members": members, "online": data.get("online", 0),
+                "invite": url}
+
+    def _fetch_discord(self):
         url = "https://discord.com/api/v10/invites/%s?with_counts=true" % self.invite
         req = urllib.request.Request(url, headers={"Accept": "application/json",
                                                    "User-Agent": "rayelinux.com"})
@@ -45,9 +67,18 @@ class Community:
         return {"ok": True, "name": name[:100], "members": members, "online": online,
                 "invite": "https://discord.gg/" + self.invite}
 
+    def _fetch(self):
+        if self.stats_url:
+            res = self._fetch_matrix()
+            if res:
+                return res
+        if self.invite:
+            return self._fetch_discord()
+        return None
+
     def status(self):
         """(http status, payload)."""
-        if not self.invite:
+        if not self.stats_url and not self.invite:
             return 503, {"ok": False, "error": "not_configured"}
         now = self.clock()
         with self.lock:
