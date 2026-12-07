@@ -8,6 +8,7 @@ export type Locale = keyof typeof locales;
 export const plannedLocales = { nb: "Norsk bokmål", sv: "Svenska" } as const;
 
 export const routes = {
+  docs: { fr: "/docs/", en: "/en/docs/" },
   desktop: { fr: "/bureau/", en: "/en/desktop/" },
   windows: { fr: "/programmes-windows/", en: "/en/windows-programs/" },
   games: { fr: "/jeux/", en: "/en/games/" },

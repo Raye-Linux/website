@@ -14,15 +14,27 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   assert.ok(html.includes(heading));
   assert.ok(html.includes(`https://www.rayelinux.com${path}`));
   assert.ok(html.includes('hrefLang="fr"') && html.includes('hrefLang="en"'));
-  assert.ok(html.includes('role="tablist"') && html.includes('aria-selected="true"'));
+  assert.ok(html.includes(`desktop-${lang}-1600.webp`), `Single real desktop screenshot: ${path}`);
+  assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
   assert.ok(html.includes('href="#main"'));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.notEqual(response.headers.get("x-robots-tag"), "noindex");
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
     targets.add(match[1].replaceAll("&amp;", "&"));
   }
-  console.log(`PASS ${path}: language, metadata, navigation, gallery and main heading`);
+  console.log(`PASS ${path}: language, metadata, navigation, single screenshot, fit section and main heading`);
 }
+
+for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/docs/jeux/", "/en/docs/for-developers/"]) {
+  const response = await fetch(new URL(docPath, origin));
+  assert.equal(response.status, 200, docPath);
+  const html = await response.text();
+  assert.ok(html.includes('class="docs-sidebar"'), `Docs sidebar: ${docPath}`);
+  assert.ok(html.includes('class="docs-toc"'), `Docs On this page ToC: ${docPath}`);
+  assert.ok(html.includes('class="docs-edit-link"'), `Docs Edit on GitHub link: ${docPath}`);
+  assert.ok(html.includes('class="docs-pager"'), `Docs Prev/Next pagination: ${docPath}`);
+}
+console.log("PASS bilingual documentation hub: sidebar, ToC, edit link, prev/next pager");
 
 for (const route of routes) {
   const response = await fetch(new URL(route.source, origin));

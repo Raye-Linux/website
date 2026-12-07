@@ -5,7 +5,7 @@ import { locales, type Locale } from "./locales";
 export const siteOrigin = "https://www.rayelinux.com";
 export function homeMetadata(locale: Locale): Metadata {
   const t = messages[locale];
-  const image = { url: `/assets/shots/desktop-${locale}-1600.jpg`, width: 1600, height: 1000, alt: t.gallery.alts[0] };
+  const image = { url: `/assets/shots/desktop-${locale}-1600.jpg`, width: 1600, height: 1000, alt: t.hero.shotAlt };
   return {
     metadataBase: new URL(siteOrigin), title: t.title, description: t.description,
     applicationName: "Raye Linux", icons: { icon: "/assets/favicon.svg" },

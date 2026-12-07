@@ -2,65 +2,405 @@ import type { Locale, PageKey } from "@/lib/locales";
 
 type LinkItem = { page: PageKey; label: string };
 export type Messages = {
-  title: string; description: string; skip: string; home: string;
-  nav: { label: string; discover: string; apps: string; community: string; team: string; guide: string; menu: string; language: string };
+  title: string;
+  description: string;
+  skip: string;
+  home: string;
+  nav: {
+    label: string;
+    download: string;
+    docs: string;
+    roadmap: string;
+    team: string;
+    community: string;
+    search: string;
+    searchPlaceholder: string;
+    searchEmpty: string;
+    searchHint: string;
+    close: string;
+    lightTheme: string;
+    darkTheme: string;
+    github: string;
+    menu: string;
+    language: string;
+  };
   download: string;
-  hero: { title: string; body: string; explore: string; note: string };
-  gallery: { label: string; tabs: [string, string, string]; alts: [string, string, string] };
-  facts: [string, string, string];
-  familiar: { eyebrow: string; title: string; body: string; shortcut: string; link: string; alt: string };
-  practical: { eyebrow: string; title: string; intro: string; items: { title: string; body: string; link: string; page: PageKey }[] };
-  community: { eyebrow: string; title: string; body: string; discord: string; contribute: string; source: string };
-  start: { eyebrow: string; title: string; body: string; guide: string };
-  footer: { tagline: string; groups: { title: string; links: LinkItem[] }[]; legal: LinkItem[]; note: string; contact: string };
+  hero: {
+    badge: string;
+    title: string;
+    body: string;
+    docsCta: string;
+    roadmapCta: string;
+    note: string;
+    shotAlt: string;
+    shotCaption: string;
+  };
+  why: {
+    eyebrow: string;
+    title: string;
+    items: { title: string; body: string; link: string; href: string }[];
+  };
+  fit: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    goodTitle: string;
+    good: string[];
+    elsewhereTitle: string;
+    elsewhere: string[];
+    docsLink: string;
+  };
+  docsUi: {
+    title: string;
+    sidebarLabel: string;
+    filterPlaceholder: string;
+    onThisPage: string;
+    previous: string;
+    next: string;
+    editPage: string;
+    menuButton: string;
+    closeMenu: string;
+    needHelp: string;
+    communityLink: string;
+  };
+  community: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    openCommunity: string;
+    contribute: string;
+    team: string;
+    source: string;
+  };
+  start: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    guide: string;
+  };
+  footer: {
+    tagline: string;
+    groups: { title: string; links: LinkItem[] }[];
+    legal: LinkItem[];
+    note: string;
+    contact: string;
+  };
 };
 
 const fr: Messages = {
   title: "Raye Linux — Un bureau Linux avec vos habitudes Windows",
-  description: "Un système Linux gratuit pour votre PC. Retrouvez un bureau familier, découvrez les applications de Raye et téléchargez Raye Linux 1.0.",
-  skip: "Aller au contenu", home: "Raye Linux, accueil",
-  nav: { label: "Navigation principale", discover: "Découvrir", apps: "Applications", community: "Communauté", team: "Équipe", guide: "Installation", menu: "Menu", language: "Choisir la langue" },
+  description:
+    "Un système Linux gratuit pour votre PC, avec un bureau familier, des mises à jour maîtrisées et une documentation complète.",
+  skip: "Aller au contenu",
+  home: "Raye Linux, accueil",
+  nav: {
+    label: "Navigation principale",
+    download: "Télécharger",
+    docs: "Documentation",
+    roadmap: "Feuille de route",
+    team: "Équipe",
+    community: "Communauté",
+    search: "Rechercher",
+    searchPlaceholder: "Rechercher dans la documentation…",
+    searchEmpty: "Aucun résultat pour cette recherche.",
+    searchHint: "Tapez un mot-clé : installer, NVIDIA, Secure Boot, mises à jour, Windows…",
+    close: "Fermer",
+    lightTheme: "Passer au thème clair",
+    darkTheme: "Passer au thème sombre",
+    github: "Code source sur GitHub",
+    menu: "Menu",
+    language: "Choisir la langue",
+  },
   download: "Télécharger Raye",
-  hero: { title: "Raye Linux, pour retrouver vos habitudes sur Linux.", body: "Un système gratuit pour votre PC, avec un menu Démarrer, une barre des tâches et les raccourcis que vous connaissez déjà.", explore: "Explorer le bureau", note: "Version 1.0 · PC 64 bits · Gratuit" },
-  gallery: { label: "Découvrir Raye en images", tabs: ["Le bureau", "Les fichiers", "Les paramètres"], alts: ["Le bureau de Raye avec le menu Démarrer ouvert et la barre des tâches centrée.", "L’Explorateur de fichiers de Raye, avec ses onglets et ses dossiers.", "Les Paramètres de Raye ouverts sur la page Système."] },
-  facts: ["Un système gratuit", "En français et en anglais", "Un projet au code ouvert"],
-  familiar: { eyebrow: "Le bureau", title: "Les commandes que vous connaissez déjà.", body: "Raye reprend la disposition de Windows 11 : le menu Démarrer au centre, les fichiers dans l’Explorateur et les réglages dans les Paramètres. Ses applications sont celles de Raye, sur un système Linux.", shortcut: "ouvre l’Explorateur de fichiers.", link: "Faire le tour du bureau", alt: "L’Explorateur de Raye ouvert sur Accueil, avec une barre d’onglets et les dossiers de l’utilisateur." },
-  practical: { eyebrow: "Sous le bureau, Linux", title: "Ce qui change, concrètement.", intro: "Vérifiez la compatibilité de vos applications, le fonctionnement des mises à jour et les besoins du système avant d’installer.", items: [
-    { title: "Vos applications", body: "Installez vos applications depuis le Raye Store. Certains programmes Windows se lancent aussi d’un double-clic sur leur .exe, mais tous ne sont pas compatibles.", link: "Comprendre la compatibilité", page: "windows" },
-    { title: "Les mises à jour", body: "Les mises à jour qui le permettent s’installent pendant que vous travaillez. Pour les autres, vous choisissez « Mettre à jour et redémarrer ».", link: "Le fonctionnement des mises à jour", page: "updates" },
-    { title: "Votre matériel", body: "Avant d’installer, consultez les configurations testées et les besoins du système. Les résultats mesurés sont accompagnés de leur machine et de leur date.", link: "Vérifier mon PC", page: "hardware" },
-  ] },
-  community: { eyebrow: "Participer", title: "Contribuez à Raye Linux.", body: "Discutez, demandez de l'aide sur Raye Community ou rejoignez le projet pour contribuer au développement, aux traductions ou au design.", discord: "Ouvrir Raye Community", contribute: "Rejoindre le projet", source: "Explorer le code sur GitHub" },
-  start: { eyebrow: "Installation", title: "Installer Raye Linux", body: "L’image d’installation, les instructions et les informations de compatibilité pour bien commencer.", guide: "Lire le guide d’installation" },
-  footer: { tagline: "Un bureau Linux gratuit pour votre PC.", groups: [
-    { title: "Raye Linux", links: [{ page: "desktop", label: "Le bureau" }, { page: "windows", label: "Applications Windows" }, { page: "games", label: "Jeux" }, { page: "download", label: "Télécharger" }] },
-    { title: "Bien commencer", links: [{ page: "install", label: "Installation" }, { page: "hardware", label: "Matériel compatible" }, { page: "questions", label: "Questions fréquentes" }, { page: "security", label: "Sécurité et vie privée" }] },
-    { title: "Le projet", links: [{ page: "about", label: "À propos" }, { page: "community", label: "Communauté" }, { page: "team", label: "Équipe" }, { page: "join", label: "Contribuer" }, { page: "roadmap", label: "Feuille de route" }, { page: "releases", label: "Historique des versions" }] },
-  ], legal: [{ page: "privacy", label: "Confidentialité" }, { page: "legal", label: "Mentions légales" }, { page: "licenses", label: "Licences" }], note: "Sans publicité ni suivi externe.", contact: "Nous écrire" },
+  hero: {
+    badge: "Version 1.0 · PC 64 bits · Gratuit et code ouvert",
+    title: "Raye Linux, pour retrouver vos habitudes sur Linux.",
+    body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà — sans publicité, sans suivi et sans repartir de zéro.",
+    docsCta: "Documentation",
+    roadmapCta: "Feuille de route",
+    note: "Essayable depuis une clé USB sans toucher à Windows.",
+    shotAlt: "Capture réelle du bureau Raye Linux 1.0 avec le menu Démarrer ouvert et la barre des tâches centrée.",
+    shotCaption: "Capture réelle du bureau Raye Linux 1.0 — menu Démarrer, barre des tâches centrée et applications Raye.",
+  },
+  why: {
+    eyebrow: "Pourquoi Raye Linux",
+    title: "Fait pour un usage quotidien, sans détour.",
+    items: [
+      {
+        title: "Un bureau familier",
+        body: "Menu Démarrer, barre des tâches, Explorateur de fichiers (Win + E) et Paramètres regroupés au même endroit, conçus comme des applications natives de Raye.",
+        link: "Premiers pas",
+        href: "/docs/premiers-pas/",
+      },
+      {
+        title: "Applis Windows et jeux",
+        body: "Installez vos applications depuis le Raye Store, lancez les programmes Windows compatibles et jouez sur Steam avec le Mode Jeu et les pilotes graphiques prêts.",
+        link: "Programmes Windows et jeux",
+        href: "/docs/programmes-windows/",
+      },
+      {
+        title: "Mises à jour maîtrisées",
+        body: "Les mises à jour courantes s'installent discrètement pendant que vous travaillez. Les redémarrages système n'ont lieu que lorsque vous le décidez.",
+        link: "Comment fonctionnent les mises à jour",
+        href: "/docs/mises-a-jour/",
+      },
+      {
+        title: "Code ouvert, sans pistage",
+        body: "Tous les paquets Raye sont publiés en source ouverte. Aucun compte imposé à l'installation, aucune publicité dans le bureau et aucune télémétrie personnelle.",
+        link: "Sécurité et confidentialité",
+        href: "/docs/securite/",
+      },
+    ],
+  },
+  fit: {
+    eyebrow: "En toute honnêteté",
+    title: "Raye Linux est-il fait pour vous ?",
+    intro: "Avant d'effacer un disque, vérifiez si Raye correspond vraiment à vos programmes et à vos jeux.",
+    goodTitle: "Un bon choix si…",
+    good: [
+      "Vous quittez Windows et voulez garder vos réflexes (menu Démarrer, barre des tâches, raccourcis) sans tout réapprendre.",
+      "Vous jouez surtout à des jeux solo, coop ou compatibles Steam et voulez des pilotes prêts dès l'installation.",
+      "Vous avez un PC 64 bits — même ancien avec 4 Go de RAM — et cherchez un système plus léger, sans publicité.",
+      "Vous appréciez une documentation claire et une vraie communauté francophone et anglophone en cas de souci.",
+    ],
+    elsewhereTitle: "Regardez ailleurs si…",
+    elsewhere: [
+      "Vous jouez chaque jour à des jeux multijoueurs dont l'anti-triche noyau bloque Linux (Valorant, Fortnite, League of Legends).",
+      "Votre travail exige Adobe Creative Cloud ou une suite bureautique Windows native sans alternative acceptable.",
+      "Vous gérez un parc d'entreprise qui dépend d'Active Directory ou d'un contrat de support commercial.",
+      "Vous préférez assembler vous-même un système minimal ligne par ligne depuis un terminal.",
+    ],
+    docsLink: "Voir tout ce que Raye ne fait pas (encore)",
+  },
+  docsUi: {
+    title: "Documentation",
+    sidebarLabel: "Sections de la documentation",
+    filterPlaceholder: "Filtrer les pages…",
+    onThisPage: "Sur cette page",
+    previous: "Précédent",
+    next: "Suivant",
+    editPage: "Modifier cette page sur GitHub",
+    menuButton: "Sommaire",
+    closeMenu: "Fermer le sommaire",
+    needHelp: "Une question qui n'est pas ici ?",
+    communityLink: "Demander sur Raye Community",
+  },
+  community: {
+    eyebrow: "Participer",
+    title: "Rejoignez le projet Raye Linux.",
+    body: "Posez vos questions sur Raye Community, signalez un problème, parcourez le code source ou aidez à traduire, tester et développer Raye.",
+    openCommunity: "Ouvrir Raye Community",
+    contribute: "Rejoindre l'équipe",
+    team: "Voir l'équipe",
+    source: "Code source sur GitHub",
+  },
+  start: {
+    eyebrow: "Passer à l'action",
+    title: "Essayer ou installer Raye Linux",
+    body: "Téléchargez l'image 64 bits, vérifiez son empreinte SHA-256 et suivez le guide pas à pas. Vous pouvez aussi installer Raye à côté de Windows.",
+    guide: "Lire le guide d'installation",
+  },
+  footer: {
+    tagline: "Un bureau Linux gratuit pour votre PC.",
+    groups: [
+      {
+        title: "Documentation",
+        links: [
+          { page: "docs", label: "Vue d'ensemble" },
+          { page: "install", label: "Installation" },
+          { page: "windows", label: "Applications Windows" },
+          { page: "games", label: "Jeux" },
+          { page: "hardware", label: "Matériel compatible" },
+        ],
+      },
+      {
+        title: "Raye Linux",
+        links: [
+          { page: "download", label: "Télécharger" },
+          { page: "desktop", label: "Le bureau" },
+          { page: "updates", label: "Mises à jour" },
+          { page: "security", label: "Sécurité et vie privée" },
+          { page: "questions", label: "Questions fréquentes" },
+        ],
+      },
+      {
+        title: "Le projet",
+        links: [
+          { page: "about", label: "À propos" },
+          { page: "community", label: "Communauté" },
+          { page: "team", label: "Équipe" },
+          { page: "join", label: "Contribuer" },
+          { page: "roadmap", label: "Feuille de route" },
+          { page: "releases", label: "Historique des versions" },
+        ],
+      },
+    ],
+    legal: [
+      { page: "privacy", label: "Confidentialité" },
+      { page: "legal", label: "Mentions légales" },
+      { page: "licenses", label: "Licences" },
+    ],
+    note: "Sans publicité ni suivi externe.",
+    contact: "Nous écrire",
+  },
 };
 
 const en: Messages = {
   title: "Raye Linux — A Linux desktop with familiar Windows controls",
-  description: "A free Linux system for your PC. Find a familiar desktop, explore Raye’s applications and download Raye Linux 1.0.",
-  skip: "Skip to content", home: "Raye Linux, home",
-  nav: { label: "Main navigation", discover: "Discover", apps: "Applications", community: "Community", team: "Team", guide: "Installation", menu: "Menu", language: "Choose your language" },
+  description:
+    "A free Linux operating system for your PC, with a familiar desktop, predictable updates, and complete documentation.",
+  skip: "Skip to content",
+  home: "Raye Linux, home",
+  nav: {
+    label: "Main navigation",
+    download: "Download",
+    docs: "Docs",
+    roadmap: "Roadmap",
+    team: "Team",
+    community: "Community",
+    search: "Search",
+    searchPlaceholder: "Search documentation…",
+    searchEmpty: "No matching documentation pages.",
+    searchHint: "Try searching: install, NVIDIA, Secure Boot, updates, Windows…",
+    close: "Close",
+    lightTheme: "Switch to light theme",
+    darkTheme: "Switch to dark theme",
+    github: "Source code on GitHub",
+    menu: "Menu",
+    language: "Choose your language",
+  },
   download: "Download Raye",
-  hero: { title: "Raye Linux brings your Windows habits to Linux.", body: "A free operating system for your PC, with a Start menu, taskbar and keyboard shortcuts you already know.", explore: "Explore the desktop", note: "Version 1.0 · 64-bit PC · Free" },
-  gallery: { label: "Explore Raye in pictures", tabs: ["Desktop", "Files", "Settings"], alts: ["The Raye desktop with the Start menu open and the centered taskbar.", "Raye File Explorer with tabs and folders.", "Raye Settings open on the System page."] },
-  facts: ["Free to use", "In English and French", "A project with open code"],
-  familiar: { eyebrow: "The desktop", title: "The controls you already know.", body: "Raye follows the Windows 11 layout: Start in the center, files in File Explorer and controls in Settings. It runs its own applications on a Linux system.", shortcut: "opens File Explorer.", link: "Take a tour of the desktop", alt: "Raye File Explorer open on Home, with a tab bar and the user’s folders." },
-  practical: { eyebrow: "Linux underneath", title: "What actually changes.", intro: "Check application compatibility, how updates work and the system requirements before installing.", items: [
-    { title: "Your applications", body: "Install applications from the Raye Store. Some Windows programs also launch with a double-click on their .exe, but not every program is compatible.", link: "Understand compatibility", page: "windows" },
-    { title: "Updates", body: "Updates that can install while you work do just that. For the others, you choose when to select “Update and restart”.", link: "How updates work", page: "updates" },
-    { title: "Your hardware", body: "Before installing, check the tested configurations and system requirements. Published measurements include the machine and date they came from.", link: "Check my PC", page: "hardware" },
-  ] },
-  community: { eyebrow: "Get involved", title: "Contribute to Raye Linux.", body: "Chat, ask for help on Raye Community, or join the project to help with development, translation or design.", discord: "Open Raye Community", contribute: "Join the project", source: "Explore the code on GitHub" },
-  start: { eyebrow: "Installation", title: "Install Raye Linux", body: "The installation image, instructions and compatibility details you need to get started.", guide: "Read the installation guide" },
-  footer: { tagline: "A free Linux desktop for your PC.", groups: [
-    { title: "Raye Linux", links: [{ page: "desktop", label: "The desktop" }, { page: "windows", label: "Windows applications" }, { page: "games", label: "Games" }, { page: "download", label: "Download" }] },
-    { title: "Getting started", links: [{ page: "install", label: "Installation" }, { page: "hardware", label: "Compatible hardware" }, { page: "questions", label: "Frequently asked questions" }, { page: "security", label: "Security and privacy" }] },
-    { title: "The project", links: [{ page: "about", label: "About Raye" }, { page: "community", label: "Community" }, { page: "team", label: "Team" }, { page: "join", label: "Contribute" }, { page: "roadmap", label: "Roadmap" }, { page: "releases", label: "Release history" }] },
-  ], legal: [{ page: "privacy", label: "Privacy" }, { page: "legal", label: "Legal notice" }, { page: "licenses", label: "Licenses" }], note: "No ads or external tracking.", contact: "Get in touch" },
+  hero: {
+    badge: "Version 1.0 · 64-bit PC · Free & open source",
+    title: "Raye Linux brings your Windows habits to Linux.",
+    body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know — without ads, forced accounts, or starting from scratch.",
+    docsCta: "Documentation",
+    roadmapCta: "Roadmap",
+    note: "Try it from a USB stick first without touching Windows.",
+    shotAlt: "Real desktop screenshot of Raye Linux 1.0 showing the Start menu and centered taskbar.",
+    shotCaption: "Real capture of Raye Linux 1.0 — Start menu, centered taskbar, and native Raye applications.",
+  },
+  why: {
+    eyebrow: "Why Raye Linux",
+    title: "Built for daily PC work, without the noise.",
+    items: [
+      {
+        title: "Familiar layout",
+        body: "Start menu, centered taskbar, File Explorer (Win + E), and Settings arranged where Windows users already expect them — built as native Raye apps.",
+        link: "Read First Steps",
+        href: "/en/docs/first-steps/",
+      },
+      {
+        title: "Windows apps & gaming",
+        body: "Install apps from Raye Store, launch compatible Windows .exe programs, and play Steam games with Game Mode and graphics drivers ready out of the box.",
+        link: "Windows apps & gaming docs",
+        href: "/en/docs/windows-programs/",
+      },
+      {
+        title: "Updates you control",
+        body: "Routine app and security updates install quietly while you work. System restarts only happen when you pick “Update and restart”.",
+        link: "How updates work",
+        href: "/en/docs/updates/",
+      },
+      {
+        title: "Open source, no tracking",
+        body: "Every Raye package is public on GitHub. No required online account during setup, no ads in the Start menu, and no personal telemetry.",
+        link: "Security & privacy",
+        href: "/en/docs/security/",
+      },
+    ],
+  },
+  fit: {
+    eyebrow: "Honest fit check",
+    title: "Is Raye Linux for you?",
+    intro: "Before wiping a drive, check whether Raye actually fits the programs and games you rely on.",
+    goodTitle: "A good fit if…",
+    good: [
+      "You want to leave Windows without relearning where every menu, folder, and keyboard shortcut lives.",
+      "You play single-player, co-op, or Steam-compatible games and want drivers and Game Mode ready out of the box.",
+      "You have a 64-bit PC — even an older 4 GB RAM laptop — and want a lighter, ad-free desktop.",
+      "You value clear written documentation and an active community when you need a hand.",
+    ],
+    elsewhereTitle: "Look elsewhere if…",
+    elsewhere: [
+      "You play competitive multiplayer games whose kernel anti-cheat blocks Linux (Valorant, Fortnite, League of Legends).",
+      "Your daily job depends on Adobe Creative Cloud or native desktop Office apps with no workable alternative.",
+      "You manage a corporate fleet that requires Active Directory policies or paid enterprise vendor SLAs.",
+      "You prefer assembling a minimal system piece by piece from a bare terminal.",
+    ],
+    docsLink: "See everything Raye does not do (yet)",
+  },
+  docsUi: {
+    title: "Documentation",
+    sidebarLabel: "Documentation sections",
+    filterPlaceholder: "Filter pages…",
+    onThisPage: "On this page",
+    previous: "Previous",
+    next: "Next",
+    editPage: "Edit this page on GitHub",
+    menuButton: "Docs menu",
+    closeMenu: "Close docs menu",
+    needHelp: "Still stuck on something?",
+    communityLink: "Ask in Raye Community",
+  },
+  community: {
+    eyebrow: "Get involved",
+    title: "Help build Raye Linux.",
+    body: "Ask for help in Raye Community, report bugs, inspect the source code, or apply to contribute to development, testing, translations, or design.",
+    openCommunity: "Open Raye Community",
+    contribute: "Join the team",
+    team: "Meet the team",
+    source: "Source code on GitHub",
+  },
+  start: {
+    eyebrow: "Ready to try it",
+    title: "Download Raye Linux",
+    body: "Grab the 64-bit ISO, verify its SHA-256 checksum, and follow the step-by-step installation guide. Side-by-side dual-boot with Windows is supported.",
+    guide: "Read the installation guide",
+  },
+  footer: {
+    tagline: "A free Linux desktop for your PC.",
+    groups: [
+      {
+        title: "Documentation",
+        links: [
+          { page: "docs", label: "Overview" },
+          { page: "install", label: "Installation" },
+          { page: "windows", label: "Windows applications" },
+          { page: "games", label: "Games" },
+          { page: "hardware", label: "Compatible hardware" },
+        ],
+      },
+      {
+        title: "Raye Linux",
+        links: [
+          { page: "download", label: "Download" },
+          { page: "desktop", label: "The desktop" },
+          { page: "updates", label: "Updates" },
+          { page: "security", label: "Security and privacy" },
+          { page: "questions", label: "Frequently asked questions" },
+        ],
+      },
+      {
+        title: "The project",
+        links: [
+          { page: "about", label: "About Raye" },
+          { page: "community", label: "Community" },
+          { page: "team", label: "Team" },
+          { page: "join", label: "Contribute" },
+          { page: "roadmap", label: "Roadmap" },
+          { page: "releases", label: "Release history" },
+        ],
+      },
+    ],
+    legal: [
+      { page: "privacy", label: "Privacy" },
+      { page: "legal", label: "Legal notice" },
+      { page: "licenses", label: "Licenses" },
+    ],
+    note: "No ads or external tracking.",
+    contact: "Get in touch",
+  },
 };
 
 export const messages = { fr, en } satisfies Record<Locale, Messages>;

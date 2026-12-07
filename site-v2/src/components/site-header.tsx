@@ -1,27 +1,23 @@
-import { ChevronDown, Download } from "lucide-react";
+import { Code2, MessageSquare } from "lucide-react";
 import { messages } from "@/content/messages";
-import { locales, pageHref, type Locale } from "@/lib/locales";
-import { Brand, ButtonLink } from "./ui";
+import { getSearchIndex } from "@/lib/docs";
+import { externalLinks, pageHref, type Locale } from "@/lib/locales";
+import { Brand } from "./ui";
 import { MobileNav } from "./mobile-nav";
 import { LanguageLink } from "./language-link";
+import { ThemeToggle } from "./theme-toggle";
+import { DocsSearch } from "./docs-search";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = messages[locale];
+  const searchItems = getSearchIndex(locale);
   const links = [
-    { href: `${locales[locale].home}#desktop`, label: t.nav.discover },
-    { href: pageHref("windows", locale), label: t.nav.apps },
-    { href: pageHref("install", locale), label: t.nav.guide },
+    { href: pageHref("download", locale), label: t.nav.download },
+    { href: pageHref("docs", locale), label: t.nav.docs },
+    { href: pageHref("roadmap", locale), label: t.nav.roadmap },
+    { href: pageHref("team", locale), label: t.nav.team },
+    { href: pageHref("community", locale), label: t.nav.community },
   ];
-
-  const communityNavigation = (
-    <details className="community-nav">
-      <summary>{t.nav.community}<ChevronDown size={14} aria-hidden="true" /></summary>
-      <div className="community-nav-links">
-        <a href={pageHref("community", locale)}>{t.nav.community}</a>
-        <a href={pageHref("team", locale)}>{t.nav.team}</a>
-      </div>
-    </details>
-  );
 
   return (
     <>
@@ -30,20 +26,53 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <div className="container header-inner">
           <Brand locale={locale} label={t.home} />
           <nav className="desktop-nav" aria-label={t.nav.label}>
-            {links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
-            {communityNavigation}
+            {links.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
           </nav>
           <div className="header-actions">
-            <LanguageLink locale={locale} label={t.nav.language} />
-            <ButtonLink className="header-download" href={pageHref("download", locale)}>
-              <Download size={16} aria-hidden="true" />{t.download}
-            </ButtonLink>
+            <DocsSearch
+              items={searchItems}
+              labels={{
+                button: t.nav.search,
+                placeholder: t.nav.searchPlaceholder,
+                empty: t.nav.searchEmpty,
+                hint: t.nav.searchHint,
+                close: t.nav.close,
+              }}
+            />
+            <div className="header-tools">
+              <a
+                className="icon-button"
+                href={externalLinks.community}
+                aria-label={t.community.openCommunity}
+                title={t.community.openCommunity}
+              >
+                <MessageSquare size={17} aria-hidden="true" />
+              </a>
+              <a
+                className="icon-button"
+                href={externalLinks.github}
+                aria-label={t.nav.github}
+                title={t.nav.github}
+              >
+                <Code2 size={17} aria-hidden="true" />
+              </a>
+              <ThemeToggle lightLabel={t.nav.lightTheme} darkLabel={t.nav.darkTheme} />
+              <LanguageLink locale={locale} label={t.nav.language} />
+            </div>
           </div>
           <MobileNav label={t.nav.menu}>
             <nav aria-label={t.nav.label}>
-              {links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
-              {communityNavigation}
-              <a href={pageHref("download", locale)}>{t.download}</a>
+              {links.map((link) => (
+                <a key={link.href} href={link.href}>
+                  {link.label}
+                </a>
+              ))}
+              <a href={externalLinks.community}>{t.community.openCommunity}</a>
+              <a href={externalLinks.github}>{t.nav.github}</a>
             </nav>
           </MobileNav>
         </div>
