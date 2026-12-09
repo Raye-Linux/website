@@ -149,6 +149,7 @@ class JoinOAuthTests(unittest.TestCase):
             "discord": "spoofed_name",
             "github": "spoofed-gh",
             "why": "I have been writing C++ and QML desktop code for years and want to help.",
+            "links": "https://github.com/alice-octocat/plasma-widget",
             "consent": True,
         }, headers={"Cookie": cookie})
         self.assertEqual(j_status, 200)
