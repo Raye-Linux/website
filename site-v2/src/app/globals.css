@@ -743,12 +743,6 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 /* Focused single-screenshot Hero */
 .hero { padding-top: 3.5rem; padding-bottom: 4.5rem; }
 .hero-stack { max-width: 48rem; }
-.hero-badge {
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .32rem .75rem; margin-bottom: 1.25rem;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--muted); font-size: .82rem; font-weight: 500;
-}
 .hero h1 { max-width: 19ch; font-size: clamp(2.45rem, 4.4vw, 3.65rem); line-height: 1.09; }
 .hero-lead { max-width: 40rem; margin-top: 1.15rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.65; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.1rem; margin-top: 1.65rem; }

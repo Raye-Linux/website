@@ -31,10 +31,6 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-stack">
-          <div className="hero-badge">
-            <Image src="/assets/raye-mark.svg" alt="" width={18} height={18} unoptimized />
-            <span>{t.hero.badge}</span>
-          </div>
           <h1 id="hero-title">{t.hero.title}</h1>
           <p className="hero-lead">{t.hero.body}</p>
           <div className="hero-actions">

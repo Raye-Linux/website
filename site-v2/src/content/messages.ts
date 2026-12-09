@@ -26,7 +26,6 @@ export type Messages = {
   };
   download: string;
   hero: {
-    badge: string;
     title: string;
     body: string;
     docsCta: string;
@@ -88,7 +87,7 @@ export type Messages = {
 };
 
 const fr: Messages = {
-  title: "Raye Linux — Un bureau Linux avec vos habitudes Windows",
+  title: "Raye Linux : un bureau Linux avec vos habitudes Windows",
   description:
     "Un système Linux gratuit pour votre PC, avec un bureau familier, des mises à jour maîtrisées et une documentation complète.",
   skip: "Aller au contenu",
@@ -113,14 +112,13 @@ const fr: Messages = {
   },
   download: "Télécharger Raye",
   hero: {
-    badge: "Version 1.0 · PC 64 bits · Gratuit et code ouvert",
     title: "Raye Linux, pour retrouver vos habitudes sur Linux.",
-    body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà — sans publicité, sans suivi et sans repartir de zéro.",
+    body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà, sans publicité, sans suivi et sans repartir de zéro.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
-    note: "Essayable depuis une clé USB sans toucher à Windows.",
+    note: "Raye Linux 1.0, gratuit. Essayable depuis une clé USB sans toucher à Windows.",
     shotAlt: "Capture réelle du bureau Raye Linux 1.0 avec le menu Démarrer ouvert et la barre des tâches centrée.",
-    shotCaption: "Capture réelle du bureau Raye Linux 1.0 — menu Démarrer, barre des tâches centrée et applications Raye.",
+    shotCaption: "Capture réelle du bureau Raye Linux 1.0 : menu Démarrer, barre des tâches centrée et applications Raye.",
   },
   why: {
     eyebrow: "Pourquoi Raye Linux",
@@ -160,7 +158,7 @@ const fr: Messages = {
     good: [
       "Vous quittez Windows et voulez garder vos réflexes (menu Démarrer, barre des tâches, raccourcis) sans tout réapprendre.",
       "Vous jouez surtout à des jeux solo, coop ou compatibles Steam et voulez des pilotes prêts dès l'installation.",
-      "Vous avez un PC 64 bits — même un vieux portable avec 2 à 4 Go de RAM — et cherchez un système plus léger, sans publicité.",
+      "Vous avez un PC 64 bits, même un vieux portable avec 2 à 4 Go de RAM, et cherchez un système plus léger, sans publicité.",
       "Vous appréciez une documentation claire et une vraie communauté francophone et anglophone en cas de souci.",
     ],
     elsewhereTitle: "Regardez ailleurs si…",
@@ -246,7 +244,7 @@ const fr: Messages = {
 };
 
 const en: Messages = {
-  title: "Raye Linux — A Linux desktop with familiar Windows controls",
+  title: "Raye Linux: a Linux desktop with familiar Windows controls",
   description:
     "A free Linux operating system for your PC, with a familiar desktop, predictable updates, and complete documentation.",
   skip: "Skip to content",
@@ -271,14 +269,13 @@ const en: Messages = {
   },
   download: "Download Raye",
   hero: {
-    badge: "Version 1.0 · 64-bit PC · Free & open source",
     title: "Raye Linux brings your Windows habits to Linux.",
-    body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know — without ads, forced accounts, or starting from scratch.",
+    body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know, without ads, forced accounts, or starting from scratch.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
-    note: "Try it from a USB stick first without touching Windows.",
+    note: "Raye Linux 1.0, free. Try it from a USB stick first without touching Windows.",
     shotAlt: "Real desktop screenshot of Raye Linux 1.0 showing the Start menu and centered taskbar.",
-    shotCaption: "Real capture of Raye Linux 1.0 — Start menu, centered taskbar, and native Raye applications.",
+    shotCaption: "Real capture of Raye Linux 1.0: Start menu, centered taskbar, and native Raye applications.",
   },
   why: {
     eyebrow: "Why Raye Linux",
@@ -286,7 +283,7 @@ const en: Messages = {
     items: [
       {
         title: "Familiar layout",
-        body: "Start menu, centered taskbar, File Explorer (Win + E), and Settings arranged where Windows users already expect them — built as native Raye apps.",
+        body: "Start menu, centered taskbar, File Explorer (Win + E), and Settings arranged where Windows users already expect them, built as native Raye apps.",
         link: "Read First Steps",
         href: "/en/docs/first-steps/",
       },
@@ -318,7 +315,7 @@ const en: Messages = {
     good: [
       "You want to leave Windows without relearning where every menu, folder, and keyboard shortcut lives.",
       "You play single-player, co-op, or Steam-compatible games and want drivers and Game Mode ready out of the box.",
-      "You have a 64-bit PC — even an older laptop with 2 to 4 GB of RAM — and want a lighter, ad-free desktop.",
+      "You have a 64-bit PC, even an older laptop with 2 to 4 GB of RAM, and want a lighter, ad-free desktop.",
       "You value clear written documentation and an active community when you need a hand.",
     ],
     elsewhereTitle: "Look elsewhere if…",
