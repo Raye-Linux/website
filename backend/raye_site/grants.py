@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import team_avatars
+from . import discord_activity, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -384,6 +384,15 @@ def main(argv=None):
         team_avatars.sync_roster(args.db, Discord(token, conf["guild"]), conf["roles"])
     except (OSError, ValueError, KeyError, TypeError):
         log.warning("Could not synchronize the Discord roster")
+    try:
+        given = discord_activity.score_yesterday(args.db, Discord(token, conf["guild"]))
+        if given:
+            log.info("Discord activity: %d points given", given)
+        if conf.get("leaderboard_channel"):
+            discord_activity.post_leaderboard(args.db, Discord(token, conf["guild"]),
+                                              conf["leaderboard_channel"])
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+        log.warning("Could not score the Discord activity")
     if any(out.values()):
         log.info("grants: %s", out)
     return 0
