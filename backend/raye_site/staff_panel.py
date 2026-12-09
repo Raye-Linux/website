@@ -31,7 +31,7 @@ HTML = """<!doctype html>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
 <div id="cols" class="cols">
-<div id="side"><div id="tools"></div><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p></div>
+<div id="side"><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
 </div>
 </section>
@@ -83,6 +83,8 @@ button:disabled{opacity:.6;cursor:default}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tools:empty{display:none}
 #tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
+#find{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+#pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .list:empty{display:none}
 .list li+li{border-top:1px solid var(--line)}
@@ -265,11 +267,35 @@ JS = r"""
 
   function blank(text) { var d = $('detail'); d.textContent = ''; d.appendChild(el('p', text, 'muted')); }
 
-  function fill(items, failText, emptyText, label, key, pick) {
-    var ul = $('list'), e = $('empty'); ul.textContent = '';
-    if (!items) { e.hidden = false; e.textContent = failText; return; }
-    e.hidden = items.length > 0; e.textContent = emptyText;
-    items.forEach(function (it) {
+  // the list on the left: searched, sorted by score (highest first), 20 a page
+  var PAGE = 20, listState = null;
+  function fill(items, failText, emptyText, label, key, pick, score) {
+    listState = { items: items, failText: failText, emptyText: emptyText, label: label, key: key,
+                  pick: pick, score: score, page: 0 };
+    $('find').value = '';
+    draw();
+  }
+  function draw() {
+    var st = listState, ul = $('list'), e = $('empty'), pager = $('pager');
+    ul.textContent = ''; pager.textContent = '';
+    if (!st) return;
+    if (!st.items) { e.hidden = false; e.textContent = st.failText; return; }
+    var q = $('find').value.trim().toLowerCase();
+    var shown = st.items.filter(function (it) { return !q || st.label(it).join(' ').toLowerCase().indexOf(q) >= 0; });
+    if (st.score) shown = shown.slice().sort(function (x, y) { return (st.score(y) || 0) - (st.score(x) || 0); });
+    e.hidden = shown.length > 0; e.textContent = q ? 'Nobody matches "' + q + '".' : st.emptyText;
+    var pages = Math.max(1, Math.ceil(shown.length / PAGE));
+    if (st.page >= pages) st.page = pages - 1;
+    shown.slice(st.page * PAGE, st.page * PAGE + PAGE).forEach(function (it) { row(it); });
+    if (pages > 1) {
+      pager.appendChild(button('Previous', 'plain', function () { st.page--; draw(); })).disabled = st.page === 0;
+      pager.appendChild(el('span', 'Page ' + (st.page + 1) + ' of ' + pages + ' (' + shown.length + ')', 'meta'));
+      pager.appendChild(button('Next', 'plain', function () { st.page++; draw(); })).disabled = st.page >= pages - 1;
+    }
+  }
+  function row(it) {
+    var st = listState, ul = $('list'), label = st.label, key = st.key, pick = st.pick;
+    {
       var t = label(it), b = button(t[0]);
       b.appendChild(el('small', t[1]));
       if (key(it) === current) b.setAttribute('aria-current', 'true');
@@ -279,7 +305,7 @@ JS = r"""
         pick(it);
       });
       var li = el('li'); li.appendChild(b); ul.appendChild(li);
-    });
+    }
   }
 
   // ---- applications
@@ -304,7 +330,8 @@ JS = r"""
       if (section !== 'applications') return;
       fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
         function (a) { return [a.discord, a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)]; },
-        function (a) { return a.ref; }, function (a) { openApp(a.ref); });
+        function (a) { return a.ref; }, function (a) { openApp(a.ref); },
+        function (a) { return a.start_score; });
     });
   }
 
@@ -393,7 +420,8 @@ JS = r"""
         function (m) {
           return [m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '')];
         },
-        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); },
+        function (m) { return m.score; });
     });
   }
 
@@ -626,6 +654,7 @@ JS = r"""
       });
   }
   $('signout').addEventListener('click', signOut);
+  $('find').addEventListener('input', function () { if (listState) { listState.page = 0; draw(); } });
   try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.token) signIn(saved); } catch (e) { signOut(); }
 })();
 """

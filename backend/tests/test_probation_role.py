@@ -70,3 +70,19 @@ class ProbationRoleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScoreGrowsPastAHundred(unittest.TestCase):
+    """A trusted member keeps gaining score: there is no ceiling at 100."""
+
+    def test_a_score_keeps_growing_past_100(self):
+        tmpctx = TempDir(); tmp = tmpctx.__enter__()
+        try:
+            store = apps.Store(make_config(tmp).db_path, Clock()); store.init()
+            team = tm.Team(store, Clock(), ai=lambda a: None); team.init()
+            team.add_member("dev.one", "dev@example.org", "developer", "owner")
+            for i in range(8):
+                team.add_event("dev.one", 25, "merged pull request %d" % i, "github")
+            self.assertGreater(team.member("dev.one")["score"], 100)
+        finally:
+            tmpctx.__exit__(None, None, None)

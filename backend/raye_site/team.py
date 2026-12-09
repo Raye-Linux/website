@@ -407,7 +407,7 @@ class Team:
                                        (source,)).fetchone():
                 return False
             n = conn.execute(
-                "UPDATE members SET score = MAX(0, MIN(100, score + CASE WHEN frozen THEN 0"
+                "UPDATE members SET score = MAX(0, (score + CASE WHEN frozen THEN 0"
                 " ELSE ? END)), frozen = MAX(frozen, ?) WHERE discord = ? AND status = 'active'",
                 (points, int(red), discord)).rowcount
             if n:
