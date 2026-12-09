@@ -1330,6 +1330,8 @@ REPOS = [
      "Raye Community, le chat de Raye : le serveur et l'appli."),
     ("handbook", "The user guide.", "Le guide d'utilisation."),
     ("website", "This website.", "Ce site."),
+    ("bot", "The Discord bot, and the tools that publish Raye's code and updates.",
+     "Le bot Discord, et les outils qui publient le code et les mises à jour de Raye."),
 ]
 GITLAB_NAME = {"files": "raye-files", "update": "raye-update"}
 SOURCE = {
@@ -1343,7 +1345,8 @@ SOURCE = {
            "where": "Where to find it", "repo": "Repository", "ours": "Raye server",
            "help": "Found a bug or want to suggest something? Tell us on "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> or at "
-                   "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>."},
+                   "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>. Want to contribute? Read the "
+                   "<a href=\"https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md\" rel=\"noopener\">contributor guide</a>."},
     "fr": {"title": "Code source",
            "description": "Tout le code source de Raye Linux, un logiciel libre : chaque dépôt, "
                           "sur GitHub, Codeberg, GitLab, Cloudflare et notre propre serveur.",
@@ -1354,7 +1357,8 @@ SOURCE = {
            "where": "Où le trouver", "repo": "Dépôt", "ours": "Serveur Raye",
            "help": "Un bogue, une idée ? Dites-le-nous sur "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> ou à "
-                   "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>."},
+                   "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>. Envie de contribuer ? Lisez le "
+                   "<a href=\"https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md\" rel=\"noopener\">guide des contributeurs</a> (en anglais)."},
 }
 
 
