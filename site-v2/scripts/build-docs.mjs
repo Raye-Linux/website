@@ -454,7 +454,7 @@ During installation or in **Settings → System → Graphics**, Raye installs th
 
 ## Honest anti-cheat status
 
-Some competitive multiplayer games require a Windows kernel-level anti-cheat driver that intentionally blocks Linux. Examples include **Valorant (Vanguard)**, **Fortnite**, **League of Legends**, and **Call of Duty** titles using Ricochet.
+Some competitive multiplayer games require a Windows kernel-level anti-cheat driver that intentionally blocks Linux. Examples include **Valorant (Vanguard)**, **League of Legends**, and **Call of Duty** titles using Ricochet. **Fortnite** has no official Linux support: some players get it running, with no guarantee it keeps working.
 
 No Linux distribution can override a publisher's server-side block. Before switching permanently, check your favorite multiplayer games on [ProtonDB](https://www.protondb.com/) and [Are We Anti-Cheat Yet](https://areweanticheatyet.com/). If you play those games daily, consider [installing Raye alongside Windows](/en/docs/windows-alongside/).
 `,
@@ -474,7 +474,7 @@ Pendant l'installation ou depuis **Paramètres → Système → Graphismes**, Ra
 
 ## État honnête des anti-triches
 
-Certains jeux multijoueurs compétitifs exigent un pilote anti-triche au niveau du noyau Windows qui bloque volontairement Linux. C'est notamment le cas de **Valorant (Vanguard)**, **Fortnite**, **League of Legends** et des titres **Call of Duty** utilisant Ricochet.
+Certains jeux multijoueurs compétitifs exigent un pilote anti-triche au niveau du noyau Windows qui bloque volontairement Linux. C'est notamment le cas de **Valorant (Vanguard)**, **League of Legends** et des titres **Call of Duty** utilisant Ricochet. **Fortnite** n'est pas pris en charge officiellement sous Linux : certains joueurs le font tourner, sans garantie que ça dure.
 
 Aucun système Linux ne peut contourner un blocage décidé côté serveur par l'éditeur. Avant de basculer définitivement, vérifiez vos jeux multijoueurs sur [ProtonDB](https://www.protondb.com/) et [Are We Anti-Cheat Yet](https://areweanticheatyet.com/). Si vous y jouez chaque jour, privilégiez l'[installation à côté de Windows](/docs/windows-a-cote/).
 `,

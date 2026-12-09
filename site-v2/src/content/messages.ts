@@ -160,12 +160,12 @@ const fr: Messages = {
     good: [
       "Vous quittez Windows et voulez garder vos réflexes (menu Démarrer, barre des tâches, raccourcis) sans tout réapprendre.",
       "Vous jouez surtout à des jeux solo, coop ou compatibles Steam et voulez des pilotes prêts dès l'installation.",
-      "Vous avez un PC 64 bits — même ancien avec 4 Go de RAM — et cherchez un système plus léger, sans publicité.",
+      "Vous avez un PC 64 bits — même un vieux portable avec 2 à 4 Go de RAM — et cherchez un système plus léger, sans publicité.",
       "Vous appréciez une documentation claire et une vraie communauté francophone et anglophone en cas de souci.",
     ],
     elsewhereTitle: "Regardez ailleurs si…",
     elsewhere: [
-      "Vous jouez chaque jour à des jeux multijoueurs dont l'anti-triche noyau bloque Linux (Valorant, Fortnite, League of Legends).",
+      "Vous jouez chaque jour à des jeux multijoueurs dont l'anti-triche noyau bloque Linux (Valorant, League of Legends). Fortnite n'est pas pris en charge officiellement sous Linux : certains joueurs le font tourner, sans garantie.",
       "Votre travail exige Adobe Creative Cloud ou une suite bureautique Windows native sans alternative acceptable.",
       "Vous gérez un parc d'entreprise qui dépend d'Active Directory ou d'un contrat de support commercial.",
       "Vous préférez assembler vous-même un système minimal ligne par ligne depuis un terminal.",
@@ -318,12 +318,12 @@ const en: Messages = {
     good: [
       "You want to leave Windows without relearning where every menu, folder, and keyboard shortcut lives.",
       "You play single-player, co-op, or Steam-compatible games and want drivers and Game Mode ready out of the box.",
-      "You have a 64-bit PC — even an older 4 GB RAM laptop — and want a lighter, ad-free desktop.",
+      "You have a 64-bit PC — even an older laptop with 2 to 4 GB of RAM — and want a lighter, ad-free desktop.",
       "You value clear written documentation and an active community when you need a hand.",
     ],
     elsewhereTitle: "Look elsewhere if…",
     elsewhere: [
-      "You play competitive multiplayer games whose kernel anti-cheat blocks Linux (Valorant, Fortnite, League of Legends).",
+      "You play competitive multiplayer games whose kernel anti-cheat blocks Linux (Valorant, League of Legends). Fortnite has no official Linux support: some players get it running, with no guarantee.",
       "Your daily job depends on Adobe Creative Cloud or native desktop Office apps with no workable alternative.",
       "You manage a corporate fleet that requires Active Directory policies or paid enterprise vendor SLAs.",
       "You prefer assembling a minimal system piece by piece from a bare terminal.",
