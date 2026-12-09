@@ -255,7 +255,7 @@
   {
    "id": "hardware:fr:0.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n8 Go de mémoire conseillés. L'installateur accepte moins, mais je n'ai pas essayé Raye sur un PC de 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
+   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
    "title": "Ce qu'il faut",
    "url": "/materiel/#needs"
   },
@@ -276,14 +276,14 @@
   {
    "id": "hardware:fr:2.0",
    "lang": "fr",
-   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
+   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nPC de la communauté : depuis la sortie de la 1.0, des utilisateurs ont aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
    "title": "Les machines essayées",
    "url": "/materiel/#machines"
   },
   {
    "id": "hardware:fr:3.0",
    "lang": "fr",
-   "text": "Aucun PC de bureau, aucune carte graphique AMD ou NVIDIA, aucun portable d'une autre marque, aucun PC de 4 Go. Je n'ai pas mesuré Raye contre Windows sur le même PC, ni le démarrage sur un vrai disque NVMe, ni l'autonomie sur batterie, ni un jeu. Si votre PC n'est pas dans cette page, ce qui est le cas de presque tous, dites-moi comment ça s'est passé : bonjour@rayelinux.com.",
+   "text": "Je n'ai pas encore fait de mesures chronométrées contre Windows sur le même PC, ni mesuré le démarrage sur un vrai disque NVMe, l'autonomie sur batterie, ni un jeu sur chaque carte graphique AMD ou NVIDIA. Si vous avez essayé Raye sur votre PC, dites-moi comment ça s'est passé : bonjour@rayelinux.com.",
    "title": "Ce que je n'ai pas essayé",
    "url": "/materiel/#untried"
   },
@@ -437,14 +437,14 @@
   {
    "id": "oldpcs:fr:0.0",
    "lang": "fr",
-   "text": "Dans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
+   "text": "Des utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nDans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
    "title": "Ce que j'ai vu",
    "url": "/vieux-pc/#seen"
   },
   {
    "id": "oldpcs:fr:1.0",
    "lang": "fr",
-   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nAucune mesure sur un vrai PC de 2 ou 4 Go. Avec moins de 4 Go, je ne sais pas si le bureau reste agréable : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
+   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
    "title": "Ce que j'essaie pour la V1",
    "url": "/vieux-pc/#tried"
   },
@@ -864,7 +864,7 @@
   {
    "id": "hardware:en:0.0",
    "lang": "en",
-   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n8 GB of memory recommended. The installer accepts less, but I haven't tried Raye on a 4 GB PC.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
+   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Community users have run Raye on 4 GB Intel Celeron PCs.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
    "title": "What you need",
    "url": "/en/hardware/#needs"
   },
@@ -878,14 +878,14 @@
   {
    "id": "hardware:en:2.0",
    "lang": "en",
-   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
+   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nCommunity PCs: since the 1.0 release, users have also installed and run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of memory.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
    "title": "The machines tried",
    "url": "/en/hardware/#machines"
   },
   {
    "id": "hardware:en:3.0",
    "lang": "en",
-   "text": "No desktop PC, no AMD or NVIDIA graphics card, no laptop of another brand, no 4 GB PC. I haven't measured Raye against Windows on the same PC, or startup on a real NVMe disk, or battery life, or a game. If your PC isn't on this page, which is true of almost all of them, tell me how it went: bonjour@rayelinux.com.",
+   "text": "I still haven't run formal timed benchmarks against Windows on the same PC, or measured startup on a real NVMe disk, battery life, or games across every AMD and NVIDIA graphics card. If you tried Raye on your PC, tell me how it went: bonjour@rayelinux.com.",
    "title": "What I haven't tried",
    "url": "/en/hardware/#untried"
   },
@@ -1039,14 +1039,14 @@
   {
    "id": "oldpcs:en:0.0",
    "lang": "en",
-   "text": "In a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
+   "text": "Community users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of memory.\n\nIn a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
    "title": "What I saw",
    "url": "/en/old-pcs/#seen"
   },
   {
    "id": "oldpcs:en:1.0",
    "lang": "en",
-   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nNo measurement on a real 2 or 4 GB PC. With under 4 GB, I don't know whether the desktop stays pleasant: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
+   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
    "title": "What I'm trying for V1",
    "url": "/en/old-pcs/#tried"
   },
@@ -2337,8 +2337,8 @@
  "sources": {
   "1.0/release-notes-1.0.fr.md": "293bdc4479b44e48",
   "1.0/release-notes-1.0.md": "9a48e49b42524fc9",
-  "bureau/index.html": "effb023ff30133f5",
-  "deux-bureaux/index.html": "727367b6b7a083e8",
+  "bureau/index.html": "80d4898501d2231c",
+  "deux-bureaux/index.html": "44b4be35e21ab283",
   "discord/texts.py": "5bff52e13c468251",
   "en/01-installing.md": "395684ff312893d0",
   "en/02-first-steps.md": "327774439b2c0c38",
@@ -2352,18 +2352,18 @@
   "en/10-for-developers.md": "53a32eb41ce34dbd",
   "en/11-chromebooks.md": "0b0a8099e4fe5196",
   "en/12-hyprland.md": "f62a6125c1c73390",
-  "en/desktop/index.html": "06d68841298a3589",
-  "en/download/index.html": "f621a34455d0465d",
-  "en/games/index.html": "ad3269f351d1bcd3",
-  "en/hardware/index.html": "78626209171d9129",
-  "en/install/index.html": "a6928f5b707750f6",
-  "en/old-pcs/index.html": "8643b90cb7d8b98f",
-  "en/questions/index.html": "94849c90603cd5bb",
-  "en/security/index.html": "8796e8d29fe1d9d2",
-  "en/two-desktops/index.html": "dea38e0eac8d160f",
-  "en/updates/index.html": "5f789e44c3df4e7e",
-  "en/whats-new/index.html": "0746274aca1170ed",
-  "en/windows-programs/index.html": "3524f495bf61c0db",
+  "en/desktop/index.html": "d9b55d48ea127644",
+  "en/download/index.html": "1fe3a0f126796d22",
+  "en/games/index.html": "d870eba0f7609563",
+  "en/hardware/index.html": "e3117f9f2bf2313a",
+  "en/install/index.html": "b3a53dc6f1d66820",
+  "en/old-pcs/index.html": "87660dcd1559327e",
+  "en/questions/index.html": "241e6ce8fbbd92b4",
+  "en/security/index.html": "a4abc7e0874f6c39",
+  "en/two-desktops/index.html": "26030348c12dac96",
+  "en/updates/index.html": "9c0597b61fb0c611",
+  "en/whats-new/index.html": "2fc156e9125836db",
+  "en/windows-programs/index.html": "de254de3d30676b6",
   "fr/01-installer.md": "d0c40af24cf33b3f",
   "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
   "fr/03-mises-a-jour.md": "3a87ba7037178d8a",
@@ -2376,15 +2376,15 @@
   "fr/10-pour-les-developpeurs.md": "107a3c65b7a3b576",
   "fr/11-chromebooks.md": "655c79fe7f20dfb5",
   "fr/12-hyprland.md": "50124c843b13d09d",
-  "installer/index.html": "9ed5b213d2235335",
-  "jeux/index.html": "dff1247b706208c6",
-  "materiel/index.html": "d0dbcf7239cb82c0",
-  "mises-a-jour/index.html": "d9cce5f84d063fa8",
-  "nouveautes/index.html": "1dbeae860afaa90c",
-  "programmes-windows/index.html": "27d9ba1840d13445",
-  "questions/index.html": "3393735a138aac3d",
-  "securite/index.html": "d7f125ed3b0ebc0d",
-  "telecharger/index.html": "49bb31cff91f300f",
-  "vieux-pc/index.html": "9b6c1179c0778ea2"
+  "installer/index.html": "8b980a8b3a0be358",
+  "jeux/index.html": "a25dfdc97413636b",
+  "materiel/index.html": "9b179d0610600367",
+  "mises-a-jour/index.html": "b1e567ebc6b10547",
+  "nouveautes/index.html": "cf32aa66585134d6",
+  "programmes-windows/index.html": "abb0b3672fb71ad3",
+  "questions/index.html": "2626c2b3f6071ff3",
+  "securite/index.html": "4fda967221247709",
+  "telecharger/index.html": "c59fc5eb9475d955",
+  "vieux-pc/index.html": "66a4fb9f816bdf4f"
  }
 }
