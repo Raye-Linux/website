@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     { source: "/fr", destination: "/", permanent: true },
     { source: "/fr/:path*", destination: "/:path*/", permanent: true },
     { source: "/download", destination: "/en/download/", permanent: true },
-    { source: "/roadmap", destination: "/en/roadmap/", permanent: true },
+    { source: "/roadmap", destination: "/en/whats-new/", permanent: true },
     { source: "/index.html", destination: "/", permanent: true },
     { source: "/en/index.html", destination: "/en/", permanent: true },
     ...legacyRoutes.map(route => ({ source: `${route.source}index.html`, destination: route.source, permanent: true })),

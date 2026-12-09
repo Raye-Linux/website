@@ -445,12 +445,9 @@ class Site:
             self.write(self.rel("community", lang), people.community(self, lang), lang)
             self.write(self.rel("team", lang), people.team(self, lang), lang)
             self.write(self.rel("rules", lang), people.rules(self, lang), lang)
-            # the roadmap and source lists are built once, by build_pages.py
-            rm = self.b.roadmap_text.PAGE[lang]
-            self.write(self.rel("roadmap", lang),
-                       people.borrowed(self, lang, "roadmap",
-                                       people.roadmap_words(self.b.roadmap(lang), lang),
-                                       rm["description"]), lang)
+            # no roadmap page: plans are not published on the site, only what
+            # is done (What's new, release notes); the source list is built
+            # once, by build_pages.py
             self.write(self.rel("source", lang),
                        people.borrowed(self, lang, "source", self.b.source(lang),
                                        self.b.SOURCE[lang]["lead"][:150].rsplit(" ", 1)[0] + "…"),

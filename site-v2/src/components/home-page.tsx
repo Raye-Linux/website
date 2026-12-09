@@ -46,8 +46,8 @@ export function HomePage({ locale }: { locale: Locale }) {
               <BookOpen size={17} aria-hidden="true" />
               {t.hero.docsCta}
             </ButtonLink>
-            <a className="text-link" href={pageHref("roadmap", locale)}>
-              {t.hero.roadmapCta}
+            <a className="text-link" href={pageHref("whatsNew", locale)}>
+              {t.hero.whatsNewCta}
             </a>
           </div>
           <p className="hero-note">{t.hero.note}</p>

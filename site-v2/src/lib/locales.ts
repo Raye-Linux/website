@@ -23,7 +23,7 @@ export const routes = {
   join: { fr: "/rejoindre/", en: "/en/join/" },
   source: { fr: "/code-source/", en: "/en/source/" },
   about: { fr: "/a-propos/", en: "/en/about/" },
-  roadmap: { fr: "/feuille-de-route/", en: "/en/roadmap/" },
+  whatsNew: { fr: "/nouveautes/", en: "/en/whats-new/" },
   questions: { fr: "/questions/", en: "/en/questions/" },
   privacy: { fr: "/confidentialite/", en: "/en/privacy/" },
   legal: { fr: "/mentions-legales/", en: "/en/legal/" },

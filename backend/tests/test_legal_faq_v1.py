@@ -100,12 +100,6 @@ class LegalFaqTests(unittest.TestCase):
         self.assertIn("account.rayelinux.com", facts)
         self.assertIn("community.rayelinux.com", facts)
 
-    def test_nothing_after_v1_is_called_1_2(self):
-        for rel in ("en/whats-next", "ensuite"):
-            text = page(rel)
-            with self.subTest(page=rel):
-                self.assertNotRegex(text, r"\b1\.2\b")
-                self.assertRegex(text, r"1\.1")
         # The roadmap has its own V1.2 section since 2026-11-27 (owner's choice).
 
 

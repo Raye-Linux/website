@@ -10,7 +10,7 @@ export type Messages = {
     label: string;
     download: string;
     docs: string;
-    roadmap: string;
+    whatsNew: string;
     team: string;
     community: string;
     search: string;
@@ -30,7 +30,7 @@ export type Messages = {
     title: string;
     body: string;
     docsCta: string;
-    roadmapCta: string;
+    whatsNewCta: string;
     note: string;
     shotAlt: string;
     shotCaption: string;
@@ -97,7 +97,7 @@ const fr: Messages = {
     label: "Navigation principale",
     download: "Télécharger",
     docs: "Documentation",
-    roadmap: "Feuille de route",
+    whatsNew: "Nouveautés",
     team: "Équipe",
     community: "Communauté",
     search: "Rechercher",
@@ -117,7 +117,7 @@ const fr: Messages = {
     title: "Raye Linux, pour retrouver vos habitudes sur Linux.",
     body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà — sans publicité, sans suivi et sans repartir de zéro.",
     docsCta: "Documentation",
-    roadmapCta: "Feuille de route",
+    whatsNewCta: "Nouveautés",
     note: "Essayable depuis une clé USB sans toucher à Windows.",
     shotAlt: "Capture réelle du bureau Raye Linux 1.0 avec le menu Démarrer ouvert et la barre des tâches centrée.",
     shotCaption: "Capture réelle du bureau Raye Linux 1.0 — menu Démarrer, barre des tâches centrée et applications Raye.",
@@ -230,7 +230,7 @@ const fr: Messages = {
           { page: "community", label: "Communauté" },
           { page: "team", label: "Équipe" },
           { page: "join", label: "Contribuer" },
-          { page: "roadmap", label: "Feuille de route" },
+          { page: "whatsNew", label: "Nouveautés" },
           { page: "releases", label: "Historique des versions" },
         ],
       },
@@ -255,7 +255,7 @@ const en: Messages = {
     label: "Main navigation",
     download: "Download",
     docs: "Docs",
-    roadmap: "Roadmap",
+    whatsNew: "What's new",
     team: "Team",
     community: "Community",
     search: "Search",
@@ -275,7 +275,7 @@ const en: Messages = {
     title: "Raye Linux brings your Windows habits to Linux.",
     body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know — without ads, forced accounts, or starting from scratch.",
     docsCta: "Documentation",
-    roadmapCta: "Roadmap",
+    whatsNewCta: "What's new",
     note: "Try it from a USB stick first without touching Windows.",
     shotAlt: "Real desktop screenshot of Raye Linux 1.0 showing the Start menu and centered taskbar.",
     shotCaption: "Real capture of Raye Linux 1.0 — Start menu, centered taskbar, and native Raye applications.",
@@ -388,7 +388,7 @@ const en: Messages = {
           { page: "community", label: "Community" },
           { page: "team", label: "Team" },
           { page: "join", label: "Contribute" },
-          { page: "roadmap", label: "Roadmap" },
+          { page: "whatsNew", label: "What's new" },
           { page: "releases", label: "Release history" },
         ],
       },

@@ -375,7 +375,7 @@ class LaunchTests(unittest.TestCase):
         self.download, self.seo = download, seo
 
     def test_the_new_pages_exist_in_both_languages_and_are_linked(self):
-        for key in ("v1", "soon", "games", "desktops", "oldpcs"):
+        for key in ("v1", "games", "desktops", "oldpcs"):
             for lang in ("fr", "en"):
                 with self.subTest(page=key, lang=lang):
                     self.assertTrue(os.path.isfile(os.path.join(ROOT, rel_of(

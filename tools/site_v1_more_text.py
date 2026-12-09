@@ -48,7 +48,7 @@ WHATSNEW = {
               "This page follows the roadmap: every line comes from its V1 section, which I keep "
               "up to date. A line is written here when the change is made; what I couldn't try "
               "on a real PC is said apart, at the bottom."),
-    "next": "soon",
+    "next": "releases",
     "blocks": [
         H("install", "Installer et démarrer", "Installing and starting"),
         ("list", [
@@ -628,5 +628,5 @@ INSIDER = {
     ],
 }
 
-CONTENT = {"v1": WHATSNEW, "soon": SOON, "games": GAMES, "desktops": DESKTOPS,
+CONTENT = {"v1": WHATSNEW, "games": GAMES, "desktops": DESKTOPS,
            "oldpcs": OLDPCS, "insider": INSIDER}

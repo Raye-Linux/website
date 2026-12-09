@@ -20,7 +20,6 @@
     "/deux-bureaux/": "/en/two-desktops/",
     "/vieux-pc/": "/en/old-pcs/",
     "/nouveautes/": "/en/whats-new/",
-    "/ensuite/": "/en/whats-next/",
     "/insider/": "/en/insider/",
     "/rejoindre/": "/en/join/",
     "/rejoindre/beta-privee/": "/en/join/beta/",
@@ -38,7 +37,6 @@
     "/conditions/": "/en/terms/",
     "/mentions-legales/": "/en/legal/",
     "/licences/": "/en/licenses/",
-    "/feuille-de-route/": "/en/roadmap/",
     "/code-source/": "/en/source/"
   };
   var target = MAP[window.location.pathname];

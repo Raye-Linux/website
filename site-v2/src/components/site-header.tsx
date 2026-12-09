@@ -14,7 +14,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const links = [
     { href: pageHref("download", locale), label: t.nav.download },
     { href: pageHref("docs", locale), label: t.nav.docs },
-    { href: pageHref("roadmap", locale), label: t.nav.roadmap },
+    { href: pageHref("whatsNew", locale), label: t.nav.whatsNew },
     { href: pageHref("team", locale), label: t.nav.team },
     { href: pageHref("community", locale), label: t.nav.community },
   ];

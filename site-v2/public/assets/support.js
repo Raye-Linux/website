@@ -34,18 +34,18 @@
       pageDownload: "Télécharger",
       pageQuestions: "Questions",
       busy: "Beaucoup de questions en ce moment. Réessayez dans une minute.",
-      rate: "Vous avez posé beaucoup de questions. Attendez quelques minutes, ou demandez sur Raye Community.",
+      rate: "Vous avez posé beaucoup de questions. Attendez quelques minutes, ou demandez sur Discord.",
       long: "Votre message est trop long. Raccourcissez-le un peu.",
-      down: "Je ne peux pas répondre pour l'instant. Demandez sur Raye Community, salon #help.",
+      down: "Je ne peux pas répondre pour l'instant. Demandez sur Discord, forum #help.",
       network: "Impossible de joindre le serveur. Vérifiez votre connexion, puis réessayez.",
       you: "Vous",
       them: "Réponse",
-      server: "Raye Community",
-      serverLine: "Communauté officielle sur Matrix, l'équipe y répond",
-      join: "Ouvrir Raye Community",
+      server: "Raye Linux",
+      serverLine: "Serveur officiel, l'équipe y répond",
+      join: "Rejoindre le serveur",
       bug: "Signaler un bogue",
       bugIntro: "Dites-nous ce qui ne marche pas. Chaque rapport est vérifié avant d'être "
-        + "publié dans #bugs sur Raye Community.",
+        + "publié dans le forum #bugs de notre serveur Discord.",
       bugWhat: "Que s'est-il passé ?",
       bugWhatHint: "Par exemple : Fichiers se fige quand j'ouvre une clé USB.",
       bugSteps: "Comment le refaire (facultatif)",
@@ -53,16 +53,16 @@
       bugShotRemove: "Retirer la capture",
       bugShotAdded: "Capture ajoutée",
       bugContact: "Comment vous joindre (facultatif)",
-      bugContactHint: "Courriel ou nom Raye Community",
-      bugPrivacy: "Le texte, la capture, la page et votre navigateur partent sur Raye Community. "
-        + "Le moyen de vous joindre n'est jamais publié : seule l'équipe le voit.",
+      bugContactHint: "Courriel ou nom Discord",
+      bugPrivacy: "Le texte, la capture, la page et votre navigateur partent sur notre serveur "
+        + "Discord. Le moyen de vous joindre n'est jamais publié : seule l'équipe le voit.",
       bugSend: "Envoyer le rapport",
       back: "Retour",
       bugSent: "Merci, c'est envoyé. L'équipe va y jeter un œil.",
       bugShort: "Décrivez le problème en au moins dix caractères.",
       bugImage: "Cette image ne peut pas être envoyée. Essayez une capture en PNG ou en JPEG.",
       bugImageBig: "Cette image est trop grosse.",
-      bugFailed: "Le rapport n'est pas parti. Réessayez dans un moment, ou écrivez dans #bugs sur Raye Community.",
+      bugFailed: "Le rapport n'est pas parti. Réessayez dans un moment, ou écrivez dans #bugs sur Discord.",
       bugRate: "Vous avez déjà envoyé plusieurs rapports. Réessayez dans une heure."
     },
     en: {
@@ -89,18 +89,18 @@
       pageDownload: "Download",
       pageQuestions: "Questions",
       busy: "Lots of questions right now. Try again in a minute.",
-      rate: "You've asked a lot of questions. Wait a few minutes, or ask on Raye Community.",
+      rate: "You've asked a lot of questions. Wait a few minutes, or ask on Discord.",
       long: "Your message is too long. Make it a bit shorter.",
-      down: "I can't answer right now. Ask on Raye Community, in #help.",
+      down: "I can't answer right now. Ask on Discord, in the #help forum.",
       network: "Can't reach the server. Check your connection, then try again.",
       you: "You",
       them: "Answer",
-      server: "Raye Community",
-      serverLine: "Official Matrix community, where the team answers",
-      join: "Open Raye Community",
+      server: "Raye Linux",
+      serverLine: "Official server, where the team answers",
+      join: "Join the server",
       bug: "Report a bug",
       bugIntro: "Tell us what doesn't work. Every report is checked before it goes up in "
-        + "#bugs on Raye Community.",
+        + "the #bugs forum of our Discord server.",
       bugWhat: "What happened?",
       bugWhatHint: "For example: Files freezes when I open a USB stick.",
       bugSteps: "How to make it happen again (optional)",
@@ -108,16 +108,16 @@
       bugShotRemove: "Remove the screenshot",
       bugShotAdded: "Screenshot added",
       bugContact: "How to reach you (optional)",
-      bugContactHint: "Email or Raye Community name",
-      bugPrivacy: "The text, the screenshot, the page and your browser go to Raye Community. "
-        + "How to reach you is never posted: only the team sees it.",
+      bugContactHint: "Email or Discord name",
+      bugPrivacy: "The text, the screenshot, the page and your browser go to our Discord "
+        + "server. How to reach you is never posted: only the team sees it.",
       bugSend: "Send the report",
       back: "Back",
       bugSent: "Thanks, it's sent. The team will look at it.",
       bugShort: "Describe the problem in at least ten characters.",
       bugImage: "This picture can't be sent. Try a PNG or JPEG screenshot.",
       bugImageBig: "This picture is too big.",
-      bugFailed: "The report didn't go through. Try again in a moment, or write in #bugs on Raye Community.",
+      bugFailed: "The report didn't go through. Try again in a moment, or write in #bugs on Discord.",
       bugRate: "You've already sent several reports. Try again in an hour."
     }
   }[lang];
@@ -127,8 +127,8 @@
   var IMAGE_IN_MAX = 15 * 1024 * 1024;   // what we agree to open
   var IMAGE_OUT_MAX = 580 * 1000;        // what the server takes, once squeezed
   var IMAGE_SIDE = 1600;
-  var communityLink = document.querySelector('a[href*="community.rayelinux.com"]') || document.querySelector('a[href*="discord.gg/"]');
-  var DISCORD = communityLink ? communityLink.getAttribute("href") : "https://community.rayelinux.com";
+  var discordLink = document.querySelector('a[href*="discord.gg/"]');
+  var DISCORD = discordLink ? discordLink.getAttribute("href") : null;
   var LOGO = "/assets/raye-mark.svg";
   var SVGNS = "http://www.w3.org/2000/svg";
 
@@ -727,7 +727,6 @@
     else document.addEventListener("DOMContentLoaded", fn);
   }
   ready(function () {
-    if (document.getElementById("help-panel")) return;
     document.body.appendChild(button);
     document.body.appendChild(panel);
   });

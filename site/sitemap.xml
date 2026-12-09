@@ -226,20 +226,6 @@
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/nouveautes/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/ensuite/</loc>
-<lastmod>2026-11-26</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/ensuite/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/whats-next/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/ensuite/"/>
-</url>
-<url>
-<loc>https://www.rayelinux.com/en/whats-next/</loc>
-<lastmod>2026-11-26</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/ensuite/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/whats-next/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/ensuite/"/>
-</url>
-<url>
 <loc>https://www.rayelinux.com/insider/</loc>
 <lastmod>2026-11-26</lastmod>
 <xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/insider/"/>
@@ -476,20 +462,6 @@
 <xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/licences/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/licenses/"/>
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/licences/"/>
-</url>
-<url>
-<loc>https://www.rayelinux.com/feuille-de-route/</loc>
-<lastmod>2026-11-26</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/feuille-de-route/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/roadmap/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/feuille-de-route/"/>
-</url>
-<url>
-<loc>https://www.rayelinux.com/en/roadmap/</loc>
-<lastmod>2026-11-26</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/feuille-de-route/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/roadmap/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/feuille-de-route/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/code-source/</loc>

@@ -128,10 +128,6 @@
     "destination": "/legacy/en/releases/index.html"
   },
   {
-    "source": "/en/roadmap/",
-    "destination": "/legacy/en/roadmap/index.html"
-  },
-  {
     "source": "/en/rules/",
     "destination": "/legacy/en/rules/index.html"
   },
@@ -160,20 +156,8 @@
     "destination": "/legacy/en/whats-new/index.html"
   },
   {
-    "source": "/en/whats-next/",
-    "destination": "/legacy/en/whats-next/index.html"
-  },
-  {
     "source": "/en/windows-programs/",
     "destination": "/legacy/en/windows-programs/index.html"
-  },
-  {
-    "source": "/ensuite/",
-    "destination": "/legacy/ensuite/index.html"
-  },
-  {
-    "source": "/feuille-de-route/",
-    "destination": "/legacy/feuille-de-route/index.html"
   },
   {
     "source": "/insider/",

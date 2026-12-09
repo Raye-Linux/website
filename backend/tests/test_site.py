@@ -131,10 +131,9 @@ PAGES = ["index.html", "fr/index.html", "en/index.html", "fr/confidentialite/ind
          "en/privacy/index.html", "fr/telecharger/index.html", "en/download/index.html",
          "404.html", "fr/conditions/index.html", "en/terms/index.html",
          "fr/mentions-legales/index.html", "en/legal/index.html",
-         "fr/licences/index.html", "en/licenses/index.html",
-         "fr/feuille-de-route/index.html", "en/roadmap/index.html"]
-# Windows may be named on the roadmap; test_roadmap checks its words
-ROADMAP_PAGES = ("fr/feuille-de-route/index.html", "en/roadmap/index.html")
+         "fr/licences/index.html", "en/licenses/index.html"]
+# no roadmap page any more (test_roadmap checks it is gone)
+ROADMAP_PAGES = ()
 # the bare rayelinux.com: no language, only the way on to /fr/ or /en/
 CHOOSER = "index.html"
 LICENSE_PAGES = {"fr/licences/index.html": "fr", "en/licenses/index.html": "en"}
@@ -846,7 +845,8 @@ class SiteTests(unittest.TestCase):
                          "tools/build_pages.py")
         for lang in ("fr", "en"):
             for key, path in old[lang].items():
-                want = v1_path(key, lang)
+                # the roadmap page is gone: its old address leads to What's new
+                want = v1_path("v1" if key == "roadmap" else key, lang)
                 for asked in (path, path + "index.html", path.rstrip("/")):
                     with self.subTest(old=asked):
                         got, hops = follow_nginx(conf, asked)
@@ -854,7 +854,7 @@ class SiteTests(unittest.TestCase):
                         if lang == "fr":
                             self.assertEqual(hops[0][0], 301, hops)
         # the short English addresses of the beta
-        for asked, key in (("/download/", "download"), ("/roadmap/", "roadmap")):
+        for asked, key in (("/download/", "download"), ("/roadmap/", "v1")):
             with self.subTest(old=asked):
                 self.assertEqual(follow_nginx(conf, asked)[0], v1_path(key, "en"))
         # and the V1 French pages themselves are served, not sent away

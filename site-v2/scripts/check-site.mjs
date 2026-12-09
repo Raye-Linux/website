@@ -57,7 +57,7 @@ for (const target of targets) {
 }
 console.log(`PASS ${targets.size} homepage links and assets`);
 
-for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/roadmap/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"]]) {
+for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"]]) {
   const response = await fetch(new URL(from, origin), { redirect: "manual" });
   assert.equal(response.status, 308, from);
   assert.equal(new URL(response.headers.get("location"), origin).href, new URL(to, origin).href, from);
