@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (applications, bugs, community, internal_routes, join_oauth, moderation, pages,
-               staff, staff_auth, staff_routes, support, team, team_avatars, team_mail)
+               staff, staff_auth, staff_routes, support, tasks, team, team_avatars, team_mail)
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -154,6 +154,8 @@ class App:
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
             config.support_ollama_url, config.support_model, a))
         self.team.init()
+        self.tasks = tasks.Tasks(self.team)
+        self.tasks.init()
         self.team_mail = team_mail.Sender(self.team, join_store, config)
         self.internal_token = internal_routes.load_token(config.team_internal_token_paths)
         self.join.on_created = self._applied
@@ -413,6 +415,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._oauth_start(path.split("/")[3], query.get("return"))
         if path in ("/api/oauth/discord/callback", "/api/oauth/github/callback"):
             return self._oauth_callback(path.split("/")[3], query)
+        if path == "/api/team/task":
+            return self._task_page(query.get("t"))
         if path == "/api/team/public":
             return self._json(200, self.app.public_team(),
                               extra={"Cache-Control": "public, max-age=300"})
@@ -462,6 +466,9 @@ class Handler(BaseHTTPRequestHandler):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/team/internal/"):
                 return internal_routes.handle(self, "POST", path)
+            if path == "/api/team/task":
+                kind, fields = self._read_body()
+                return self._task_answer(fields.get("t"), fields.get("answer"))
             if path not in ("/api/subscribe", "/api/confirm", "/api/unsubscribe"):
                 self.close_connection = True
                 return self._page(404, "not_found", None)
@@ -728,6 +735,26 @@ class Handler(BaseHTTPRequestHandler):
             return False
         self._page(429, "rate", None, extra={"Retry-After": str(self.app.links.retry_after(ip))})
         return True
+
+    def _task_page(self, token):
+        """The page behind a task link: what the task is, Accept and Decline.
+        Opening it changes nothing."""
+        if self._limited():
+            return
+        state, task, lang = self.app.tasks.check(token)
+        body = pages.render_task(state, task, lang, token if state == "offered" else None)
+        self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
+                   "text/html; charset=utf-8")
+
+    def _task_answer(self, token, answer):
+        if self._limited():
+            return
+        if answer not in ("accept", "decline"):
+            return self._task_page(token)
+        state, task, lang = self.app.tasks.answer(token, answer == "accept")
+        body = pages.render_task(state, task, lang, None)
+        self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
+                   "text/html; charset=utf-8")
 
     def _link_page(self, what: str, token):
         if self._limited():

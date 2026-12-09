@@ -27,6 +27,7 @@ from http import HTTPStatus
 
 from . import applications as apps
 from . import staff as st
+from . import tasks as tasks_mod
 from .staff_panel import CSS, HTML, JS
 
 log = logging.getLogger(__name__)
@@ -38,6 +39,7 @@ NOINDEX = {"X-Robots-Tag": "noindex, nofollow, noarchive"}
 
 def handle(h, method, path, query):
     app = h.app
+    tasks = getattr(app, "tasks", None)
     tail = path[len("/api/staff/"):]
     # the page and its two files hold no data: anyone may fetch them,
     # nothing in them works without the token
@@ -94,6 +96,8 @@ def handle(h, method, path, query):
             return ok({"log": sf.log_rows()})
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
+        if tail == "tasks" and tasks:
+            return ok({"tasks": tasks.list(), "skills": list(tasks_mod.SKILLS)})
         if len(parts) == 2 and parts[0] == "members" and sf.team:
             m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
             if m:
@@ -127,6 +131,28 @@ def handle(h, method, path, query):
             except ValueError:
                 return fail(400, "note")
             return ok({"notes": sf.notes(ref)}) if found else fail(404, "not_found")
+    if tail == "tasks" and tasks:
+        try:
+            tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),
+                                   fields.get("points", 5), who)
+        except (ValueError, TypeError):
+            return fail(400, "bad_request")
+        sf.record(who, "task created", None, str(tid))
+        return ok({"task": tasks.get(tid)})
+    if len(parts) == 3 and parts[0] == "tasks" and parts[1].isdigit() and tasks:
+        tid = int(parts[1])
+        if parts[2] == "offer":
+            names = tasks.offer(tid, who)
+            sf.record(who, "task offered", None, "%d: %d people" % (tid, len(names)))
+            sf.on_change()
+            return ok({"offered": names, "task": tasks.get(tid)})
+        if parts[2] == "state" and fields.get("state") in ("done", "closed"):
+            if not tasks.set_state(tid, fields["state"], who):
+                return fail(409, "cannot")
+            sf.record(who, "task " + fields["state"], None, str(tid))
+            sf.on_change()
+            return ok({"task": tasks.get(tid)})
+        return fail(404, "not_found")
     if tail == "members" and sf.team:
         role = fields.get("role")
         if role in st_staff_roles() and not _owner(who):

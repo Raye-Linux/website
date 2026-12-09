@@ -164,9 +164,65 @@ def render(kind: str, lang: str | None, form_action: str | None = None,
     """A page in the visitor's language. Without a known language (a link we
     could not match) both languages are shown, French first."""
     langs = [lang] if lang in OTHER else ["fr", "en"]
-    main_lang = langs[0]
-    title = MESSAGES[kind][main_lang][0]
+    title = MESSAGES[kind][langs[0]][0]
     blocks = "\n".join(_block(kind, l, form_action, token) for l in langs)
+    return _shell(langs[0], title, blocks)
+
+
+TASK = {
+    "offered": {"fr": "Une tâche pour vous", "en": "A task for you"},
+    "accepted": {"fr": "La tâche est à vous", "en": "The task is yours"},
+    "declined": {"fr": "C'est noté, vous avez refusé", "en": "Noted, you declined"},
+    "taken": {"fr": "Quelqu'un l'a déjà prise", "en": "Someone already took it"},
+    "closed": {"fr": "Cette tâche est fermée", "en": "This task is closed"},
+    "invalid": {"fr": "Lien inconnu", "en": "Unknown link"},
+}
+TASK_TEXT = {
+    "offered": {"fr": "La première personne qui accepte prend la tâche.",
+                "en": "The first person who accepts takes the task."},
+    "accepted": {"fr": "Merci ! Quand elle sera finie, dites-le dans les salons de l'équipe : "
+                       "ses points s'ajouteront à votre Trust Score.",
+                 "en": "Thank you! When it is done, say so in the team channels: its points "
+                       "will be added to your Trust Score."},
+    "declined": {"fr": "Pas de souci. D'autres tâches viendront.",
+                 "en": "No problem. Other tasks will come."},
+    "taken": {"fr": "Merci quand même ! D'autres tâches viendront.",
+              "en": "Thanks anyway! Other tasks will come."},
+    "closed": {"fr": "L'équipe l'a retirée. Rien d'autre à faire.",
+               "en": "The team withdrew it. Nothing else to do."},
+    "invalid": {"fr": "Ce lien ne correspond à aucune tâche.",
+                "en": "This link does not match any task."},
+}
+TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
+                "decline": {"fr": "Refuser", "en": "Decline"}}
+TASK_POINTS = {"fr": "%d points", "en": "%d points"}
+
+
+def render_task(state: str, task: dict | None, lang: str | None, token: str | None) -> str:
+    """The page behind a task link. The buttons only show while the offer is open."""
+    langs = [lang] if lang in OTHER else ["fr", "en"]
+    blocks = []
+    for l in langs:
+        parts = [f'<section class="result-block" lang="{l}">', f"<h1>{_t(TASK[state][l])}</h1>"]
+        if task and state != "invalid":
+            parts.append(f"<h2>{_t(task['title'])}</h2>")
+            parts.append(f"<p>{_t(TASK_POINTS[l] % task['points'])}</p>")
+            if task.get("details"):
+                parts.append(f"<p>{_t(task['details'])}</p>")
+        parts.append(f"<p>{_t(TASK_TEXT[state][l])}</p>")
+        if token:
+            for answer, cls in (("accept", "btn btn-accent"), ("decline", "btn")):
+                parts.append('<form method="post" action="/api/team/task">'
+                             f'<input type="hidden" name="t" value="{html.escape(token)}">'
+                             f'<input type="hidden" name="answer" value="{answer}">'
+                             f'<button class="{cls}" type="submit">'
+                             f"{_t(TASK_BUTTONS[answer][l])}</button></form>")
+        parts.append("</section>")
+        blocks.append("".join(parts))
+    return _shell(langs[0], TASK[state][langs[0]], "\n".join(blocks))
+
+
+def _shell(main_lang: str, title: str, blocks: str) -> str:
     home, _ = HOME[main_lang]
     return f"""<!DOCTYPE html>
 <html lang="{main_lang}">

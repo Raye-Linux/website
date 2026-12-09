@@ -59,7 +59,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['team', 'Team']];
+  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['team', 'Team'], ['tasks', 'Tasks']];
   var LEVELS = { '-1': 'revoked', 0: 'level 0', 1: 'level 1', 2: 'level 2', 3: 'level 3' };
   var creds = null, state = 'new', current = null, owner = false;
   var $ = function (id) { return document.getElementById(id); };
@@ -112,7 +112,7 @@ JS = r"""
   function drawTabs(counts) {
     var nav = $('tabs'); nav.textContent = '';
     STATES.forEach(function (s) {
-      var b = el('button', s[1] + (s[0] === 'team' ? '' : ' (' + (counts[s[0]] || 0) + ')'));
+      var b = el('button', s[1] + (s[0] === 'team' || s[0] === 'tasks' ? '' : ' (' + (counts[s[0]] || 0) + ')'));
       b.type = 'button'; b.setAttribute('aria-pressed', String(s[0] === state));
       b.addEventListener('click', function () { state = s[0]; current = null; refresh(); });
       nav.appendChild(b);
@@ -123,6 +123,7 @@ JS = r"""
 
   function load() {
     if (state === 'team') return loadTeam();
+    if (state === 'tasks') return loadTasks();
     api('GET', 'applications?state=' + state).then(function (j) {
       var ul = $('list'); ul.textContent = '';
       if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the list.'; return; }
@@ -216,6 +217,68 @@ JS = r"""
         li.appendChild(b); ul.appendChild(li);
       });
     });
+  }
+
+  function addTask(skills) {
+    var title = window.prompt('Task title (4 to 120 characters)', ''); if (!title) return;
+    var skill = window.prompt('Skill it needs: ' + skills.join(', '), 'developer'); if (!skill) return;
+    var points = window.prompt('Points added to the Trust Score when it is done (1 to 25)', '5'); if (!points) return;
+    var details = window.prompt('Details (optional, up to 1500 characters)', '') || '';
+    api('POST', 'tasks', { title: title, skill: skill.trim(), points: parseInt(points, 10), details: details }).then(function (j) {
+      if (!j.ok) { window.alert('Not possible: check the title, the skill and the points.'); return; }
+      current = j.task.id; loadTasks();
+    });
+  }
+
+  function loadTasks() {
+    api('GET', 'tasks').then(function (j) {
+      var ul = $('list'); ul.textContent = '';
+      if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the tasks.'; return; }
+      var add = el('button', '+ New task'); add.type = 'button';
+      add.addEventListener('click', function () { addTask(j.skills); });
+      var li0 = el('li'); li0.appendChild(add); ul.appendChild(li0);
+      $('empty').hidden = j.tasks.length > 0; $('empty').textContent = 'No task yet.';
+      var shown = null;
+      j.tasks.forEach(function (t) {
+        var li = el('li'), b = el('button', t.title + ' / ' + t.skill + ' / ' + t.state + (t.assignee ? ' / ' + t.assignee : ''));
+        b.type = 'button'; if (t.id === current) { b.setAttribute('aria-current', 'true'); shown = t; }
+        b.addEventListener('click', function () { current = t.id; loadTasks(); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      showTask(shown);
+    });
+  }
+
+  function showTask(t) {
+    var d = $('detail'); d.textContent = '';
+    if (!t) { d.appendChild(el('p', 'Pick a task.', 'muted')); return; }
+    var card = el('div', null, 'card');
+    card.appendChild(el('h2', t.title));
+    card.appendChild(el('span', t.skill + ' / ' + t.points + ' points / ' + t.state, 'tag'));
+    var dl = el('dl');
+    [['Details', t.details || ''], ['Taken by', t.assignee || ''], ['Created', when(t.created_at) + ' by ' + t.created_by],
+     ['Offered to', t.offers.map(function (o) { return o.discord + ' (' + o.state + ')'; }).join(', ')]].forEach(function (p) {
+      dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1], 'why'));
+    });
+    card.appendChild(dl);
+    var acts = el('div', null, 'acts');
+    function act(label, path, body, ask) {
+      var b = el('button', label); b.type = 'button';
+      b.addEventListener('click', function () {
+        if (ask && !window.confirm(ask)) return;
+        api('POST', 'tasks/' + t.id + '/' + path, body).then(function (j) {
+          if (!j.ok) { window.alert('Not possible now.'); return; }
+          if (j.offered) window.alert(j.offered.length ? 'Offered to: ' + j.offered.join(', ') : 'Nobody new to offer it to.');
+          loadTasks();
+        });
+      });
+      acts.appendChild(b);
+    }
+    if (t.state === 'open') act('Offer to the members with this skill', 'offer', {}, 'Send a Discord message with Accept and Decline to every active member with the skill "' + t.skill + '"?');
+    if (t.state === 'taken') act('Mark done (adds the points)', 'state', { state: 'done' }, 'Mark "' + t.title + '" done? ' + t.assignee + ' gets ' + t.points + ' points.');
+    if (t.state === 'open' || t.state === 'taken') act('Withdraw', 'state', { state: 'closed' }, 'Withdraw this task? Open offers close.');
+    card.appendChild(acts);
+    d.appendChild(card);
   }
 
   function openMember(name) {

@@ -189,6 +189,17 @@ def _notice(conn, db_path, g, discord, clock):
     if member is None or user is None:
         _mark(conn, g["id"], "done", "not on the Discord server", clock)
         return "done"
+    if g["value"].startswith("task:"):
+        from .tasks import Tasks, notice_text
+        tasks = Tasks(Team(Store(db_path)))
+        offer = tasks.offer_for_notice(g["value"])
+        if offer is None:               # answered, withdrawn or taken meanwhile
+            _mark(conn, g["id"], "done", "offer no longer open", clock)
+            return "done"
+        ok = discord.dm(user, notice_text(offer))
+        tasks.forget_secret(offer["id"])
+        _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
+        return "done"
     if g["value"] == "github":
         from .team_mail import github_ask_text
         sent = discord.dm_open(user, github_ask_text(member))
