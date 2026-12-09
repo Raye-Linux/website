@@ -1,6 +1,6 @@
 """HTTP side of the staff panel (see staff.py for the rules).
 
-    GET  /api/staff/panel | panel.js | panel.css   the page itself, no data
+    GET  /api/staff/panel | panel.js | panel.css | panel.svg   the page itself, no data
     GET  /api/staff/me                              who am I, how many of each
     GET  /api/staff/applications[?state=&role=]     the list (no email)
     GET  /api/staff/applications/<ref>              one application, logged
@@ -28,7 +28,7 @@ from http import HTTPStatus
 from . import applications as apps
 from . import staff as st
 from . import tasks as tasks_mod
-from .staff_panel import CSS, HTML, JS
+from .staff_panel import CSS, HTML, ICON, JS
 
 log = logging.getLogger(__name__)
 
@@ -45,10 +45,11 @@ def handle(h, method, path, query):
     # nothing in them works without the token
     if method == "GET" and tail == "auth/callback":
         tail = "panel"          # the panel page, whose script takes the ticket
-    if method == "GET" and tail in ("panel", "panel.js", "panel.css"):
+    if method == "GET" and tail in ("panel", "panel.js", "panel.css", "panel.svg"):
         kind = {"panel": ("text/html; charset=utf-8", HTML),
                 "panel.js": ("text/javascript; charset=utf-8", JS),
-                "panel.css": ("text/css; charset=utf-8", CSS)}[tail]
+                "panel.css": ("text/css; charset=utf-8", CSS),
+                "panel.svg": ("image/svg+xml", ICON)}[tail]
         extra = dict(NOINDEX)
         if tail == "panel":
             extra["Content-Security-Policy"] = PANEL_CSP

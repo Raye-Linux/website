@@ -173,6 +173,10 @@ class PanelTests(unittest.TestCase):
         r, js = self.call("GET", "/api/staff/panel.js", token=None)
         self.assertEqual(r.status, 200)
         self.assertNotIn(b"innerHTML", js)
+        for dialog in (b"window.prompt", b"window.confirm", b"window.alert"):
+            self.assertNotIn(dialog, js)
+        r, icon = self.call("GET", "/api/staff/panel.svg", token=None)
+        self.assertEqual((r.status, r.getheader("Content-Type")), (200, "image/svg+xml"))
 
     def test_posts_must_be_json(self):
         r, _ = self.call("POST", "/api/staff/applications/%s/note" % self.ref,

@@ -1,4 +1,4 @@
-"""The three files of the staff panel page. They hold no data and no secret:
+"""The files of the staff panel page. They hold no data and no secret:
 the token is typed by the person and kept in the tab (sessionStorage) only.
 Everything the script writes in the page goes through textContent."""
 
@@ -8,50 +8,102 @@ HTML = """<!doctype html>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Raye Team panel</title>
 <link rel="stylesheet" href="/api/staff/panel.css">
+<link rel="icon" href="/api/staff/panel.svg" type="image/svg+xml">
 </head><body>
-<header><h1>Raye Team panel</h1><p id="who" class="muted"></p></header>
-<main>
+<header class="top"><div class="wrap bar">
+<h1>Raye Team panel</h1>
+<p id="who"></p>
+<button id="signout" class="plain" type="button" hidden>Sign out</button>
+</div></header>
+<main class="wrap">
 <section id="login">
-<p>This panel is for the Raye Team.</p>
-<p><a class="button" href="/api/staff/auth/start">Sign in with my Raye account</a></p>
-<p id="login-error" role="alert" class="error"></p>
-<details><summary class="muted">Owner backup sign-in</summary>
+<h2>Sign in</h2>
+<p>This panel is for members of the Raye Team.</p>
+<p><a class="button" href="/api/staff/auth/start">Sign in with your Raye account</a></p>
+<p id="login-error" class="error" role="alert"></p>
+<details><summary>Backup sign-in for the owner</summary>
 <form id="login-form" autocomplete="off">
-<label>Admin token <input id="token" type="password" required></label>
-<label>Your name <input id="name" minlength="3" maxlength="40"></label>
+<label><span>Admin token</span><input id="token" type="password" required></label>
+<label><span>Your name</span><input id="name" minlength="3" maxlength="40"></label>
 <button type="submit">Sign in</button>
-</form></details></section>
+</form></details>
+</section>
 <section id="app" hidden>
-<nav id="tabs" aria-label="Lists"></nav>
-<div class="cols">
-<div><h2>Applications</h2><ul id="list" class="list"></ul><p id="empty" class="muted" hidden>Nothing here.</p></div>
-<div id="detail" aria-live="polite"><p class="muted">Pick an application.</p></div>
+<nav id="tabs" aria-label="Sections"></nav>
+<div id="cols" class="cols">
+<div id="side"><div id="tools"></div><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p></div>
+<div id="detail" aria-live="polite"></div>
 </div>
-<details id="logbox"><summary>Action log</summary><ol id="log"></ol></details>
-<p><button id="signout" type="button">Sign out</button></p>
-</section></main>
+</section>
+</main>
 <script src="/api/staff/panel.js"></script>
 </body></html>
 """
 
 CSS = """
-:root{color-scheme:dark;--bg:#0f1220;--card:#181c30;--line:#2b3150;--fg:#e8eaf6;--mute:#9aa3c7;--acc:#7aa2ff;--bad:#ff8a8a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-header,main{max-width:1100px;margin:0 auto;padding:12px 16px}h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem}
-.muted{color:var(--mute)}.error{color:var(--bad);min-height:1.5em}
-label{display:block;margin:10px 0}input,textarea,select{width:100%;max-width:420px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
-textarea{max-width:none;min-height:80px}
-a.button{display:inline-block;background:var(--acc);color:#0b0e1c;border-radius:6px;padding:10px 18px;font-weight:600;text-decoration:none}
-button{background:var(--acc);color:#0b0e1c;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
-button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}button:focus-visible,input:focus-visible,textarea:focus-visible,li button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#tabs button[aria-pressed=true]{background:var(--acc);color:#0b0e1c}#tabs button{background:var(--card);color:var(--fg);border:1px solid var(--line)}
-.cols{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:16px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
-.list{list-style:none;margin:0;padding:0}.list li button{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--line);margin-bottom:6px}
-.list li button[aria-current=true]{border-color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
-.why{white-space:pre-wrap}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.tag{display:inline-block;padding:0 8px;border-radius:99px;border:1px solid var(--line);font-size:.85rem}
+:root{color-scheme:light dark;--bg:#f5f5f3;--panel:#fff;--line:#d8d8d3;--fg:#1c1c1a;--mute:#62625b;
+--acc:#1f5bb8;--accfg:#fff;--sel:#e7edf8;--bad:#b02a1f;--good:#1d6a33}
+@media(prefers-color-scheme:dark){:root{--bg:#141513;--panel:#1c1d1b;--line:#363832;--fg:#e8e8e3;--mute:#a2a39b;
+--acc:#7ea6ea;--accfg:#0f1520;--sel:#25304a;--bad:#ff9a8d;--good:#8ccf9b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:52px}
+h1{font-size:1rem;font-weight:600;margin:0}
+h2{font-size:1.15rem;margin:0 0 4px}
+h3{font-size:.95rem;margin:22px 0 8px}
+#who{margin:0 0 0 auto;color:var(--mute)}
+a{color:var(--acc)}
+.muted,.meta{color:var(--mute)}
+.meta{margin:0}
+.error{color:var(--bad);margin:8px 0 0}
+.error:empty{display:none}
+.done{color:var(--good);margin:0 0 12px}
+#login{max-width:420px;margin:56px auto}
+details summary{cursor:pointer;color:var(--mute);margin-top:28px}
+details form{margin-top:12px}
+label{display:block;margin:0 0 12px}
+label span{display:block;font-size:.85rem;color:var(--mute);margin-bottom:3px}
+input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+textarea{min-height:84px;resize:vertical}
+button,a.button{display:inline-block;font:inherit;cursor:pointer;text-decoration:none;border-radius:4px;padding:6px 14px;
+border:1px solid var(--acc);background:var(--acc);color:var(--accfg)}
+button.plain{background:var(--panel);color:var(--fg);border-color:var(--line)}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
+#tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0;margin-bottom:-1px}
+#tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
+.cols{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+.cols.single{grid-template-columns:1fr}
+.cols.single #side{display:none}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+#tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#tools:empty{display:none}
+#tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
+.list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.list:empty{display:none}
+.list li+li{border-top:1px solid var(--line)}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;color:var(--fg);padding:9px 12px}
+.list button small{display:block;color:var(--mute);font-size:.85rem}
+.list button[aria-current=true]{background:var(--sel)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin-bottom:16px}
+.box>h3:first-child{margin-top:0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:14px 0 0}
+dt{color:var(--mute)}
+dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ask{max-width:520px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ask:empty{display:none}
+.ask h3{margin-top:0}
+ol{margin:0;padding-left:22px}
+li p{margin:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;font-weight:600;color:var(--mute)}
 @media(forced-colors:active){button{border:1px solid ButtonText}}
 """
 
@@ -59,9 +111,17 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['team', 'Team'], ['tasks', 'Tasks']];
-  var LEVELS = { '-1': 'revoked', 0: 'level 0', 1: 'level 1', 2: 'level 2', 3: 'level 3' };
-  var creds = null, state = 'new', current = null, owner = false;
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['log', 'Log']];
+  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+  var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
+  var OWNER_ROLES = ['moderator', 'admin', 'team'];
+  var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
+  var ERRORS = {
+    owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.',
+    bad_request: 'One of the values is not valid.', note: 'The note is empty or too long.',
+    denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
+  };
+  var creds = null, owner = false, counts = {}, section = 'applications', state = 'new', current = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -70,7 +130,36 @@ JS = r"""
     if (cls) e.className = cls;
     return e;
   }
+  function button(text, cls, onClick) {
+    var b = el('button', text, cls); b.type = 'button';
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+  function input(type, value, attrs) {
+    var i = el(type === 'textarea' ? 'textarea' : 'input');
+    if (type !== 'textarea') i.type = type;
+    if (value != null) i.value = value;
+    Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); });
+    return i;
+  }
+  function choice(options, value) {
+    var s = el('select');
+    options.forEach(function (o) {
+      var pair = typeof o === 'string' ? [o, o] : o, opt = el('option', pair[1]);
+      opt.value = pair[0]; if (pair[0] === value) opt.selected = true; s.appendChild(opt);
+    });
+    return s;
+  }
   function when(ts) { return ts ? new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : ''; }
+  function facts(pairs) {
+    var dl = el('dl');
+    pairs.forEach(function (p) { if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1])); });
+    return dl;
+  }
+  function unselect() {
+    current = null;
+    Array.prototype.forEach.call($('list').querySelectorAll('button'), function (x) { x.removeAttribute('aria-current'); });
+  }
 
   function api(method, path, body) {
     var opt = { method: method, headers: { 'Authorization': 'Bearer ' + creds.token }, cache: 'no-store' };
@@ -78,270 +167,410 @@ JS = r"""
     if (creds.account) opt.headers['X-Raye-Account'] = creds.account;
     if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
     return fetch('/api/staff/' + path, opt).then(function (r) {
-      return r.json().catch(function () { return { ok: false, error: 'bad_response' }; }).then(function (j) { j.status = r.status; return j; });
-    });
+      return r.json().catch(function () { return { ok: false, error: 'bad_response' }; })
+        .then(function (j) { j.status = r.status; return j; });
+    }, function () { return { ok: false, error: 'offline' }; });
   }
+
+  // A small form shown in the page, in place of a browser prompt or confirm.
+  // opts: title, text, fields [{name, label, input}], ok, danger, path, body(values), done(reply), errors
+  function ask(box, opts) {
+    box.textContent = '';
+    var f = el('form'), err = el('p', null, 'error'), fields = opts.fields || [];
+    err.setAttribute('role', 'alert');
+    if (opts.title) f.appendChild(el('h3', opts.title));
+    if (opts.text) f.appendChild(el('p', opts.text));
+    fields.forEach(function (x) {
+      var l = el('label'); l.appendChild(el('span', x.label)); l.appendChild(x.input); f.appendChild(l);
+    });
+    var ok = el('button', opts.ok, opts.danger ? 'danger' : null); ok.type = 'submit';
+    var row = el('div', null, 'row');
+    row.appendChild(ok);
+    row.appendChild(button('Cancel', 'plain', function () { box.textContent = ''; }));
+    f.appendChild(row); f.appendChild(err);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var values = {};
+      fields.forEach(function (x) { values[x.name] = x.input.value.trim(); });
+      ok.disabled = true; err.textContent = '';
+      api('POST', opts.path, opts.body ? opts.body(values) : {}).then(function (j) {
+        ok.disabled = false;
+        if (!j.ok) {
+          err.textContent = (opts.errors || {})[j.error] || ERRORS[j.error] || 'That did not work. Try again.';
+          return;
+        }
+        box.textContent = '';
+        opts.done(j);
+      });
+    });
+    box.appendChild(f);
+    (f.querySelector('input, select, textarea') || ok).focus();
+  }
+
+  // ---- sign in and out
 
   function signOut() {
     if (creds && creds.token && creds.token.indexOf('rss_') === 0) {
-      fetch('/api/staff/auth/signout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: creds.token }) });
+      fetch('/api/staff/auth/signout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: creds.token }) });
     }
-    sessionStorage.removeItem(KEY); creds = null; $('app').hidden = true; $('login').hidden = false; $('who').textContent = ''; }
+    sessionStorage.removeItem(KEY); creds = null;
+    $('app').hidden = true; $('login').hidden = false; $('signout').hidden = true; $('who').textContent = '';
+  }
 
   function signIn(c) {
     creds = c;
     return api('GET', 'me').then(function (j) {
       if (!j.ok) {
         creds = null;
-        if (c.token && c.token.indexOf('rss_') === 0) {   // the session ended: just show the button
-          sessionStorage.removeItem(KEY); return;
-        }
-        var m = { denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.', name: 'Give a name of 3 to 40 letters or digits.', staff_off: 'The panel is switched off.' };
+        if (c.token && c.token.indexOf('rss_') === 0) { sessionStorage.removeItem(KEY); return; }
+        var m = { denied: 'Wrong token.', limited: ERRORS.limited,
+                  name: 'Give a name of 3 to 40 letters or digits.', staff_off: 'The panel is switched off.' };
         $('login-error').textContent = m[j.error] || 'Cannot sign in.';
         return;
       }
       sessionStorage.setItem(KEY, JSON.stringify(c));
       $('login-error').textContent = '';
-      $('login').hidden = true; $('app').hidden = false;
-      owner = !!j.owner;
-      $('who').textContent = 'Signed in as ' + j.staff + (owner ? ' (owner)' : '');
-      drawTabs(j.counts); load();
+      $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
+      owner = !!j.owner; counts = j.counts || {};
+      $('who').textContent = j.staff + (owner ? ' (owner)' : '');
+      go(section);
     });
   }
 
-  function drawTabs(counts) {
+  // ---- sections
+
+  function go(name) {
+    section = name; current = null;
     var nav = $('tabs'); nav.textContent = '';
-    STATES.forEach(function (s) {
-      var b = el('button', s[1] + (s[0] === 'team' || s[0] === 'tasks' ? '' : ' (' + (counts[s[0]] || 0) + ')'));
-      b.type = 'button'; b.setAttribute('aria-pressed', String(s[0] === state));
-      b.addEventListener('click', function () { state = s[0]; current = null; refresh(); });
+    SECTIONS.forEach(function (s) {
+      var b = button(s[1], null, function () { go(s[0]); });
+      if (s[0] === section) b.setAttribute('aria-current', 'page');
       nav.appendChild(b);
     });
+    $('cols').className = section === 'log' ? 'cols single' : 'cols';
+    $('tools').textContent = ''; $('list').textContent = ''; $('empty').hidden = true;
+    if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }
+    if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
+    if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
+    if (section === 'log') loadLog();
   }
 
-  function refresh() { api('GET', 'me').then(function (j) { if (j.ok) drawTabs(j.counts); }); load(); showDetail(null); }
+  function blank(text) { var d = $('detail'); d.textContent = ''; d.appendChild(el('p', text, 'muted')); }
 
-  function load() {
-    if (state === 'team') return loadTeam();
-    if (state === 'tasks') return loadTasks();
-    api('GET', 'applications?state=' + state).then(function (j) {
-      var ul = $('list'); ul.textContent = '';
-      if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the list.'; return; }
-      $('empty').hidden = j.applications.length > 0; $('empty').textContent = 'Nothing here.';
-      j.applications.forEach(function (a) {
-        var sc = a.start_score == null ? '' : ' / score ' + a.start_score;
-        var li = el('li'), b = el('button', a.role + ' / ' + a.discord + sc + ' / ' + when(a.created_at));
-        b.type = 'button'; if (a.ref === current) b.setAttribute('aria-current', 'true');
-        b.addEventListener('click', function () { current = a.ref; load(); open(a.ref); });
-        li.appendChild(b); ul.appendChild(li);
-      });
-    });
-  }
-
-  function open(ref) { api('GET', 'applications/' + ref).then(function (j) { showDetail(j.ok ? j.application : null); }); }
-
-  function showDetail(a) {
-    var d = $('detail'); d.textContent = '';
-    if (!a) { d.appendChild(el('p', 'Pick an application.', 'muted')); return; }
-    var card = el('div', null, 'card');
-    card.appendChild(el('h2', a.role + ' (' + a.lang + ')'));
-    card.appendChild(el('span', a.state.replace('_', ' '), 'tag'));
-    var dl = el('dl');
-    [['Reference', a.ref], ['Discord', a.discord], ['Email', a.email || (a.account ? 'Raye account' : '')], ['Languages', a.languages],
-     ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''], ['Start score', a.start_score == null ? 'not worked out yet' : String(a.start_score)],
-     ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)], ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
-     ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']].forEach(function (p) {
-      if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1]));
-    });
-    card.appendChild(dl);
-    card.appendChild(el('h3', 'Why'));
-    card.appendChild(el('p', a.why, 'why'));
-    d.appendChild(card);
-
-    var acts = el('div', null, 'row');
-    function act(label, action, alt, ask) {
-      var b = el('button', label); b.type = 'button'; if (alt) b.className = 'alt';
+  function fill(items, failText, emptyText, label, key, pick) {
+    var ul = $('list'), e = $('empty'); ul.textContent = '';
+    if (!items) { e.hidden = false; e.textContent = failText; return; }
+    e.hidden = items.length > 0; e.textContent = emptyText;
+    items.forEach(function (it) {
+      var t = label(it), b = button(t[0]);
+      b.appendChild(el('small', t[1]));
+      if (key(it) === current) b.setAttribute('aria-current', 'true');
       b.addEventListener('click', function () {
-        var note = '';
-        if (ask) { note = window.prompt('Note for the record (optional)', '') || ''; }
-        api('POST', 'applications/' + a.ref + '/state', { action: action, note: note }).then(function (j) {
-          if (!j.ok) { window.alert(j.error === 'cannot' ? 'It cannot move that way now.' : 'Failed.'); return; }
-          refresh(); open(a.ref);
-        });
+        unselect(); current = key(it);
+        b.setAttribute('aria-current', 'true');
+        pick(it);
       });
-      acts.appendChild(b);
-    }
-    if (a.state === 'new') act('Start review', 'in_review', true);
-    if (a.state === 'in_review') act('Back to new', 'new', true);
-    if (a.state === 'new' || a.state === 'in_review') { act('Accept', 'accepted', false, true); act('Decline', 'declined', true, true); }
-    if (a.state === 'accepted') { var mb = el('button', 'Open the member'); mb.type = 'button'; mb.className = 'alt'; mb.addEventListener('click', function () { state = 'team'; refresh(); openMember(a.discord); }); acts.appendChild(mb); }
-    d.appendChild(acts);
+      var li = el('li'); li.appendChild(b); ul.appendChild(li);
+    });
+  }
 
-    var nc = el('div', null, 'card'); nc.appendChild(el('h3', 'Internal notes'));
-    a.notes.forEach(function (n) { var p = el('p'); p.appendChild(el('span', when(n.at) + ' ' + n.staff + ': ', 'muted')); p.appendChild(el('span', n.text, 'why')); nc.appendChild(p); });
-    var f = el('form'), ta = el('textarea'); ta.maxLength = 1000; ta.setAttribute('aria-label', 'New note');
+  // ---- applications
+
+  function drawStates() {
+    var tools = $('tools'); tools.textContent = '';
+    STATES.forEach(function (s) {
+      var b = button(s[1] + ' (' + (counts[s[0]] || 0) + ')', 'plain', function () {
+        state = s[0]; current = null; drawStates(); loadApps(); blank('Pick an application.');
+      });
+      b.setAttribute('aria-pressed', String(s[0] === state));
+      tools.appendChild(b);
+    });
+  }
+
+  function refreshCounts() {
+    api('GET', 'me').then(function (j) { if (j.ok) { counts = j.counts; if (section === 'applications') drawStates(); } });
+  }
+
+  function loadApps() {
+    api('GET', 'applications?state=' + state).then(function (j) {
+      if (section !== 'applications') return;
+      fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
+        function (a) { return [a.discord, a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)]; },
+        function (a) { return a.ref; }, function (a) { openApp(a.ref); });
+    });
+  }
+
+  function openApp(ref, msg) {
+    api('GET', 'applications/' + ref).then(function (j) {
+      if (j.ok) showApp(j.application, msg); else blank('Cannot open this application.');
+    });
+  }
+
+  function showApp(a, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', a.discord));
+    box.appendChild(el('p', a.role + ' application, ' + a.state.replace('_', ' '), 'meta'));
+    box.appendChild(facts([
+      ['Reference', a.ref], ['Language', a.lang], ['Email', a.email || (a.account ? 'Raye account' : '')],
+      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
+      ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
+      ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)],
+      ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
+      ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']]));
+    box.appendChild(el('h3', 'Why they want to join'));
+    box.appendChild(el('p', a.why, 'text'));
+
+    var row = el('div', null, 'row');
+    function move(action) {
+      api('POST', 'applications/' + a.ref + '/state', { action: action, note: '' }).then(function (j) {
+        refreshCounts(); loadApps();
+        openApp(a.ref, j.ok ? null : (j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
+      });
+    }
+    function decide(action, label) {
+      ask(area, { title: label + ' ' + a.discord, ok: label, danger: action === 'declined',
+        fields: [{ name: 'note', label: 'Note for the record (optional)', input: input('textarea', '', { maxlength: '1000' }) }],
+        path: 'applications/' + a.ref + '/state', body: function (v) { return { action: action, note: v.note }; },
+        errors: { cannot: 'It cannot move that way now.' },
+        done: function () { refreshCounts(); loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
+    }
+    if (a.state === 'new') row.appendChild(button('Start review', 'plain', function () { move('in_review'); }));
+    if (a.state === 'in_review') row.appendChild(button('Back to new', 'plain', function () { move('new'); }));
+    if (a.state === 'new' || a.state === 'in_review') {
+      row.appendChild(button('Accept', null, function () { decide('accepted', 'Accept'); }));
+      row.appendChild(button('Decline', 'plain', function () { decide('declined', 'Decline'); }));
+    }
+    if (a.state === 'accepted') {
+      row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openMember(a.discord); }));
+    }
+    if (row.childNodes.length) box.appendChild(row);
+    box.appendChild(area);
+    d.appendChild(box);
+
+    var notes = el('div', null, 'box');
+    notes.appendChild(el('h3', 'Internal notes'));
+    if (!a.notes.length) notes.appendChild(el('p', 'No note yet.', 'muted'));
+    a.notes.forEach(function (n) {
+      var p = el('p'); p.appendChild(el('span', when(n.at) + ', ' + n.staff + ': ', 'muted'));
+      p.appendChild(el('span', n.text, 'text')); notes.appendChild(p);
+    });
+    var f = el('form'), ta = input('textarea', '', { maxlength: '1000', 'aria-label': 'New note' }), err = el('p', null, 'error');
     var sb = el('button', 'Add note'); sb.type = 'submit';
-    f.appendChild(ta); f.appendChild(sb);
+    var r = el('div', null, 'row'); r.appendChild(sb);
+    f.appendChild(el('h3', 'Add a note')); f.appendChild(ta); f.appendChild(r); f.appendChild(err);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (!ta.value.trim()) return;
-      api('POST', 'applications/' + a.ref + '/note', { text: ta.value }).then(function (j) { if (j.ok) open(a.ref); });
+      api('POST', 'applications/' + a.ref + '/note', { text: ta.value }).then(function (j) {
+        if (j.ok) openApp(a.ref); else err.textContent = ERRORS[j.error] || 'The note was not saved.';
+      });
     });
-    nc.appendChild(f); d.appendChild(nc);
+    notes.appendChild(f);
+    d.appendChild(notes);
   }
 
-  var SITE_ROLES = 'beta, public-beta, beta-dev, translator, developer, other, moderator, admin, team';
+  // ---- team
 
-  function addMember() {
-    var name = window.prompt('Discord username of the person to add', ''); if (!name) return;
-    var email = window.prompt('Their email address (their Raye account is found by it)', ''); if (!email) return;
-    var role = window.prompt('Role: ' + SITE_ROLES, 'beta'); if (!role) return;
-    var lang = window.confirm('Send their welcome mail in French? (Cancel = English)') ? 'fr' : 'en';
-    api('POST', 'members', { discord: name, email: email, role: role.trim(), lang: lang }).then(function (j) {
-      if (!j.ok) { window.alert({ owner_only: 'Only the owner can add a moderator.', cannot: 'Not possible: check the name, the address and the role, or the person is already in the team.' }[j.error] || 'Failed.'); return; }
-      current = j.member.discord; loadTeam(); showMember(j.member);
-    });
+  function rolesFor(list) {
+    return list.filter(function (r) { return owner || OWNER_ROLES.indexOf(r) < 0; });
   }
 
   function loadTeam() {
+    var tools = $('tools'); tools.textContent = '';
+    tools.appendChild(button('Add a member', null, addMember));
     api('GET', 'members').then(function (j) {
-      var ul = $('list'); ul.textContent = '';
-      var add = el('button', '+ Add a member'); add.type = 'button';
-      add.addEventListener('click', addMember);
-      var li0 = el('li'); li0.appendChild(add); ul.appendChild(li0);
-      if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the team.'; return; }
-      $('empty').hidden = j.members.length > 0; $('empty').textContent = 'Nobody yet.';
-      j.members.forEach(function (m) {
-        var li = el('li'), b = el('button', m.discord + ' / ' + LEVELS[m.level] + ' / score ' + m.score + (m.probation ? ' / probation' : '') + (m.frozen ? ' / frozen' : ''));
-        b.type = 'button'; if (m.discord === current) b.setAttribute('aria-current', 'true');
-        b.addEventListener('click', function () { current = m.discord; loadTeam(); openMember(m.discord); });
-        li.appendChild(b); ul.appendChild(li);
-      });
+      if (section !== 'team') return;
+      fill(j.ok ? j.members : null, 'Cannot load the team.', 'Nobody in the team yet.',
+        function (m) {
+          return [m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '')];
+        },
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
     });
   }
 
-  function addTask(skills) {
-    var title = window.prompt('Task title (4 to 120 characters)', ''); if (!title) return;
-    var skill = window.prompt('Skill it needs: ' + skills.join(', '), 'developer'); if (!skill) return;
-    var points = window.prompt('Points added to the Trust Score when it is done (1 to 25)', '5'); if (!points) return;
-    var details = window.prompt('Details (optional, up to 1500 characters)', '') || '';
-    api('POST', 'tasks', { title: title, skill: skill.trim(), points: parseInt(points, 10), details: details }).then(function (j) {
-      if (!j.ok) { window.alert('Not possible: check the title, the skill and the points.'); return; }
-      current = j.task.id; loadTasks();
-    });
-  }
-
-  function loadTasks() {
-    api('GET', 'tasks').then(function (j) {
-      var ul = $('list'); ul.textContent = '';
-      if (!j.ok) { $('empty').hidden = false; $('empty').textContent = 'Cannot load the tasks.'; return; }
-      var add = el('button', '+ New task'); add.type = 'button';
-      add.addEventListener('click', function () { addTask(j.skills); });
-      var li0 = el('li'); li0.appendChild(add); ul.appendChild(li0);
-      $('empty').hidden = j.tasks.length > 0; $('empty').textContent = 'No task yet.';
-      var shown = null;
-      j.tasks.forEach(function (t) {
-        var li = el('li'), b = el('button', t.title + ' / ' + t.skill + ' / ' + t.state + (t.assignee ? ' / ' + t.assignee : ''));
-        b.type = 'button'; if (t.id === current) { b.setAttribute('aria-current', 'true'); shown = t; }
-        b.addEventListener('click', function () { current = t.id; loadTasks(); });
-        li.appendChild(b); ul.appendChild(li);
-      });
-      showTask(shown);
-    });
-  }
-
-  function showTask(t) {
+  function addMember() {
+    unselect();
     var d = $('detail'); d.textContent = '';
-    if (!t) { d.appendChild(el('p', 'Pick a task.', 'muted')); return; }
-    var card = el('div', null, 'card');
-    card.appendChild(el('h2', t.title));
-    card.appendChild(el('span', t.skill + ' / ' + t.points + ' points / ' + t.state, 'tag'));
-    var dl = el('dl');
-    [['Details', t.details || ''], ['Taken by', t.assignee || ''], ['Created', when(t.created_at) + ' by ' + t.created_by],
-     ['Offered to', t.offers.map(function (o) { return o.discord + ' (' + o.state + ')'; }).join(', ')]].forEach(function (p) {
-      dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1], 'why'));
-    });
-    card.appendChild(dl);
-    var acts = el('div', null, 'acts');
-    function act(label, path, body, ask) {
-      var b = el('button', label); b.type = 'button';
-      b.addEventListener('click', function () {
-        if (ask && !window.confirm(ask)) return;
-        api('POST', 'tasks/' + t.id + '/' + path, body).then(function (j) {
-          if (!j.ok) { window.alert('Not possible now.'); return; }
-          if (j.offered) window.alert(j.offered.length ? 'Offered to: ' + j.offered.join(', ') : 'Nobody new to offer it to.');
-          loadTasks();
-        });
-      });
-      acts.appendChild(b);
-    }
-    if (t.state === 'open') act('Offer to the members with this skill', 'offer', {}, 'Send a Discord message with Accept and Decline to every active member with the skill "' + t.skill + '"?');
-    if (t.state === 'taken') act('Mark done (adds the points)', 'state', { state: 'done' }, 'Mark "' + t.title + '" done? ' + t.assignee + ' gets ' + t.points + ' points.');
-    if (t.state === 'open' || t.state === 'taken') act('Withdraw', 'state', { state: 'closed' }, 'Withdraw this task? Open offers close.');
-    card.appendChild(acts);
-    d.appendChild(card);
+    var box = el('div', null, 'box'); d.appendChild(box);
+    ask(box, { title: 'Add a member', ok: 'Add',
+      text: 'For someone who joins without an application. They get the access of their role and a welcome mail.',
+      fields: [
+        { name: 'discord', label: 'Discord username', input: input('text', '', { required: '', maxlength: '40' }) },
+        { name: 'email', label: 'Email (their Raye account is found by it)', input: input('email', '', { required: '' }) },
+        { name: 'role', label: 'Role', input: choice(rolesFor(ROLES), 'beta') },
+        { name: 'lang', label: 'Welcome mail in', input: choice([['en', 'English'], ['fr', 'French']], 'en') }],
+      path: 'members', body: function (v) { return v; },
+      errors: { owner_only: 'Only the owner can add a moderator, admin or team member.',
+                cannot: 'Not possible: check the name, the address and the role, or the person is already in the team.' },
+      done: function (j) { current = j.member.discord; loadTeam(); showMember(j.member, 'Added.'); } });
   }
 
   function openMember(name) {
-    api('GET', 'members/' + encodeURIComponent(name)).then(function (j) { showMember(j.ok ? j.member : null); });
+    api('GET', 'members/' + encodeURIComponent(name)).then(function (j) {
+      if (j.ok) showMember(j.member); else blank('Cannot open this member.');
+    });
   }
 
-  function showMember(m) {
+  function showMember(m, msg) {
     var d = $('detail'); d.textContent = '';
-    if (!m) { d.appendChild(el('p', 'Pick a member.', 'muted')); return; }
-    var card = el('div', null, 'card');
-    card.appendChild(el('h2', m.discord));
-    card.appendChild(el('span', LEVELS[m.level] + ' / score ' + m.score, 'tag'));
-    var dl = el('dl');
-    [['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')], ['Email', m.email || ''],
-     ['GitHub', m.github || ''], ['Access', m.roles.join(', ')], ['Joined', when(m.joined_at)],
-     ['Start score', (m.start_reasons || []).join('\n')]].forEach(function (p) {
-      if (!p[1]) return; dl.appendChild(el('dt', p[0])); var dd = el('dd', p[1]); dd.className = 'why'; dl.appendChild(dd);
-    });
-    card.appendChild(dl); d.appendChild(card);
+    var box = el('div', null, 'box'), area = el('div', null, 'ask');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', m.discord));
+    box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
+    box.appendChild(facts([
+      ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
+      ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
+      ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')]]));
 
-    var acts = el('div', null, 'row');
-    function post(label, path, body, confirmText, alt) {
-      var b = el('button', label); b.type = 'button'; if (alt) b.className = 'alt';
-      b.addEventListener('click', function () {
-        if (confirmText && !window.confirm(confirmText)) return;
-        var data = typeof body === 'function' ? body() : body; if (data === null) return;
-        api('POST', 'members/' + encodeURIComponent(m.discord) + '/' + path, data).then(function (j) {
-          if (!j.ok) { window.alert({ owner_only: 'Only the owner can do this.', cannot: 'Not possible for this member now.', bad_request: 'That value is not valid.' }[j.error] || 'Failed.'); return; }
-          showMember(j.member); loadTeam();
-        });
-      });
-      acts.appendChild(b);
+    var base = 'members/' + encodeURIComponent(m.discord) + '/';
+    var saved = function (j) { loadTeam(); showMember(j.member, 'Saved.'); };
+    var row = el('div', null, 'row');
+    function act(label, opts, cls) {
+      opts.path = base + opts.path; opts.done = opts.done || saved;
+      row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
     }
     if (m.status === 'active') {
-      post('Add to the score', 'event', function () {
-        var pts = window.prompt('Points, from -25 to 25', '5'); if (pts === null) return null;
-        var why = window.prompt('Why (kept in the history)', ''); if (!why) return null;
-        return { points: parseInt(pts, 10) || 0, reason: why };
-      });
-      post('Red flag', 'event', function () { var why = window.prompt('What was found? The score freezes.', ''); return why ? { points: 0, reason: why, red: true } : null; }, null, true);
-      if (m.frozen) post('Unfreeze the score', 'flag', { field: 'frozen', value: false }, 'Unfreeze the score?', true);
-      if (m.probation) post('End probation (gives the full role)', 'flag', { field: 'probation', value: false }, 'End the probation of ' + m.discord + '?');
-      post('Give a role', 'role', function () { var r = window.prompt('Role to give: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: true } : null; }, null, true);
-      post('Take a role', 'role', function () { var r = window.prompt('Role to take: ' + SITE_ROLES, ''); return r ? { role: r.trim(), add: false } : null; }, null, true);
-      if (!m.email) post('Invite by email', 'email', function () { var e = window.prompt('Their email: they get a link to create their Raye account, signed in right away'); return e ? { email: e.trim() } : null; }, null, true);
-      post('Set GitHub login', 'github', function () { var l = window.prompt('GitHub login (empty to clear)', m.github || ''); return l === null ? null : { login: l }; }, null, true);
-      if (owner && !m.level3) post('Open level 3 (servers)', 'flag', { field: 'level3', value: true }, 'Give ' + m.discord + ' access to the servers?', true);
-      post('Revoke everything', 'revoke', {}, 'Remove every access of ' + m.discord + ' now?', true);
+      var have = m.roles.filter(function (r) { return r.indexOf('site:') === 0; }).map(function (r) { return r.slice(5); });
+      act('Change score', { title: 'Change the score', ok: 'Save', path: 'event',
+        fields: [{ name: 'points', label: 'Points, from -25 to 25', input: input('number', '5', { min: '-25', max: '25', step: '1', required: '' }) },
+                 { name: 'reason', label: 'Reason (kept in the history)', input: input('text', '', { required: '' }) }],
+        body: function (v) { return { points: parseInt(v.points, 10) || 0, reason: v.reason }; } }, '');
+      act('Red flag', { title: 'Red flag', text: 'The score freezes until someone unfreezes it.', ok: 'Add red flag', danger: true,
+        path: 'event', fields: [{ name: 'reason', label: 'What was found', input: input('text', '', { required: '' }) }],
+        body: function (v) { return { points: 0, reason: v.reason, red: true }; } });
+      if (m.frozen) act('Unfreeze score', { text: 'Unfreeze the score of ' + m.discord + '?', ok: 'Unfreeze', path: 'flag',
+        body: function () { return { field: 'frozen', value: false }; } });
+      if (m.probation) act('End probation', { text: 'End the probation of ' + m.discord + '? They get the full role.',
+        ok: 'End probation', path: 'flag', body: function () { return { field: 'probation', value: false }; } });
+      var give = rolesFor(ROLES).filter(function (r) { return have.indexOf(r) < 0; });
+      if (give.length) act('Give role', { title: 'Give a role', ok: 'Give', path: 'role',
+        fields: [{ name: 'role', label: 'Role', input: choice(give, give[0]) }],
+        body: function (v) { return { role: v.role, add: true }; } });
+      var take = rolesFor(have.length ? have : ROLES);
+      if (take.length) act('Take role', { title: 'Take a role', ok: 'Take', path: 'role',
+        fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }],
+        body: function (v) { return { role: v.role, add: false }; } });
+      if (!m.email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
+        text: 'They get a link to create their Raye account, already signed in.',
+        fields: [{ name: 'email', label: 'Email', input: input('email', '', { required: '' }) }],
+        body: function (v) { return { email: v.email }; } });
+      act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
+        fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
+        body: function (v) { return { login: v.login }; } });
+      if (owner && !m.level3) act('Open level 3', { text: 'Give ' + m.discord + ' access to the servers (level 3)?',
+        ok: 'Open level 3', path: 'flag', body: function () { return { field: 'level3', value: true }; } });
+      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? This cannot be undone from here.',
+        ok: 'Revoke all access', danger: true, path: 'revoke' });
     }
-    d.appendChild(acts);
+    if (row.childNodes.length) box.appendChild(row);
+    box.appendChild(area);
+    d.appendChild(box);
 
-    var h = el('div', null, 'card'); h.appendChild(el('h3', 'Score history'));
+    var h = el('div', null, 'box');
+    h.appendChild(el('h3', 'Score history'));
     var ol = el('ol');
-    (m.events || []).forEach(function (e) { ol.appendChild(el('li', when(e.at) + ' ' + (e.points > 0 ? '+' : '') + e.points + ' ' + e.reason + ' (' + e.by + ')' + (e.red ? ' RED FLAG' : ''))); });
-    h.appendChild(ol);
+    (m.events || []).forEach(function (e) {
+      ol.appendChild(el('li', when(e.at) + ', ' + (e.points > 0 ? '+' : '') + e.points + ', ' + e.reason + ' (' + e.by + ')' + (e.red ? ', red flag' : '')));
+    });
+    if (ol.childNodes.length) h.appendChild(ol); else h.appendChild(el('p', 'Nothing yet.', 'muted'));
     if ((m.grants || []).length) {
       h.appendChild(el('h3', 'Access changes'));
       var gl = el('ol');
-      m.grants.forEach(function (g) { gl.appendChild(el('li', when(g.at) + ' ' + g.op + ' ' + g.kind + ':' + g.value + ' ' + g.state + (g.error ? ' (' + g.error + ')' : ''))); });
+      m.grants.forEach(function (g) {
+        gl.appendChild(el('li', when(g.at) + ', ' + g.op + ' ' + g.kind + ':' + g.value + ', ' + g.state + (g.error ? ' (' + g.error + ')' : '')));
+      });
       h.appendChild(gl);
     }
     d.appendChild(h);
   }
+
+  // ---- tasks
+
+  function loadTasks(msg) {
+    api('GET', 'tasks').then(function (j) {
+      if (section !== 'tasks') return;
+      var tools = $('tools'); tools.textContent = '';
+      if (j.ok) tools.appendChild(button('New task', null, function () { newTask(j.skills); }));
+      var shown = null;
+      fill(j.ok ? j.tasks : null, 'Cannot load the tasks.', 'No task yet.',
+        function (t) {
+          if (t.id === current) shown = t;
+          return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '')];
+        },
+        function (t) { return t.id; }, function (t) { showTask(t); });
+      if (shown) showTask(shown, msg);
+    });
+  }
+
+  function newTask(skills) {
+    unselect();
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'); d.appendChild(box);
+    ask(box, { title: 'New task', ok: 'Create task',
+      fields: [
+        { name: 'title', label: 'Title (4 to 120 characters)', input: input('text', '', { required: '', minlength: '4', maxlength: '120' }) },
+        { name: 'skill', label: 'Skill it needs', input: choice(skills, 'developer') },
+        { name: 'points', label: 'Points added to the score when done (1 to 25)', input: input('number', '5', { min: '1', max: '25', step: '1', required: '' }) },
+        { name: 'details', label: 'Details (optional)', input: input('textarea', '', { maxlength: '1500' }) }],
+      path: 'tasks',
+      body: function (v) { return { title: v.title, skill: v.skill, points: parseInt(v.points, 10), details: v.details }; },
+      errors: { bad_request: 'Check the title, the skill and the points.' },
+      done: function (j) { current = j.task.id; loadTasks('Task created.'); } });
+  }
+
+  function showTask(t, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', t.title));
+    box.appendChild(el('p', t.skill + ', ' + t.points + ' points, ' + t.state, 'meta'));
+    box.appendChild(facts([
+      ['Details', t.details || ''], ['Taken by', t.assignee || ''],
+      ['Created', when(t.created_at) + ' by ' + t.created_by],
+      ['Offered to', t.offers.map(function (o) { return o.discord + ' (' + o.state + ')'; }).join(', ')]]));
+    var row = el('div', null, 'row');
+    function act(label, opts, cls) {
+      opts.path = 'tasks/' + t.id + '/' + opts.path;
+      opts.done = opts.done || function () { loadTasks('Saved.'); };
+      row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
+    }
+    if (t.state === 'open') act('Offer to members', { path: 'offer', ok: 'Send offers',
+      text: 'Send a Discord message with Accept and Decline to every active member with the skill "' + t.skill + '"?',
+      done: function (j) { loadTasks(j.offered.length ? 'Offered to: ' + j.offered.join(', ') : 'Nobody new to offer it to.'); } }, '');
+    if (t.state === 'taken') act('Mark done', { path: 'state', ok: 'Mark done',
+      text: 'Mark "' + t.title + '" done? ' + t.assignee + ' gets ' + t.points + ' points.',
+      body: function () { return { state: 'done' }; } }, '');
+    if (t.state === 'open' || t.state === 'taken') act('Withdraw', { path: 'state', ok: 'Withdraw', danger: true,
+      text: 'Withdraw this task? Open offers close.', body: function () { return { state: 'closed' }; } });
+    if (row.childNodes.length) box.appendChild(row);
+    box.appendChild(area);
+    d.appendChild(box);
+  }
+
+  // ---- log
+
+  function loadLog() {
+    var d = $('detail'); d.textContent = '';
+    api('GET', 'log').then(function (j) {
+      if (section !== 'log') return;
+      d.textContent = '';
+      if (!j.ok) { d.appendChild(el('p', 'Cannot load the log.', 'muted')); return; }
+      if (!j.log.length) { d.appendChild(el('p', 'Nothing in the log yet.', 'muted')); return; }
+      var table = el('table'), head = el('tr');
+      ['When', 'Who', 'Action', 'About'].forEach(function (h) { head.appendChild(el('th', h)); });
+      table.appendChild(head);
+      j.log.forEach(function (r) {
+        var tr = el('tr');
+        [when(r.at), r.staff, r.action, r.ref || ''].forEach(function (c) { tr.appendChild(el('td', c)); });
+        table.appendChild(tr);
+      });
+      d.appendChild(table);
+    });
+  }
+
+  // ---- start
 
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -362,13 +591,9 @@ JS = r"""
       });
   }
   $('signout').addEventListener('click', signOut);
-  $('logbox').addEventListener('toggle', function () {
-    if (!$('logbox').open) return;
-    api('GET', 'log').then(function (j) {
-      var ol = $('log'); ol.textContent = '';
-      (j.log || []).forEach(function (r) { ol.appendChild(el('li', when(r.at) + ' ' + r.staff + ' ' + r.action + (r.ref ? ' ' + r.ref : ''))); });
-    });
-  });
   try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.token) signIn(saved); } catch (e) { signOut(); }
 })();
+"""
+
+ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#1f5bb8"/></svg>
 """
