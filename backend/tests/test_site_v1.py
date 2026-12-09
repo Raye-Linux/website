@@ -533,10 +533,14 @@ class PeopleAndLegalTests(unittest.TestCase):
             tags = parse(read(rel)).tags
             fields = {a["name"]: a["value"] for t, a in tags
                       if t == "input" and a.get("type") == "hidden"}
-            fields.update(email="ana@example.org", discord="ana.tests", languages="fr, en",
-                          skills="", why="I would like to help with this part of Raye.",
+            shown = {a.get("name") for t, a in tags if t in ("input", "textarea")}
+            filled = dict(email="ana@example.org", discord="ana.tests", languages="fr, en",
+                          skills="A ThinkPad T480 and two years on Discord servers.",
+                          why="I would like to help with this part of Raye.",
                           github="ana-tests", links="https://github.com/ana/tests",
                           consent="on", website="")
+            # only what the page asks for: a field it does not show is not sent
+            fields.update({k: v for k, v in filled.items() if k in shown})
             with self.subTest(page=rel):
                 self.assertEqual(self.apps.validate(fields)["role"], role)
 

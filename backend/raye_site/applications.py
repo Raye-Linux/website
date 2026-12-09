@@ -192,10 +192,19 @@ def validate(fields):
     app["languages"] = _text(fields, "languages", LANGUAGES_MAX)
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
-    app["links"] = work_links(fields.get("links"))
-    app["github"] = github_login(fields.get("github"))
+    raw_links, raw_github = fields.get("links"), fields.get("github")
+    if role in LINKS_REQUIRED or (isinstance(raw_links, str) and raw_links.strip()):
+        app["links"] = work_links(raw_links)
+    else:
+        app["links"] = ""
+    if role in GITHUB_REQUIRED or (isinstance(raw_github, str) and raw_github.strip()):
+        app["github"] = github_login(raw_github)
+    else:
+        app["github"] = None
     if role == "translator" and not app["languages"]:
         raise ValueError("languages")
+    if role in SKILLS_REQUIRED and len(app["skills"].strip()) < SKILLS_MIN:
+        raise ValueError("skills")
     if sum(len(LINK.findall(app[k])) for k in ("languages", "skills", "why")) > LINKS_MAX:
         raise ValueError("links")
     if not truthy(fields.get("consent")):
@@ -203,14 +212,21 @@ def validate(fields):
     return app
 
 
+# What each role must give. GitHub: the roles that work in the repositories (the
+# site invites them to the organisation). Work links: the roles judged on what
+# they made. Moderators and testers describe their moderation or their PC instead.
+GITHUB_REQUIRED = ("developer", "translator")
+LINKS_REQUIRED = ("developer", "translator", "other")
+SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+SKILLS_MIN = 10
+
 GITHUB_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 
 def github_login(raw):
     """The GitHub account field: "name", "@name" or https://github.com/name.
-    Required of everyone, translators included: without it the site cannot
-    invite the person to the organisation, and they land in the panel with no
-    way to contribute. Raises ValueError("github")."""
+    Required of the roles in GITHUB_REQUIRED: without it the site cannot invite
+    the person to the organisation. Raises ValueError("github")."""
     if raw is None or (isinstance(raw, str) and not raw.strip()):
         raise ValueError("github")
     if not isinstance(raw, str) or len(raw) > 100:

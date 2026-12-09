@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.resolve(root, "../site");
 const destination = path.join(root, "public");
 const pages = [];
+const NATIVE = new Set(["/equipe/", "/en/team/"]);
 const languages = {};
 async function visit(relative = "") {
   for (const entry of await readdir(path.join(source, relative), { withFileTypes: true })) {
@@ -15,6 +16,8 @@ async function visit(relative = "") {
     } else if (entry.name === "index.html" && !["index.html", "en/index.html"].includes(name)) {
       const route = `/${name.slice(0, -"index.html".length)}`;
       if (route.startsWith("/fr/")) continue;
+      // pages site-v2 renders itself (src/app): their old copy would shadow nothing and fail check:site
+      if (NATIVE.has(route)) continue;
       const target = path.join(destination, "legacy", name);
       await mkdir(path.dirname(target), { recursive: true });
       await cp(path.join(source, name), target);

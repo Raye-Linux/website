@@ -135,21 +135,21 @@
 <p class="field-err" id="languages-err" data-err-for="languages"></p>
 </div>
 <div class="field">
-<label class="field-label" for="skills">Ce que vous savez faire</label>
-<p class="field-hint" id="skills-hint">En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.</p>
+<label class="field-label" for="skills">Ce que vous avez traduit</label>
+<p class="field-hint" id="skills-hint">Ce que vous avez déjà traduit, et avec quels outils (Weblate, Transifex…).</p>
 <textarea class="input textarea" id="skills" name="skills" aria-describedby="skills-hint skills-err" rows="3" maxlength="600"></textarea>
 <p class="field-err" id="skills-err" data-err-for="skills"></p>
 </div>
 <div class="field">
-<label class="field-label" for="github">Votre compte GitHub</label>
-<p class="field-hint" id="github-hint">Votre nom d'utilisateur. Les développeurs acceptés travaillent d'abord sur GitHub.</p>
-<input class="input" id="github" name="github" aria-describedby="github-hint github-err" type="text" maxlength="100" autocomplete="off" spellcheck="false" autocapitalize="off">
+<label class="field-label" for="github">Votre compte GitHub <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+<p class="field-hint" id="github-hint">Les traductions passent par GitHub : votre nom d'utilisateur.</p>
+<input class="input" id="github" name="github" required aria-describedby="github-hint github-err" type="text" maxlength="100" autocomplete="off" spellcheck="false" autocapitalize="off">
 <p class="field-err" id="github-err" data-err-for="github"></p>
 </div>
 <div class="field">
-<label class="field-label" for="links">Liens vers vos travaux : un a trois exemples</label>
-<p class="field-hint" id="links-hint">Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, projets. Un travail qu'on peut voir compte dans votre score de départ.</p>
-<textarea class="input textarea" id="links" name="links" aria-describedby="links-hint links-err" rows="2" maxlength="600" spellcheck="false" autocapitalize="off"></textarea>
+<label class="field-label" for="links">Liens vers vos travaux : un a trois exemples <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+<p class="field-hint" id="links-hint">Jusqu'à trois adresses https vers des traductions que vous avez faites.</p>
+<textarea class="input textarea" id="links" name="links" required aria-describedby="links-hint links-err" rows="2" maxlength="600" spellcheck="false" autocapitalize="off"></textarea>
 <p class="field-err" id="links-err" data-err-for="links"></p>
 </div>
 <div class="field">

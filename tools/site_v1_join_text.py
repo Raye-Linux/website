@@ -408,6 +408,37 @@ FORM = {
                     "projets. Un travail qu'on peut voir compte dans votre score de départ.",
                     "Up to three https addresses: GitHub, GitLab, Codeberg, translations, "
                     "projects. Work we can see counts in your starting score."),
+    # what each role is asked about itself: (label, hint)
+    "role_skills": {
+        "developer": (L("Ce que vous développez", "What you build"),
+                      L("Les langages et outils que vous connaissez, et ce que vous avez déjà fait.",
+                        "The languages and tools you know, and what you have built.")),
+        "translator": (L("Ce que vous avez traduit", "What you have translated"),
+                       L("Ce que vous avez déjà traduit, et avec quels outils (Weblate, Transifex…).",
+                         "What you have translated before, and with which tools (Weblate, Transifex…).")),
+        "other": (L("Ce que vous créez", "What you create"),
+                  L("Design, dessin, vidéo, écriture : quoi, et avec quels outils.",
+                    "Design, art, video, writing: what, and with which tools.")),
+        "moderator": (L("Ce que vous avez modéré", "What you have moderated"),
+                      L("Les serveurs que vous avez modérés et leur taille, et quand vous êtes "
+                        "en ligne d'habitude (votre fuseau horaire).",
+                        "The servers you have moderated and their size, and when you are usually "
+                        "online (your time zone).")),
+        "tester": (L("Votre PC", "Your PC"),
+                   L("Le modèle, le processeur, la carte graphique et la mémoire, et ce que vous "
+                     "en faites surtout.",
+                     "Its model, processor, graphics card and memory, and what you mostly use it for.")),
+    },
+    "role_links": {
+        "developer": L("Jusqu'à trois adresses https : vos dépôts, vos pull requests ou vos projets.",
+                       "Up to three https addresses: your repositories, pull requests or projects."),
+        "translator": L("Jusqu'à trois adresses https vers des traductions que vous avez faites.",
+                        "Up to three https addresses of translations you have made."),
+        "other": L("Jusqu'à trois adresses https : votre portfolio ou des exemples de votre travail.",
+                   "Up to three https addresses: your portfolio or examples of your work."),
+    },
+    "github_tr": L("Les traductions passent par GitHub : votre nom d'utilisateur.",
+                   "Translations go through GitHub: your username."),
     "why": L("Pourquoi voulez-vous aider ?", "Why do you want to help?"),
     "why_hint": L("Entre 30 et 1 500 caractères.", "Between 30 and 1,500 characters."),
     "consent": L("J'accepte que la Raye Team garde cette candidature pour l'étudier, comme le "

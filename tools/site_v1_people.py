@@ -81,6 +81,12 @@ def join_index(site, lang):
     return site.page(lang, "join", title, t(site, j["description"], lang), main)
 
 
+# the same rules as the backend's validate() (raye_site/applications.py)
+GITHUB_REQUIRED = ("developer", "translator")
+LINKS_REQUIRED = ("developer", "translator", "other")
+SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+
+
 def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_id=None):
     req = (f' <span class="req-mark" aria-hidden="true">*</span>'
            f'<span class="visually-hidden"> {J.FORM["required"][lang]}</span>') if required else ""
@@ -102,6 +108,8 @@ def apply_form(site, lang, role):
     privacy = (f'<a href="{site.path("privacy", lang)}#applications">'
                f'{f["privacy_link"][lang]}</a>')
     langs_label = f["languages_tr"][lang] if role == "translator" else f["languages"][lang]
+    skills_label, skills_hint = f["role_skills"].get(role) or f["role_skills"]["tester"]
+    github_hint = f["github_tr"] if role == "translator" else f["github_hint"]
     parts = [
         f'<input type="hidden" name="role" value="{role}">',
         f'<input type="hidden" name="lang" value="{lang}">',
@@ -114,13 +122,15 @@ def apply_form(site, lang, role):
                     'autocapitalize="off"'),
         field("languages", langs_label, f["languages_hint"][lang], lang,
               required=role == "translator", attrs='type="text" maxlength="120"'),
-        field("skills", f["skills"][lang], f["skills_hint"][lang], lang, kind="textarea",
-              attrs='rows="3" maxlength="600"'),
-        field("github", f["github"][lang], f["github_hint"][lang], lang,
-              attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
-                    'autocapitalize="off"'),
-        field("links", f["links"][lang], f["links_hint"][lang], lang, kind="textarea",
-              attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"'),
+        field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",
+              required=role in SKILLS_REQUIRED, attrs='rows="3" maxlength="600"'),
+        *([field("github", f["github"][lang], github_hint[lang], lang, required=True,
+                 attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
+                       'autocapitalize="off"')] if role in GITHUB_REQUIRED else []),
+        *([field("links", f["links"][lang], f["role_links"][role][lang], lang, kind="textarea",
+                 required=True,
+                 attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"')]
+          if role in LINKS_REQUIRED else []),
         field("why", f["why"][lang], f["why_hint"][lang], lang, kind="textarea", required=True,
               attrs='rows="5" minlength="30" maxlength="1500"'),
         f'<div class="checks">\n<label class="check"><input type="checkbox" name="consent" '

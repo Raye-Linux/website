@@ -399,14 +399,57 @@ class JoinEndpointTests(unittest.TestCase):
         conn.close()
 
 
+class RoleFieldsTests(unittest.TestCase):
+    """Each role is asked what fits it: no GitHub or work links for moderators
+    and testers, a description of their moderation or their PC instead."""
+
+    def test_a_moderator_needs_no_github_nor_links(self):
+        app = apps.validate(good(role="moderator", github="", links="",
+                                 skills="Moderated a 4,000 member server for two years, online evenings (UTC-5)."))
+        self.assertIsNone(app["github"])
+        self.assertEqual(app["links"], "")
+
+    def test_testers_need_no_github_nor_links(self):
+        for role in ("beta", "public-beta", "beta-dev"):
+            with self.subTest(role=role):
+                app = apps.validate(good(role=role, github="", links="",
+                                         skills="ThinkPad T480, i5-8350U, Intel UHD 620, 16 GB."))
+                self.assertIsNone(app["github"])
+
+    def test_moderators_and_testers_must_describe_themselves(self):
+        for role in ("moderator", "beta", "public-beta", "beta-dev"):
+            with self.subTest(role=role), self.assertRaises(ValueError) as caught:
+                apps.validate(good(role=role, github="", links="", skills=""))
+            self.assertEqual(str(caught.exception), "skills")
+
+    def test_a_developer_still_needs_github_and_links(self):
+        for missing, err in (("github", "github"), ("links", "work_links")):
+            with self.subTest(missing=missing), self.assertRaises(ValueError) as caught:
+                apps.validate(good(role="developer", **{missing: ""}))
+            self.assertEqual(str(caught.exception), err)
+
+    def test_a_designer_needs_links_but_not_github(self):
+        app = apps.validate(good(role="other", github=""))
+        self.assertIsNone(app["github"])
+        with self.assertRaises(ValueError) as caught:
+            apps.validate(good(role="other", links=""))
+        self.assertEqual(str(caught.exception), "work_links")
+
+    def test_a_given_link_or_account_is_still_checked(self):
+        with self.assertRaises(ValueError):
+            apps.validate(good(role="moderator", github="not a login!", links=""))
+        with self.assertRaises(ValueError):
+            apps.validate(good(role="beta", github="", links="ftp://x"))
+
+
 if __name__ == "__main__":
     unittest.main()
 
 
 class GithubRequiredTests(unittest.TestCase):
-    """A GitHub account is required of everyone, translators included: without
-    one the site cannot invite them to the organisation, and the member sits in
-    the panel with no way to contribute."""
+    """A GitHub account is required of the roles that work in the repositories
+    (developers and translators): without one the site cannot invite them to
+    the organisation. Moderators and testers do not need one."""
 
     def test_an_empty_github_account_is_refused(self):
         for raw in ("", "   ", None):
@@ -472,3 +515,17 @@ class WorkExamplesRequiredTests(unittest.TestCase):
         self.assertTrue(line, "le libelle du champ links est introuvable")
         self.assertNotIn("facultatif", line[0])
         self.assertNotIn("optional", line[0])
+
+
+class FormMatchesServerTests(unittest.TestCase):
+    """The join form asks for what the server requires, role by role."""
+
+    def test_the_form_and_the_server_use_the_same_rules(self):
+        import importlib.util
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "tools", "site_v1_people.py")
+        spec = importlib.util.spec_from_file_location("people_rules", path)
+        source = open(path, encoding="utf-8").read()
+        for name in ("GITHUB_REQUIRED", "LINKS_REQUIRED", "SKILLS_REQUIRED"):
+            line = [l for l in source.splitlines() if l.startswith(name + " = ")]
+            self.assertTrue(line, name)
+            self.assertEqual(eval(line[0].split(" = ", 1)[1]), getattr(apps, name), name)
