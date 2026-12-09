@@ -96,6 +96,9 @@ dt{color:var(--mute)}
 dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.notice{margin-top:14px;padding:10px 14px;background:var(--sel);border-left:3px solid var(--acc)}
+.notice p{margin:0}
+.bad{color:var(--bad)}
 .ask{max-width:520px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .ask:empty{display:none}
 .ask h3{margin-top:0}
@@ -115,6 +118,7 @@ JS = r"""
   var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
+  var PROBATION_ROLES = ['moderator'];
   var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
   var ERRORS = {
     owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.',
@@ -155,6 +159,9 @@ JS = r"""
     var dl = el('dl');
     pairs.forEach(function (p) { if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1])); });
     return dl;
+  }
+  function probationNote(m, role) {
+    return 'Added as ' + role + ', in probation: the Discord ' + role + ' role is given when you end the probation.';
   }
   function unselect() {
     current = null;
@@ -391,6 +398,7 @@ JS = r"""
   }
 
   function addMember() {
+    var picked = '';
     unselect();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
@@ -401,10 +409,13 @@ JS = r"""
         { name: 'email', label: 'Email (their Raye account is found by it)', input: input('email', '', { required: '' }) },
         { name: 'role', label: 'Role', input: choice(rolesFor(ROLES), 'beta') },
         { name: 'lang', label: 'Welcome mail in', input: choice([['en', 'English'], ['fr', 'French']], 'en') }],
-      path: 'members', body: function (v) { return v; },
+      path: 'members', body: function (v) { picked = v.role; return v; },
       errors: { owner_only: 'Only the owner can add a moderator, admin or team member.',
                 cannot: 'Not possible: check the name, the address and the role, or the person is already in the team.' },
-      done: function (j) { current = j.member.discord; loadTeam(); showMember(j.member, 'Added.'); } });
+      done: function (j) {
+        current = j.member.discord; loadTeam();
+        showMember(j.member, j.member.probation && PROBATION_ROLES.indexOf(picked) >= 0 ? probationNote(j.member, picked) : 'Added.');
+      } });
   }
 
   function openMember(name) {
@@ -425,6 +436,17 @@ JS = r"""
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')]]));
 
     var base = 'members/' + encodeURIComponent(m.discord) + '/';
+    if (m.status === 'active' && m.probation) {
+      var note = el('div', null, 'notice');
+      note.appendChild(el('p', 'In probation. Their Discord staff role (moderator) is given only when you end the probation.'));
+      var nr = el('div', null, 'row');
+      nr.appendChild(button('End probation (gives the Discord role)', null, function () {
+        ask(area, { text: 'End the probation of ' + m.discord + '? Their Discord role is queued now.', ok: 'End probation',
+          path: base + 'flag', body: function () { return { field: 'probation', value: false }; },
+          done: function (j) { loadTeam(); showMember(j.member, 'Probation ended. The Discord role is queued: see Access changes below.'); } });
+      }));
+      note.appendChild(nr); box.appendChild(note);
+    }
     var saved = function (j) { loadTeam(); showMember(j.member, 'Saved.'); };
     var row = el('div', null, 'row');
     function act(label, opts, cls) {
@@ -442,12 +464,15 @@ JS = r"""
         body: function (v) { return { points: 0, reason: v.reason, red: true }; } });
       if (m.frozen) act('Unfreeze score', { text: 'Unfreeze the score of ' + m.discord + '?', ok: 'Unfreeze', path: 'flag',
         body: function () { return { field: 'frozen', value: false }; } });
-      if (m.probation) act('End probation', { text: 'End the probation of ' + m.discord + '? They get the full role.',
-        ok: 'End probation', path: 'flag', body: function () { return { field: 'probation', value: false }; } });
       var give = rolesFor(ROLES).filter(function (r) { return have.indexOf(r) < 0; });
+      var picked = '';
       if (give.length) act('Give role', { title: 'Give a role', ok: 'Give', path: 'role',
         fields: [{ name: 'role', label: 'Role', input: choice(give, give[0]) }],
-        body: function (v) { return { role: v.role, add: true }; } });
+        body: function (v) { picked = v.role; return { role: v.role, add: true }; },
+        done: function (j) {
+          loadTeam();
+          showMember(j.member, j.member.probation && PROBATION_ROLES.indexOf(picked) >= 0 ? probationNote(j.member, picked) : 'Role given.');
+        } });
       var take = rolesFor(have.length ? have : ROLES);
       if (take.length) act('Take role', { title: 'Take a role', ok: 'Take', path: 'role',
         fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }],
@@ -468,6 +493,24 @@ JS = r"""
     box.appendChild(area);
     d.appendChild(box);
 
+    if ((m.grants || []).length) {
+      var g = el('div', null, 'box'), table = el('table'), head = el('tr');
+      g.appendChild(el('h3', 'Access changes'));
+      ['When', 'Change', 'State', 'Problem'].forEach(function (x) { head.appendChild(el('th', x)); });
+      table.appendChild(head);
+      m.grants.forEach(function (x) {
+        var tr = el('tr');
+        tr.appendChild(el('td', when(x.at)));
+        tr.appendChild(el('td', (x.op === 'add' ? 'Give ' : 'Take ') + x.kind + ' ' + x.value));
+        tr.appendChild(el('td', x.state, x.state === 'failed' ? 'bad' : (x.state === 'pending' ? 'muted' : null)));
+        tr.appendChild(el('td', x.error || '', x.error ? 'bad' : null));
+        table.appendChild(tr);
+      });
+      g.appendChild(table);
+      g.appendChild(el('p', 'Pending: not done yet. Failed: it stopped, see the problem.', 'muted'));
+      d.appendChild(g);
+    }
+
     var h = el('div', null, 'box');
     h.appendChild(el('h3', 'Score history'));
     var ol = el('ol');
@@ -475,14 +518,6 @@ JS = r"""
       ol.appendChild(el('li', when(e.at) + ', ' + (e.points > 0 ? '+' : '') + e.points + ', ' + e.reason + ' (' + e.by + ')' + (e.red ? ', red flag' : '')));
     });
     if (ol.childNodes.length) h.appendChild(ol); else h.appendChild(el('p', 'Nothing yet.', 'muted'));
-    if ((m.grants || []).length) {
-      h.appendChild(el('h3', 'Access changes'));
-      var gl = el('ol');
-      m.grants.forEach(function (g) {
-        gl.appendChild(el('li', when(g.at) + ', ' + g.op + ' ' + g.kind + ':' + g.value + ', ' + g.state + (g.error ? ' (' + g.error + ')' : '')));
-      });
-      h.appendChild(gl);
-    }
     d.appendChild(h);
   }
 
