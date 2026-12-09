@@ -39,6 +39,8 @@ LEVEL0_ROLES = {
     "team": ["team"], "admin": ["admin"],
 }
 PROMOTED_ROLES = {"moderator": ["moderator"]}
+# worn during the probation only, swapped for the promoted role when it ends
+PROBATION_ROLES = {"moderator": ["moderator_probation"]}
 SENIOR_ROLES = {
     "developer": ["senior_developer"],
     "translator": ["senior_translator"],
@@ -222,6 +224,24 @@ class Team:
                         ("CREATE TABLE grants", ";"))
                     + "INSERT INTO grants SELECT * FROM grants_old; DROP TABLE grants_old;"
                     " CREATE INDEX grants_pending ON grants(state, kind); COMMIT;")
+
+    def give_probation_roles(self):
+        """Members already in probation get the probation role they lack (run at
+        start; adds nothing a second time). Returns how many were queued."""
+        n = 0
+        with closing(self._connect()) as conn, conn:
+            for row in conn.execute("SELECT discord, roles FROM members"
+                                    " WHERE status = 'active' AND probation = 1").fetchall():
+                roles = json.loads(row["roles"])
+                for site_role, keys in PROBATION_ROLES.items():
+                    for key in keys if "site:" + site_role in roles else []:
+                        if "discord:" + key not in roles:
+                            roles.append("discord:" + key)
+                            self._queue(conn, row["discord"], "discord", key, "add")
+                            n += 1
+                conn.execute("UPDATE members SET roles = ? WHERE discord = ?",
+                             (json.dumps(roles), row["discord"]))
+        return n
 
     def _event(self, conn, discord, points, reason, by, red=0, source=None):
         conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source)"
@@ -431,6 +451,11 @@ class Team:
                         if "discord:" + key not in roles:
                             roles.append("discord:" + key)
                             self._queue(conn, discord, "discord", key, "add")
+                for keys in PROBATION_ROLES.values():
+                    for key in keys:
+                        if "discord:" + key in roles:
+                            roles.remove("discord:" + key)
+                            self._queue(conn, discord, "discord", key, "remove")
                 conn.execute("UPDATE members SET roles = ? WHERE discord = ?",
                              (json.dumps(roles), discord))
             self._event(conn, discord, 0, "%s set to %d" % (field, bool(value)), by)
@@ -467,7 +492,11 @@ class Team:
 
     def _role_grants(self, conn, discord, roles, role, op, probation):
         keys = list(LEVEL0_ROLES.get(role, []))
-        if not probation:
+        if op == "remove":       # whatever this role put on the member
+            keys += PROMOTED_ROLES.get(role, []) + PROBATION_ROLES.get(role, [])
+        elif probation:
+            keys += PROBATION_ROLES.get(role, [])
+        else:
             keys += PROMOTED_ROLES.get(role, [])
         badge = BADGES.get(role)
         if op == "add":
@@ -482,7 +511,8 @@ class Team:
                 roles.append("site:" + role)
             return
         others = [r[5:] for r in roles if r.startswith("site:") and r != "site:" + role]
-        still = {k for o in others for k in LEVEL0_ROLES.get(o, []) + PROMOTED_ROLES.get(o, [])}
+        still = {k for o in others
+                 for k in LEVEL0_ROLES.get(o, []) + PROMOTED_ROLES.get(o, []) + PROBATION_ROLES.get(o, [])}
         for k in keys:
             if "discord:" + k in roles and k not in still:
                 roles.remove("discord:" + k)

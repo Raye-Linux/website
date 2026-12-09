@@ -154,6 +154,7 @@ class App:
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
             config.support_ollama_url, config.support_model, a))
         self.team.init()
+        self.team.give_probation_roles()
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
         self.team_mail = team_mail.Sender(self.team, join_store, config)
