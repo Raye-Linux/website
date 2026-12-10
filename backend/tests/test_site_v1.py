@@ -504,6 +504,11 @@ class PeopleAndLegalTests(unittest.TestCase):
     def test_the_site_and_the_backend_have_the_same_roles(self):
         self.assertEqual(set(self.J.ROLES), set(self.apps.DISCORD_ROLES))
 
+    def test_each_role_page_says_you_can_apply_for_several_roles(self):
+        for role, lang, rel in self.role_pages():
+            with self.subTest(page=rel):
+                self.assertIn("plusieurs rôles" if lang == "fr" else "several roles", visible(rel))
+
     def test_each_role_page_has_a_form_the_backend_accepts(self):
         for role, lang, rel in self.role_pages():
             text = read(rel)

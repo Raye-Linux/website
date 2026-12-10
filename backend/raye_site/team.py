@@ -41,11 +41,16 @@ LEVEL0_ROLES = {
 PROMOTED_ROLES = {"moderator": ["moderator"]}
 # worn during the probation only, swapped for the promoted role when it ends
 PROBATION_ROLES = {"moderator": ["moderator_probation"]}
+# the role each track earns at level 2 (score 70, three days, not frozen); every
+# track has one, so whatever someone applied for, the score can promote them
 SENIOR_ROLES = {
     "developer": ["senior_developer"],
     "translator": ["senior_translator"],
     "moderator": ["senior_moderator"],
+    "beta": ["senior_tester"],
+    "public-beta": ["senior_tester"],
     "beta-dev": ["senior_tester"],
+    "other": ["senior_contributor"],
 }
 # Raye Insider opens Beta with beta-tester or developer, Dev with developer only
 BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "developer",
@@ -317,8 +322,17 @@ class Team:
                 # Lab access does not affect the trust tier for Discord.
                 eligible = self.level(dict(row, roles=roles, level3=0)) >= 2
                 changed = False
+                wanted_keys = {k for site_role, keys in SENIOR_ROLES.items()
+                               if eligible and "site:" + site_role in roles
+                               # a moderator is senior only once out of probation
+                               and not (site_role == "moderator" and row["probation"])
+                               for k in keys}
+                done = set()
                 for site_role, keys in SENIOR_ROLES.items():
-                    wanted = eligible and "site:" + site_role in roles
+                    if keys[0] in done:      # senior_tester serves three tracks
+                        continue
+                    done.add(keys[0])
+                    wanted = keys[0] in wanted_keys
                     for key in keys:
                         role = "discord:" + key
                         held = role in roles

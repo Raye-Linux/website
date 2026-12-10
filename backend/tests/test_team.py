@@ -72,8 +72,11 @@ class TeamTests(unittest.TestCase):
         self.team.score_application(ref)
         return ref
 
-    def grants(self):
+    def grants(self, name=None):
         with self.store._connect() as conn:
+            if name:
+                return [tuple(r) for r in conn.execute(
+                    "SELECT kind, value, op FROM grants WHERE discord = ? ORDER BY id", (name,))]
             return [tuple(r) for r in conn.execute("SELECT kind, value, op FROM grants ORDER BY id")]
 
     def send_all(self):
@@ -160,6 +163,42 @@ class TeamTests(unittest.TestCase):
         self.team.add_event("dev.one", 1, "PR merged", "ci")
         self.senior_turn()
         self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+
+    def test_every_track_reaches_its_senior_role_at_70(self):
+        from raye_site import team as tm
+        expected = {"developer": "senior_developer", "translator": "senior_translator",
+                    "beta": "senior_tester", "public-beta": "senior_tester",
+                    "beta-dev": "senior_tester", "other": "senior_contributor",
+                    "moderator": "senior_moderator"}
+        for role, key in expected.items():
+            self.assertEqual(tm.SENIOR_ROLES.get(role), [key], role)
+        name = "t." + "x"
+        self.senior_member(name=name, role="beta")
+        roles = {k: str(30 + i) for i, k in enumerate(sorted(set(expected.values())))}
+        self.senior_turn(FakeDiscord({name: "901"}), roles)
+        self.assertIn(("discord", "senior_tester", "add"), self.grants(name))
+
+    def test_a_moderator_in_probation_is_not_senior_yet(self):
+        self.senior_member(name="mod.x", role="moderator")
+        with self.store._connect() as conn:
+            conn.execute("UPDATE members SET probation = 1 WHERE discord = 'mod.x'")
+        roles = {"senior_moderator": "41"}
+        d = FakeDiscord({"mod.x": "902"})
+        self.senior_turn(d, roles)
+        self.assertNotIn(("discord", "senior_moderator", "add"), self.grants("mod.x"))
+        self.team.set_flag("mod.x", "probation", False, "owner")
+        self.senior_turn(d, roles)
+        self.assertIn(("discord", "senior_moderator", "add"), self.grants("mod.x"))
+
+    def test_a_second_accepted_role_is_added_and_the_first_kept(self):
+        self.staff.act(self.submit(), "accepted", "owner")
+        ref = self.submit(role="translator", languages="French, Spanish")
+        self.staff.act(ref, "accepted", "owner")
+        m = self.team.member("dev.one")
+        self.assertTrue({"site:developer", "site:translator"} <= set(m["roles"]))
+        keys = [g[1] for g in self.grants() if g[2] == "add"]
+        self.assertIn("raye_developer", keys)
+        self.assertIn("translator", keys)
 
     def test_senior_developer_is_removed_below_70(self):
         self.senior_member()

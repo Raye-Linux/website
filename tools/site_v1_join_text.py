@@ -375,8 +375,11 @@ ROLE_UI = {
 
 FORM = {
     "title": L("Votre candidature", "Your application"),
-    "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes.",
-               "Fields with an asterisk are required. It takes two minutes."),
+    "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
+               "Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la "
+               "même adresse et le même nom Discord.",
+               "Fields with an asterisk are required. It takes two minutes. You can apply for "
+               "several roles: send one form per role, with the same email and Discord name."),
     "email": L("Adresse courriel", "Email address"),
     "email_hint": L("Pour vous répondre. Elle n'est jamais publiée, ni envoyée sur Discord.",
                     "To answer you. It is never published, nor sent to Discord."),
