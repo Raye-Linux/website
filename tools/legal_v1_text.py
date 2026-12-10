@@ -345,12 +345,12 @@ REVIEWS = S(
       "not sent to any other company. The model suggests publishing it, refusing it or keeping it "
       "for a team member; when unsure, a person decides. A review with a link or contact "
       "details always waits for a person."),
-    P("Un avis par compte. Vous pouvez le modifier ou le supprimer vous-même sur la page Avis "
-      "tant que vous êtes connecté ; supprimé, il disparaît tout de suite de mon serveur. Il "
+    P("Un avis par compte. Vous pouvez le modifier ou le supprimer vous-même dans la section "
+      "<a href=\"/#avis\">Avis de la page d'accueil</a> tant que vous êtes connecté ; supprimé, il disparaît tout de suite de mon serveur. Il "
       "est gardé tant que vous ne le supprimez pas, et un avis refusé peut être effacé par "
       "l'équipe à tout moment.",
-      "One review per account. You can change it or delete it yourself on the Reviews page "
-      "while signed in; once deleted, it is gone from my server at once. It is kept until "
+      "One review per account. You can change it or delete it yourself in the "
+      "<a href=\"/en/#reviews\">Reviews section of the home page</a> while signed in; once deleted, it is gone from my server at once. It is kept until "
       "you delete it, and the team can erase a refused review at any time."),
 )
 
