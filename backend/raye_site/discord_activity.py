@@ -5,7 +5,9 @@ day before (UTC), with Discord's message search, and adds a point per PER_POINT
 messages, DAY_MAX at most. A day counts once: the count is kept per member.
 It also keeps one message in the team channel with every score, highest first."""
 
+import json
 import logging
+import os
 import sqlite3
 import time
 from contextlib import closing
@@ -17,6 +19,9 @@ PER_POINT = 50
 DAY_MAX = 1
 DISCORD_EPOCH_MS = 1420070400000
 BOARD_EVERY = 3600
+PER_PAGE = 15
+BOARD_FILE = "/var/lib/raye-team-board/board.json"   # RivenBot reads it for the buttons
+COLOR = 0x7C4DFF
 PAUSE = 1                 # seconds between two searches (Discord rate limit)
 
 SCHEMA = """
@@ -74,19 +79,57 @@ def score_yesterday(db_path, discord, clock=time.time):
     return given
 
 
-def leaderboard_text(members):
+def board_rows(members):
     rows = sorted((m for m in members if m.get("status") == "active"),
                   key=lambda m: (-m["score"], m["discord"]))
-    lines = ["**Raye Team Trust Score** (highest first)"]
-    for rank, m in enumerate(rows, 1):
-        mark = " (frozen)" if m.get("frozen") else ""
-        lines.append("`%2d.` **%s** %d, level %d%s" % (rank, m["discord"], m["score"],
-                                                       m.get("level", 0), mark))
-    lines.append("Scores grow with merged pull requests, reviews and Discord activity.")
-    return "\n".join(lines)[:1990]
+    return [{"name": m["discord"], "score": m["score"], "level": m.get("level", 0),
+             "frozen": bool(m.get("frozen"))} for m in rows]
 
 
-def post_leaderboard(db_path, discord, channel, clock=time.time, force=False):
+def line(rank, r):
+    return "`%2d.` **%s**  %d, level %d%s" % (rank, r["name"], r["score"], r["level"],
+                                             " (frozen)" if r["frozen"] else "")
+
+
+def leaderboard_text(members):
+    lines = [line(i, r) for i, r in enumerate(board_rows(members), 1)]
+    return "\n".join(["**Raye Team Trust Score** (highest first)"] + lines)[:1990]
+
+
+def board_message(rows):
+    """Page 1 for the channel; RivenBot answers the buttons from board.json,
+    only to the person who clicks."""
+    pages = max(1, -(-len(rows) // PER_PAGE))
+    first = "\n".join(line(i, r) for i, r in enumerate(rows[:PER_PAGE], 1))
+    return {
+        "content": "",
+        "embeds": [{"title": "Raye Team Trust Score", "color": COLOR,
+                    "description": first or "Nobody yet.",
+                    "footer": {"text": "Page 1/%d \u00b7 grows with merged pull requests, reviews and "
+                                       "Discord activity" % pages}}],
+        "components": [{"type": 1, "components": [
+            {"type": 2, "style": 2, "custom_id": "trustboard:p:0", "emoji": {"name": "\u25c0"},
+             "disabled": True},
+            {"type": 2, "style": 2, "custom_id": "trustboard:p:1", "emoji": {"name": "\u25b6"},
+             "disabled": pages < 2},
+            {"type": 2, "style": 1, "custom_id": "trustboard:search", "label": "Search",
+             "emoji": {"name": "\U0001f50d"}}]}],
+        "allowed_mentions": {"parse": []},
+    }
+
+
+def write_board(rows, path, clock):
+    """board.json for RivenBot: names, scores and levels only, replaced in one step."""
+    folder = os.path.dirname(path)
+    os.makedirs(folder, mode=0o755, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"updated": int(clock()), "per_page": PER_PAGE, "rows": rows}, f)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def post_leaderboard(db_path, discord, channel, clock=time.time, force=False, board_file=BOARD_FILE):
     """Keep one message in the channel with the scores, edited at most once an hour."""
     from .applications import Store
     from .team import Team
@@ -96,8 +139,12 @@ def post_leaderboard(db_path, discord, channel, clock=time.time, force=False):
                            (channel,)).fetchone()
     if row and not force and clock() - row["at"] < BOARD_EVERY and row["at"] > 0:
         return False
-    body = {"content": leaderboard_text(Team(Store(db_path), clock).members()),
-            "allowed_mentions": {"parse": []}}
+    rows = board_rows(Team(Store(db_path), clock).members())
+    try:
+        write_board(rows, board_file, clock)
+    except OSError as exc:
+        log.warning("board.json not written (%s)", type(exc).__name__)
+    body = board_message(rows)
     message = None
     if row:
         status, _ = discord.call("PATCH", "/channels/%s/messages/%s" % (channel, row["message"]),

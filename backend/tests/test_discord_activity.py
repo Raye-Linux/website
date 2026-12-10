@@ -1,6 +1,7 @@
 """Discord activity raises the Trust Score by itself, once per member and per day,
 and the team sees the scores on Discord, highest first."""
 
+import json
 import unittest
 
 from raye_site import applications as apps
@@ -102,11 +103,30 @@ class DiscordActivityTests(unittest.TestCase):
         self.assertIn("chatty", lines[0])
         self.assertIn("quiet", lines[1])
 
+    def test_the_board_is_an_embed_with_arrows_and_search(self):
+        for i in range(20):
+            self.team.add_member("m%02d" % i, "m%d@example.org" % i, "beta", "owner")
+        discord = FakeDiscord({})
+        da.post_leaderboard(self.db, discord, "555", self.clock, board_file=self.tmpctx.path + "/board.json")
+        body = discord.sent[0]
+        self.assertEqual(body["content"], "")
+        embed = body["embeds"][0]
+        self.assertIn("Trust Score", embed["title"])
+        self.assertEqual(embed["description"].count("\n") + 1, da.PER_PAGE)
+        ids = [c["custom_id"] for c in body["components"][0]["components"]]
+        self.assertEqual(ids, ["trustboard:p:0", "trustboard:p:1", "trustboard:search"])
+        self.assertTrue(body["components"][0]["components"][0]["disabled"])
+        rows = json.load(open(self.tmpctx.path + "/board.json"))["rows"]
+        self.assertEqual(len(rows), 23)
+        self.assertEqual(rows, sorted(rows, key=lambda r: (-r["score"], r["name"])))
+        self.assertNotIn("email", rows[0])
+
     def test_leaderboard_edits_one_message(self):
         discord = FakeDiscord({})
-        da.post_leaderboard(self.db, discord, "555", self.clock)
+        board = self.tmpctx.path + "/board.json"
+        da.post_leaderboard(self.db, discord, "555", self.clock, board_file=board)
         self.clock.now += da.BOARD_EVERY + 1
-        da.post_leaderboard(self.db, discord, "555", self.clock)
+        da.post_leaderboard(self.db, discord, "555", self.clock, board_file=board)
         methods = [m for m, p in discord.calls if "/channels/555/messages" in p]
         self.assertEqual(methods, ["POST", "PATCH"])
 
