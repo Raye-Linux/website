@@ -54,6 +54,9 @@ class Discord:
                 return r.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as exc:
             return exc.code, None
+        except (OSError, ValueError) as exc:     # timeout, network down, bad JSON
+            log.info("Discord not reached (%s)", type(exc).__name__)
+            return 0, None
 
     def find(self, name):
         """The user id of a server member by username, or None."""

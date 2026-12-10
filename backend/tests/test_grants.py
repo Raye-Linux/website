@@ -26,3 +26,12 @@ class GrantsCredentialTests(unittest.TestCase):
                   patch.object(grants, "run_once", return_value={}) as run):
                 self.assertEqual(grants.main(["--conf", conf_path]), 0)
                 self.assertEqual(run.call_args.args[2].token, "fake-bot-token")
+
+
+class DiscordTimeoutTests(unittest.TestCase):
+    def test_a_timeout_is_an_answer_not_a_crash(self):
+        class Opener:
+            def open(self, req, timeout=None):
+                raise TimeoutError("The read operation timed out")
+        status, body = grants.Discord("t", "1", opener=Opener()).call("GET", "/x")
+        self.assertEqual((status, body), (0, None))
