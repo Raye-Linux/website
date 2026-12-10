@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import discord_ai as ai
+from . import trust_board as tb
 from .config import DiscordAIConfig
 
 LOG = logging.getLogger(__name__)
@@ -16,6 +17,8 @@ MAX_CONVERSATIONS = 512
 
 
 CLAUDE_MODEL = os.environ.get("RAYE_AI_CLAUDE_MODEL", "claude-haiku-5-5")
+
+RAYE_GUILD = 1570836408745074770
 
 MARK = "\n\nOfficial Raye Linux website excerpts:\n"
 
@@ -277,6 +280,60 @@ async def run():
                         conversations.popitem(last=False)
             finally:
                 pending.discard(member)
+
+        # The Trust Score board's buttons: the grants worker posts the board with
+        # this application's token, so its clicks come here. Every answer is
+        # ephemeral: only the person who clicked sees it.
+        def board_reply(data):
+            embed = discord.Embed(title=data["title"], description=data["description"],
+                                  colour=tb.COLOR)
+            embed.set_footer(text=data["footer"])
+            view = discord.ui.View(timeout=600)
+            for b in data["buttons"]:
+                view.add_item(discord.ui.Button(
+                    custom_id=b["custom_id"], emoji=b["emoji"], label=b.get("label"),
+                    disabled=b["disabled"],
+                    style=discord.ButtonStyle.primary if b.get("label") else discord.ButtonStyle.secondary))
+            return {"embed": embed, "view": view} if data["buttons"] else {"embed": embed}
+
+        def search_box():
+            # built when needed: nothing of discord.ui is touched at start
+            class BoardSearch(discord.ui.Modal, title="Search the Trust Score"):
+                query = discord.ui.TextInput(label="Name (or part of it)", min_length=1, max_length=40)
+
+                async def on_submit(self, interaction):
+                    board = tb.load()
+                    if board is None:
+                        await interaction.response.send_message(
+                            "The Trust Score board is not available right now.", ephemeral=True)
+                        return
+                    await interaction.response.send_message(
+                        ephemeral=True, **board_reply(tb.search(board, self.query.value)))
+            return BoardSearch()
+
+        @client.event
+        async def on_interaction(interaction):
+            if interaction.type != discord.InteractionType.component:
+                return
+            custom_id = (interaction.data or {}).get("custom_id", "")
+            if not custom_id.startswith("trustboard:"):
+                return
+            try:
+                board = tb.load()
+                if board is None or interaction.guild_id != RAYE_GUILD:
+                    await interaction.response.send_message(
+                        "The Trust Score board is not available right now.", ephemeral=True)
+                    return
+                if custom_id == "trustboard:search":
+                    await interaction.response.send_modal(search_box())
+                    return
+                answer = board_reply(tb.page(board, tb.page_of(custom_id) or 0))
+                if interaction.message is not None and interaction.message.flags.ephemeral:
+                    await interaction.response.edit_message(**answer)
+                else:
+                    await interaction.response.send_message(ephemeral=True, **answer)
+            except discord.HTTPException:
+                LOG.warning("Trust Score board button not answered")
 
         async with client:
             await client.start(token)
