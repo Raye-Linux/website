@@ -16,13 +16,14 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   assert.ok(html.includes('hrefLang="fr"') && html.includes('hrefLang="en"'));
   assert.ok(html.includes(`desktop-${lang}-1600.webp`), `Single real desktop screenshot: ${path}`);
   assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
+  assert.ok(html.includes(`id="${lang === "fr" ? "avis" : "reviews"}"`), `Reviews section on the home page: ${path}`);
   assert.ok(html.includes('href="#main"'));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.notEqual(response.headers.get("x-robots-tag"), "noindex");
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
     targets.add(match[1].replaceAll("&amp;", "&"));
   }
-  console.log(`PASS ${path}: language, metadata, navigation, single screenshot, fit section and main heading`);
+  console.log(`PASS ${path}: language, metadata, navigation, single screenshot, fit and reviews sections and main heading`);
 }
 
 for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/docs/jeux/", "/en/docs/for-developers/"]) {
@@ -59,11 +60,11 @@ for (const target of targets) {
 }
 console.log(`PASS ${targets.size} homepage links and assets`);
 
-for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"]]) {
+for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"], ["/avis/", "/#avis"], ["/avis/index.html", "/#avis"], ["/en/reviews/", "/en/#reviews"], ["/en/reviews/?a=1", "/en/?a=1#reviews"]]) {
   const response = await fetch(new URL(from, origin), { redirect: "manual" });
   assert.equal(response.status, 308, from);
   assert.equal(new URL(response.headers.get("location"), origin).href, new URL(to, origin).href, from);
 }
 assert.equal((await fetch(new URL("/this-page-does-not-exist/", origin))).status, 404);
 assert.equal((await fetch(new URL(routes[0].destination, origin))).headers.get("x-robots-tag"), "noindex");
-console.log("PASS historical redirects, query preservation, 404 and snapshot indexing protection");
+console.log("PASS historical redirects (old reviews pages too), query preservation, 404 and snapshot indexing protection");

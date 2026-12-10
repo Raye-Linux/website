@@ -17,6 +17,7 @@ import { messages } from "@/content/messages";
 import { externalLinks, pageHref, type Locale } from "@/lib/locales";
 import { ButtonLink, Eyebrow } from "./ui";
 import { StructuredData } from "./structured-data";
+import { HomeReviews } from "./reviews/home-reviews";
 
 const whyIcons = [LayoutGrid, AppWindow, RefreshCw, ShieldCheck];
 
@@ -129,6 +130,8 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      <HomeReviews locale={locale} />
 
       <section className="community-section" aria-labelledby="community-title">
         <div className="container community-grid">

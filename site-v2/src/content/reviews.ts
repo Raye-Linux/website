@@ -1,21 +1,32 @@
 import type { Locale } from "@/lib/locales";
 
 export const reviewMessages: Record<Locale, {
-  title: string; description: string; heading: string; intro: string;
-  average: (avg: string, n: number) => string; none: string; loading: string; failed: string;
+  eyebrow: string; heading: string; intro: string;
+  outOf: (n: number) => string; count: (n: number) => string;
+  none: string; noneHint: string; loading: string; failed: string;
+  showAll: (n: number) => string; showLess: string;
+  writeCta: string; editCta: string; createAccount: string; accountNote: string; close: string;
   yours: string; write: string; edit: string; stars: string; text: string; textHelp: string;
-  send: string; sending: string; delete: string; signInFirst: string;
+  send: string; sending: string; sent: string; delete: string;
   states: Record<string, string>; errors: Record<string, string>;
 }> = {
   fr: {
-    title: "Avis sur Raye Linux",
-    description: "Ce que les gens pensent de Raye Linux, avec la note moyenne.",
-    heading: "Avis",
-    intro: "Des avis écrits par des personnes qui utilisent Raye Linux. Il faut un compte Raye pour en laisser un : un avis par compte, que vous pouvez modifier.",
-    average: (avg, n) => `${avg} sur 5, ${n} avis`,
+    eyebrow: "Avis",
+    heading: "Ce qu'en disent les personnes qui l'utilisent.",
+    intro: "Des avis laissés avec un compte Raye et vérifiés avant d'être publiés. Un avis par compte, modifiable à tout moment.",
+    outOf: (n) => `${n} sur 5`,
+    count: (n) => (n > 1 ? `${n} avis publiés` : `${n} avis publié`),
     none: "Pas encore d'avis publié.",
+    noneHint: "Vous utilisez Raye Linux ? Votre avis peut être le premier.",
     loading: "Chargement des avis…",
-    failed: "Les avis ne se chargent pas pour le moment.",
+    failed: "Les avis ne se chargent pas pour le moment. Réessayez dans un instant.",
+    showAll: (n) => `Voir les ${n} avis`,
+    showLess: "Afficher moins",
+    writeCta: "Laisser un avis",
+    editCta: "Modifier mon avis",
+    createAccount: "Créer un compte Raye",
+    accountNote: "Il faut un compte Raye. Ni votre courriel ni votre adresse IP ne sont gardés avec l'avis.",
+    close: "Fermer",
     yours: "Votre avis :",
     write: "Laisser un avis",
     edit: "Modifier mon avis",
@@ -24,8 +35,8 @@ export const reviewMessages: Record<Locale, {
     textHelp: "20 à 1000 caractères. Restez poli, sans lien ni coordonnées.",
     send: "Envoyer",
     sending: "Envoi…",
+    sent: "Merci ! Votre avis est enregistré.",
     delete: "Supprimer mon avis",
-    signInFirst: "Connectez-vous avec votre compte Raye pour laisser un avis.",
     states: {
       pending: "En attente de vérification.",
       published: "Publié.",
@@ -40,24 +51,32 @@ export const reviewMessages: Record<Locale, {
     },
   },
   en: {
-    title: "Raye Linux reviews",
-    description: "What people think of Raye Linux, with the average rating.",
-    heading: "Reviews",
-    intro: "Reviews written by people who use Raye Linux. You need a Raye account to leave one: one review per account, which you can change.",
-    average: (avg, n) => `${avg} out of 5, ${n} reviews`,
+    eyebrow: "Reviews",
+    heading: "What people who use it say.",
+    intro: "Reviews left with a Raye account and checked before they are published. One review per account, which you can change at any time.",
+    outOf: (n) => `${n} out of 5`,
+    count: (n) => (n > 1 ? `${n} published reviews` : `${n} published review`),
     none: "No review published yet.",
+    noneHint: "Using Raye Linux? Yours can be the first.",
     loading: "Loading reviews…",
-    failed: "The reviews cannot be loaded right now.",
+    failed: "The reviews cannot be loaded right now. Try again in a moment.",
+    showAll: (n) => `See all ${n} reviews`,
+    showLess: "Show less",
+    writeCta: "Write a review",
+    editCta: "Edit my review",
+    createAccount: "Create a Raye account",
+    accountNote: "You need a Raye account. Neither your email nor your IP address is kept with the review.",
+    close: "Close",
     yours: "Your review:",
-    write: "Leave a review",
+    write: "Write a review",
     edit: "Edit my review",
     stars: "Rating",
     text: "Your review",
     textHelp: "20 to 1000 characters. Keep it polite, no links or contact details.",
     send: "Send",
     sending: "Sending…",
+    sent: "Thank you! Your review is saved.",
     delete: "Delete my review",
-    signInFirst: "Sign in with your Raye account to leave a review.",
     states: {
       pending: "Waiting to be checked.",
       published: "Published.",

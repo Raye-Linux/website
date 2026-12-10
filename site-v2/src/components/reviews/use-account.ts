@@ -19,8 +19,7 @@ export function useAccount(): [Account | null, (a: Account) => void] {
   return [account, setAccount];
 }
 
-export const signInHref = (back: string) => "/api/site/auth/start?return=" + encodeURIComponent(back);
-export const SIGN_UP = "https://account.rayelinux.com/signup?next=/account";
+export { SIGN_UP, signInHref } from "@/lib/account-links";
 
 export async function signOut() {
   await fetch("/api/site/auth/signout", {
