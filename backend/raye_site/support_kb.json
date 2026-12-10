@@ -87,7 +87,7 @@
   {
    "id": "faq:fr:12",
    "lang": "fr",
-   "text": "Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, l'installateur le dit dès sa première page, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Aucun vrai vieux PC n'a encore été essayé : tout est sur la page Vieux PC.",
+   "text": "Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, l'installateur le dit dès sa première page, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur un vrai PC, la communauté le fait tourner sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur) : 3 Go est le minimum annoncé. Tout est sur la page Vieux PC.",
    "title": "Et sur un vieux PC ?",
    "url": "/questions/#q13"
   },
@@ -178,7 +178,7 @@
   {
    "id": "download:fr:4.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
+   "text": "Un processeur Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (un Core 2 Duo suffit), et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n3 Go de mémoire au minimum, 8 Go conseillés\n\n25 Go d'espace disque libre : un disque dur suffit, un SSD est conseillé\n\nUne carte graphique prise en charge par Mesa (Intel, AMD ou NVIDIA)\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires\n\nEssayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur). Vieux PC.",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
@@ -255,7 +255,7 @@
   {
    "id": "hardware:fr:0.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
+   "text": "Un processeur Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (un Core 2 Duo suffit ; l'installateur prévient qu'il est ancien, sans bloquer), et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n3 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur).\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même. Un disque dur suffit, un SSD est conseillé.\n\nUne carte graphique prise en charge par Mesa (Intel, AMD ou NVIDIA).\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
    "title": "Ce qu'il faut",
    "url": "/materiel/#needs"
   },
@@ -276,7 +276,7 @@
   {
    "id": "hardware:fr:2.0",
    "lang": "fr",
-   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nPC de la communauté : depuis la sortie de la 1.0, des utilisateurs ont aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
+   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nPC de la communauté : depuis la sortie de la 1.0, des utilisateurs ont aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC Intel Celeron 64 bits avec 4 Go de mémoire et un portable LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire, disque dur) : voir Vieux PC.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
    "title": "Les machines essayées",
    "url": "/materiel/#machines"
   },
@@ -437,14 +437,14 @@
   {
    "id": "oldpcs:fr:0.0",
    "lang": "fr",
-   "text": "Des utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nDans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
+   "text": "Un membre de la communauté fait tourner Raye Linux 1.0 sur un LG Xnote R510 de 2009 : Intel Core 2 Duo P8400 à 2,26 GHz (2 cœurs, sans AVX), 2,8 Go de mémoire utilisable, un disque dur (pas un SSD) et une puce graphique Intel GMA 4500MHD. Au bureau : 785 Mo de mémoire utilisés (27 %), 14 % de processeur dans le Gestionnaire des tâches. Son avis, en anglais : « ngl its lowkey smooth on this device ».\n\nDes utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nDans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
    "title": "Ce que j'ai vu",
    "url": "/vieux-pc/#seen"
   },
   {
    "id": "oldpcs:fr:1.0",
    "lang": "fr",
-   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
+   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo : vu par la communauté sur un vrai portable de 2009.\n\n2 à 4 Go de mémoire : 3 Go vus sur ce portable, 3 Go est désormais le minimum annoncé.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, et un portable Core 2 Duo de 2009 avec 3 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
    "title": "Ce que j'essaie pour la V1",
    "url": "/vieux-pc/#tried"
   },
@@ -696,7 +696,7 @@
   {
    "id": "faq:en:12",
    "lang": "en",
-   "text": "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it in a 2 GB virtual machine. If the processor is old, the installer says so on its first page, without stopping: some apps and games need a newer one. No real old PC has been tried yet: it's all on the Older PCs page.",
+   "text": "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it in a 2 GB virtual machine. If the processor is old, the installer says so on its first page, without stopping: some apps and games need a newer one. On real hardware, the community runs it on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk): 3 GB is the stated minimum. It's all on the Older PCs page.",
    "title": "What about an older PC?",
    "url": "/en/questions/#q13"
   },
@@ -787,7 +787,7 @@
   {
    "id": "download:en:4.0",
    "lang": "en",
-   "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
+   "text": "A 64-bit dual-core Intel or AMD processor from 2008 or newer (a Core 2 Duo is enough), and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n3 GB of memory minimum, 8 GB recommended\n\n25 GB of free disk space: a hard disk works, an SSD is recommended\n\nA graphics card supported by Mesa (Intel, AMD or NVIDIA)\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required\n\nTested by our community on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk). Older PCs.",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
@@ -864,7 +864,7 @@
   {
    "id": "hardware:en:0.0",
    "lang": "en",
-   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Community users have run Raye on 4 GB Intel Celeron PCs.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
+   "text": "A 64-bit dual-core Intel or AMD processor from 2008 or newer (a Core 2 Duo is enough; the installer says it is old, without stopping), and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n3 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk).\n\n25 GB of free disk space: that's what the installer itself demands. A hard disk works, an SSD is recommended.\n\nA graphics card supported by Mesa (Intel, AMD or NVIDIA).\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
    "title": "What you need",
    "url": "/en/hardware/#needs"
   },
@@ -878,7 +878,7 @@
   {
    "id": "hardware:en:2.0",
    "lang": "en",
-   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nCommunity PCs: since the 1.0 release, users have also installed and run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of memory.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
+   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nCommunity PCs: since the 1.0 release, users have also installed and run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of memory and a 2009 LG Xnote R510 laptop (Core 2 Duo P8400, 2.8 GB of memory, hard disk): see Older PCs.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
    "title": "The machines tried",
    "url": "/en/hardware/#machines"
   },
@@ -1039,14 +1039,14 @@
   {
    "id": "oldpcs:en:0.0",
    "lang": "en",
-   "text": "Community users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of memory.\n\nIn a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
+   "text": "A community member runs Raye Linux 1.0 on a 2009 LG Xnote R510: Intel Core 2 Duo P8400 at 2.26 GHz (2 cores, no AVX), 2.8 GB of usable memory, a hard disk (not an SSD) and Intel GMA 4500MHD graphics. At the desktop: 785 MB of memory in use (27%), 14% processor in the Task Manager. Their verdict: “ngl its lowkey smooth on this device”.\n\nCommunity users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of memory.\n\nIn a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
    "title": "What I saw",
    "url": "/en/old-pcs/#seen"
   },
   {
    "id": "oldpcs:en:1.0",
    "lang": "en",
-   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
+   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo: seen by the community on a real 2009 laptop.\n\n2 to 4 GB of memory: 3 GB seen on that laptop, and 3 GB is now the stated minimum.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs and a 3 GB 2009 Core 2 Duo laptop, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
    "title": "What I'm trying for V1",
    "url": "/en/old-pcs/#tried"
   },
@@ -1214,7 +1214,7 @@
   {
    "id": "handbook:fr:01-installer:0",
    "lang": "fr",
-   "text": "- Un PC 64 bits (Intel ou AMD) qui démarre en mode UEFI, 4 Go de mémoire\n (8 Go conseillés) et 25 Go d'espace libre.\n- Une clé USB de 8 Go ou plus. Tout ce qu'elle contient sera effacé.\n- Une vingtaine de minutes, et une sauvegarde de vos fichiers importants :\n l'installation peut effacer le disque choisi.",
+   "text": "- Un PC 64 bits (Intel ou AMD, double cœur de 2008 ou plus récent, comme un\n Core 2 Duo) qui démarre en mode UEFI ou dans l'ancien mode BIOS, 3 Go de\n mémoire (8 Go conseillés) et 25 Go d'espace libre (un disque dur suffit, un\n SSD est conseillé). Essayé par notre communauté sur un portable de 2009\n (Core 2 Duo, 3 Go de mémoire, disque dur).\n- Une clé USB de 8 Go ou plus. Tout ce qu'elle contient sera effacé.\n- Une vingtaine de minutes, et une sauvegarde de vos fichiers importants :\n l'installation peut effacer le disque choisi.",
    "title": "Installer Raye Linux › Ce qu'il vous faut",
    "url": null
   },
@@ -1501,7 +1501,7 @@
   {
    "id": "handbook:fr:11-chromebooks:1",
    "lang": "fr",
-   "text": "Tout dépend du **nom de carte** (board name), pas de la marque ni du modèle\nacheté : un même nom de carte est vendu sous plusieurs noms de modèle.\n\n1. Dans ChromeOS, ouvrez le navigateur, allez à `chrome://system` et\n cherchez **HWID**. Le nom de carte en est le premier mot, avant le\n premier espace ou tiret.\n2. Ouvrez la liste des appareils pris en charge par MrChromebox,\n docs.mrchromebox.tech/docs/supported-devices.html, et cherchez ce nom de\n carte. La liste est classée par génération de processeur et ne contient\n que des machines Intel et AMD. **Si votre nom de carte n'y est pas, il\n n'est pas pris en charge.** N'essayez pas avec un modèle « proche ».\n3. Notez les deux colonnes utiles pour la suite : **RW_LEGACY** et **UEFI\n Firmware (Full ROM)**, ainsi que **WP Method**.\n\nRaye a aussi besoin de **25 Go** d'espace libre et de 4 Go de mémoire\n(8 Go conseillés). Un Chromebook de 32 Go de stockage suffit tout juste,\nun de 16 Go non.",
+   "text": "Tout dépend du **nom de carte** (board name), pas de la marque ni du modèle\nacheté : un même nom de carte est vendu sous plusieurs noms de modèle.\n\n1. Dans ChromeOS, ouvrez le navigateur, allez à `chrome://system` et\n cherchez **HWID**. Le nom de carte en est le premier mot, avant le\n premier espace ou tiret.\n2. Ouvrez la liste des appareils pris en charge par MrChromebox,\n docs.mrchromebox.tech/docs/supported-devices.html, et cherchez ce nom de\n carte. La liste est classée par génération de processeur et ne contient\n que des machines Intel et AMD. **Si votre nom de carte n'y est pas, il\n n'est pas pris en charge.** N'essayez pas avec un modèle « proche ».\n3. Notez les deux colonnes utiles pour la suite : **RW_LEGACY** et **UEFI\n Firmware (Full ROM)**, ainsi que **WP Method**.\n\nRaye a aussi besoin de **25 Go** d'espace libre et de 3 Go de mémoire\n(8 Go conseillés). Un Chromebook de 32 Go de stockage suffit tout juste,\nun de 16 Go non.",
    "title": "Installer sur un Chromebook › 1. Vérifier que votre Chromebook est pris en charge",
    "url": null
   },
@@ -1669,7 +1669,7 @@
   {
    "id": "handbook:en:01-installing:0",
    "lang": "en",
-   "text": "- A 64-bit PC (Intel or AMD) that starts in UEFI mode, 4 GB of memory (8 GB\n recommended) and 25 GB of free disk space.\n- A USB stick of 8 GB or more. Everything on it will be erased.\n- About 20 minutes, and a backup of your important files: installing can\n erase the disk you pick.",
+   "text": "- A 64-bit PC (Intel or AMD, dual-core from 2008 or newer, such as a Core 2\n Duo) that starts in UEFI mode or the older BIOS mode, 3 GB of memory (8 GB\n recommended) and 25 GB of free disk space (a hard disk works, an SSD is\n recommended). Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of\n memory, hard disk).\n- A USB stick of 8 GB or more. Everything on it will be erased.\n- About 20 minutes, and a backup of your important files: installing can\n erase the disk you pick.",
    "title": "Installing Raye Linux › What you need",
    "url": null
   },
@@ -1956,7 +1956,7 @@
   {
    "id": "handbook:en:11-chromebooks:1",
    "lang": "en",
-   "text": "Support depends on the **board name**, not on the brand or the model you\nbought: the same board name is sold under several model names.\n\n1. In ChromeOS, open the browser and go to `chrome://system`, then search\n for **HWID**. The board name is the first word of it, before the first\n space or dash.\n2. Open MrChromebox's list of supported devices,\n docs.mrchromebox.tech/docs/supported-devices.html, and look for that\n board name. The list is grouped by processor generation and only has\n Intel and AMD machines. **If your board name is not in the list, it is\n not supported.** Do not try with a \"close\" model.\n3. Note the two columns that matter for the next steps: **RW_LEGACY** and\n **UEFI Firmware (Full ROM)**, and the **WP Method**.\n\nRaye also needs **25 GB** of free space and 4 GB of memory (8 GB\nrecommended). A Chromebook with 32 GB of storage is just enough, one with\n16 GB is not.",
+   "text": "Support depends on the **board name**, not on the brand or the model you\nbought: the same board name is sold under several model names.\n\n1. In ChromeOS, open the browser and go to `chrome://system`, then search\n for **HWID**. The board name is the first word of it, before the first\n space or dash.\n2. Open MrChromebox's list of supported devices,\n docs.mrchromebox.tech/docs/supported-devices.html, and look for that\n board name. The list is grouped by processor generation and only has\n Intel and AMD machines. **If your board name is not in the list, it is\n not supported.** Do not try with a \"close\" model.\n3. Note the two columns that matter for the next steps: **RW_LEGACY** and\n **UEFI Firmware (Full ROM)**, and the **WP Method**.\n\nRaye also needs **25 GB** of free space and 3 GB of memory (8 GB\nrecommended). A Chromebook with 32 GB of storage is just enough, one with\n16 GB is not.",
    "title": "Installing on a Chromebook › 1. Check that your Chromebook is supported",
    "url": null
   },
@@ -2340,7 +2340,7 @@
   "bureau/index.html": "ce4c7c44e52f2454",
   "deux-bureaux/index.html": "ff62a6c1cda5834f",
   "discord/texts.py": "5bff52e13c468251",
-  "en/01-installing.md": "02c8bafaa892a4dd",
+  "en/01-installing.md": "f312e3820c4e4761",
   "en/02-first-steps.md": "327774439b2c0c38",
   "en/03-updates.md": "55e63fd65d21506a",
   "en/04-windows-programs.md": "566dc5bf7cd9c6aa",
@@ -2350,21 +2350,21 @@
   "en/08-not-in-raye.md": "1225d088730e8bea",
   "en/09-windows-alongside.md": "4378c466bd1baa82",
   "en/10-for-developers.md": "53a32eb41ce34dbd",
-  "en/11-chromebooks.md": "0b0a8099e4fe5196",
+  "en/11-chromebooks.md": "e81ac2b17e547dce",
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/desktop/index.html": "87c73439943e8391",
-  "en/download/index.html": "72de00a37f6390d6",
+  "en/download/index.html": "e7c9b559aa2cc751",
   "en/games/index.html": "719e1840777461dc",
-  "en/hardware/index.html": "9d9fef93a64e281b",
+  "en/hardware/index.html": "52b786b04d516c3e",
   "en/install/index.html": "2d63834742624744",
-  "en/old-pcs/index.html": "7b515dae474a9017",
-  "en/questions/index.html": "fe546e74ef4ad36f",
+  "en/old-pcs/index.html": "709cc9e19f69db2b",
+  "en/questions/index.html": "1ae0a8e7012b2639",
   "en/security/index.html": "ffca7151371d5aac",
   "en/two-desktops/index.html": "59da33a5cd91c739",
   "en/updates/index.html": "9c8eeb4e1877abcb",
   "en/whats-new/index.html": "23ed0c2b3c117bc1",
   "en/windows-programs/index.html": "a025bcb4f86d919c",
-  "fr/01-installer.md": "0bdea37695d9b79d",
+  "fr/01-installer.md": "a942f3790e35c51b",
   "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
   "fr/03-mises-a-jour.md": "3a87ba7037178d8a",
   "fr/04-programmes-windows.md": "8fea29e8a0806a07",
@@ -2374,17 +2374,17 @@
   "fr/08-not-in-raye.md": "7d7869d5dc502398",
   "fr/09-windows-a-cote.md": "ab889732288946c1",
   "fr/10-pour-les-developpeurs.md": "107a3c65b7a3b576",
-  "fr/11-chromebooks.md": "655c79fe7f20dfb5",
+  "fr/11-chromebooks.md": "cf307a9235fe2810",
   "fr/12-hyprland.md": "50124c843b13d09d",
   "installer/index.html": "0b26a1e4dc83e6e5",
   "jeux/index.html": "fccbfe4870b3a41d",
-  "materiel/index.html": "becc52eb82a24c1d",
+  "materiel/index.html": "690d074c69bc2f0f",
   "mises-a-jour/index.html": "49ebe84b695c13fe",
   "nouveautes/index.html": "2ed7ea4e1d22d5eb",
   "programmes-windows/index.html": "d187bd7165c2ad27",
-  "questions/index.html": "1e32817335fc134b",
+  "questions/index.html": "423d7051af2f0239",
   "securite/index.html": "ec793f05d6617459",
-  "telecharger/index.html": "4c898b421ad0adb9",
-  "vieux-pc/index.html": "9fa7edc29c3a07c9"
+  "telecharger/index.html": "15441e027b64e225",
+  "vieux-pc/index.html": "f65f8a5f9c3ecb7f"
  }
 }

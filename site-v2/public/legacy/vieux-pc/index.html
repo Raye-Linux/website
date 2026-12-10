@@ -75,11 +75,12 @@
 <header class="page-head">
 <p class="eyebrow">Avant d'installer</p>
 <h1>Un vieux PC : ce qui a été essayé et ce qui ne l'a pas été</h1>
-<p class="lede">Raye Linux a été essayé dans une machine virtuelle imitant un PC d'avant 2012 et par des utilisateurs sur de vrais PC modestes, comme des Intel Celeron avec 4 Go de mémoire. Voici ce qui a été observé et ce qui manque encore de mesures formelles.</p>
+<p class="lede">Raye Linux a été essayé dans une machine virtuelle imitant un PC d'avant 2012 et par des utilisateurs sur de vrais PC modestes, comme des Intel Celeron avec 4 Go de mémoire et un portable de 2009 à Core 2 Duo avec 3 Go. Voici ce qui a été observé et ce qui manque encore de mesures formelles.</p>
 </header>
 <div class="article">
 <h2 id="seen">Ce que j'ai vu</h2>
 <ul class="text-list">
+<li>Un membre de la communauté fait tourner Raye Linux 1.0 sur un LG Xnote R510 de 2009 : Intel Core 2 Duo P8400 à 2,26 GHz (2 cœurs, sans AVX), 2,8 Go de mémoire utilisable, un disque dur (pas un SSD) et une puce graphique Intel GMA 4500MHD. Au bureau : 785 Mo de mémoire utilisés (27 %), 14 % de processeur dans le Gestionnaire des tâches. Son avis, en anglais : « ngl its lowkey smooth on this device ».</li>
 <li>Des utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.</li>
 <li>Dans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.</li>
 <li>L'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.</li>
@@ -87,15 +88,15 @@
 <h2 id="tried">Ce que j'essaie pour la V1</h2>
 <ul class="text-list">
 <li>Le démarrage en mode BIOS, jusqu'à l'installation complète.</li>
-<li>Les processeurs 64 bits anciens, comme le Core 2 Duo.</li>
-<li>2 à 4 Go de mémoire.</li>
+<li>Les processeurs 64 bits anciens, comme le Core 2 Duo : vu par la communauté sur un vrai portable de 2009.</li>
+<li>2 à 4 Go de mémoire : 3 Go vus sur ce portable, 3 Go est désormais le minimum annoncé.</li>
 <li>Une carte graphique sans accélération 3D.</li>
 </ul>
 <aside class="limits" aria-labelledby="limits-tried tried">
 <p class="limits-title" id="limits-tried">Ce qui manque encore</p>
 <ul>
 <li>L'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.</li>
-<li>Si des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.</li>
+<li>Si des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, et un portable Core 2 Duo de 2009 avec 3 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.</li>
 <li>Raye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.</li>
 </ul>
 </aside>

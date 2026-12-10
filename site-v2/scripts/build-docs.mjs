@@ -331,7 +331,7 @@ Everything you need to install, update, game, run Windows programs, and contribu
 
 ## Hardware, security & help
 
-- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (4 GB RAM, 64-bit, UEFI or legacy BIOS) and tested machines.
+- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (3 GB RAM, 64-bit dual-core, UEFI or legacy BIOS) and tested machines.
 - **[Security & Secure Boot](/en/docs/security/)** — disk encryption, recovery keys, firewall, and privacy.
 - **[What Raye does not do (yet)](/en/docs/not-in-raye/)** — honest gaps compared to Windows and what to use instead.
 - **[FAQ](/en/docs/faq/)** — quick answers to the most common questions.
@@ -360,7 +360,7 @@ Tout ce qu'il faut pour installer, mettre à jour, jouer, lancer des programmes 
 
 ## Matériel, sécurité et aide
 
-- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (4 Go de RAM, 64 bits, UEFI ou BIOS) et machines testées.
+- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (3 Go de RAM, 64 bits double cœur, UEFI ou BIOS) et machines testées.
 - **[Sécurité et Secure Boot](/docs/securite/)** — chiffrement du disque, clé de récupération, pare-feu et confidentialité.
 - **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** — les manques assumés face à Windows et quoi utiliser à la place.
 - **[Questions fréquentes](/docs/faq/)** — réponses rapides aux questions les plus courantes.
@@ -380,17 +380,19 @@ Check whether your PC is ready for Raye Linux 1.0 before wiping a drive. You can
 
 | Component | Minimum | Recommended |
 | --- | --- | --- |
-| Processor | 64-bit Intel or AMD | 4 cores or more |
-| Memory (RAM) | 4 GB | 8 GB or more |
-| Storage | 25 GB free space | 64 GB SSD or more |
+| Processor | 64-bit dual-core Intel or AMD, 2008 or newer (Core 2 Duo) | 4 cores or more |
+| Memory (RAM) | 3 GB | 8 GB or more |
+| Storage | 25 GB free space, a hard disk works | 64 GB SSD or more |
 | Firmware | UEFI or legacy BIOS | UEFI with Secure Boot |
-| Graphics | Intel, AMD, or NVIDIA GPU | Vulkan-capable GPU for gaming |
+| Graphics | Any Intel, AMD, or NVIDIA GPU supported by Mesa | Vulkan-capable GPU for gaming |
 
-## Older PCs and 4 GB RAM machines
+Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB RAM, hard disk).
 
-Raye Linux 1.0 boots on both UEFI and legacy BIOS machines. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
+## Older PCs and 3 to 4 GB RAM machines
 
-If you have 4 GB of RAM:
+Raye Linux 1.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
+
+If you have 3 or 4 GB of RAM:
 - Keep browser tabs reasonable and avoid heavy video editors.
 - Use the Raye Store for native Linux builds whenever one exists instead of running a Windows build.
 - An SSD makes a larger difference than adding CPU speed on older laptops.
@@ -412,17 +414,19 @@ Vérifiez si votre PC est prêt pour Raye Linux 1.0 avant d'effacer un disque. V
 
 | Composant | Minimum | Recommandé |
 | --- | --- | --- |
-| Processeur | Intel ou AMD 64 bits | 4 cœurs ou plus |
-| Mémoire (RAM) | 4 Go | 8 Go ou plus |
-| Stockage | 25 Go d'espace libre | SSD de 64 Go ou plus |
+| Processeur | Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (Core 2 Duo) | 4 cœurs ou plus |
+| Mémoire (RAM) | 3 Go | 8 Go ou plus |
+| Stockage | 25 Go d'espace libre, un disque dur suffit | SSD de 64 Go ou plus |
 | Firmware | UEFI ou BIOS classique | UEFI avec Secure Boot |
-| Graphique | Carte Intel, AMD ou NVIDIA | Carte compatible Vulkan pour le jeu |
+| Graphique | Toute carte Intel, AMD ou NVIDIA prise en charge par Mesa | Carte compatible Vulkan pour le jeu |
 
-## Vieux PC et machines avec 4 Go de RAM
+Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de RAM, disque dur).
 
-Raye Linux 1.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
+## Vieux PC et machines avec 3 ou 4 Go de RAM
 
-Si votre PC a 4 Go de RAM :
+Raye Linux 1.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
+
+Si votre PC a 3 ou 4 Go de RAM :
 - Limitez le nombre d'onglets ouverts simultanément.
 - Privilégiez les versions Linux natives dans le Raye Store plutôt qu'un équivalent Windows.
 - Un SSD change bien davantage le ressenti au quotidien qu'un processeur plus rapide.

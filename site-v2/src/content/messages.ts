@@ -175,7 +175,7 @@ const fr: Messages = {
     good: [
       "Vous quittez Windows et voulez garder vos réflexes (menu Démarrer, barre des tâches, raccourcis) sans tout réapprendre.",
       "Vous jouez surtout à des jeux solo, coop ou compatibles Steam et voulez des pilotes prêts dès l'installation.",
-      "Vous avez un PC 64 bits, même un vieux portable avec 2 à 4 Go de RAM, et cherchez un système plus léger, sans publicité.",
+      "Vous avez un PC 64 bits, même un portable de 2009 avec un Core 2 Duo et 3 Go de RAM, et cherchez un système plus léger, sans publicité.",
       "Vous appréciez une documentation claire et une vraie communauté francophone et anglophone en cas de souci.",
     ],
     elsewhereTitle: "Regardez ailleurs si…",
@@ -346,7 +346,7 @@ const en: Messages = {
     good: [
       "You want to leave Windows without relearning where every menu, folder, and keyboard shortcut lives.",
       "You play single-player, co-op, or Steam-compatible games and want drivers and Game Mode ready out of the box.",
-      "You have a 64-bit PC, even an older laptop with 2 to 4 GB of RAM, and want a lighter, ad-free desktop.",
+      "You have a 64-bit PC, even a 2009 laptop with a Core 2 Duo and 3 GB of RAM, and want a lighter, ad-free desktop.",
       "You value clear written documentation and an active community when you need a hand.",
     ],
     elsewhereTitle: "Look elsewhere if…",
