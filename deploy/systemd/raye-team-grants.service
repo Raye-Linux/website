@@ -10,5 +10,8 @@ ExecStart=/usr/bin/python3 -E -s -B /opt/raye/site/backend/raye-team-grants
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/var/lib/private/raye-site
+# the Trust Score board, read by RivenBot for its buttons
+StateDirectory=raye-team-board
+StateDirectoryMode=0755
 ProtectHome=read-only
 PrivateTmp=yes
