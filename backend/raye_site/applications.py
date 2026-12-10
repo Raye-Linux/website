@@ -289,7 +289,7 @@ class Store:
         finally:
             os.umask(old)
 
-    def add(self, app, account_id=None):
+    def add(self, app, account_id=None, moderation=None):
         """(reference, created). An open application for the same role from
         the same person (address, account or Discord name) is not doubled:
         its reference comes back and created is False."""
@@ -307,10 +307,11 @@ class Store:
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
                 " skills, why, links, github, consent_version, created_at, discord_id, moderation)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'checking')",
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
-                 app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id")))
+                 app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
+                 moderation))
             return ref, True
 
     # automated moderation (app_moderation.py)
@@ -326,10 +327,16 @@ class Store:
                 (self.clock(), "automated moderation", (reason or "")[:500], (reason or "")[:500],
                  ref)).rowcount > 0
 
-    def set_moderation(self, ref, state, reason):
+    def set_moderation(self, ref, state, reason, expect=None):
+        """True when it changed. expect: only from that state (compare-and-set)."""
+        sql = ("UPDATE applications SET moderation = ?, moderation_reason = ?"
+               " WHERE id = ? AND status = 'pending'")
+        args = [state, (reason or "")[:500], ref]
+        if expect:
+            sql += " AND moderation = ?"
+            args.append(expect)
         with closing(self._connect()) as conn, conn:
-            conn.execute("UPDATE applications SET moderation = ?, moderation_reason = ?"
-                         " WHERE id = ? AND status = 'pending'", (state, (reason or "")[:500], ref))
+            return conn.execute(sql, args).rowcount > 0
 
     def restore(self, ref):
         """A blocked application staff judges fine: back to "New"."""
@@ -339,28 +346,26 @@ class Store:
                 " decision_note = NULL, moderation = 'restored' WHERE id = ?"
                 " AND status = 'declined' AND moderation = 'blocked'", (ref,)).rowcount > 0
 
-    def unmoderated(self, settle=300):
+    def unmoderated(self, settle=300, include_checking=True):
         """Open applications with no verdict yet (or none the AI could give).
         One still "checking" is left alone for `settle` seconds: its own
         check is probably running."""
         with closing(self._connect()) as conn:
             return [self._row(r) for r in conn.execute(
                 "SELECT * FROM applications WHERE status = 'pending' AND (moderation IS NULL"
-                " OR moderation = 'unchecked' OR (moderation = 'checking' AND created_at < ?))"
-                " ORDER BY created_at", (self.clock() - settle,))]
+                " OR moderation = 'unchecked' OR (? AND moderation = 'checking' AND created_at < ?))"
+                " ORDER BY created_at", (int(include_checking), self.clock() - settle))]
 
     def blocked_person(self, discord_id=None, discord=None, email=None):
-        """True when this Discord account (or name, or address) was blocked
-        and the blocked application is still kept (30 days)."""
-        keys = [(c, v) for c, v in (("discord_id", discord_id), ("discord", discord),
-                                    ("email", email)) if v]
-        if not keys:
+        """True when this Discord account was blocked and the blocked
+        application is still kept (30 days). Only the id Discord verified
+        counts: a typed address or name could lock someone else out."""
+        if not discord_id:
             return False
-        where = " OR ".join("%s = ?" % c for c, _ in keys)
         with closing(self._connect()) as conn:
             return conn.execute(
-                "SELECT 1 FROM applications WHERE moderation = 'blocked' AND (%s) LIMIT 1" % where,
-                [v for _, v in keys]).fetchone() is not None
+                "SELECT 1 FROM applications WHERE moderation = 'blocked' AND discord_id = ?"
+                " LIMIT 1", (discord_id,)).fetchone() is not None
 
     @staticmethod
     def _row(row):
@@ -598,7 +603,8 @@ class Applications:
             account_id, app["email"] = found
         if self.store.blocked_person(app.get("discord_id"), app["discord"], app["email"]):
             raise ValueError("not_accepted")
-        ref, created = self.store.add(app, account_id=account_id)
+        # held as "checking" until app_moderation clears it: no staff channel, no mail
+        ref, created = self.store.add(app, account_id=account_id, moderation="checking")
         if created:
             log.info("application stored (%s)", app["role"])
             self.notify_soon()

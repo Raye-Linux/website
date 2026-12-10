@@ -38,13 +38,15 @@ HATE_WORDS = {
 _HARM = (r"(?:burn|burning|gas|gassing|kill|killing|exterminate|exterminating|enslave|enslaving"
          r"|lynch|lynching|hang|hanging|shoot|shooting|eradicate|wipe out|genocide"
          r"|bruler|gazer|tuer|exterminer|pendre|lyncher|eradiquer)")
-_GROUP = (r"(?:jews?|jewish|blacks?|muslims?|arabs?|gays?|homos?|trans|immigrants?|migrants?"
-          r"|mexicans?|asians?|whites?|christians?|juifs?|noirs?|arabes?|musulmans?|immigres?)")
+# plural or "... people" only: "kill the black screen", "burn the white ISO" are Linux talk
+_GROUP = (r"(?:jews?|jewish people|blacks|black people|muslims?|arabs?|gays|gay people|homos"
+          r"|trans people|immigrants?|migrants?|mexicans|asians|whites|white people|christians"
+          r"|juifs?|noirs|arabes|musulmans|immigres)")
 HATE_RE = re.compile(r"\b" + _HARM + r"\s+(?:all\s+|tous\s+)?(?:the\s+|les\s+|des\s+|these\s+)?"
                      + _GROUP + r"\b")
 HATE_PHRASES = re.compile(
     r"\b(?:sieg heil|heil hitler|white power|white pride|race war|final solution|gas chamber"
-    r"|ku klux|solution finale|race superieure|master race|14 ?words)\b")
+    r"|ku klux|solution finale|race superieure|master race)\b")
 HATE_NUMBERS = re.compile(r"(?<!\d)(?:1488|14/88|88 ?88)(?!\d)")
 # inside a user name, where words run together ("adolfhitler106")
 NAME_PARTS = ("hitler", "nigg", "faggot", "kkk", "1488", "jewkill", "killjew")
@@ -172,17 +174,21 @@ class Moderator:
         if apply:
             if state == "blocked":
                 self.store.block(ref, reason)
+            elif app.get("moderation") == "checking":
+                # compare-and-set: only the run that ends "checking" sends the mail and the post
+                if self.store.set_moderation(ref, state, reason, expect="checking") \
+                        and self.on_cleared:
+                    self.on_cleared(ref)
             else:
                 self.store.set_moderation(ref, state, reason)
-                if app.get("moderation") == "checking" and self.on_cleared:
-                    self.on_cleared(ref)
         return {"ref": ref, "state": state, "reason": reason, "was": app.get("moderation")}
 
-    def scan(self, apply=False):
+    def scan(self, apply=False, include_checking=True):
         """Every open application not judged yet (older than this module, still
-        checking, or unchecked): the list of results. apply=False changes nothing."""
+        checking, or unchecked): the list of results. apply=False changes nothing.
+        The admin command leaves "checking" ones to the server, which mails them."""
         out = []
-        for app in self.store.unmoderated():
+        for app in self.store.unmoderated(include_checking=include_checking):
             try:
                 result = self.check(app["id"], apply=apply)
             except Exception:   # one bad row must not stop the others

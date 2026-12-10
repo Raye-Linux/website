@@ -353,3 +353,49 @@ class JoinPagesTests(unittest.TestCase):
                 self.assertIsNotNone(ret)
                 self.assertEqual(join_oauth.safe_return_path(ret.group(1)), ret.group(1))
                 self.assertNotRegex(html, r'name="discord" required')
+
+
+class ReviewFindingsTests(unittest.TestCase):
+    def test_ordinary_linux_words_are_not_hate(self):
+        for text in ("kill the black screen process", "burn the white ISO to usb",
+                     "shoot white balance photos", "I wrote 14 words of docs",
+                     "kill the trans compositor bug"):
+            with self.subTest(text=text):
+                self.assertNotEqual(app_moderation.precheck(good_app(why=text))[0], "block")
+        for text in ("kill all the blacks", "gas the jews", "burn white people"):
+            with self.subTest(text=text):
+                self.assertEqual(app_moderation.precheck(good_app(why=text))[0], "block")
+
+    def test_a_typed_email_cannot_lock_someone_out(self):
+        tmp = self.enterContext(TempDir())
+        store = applications.Store(tmp + "/site.db")
+        store.init()
+        ref, _ = store.add(good_app(why=HATE_WHY, email="victim@example.com", discord_id="1"))
+        store.block(ref, "test")
+        self.assertFalse(store.blocked_person(discord_id="2", discord="x", email="victim@example.com"))
+        self.assertTrue(store.blocked_person(discord_id="1"))
+
+    def test_checking_rows_cannot_be_decided_and_clear_fires_once(self):
+        tmp = self.enterContext(TempDir())
+        cfg = make_config(tmp)
+        app = server.App(cfg, Store(cfg.db_path), None, Clock())
+        ref, _ = app.join.store.add(good_app(), moderation="checking")
+        self.assertIsNone(app.staff.act(ref, "accepted", "owner"))
+        fired = []
+        app.moderator.on_cleared = fired.append
+        app.moderator.ai = lambda a: ("approve", "ok")
+        app.moderator.check(ref)
+        # a second run that read the row while it was still "checking" must not fire again
+        stale = dict(app.join.store.get(ref), moderation="checking")
+        with unittest.mock.patch.object(app.join.store, "get", return_value=stale):
+            app.moderator.check(ref)
+        self.assertEqual(fired, [ref])
+
+    def test_cli_scan_leaves_checking_rows_to_the_server(self):
+        tmp = self.enterContext(TempDir())
+        store = applications.Store(tmp + "/site.db", Clock())
+        store.init()
+        store.add(good_app(), moderation="checking")
+        store.clock.advance(3600)
+        self.assertEqual(len(store.unmoderated()), 1)
+        self.assertEqual(store.unmoderated(include_checking=False), [])

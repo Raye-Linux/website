@@ -201,6 +201,8 @@ class Staff:
         if row is None:
             return None
         pending = row["status"] == "pending"
+        if state_of(row) == "checking" and action != "role_given":
+            return None     # still being moderated: nobody decides on it yet
         now = self.clock()
         ok = False
         if action in ("in_review", "new"):

@@ -156,7 +156,7 @@ def applications_command(args, join) -> int:
         config = Config.from_env()
         mod = app_moderation.Moderator(join, ai=lambda a: app_moderation.ai_verdict(
             config.support_ollama_url, config.support_model, a))
-        results = mod.scan(apply=args.apply)
+        results = mod.scan(apply=args.apply, include_checking=False)
         for r in results:
             print(f"{r['ref']}\t{r['was'] or '-'} -> {r['state']}\t{r['reason']}")
         blocked = sum(r["state"] == "blocked" for r in results)
