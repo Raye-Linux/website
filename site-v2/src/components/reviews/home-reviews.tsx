@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PenLine, X } from "lucide-react";
 import { reviewMessages } from "@/content/reviews";
 import { reviewsAnchor, reviewsReturn, type Locale } from "@/lib/locales";
 import { Eyebrow } from "../ui";
-import { AverageStars, Stars } from "./stars";
+import { AverageStars } from "./stars";
+import { intlLocale, ReviewCard, ReviewDialog, type Review } from "./review-card";
 import { ReviewForm } from "./review-form";
 import { SIGN_UP, signInHref, useAccount } from "./use-account";
 
-type Review = { name: string; stars: number; text: string; date: string };
 type Board = { count: number; average: number | null; reviews: Review[] };
 
 const FIRST_SHOWN = 6;
@@ -26,43 +26,6 @@ function rememberIntent() {
 }
 function clearIntent() {
   try { sessionStorage.removeItem(INTENT_KEY); } catch { /* storage blocked */ }
-}
-
-const intlLocale = (locale: Locale) => (locale === "fr" ? "fr-CA" : "en-GB");
-
-function formatDate(date: string, locale: Locale) {
-  const d = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return date;
-  return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(d);
-}
-
-function hueOf(name: string) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) % 360;
-  return h;
-}
-
-function initialOf(name: string) {
-  const letter = name.match(/\p{L}|\p{N}/u)?.[0] ?? "?";
-  return letter.toLocaleUpperCase();
-}
-
-function ReviewCard({ review, locale }: { review: Review; locale: Locale }) {
-  const t = reviewMessages[locale];
-  const avatarStyle = { "--avatar-hue": hueOf(review.name) } as CSSProperties;
-  return (
-    <li className="review-card">
-      <Stars n={review.stars} label={t.outOf(review.stars)} />
-      <p className="review-text">{review.text}</p>
-      <div className="review-author">
-        <span className="review-avatar" style={avatarStyle} aria-hidden="true">{initialOf(review.name)}</span>
-        <span className="review-author-text">
-          <strong>{review.name}</strong>
-          <time dateTime={review.date}>{formatDate(review.date, locale)}</time>
-        </span>
-      </div>
-    </li>
-  );
 }
 
 function Score({ board, locale }: { board: Board | null | "failed"; locale: Locale }) {
@@ -98,6 +61,16 @@ export function HomeReviews({ locale }: { locale: Locale }) {
   const [formOpen, setFormOpen] = useState<boolean | null>(null);
   const [intent] = useState(readIntent);
   const [showAll, setShowAll] = useState(false);
+  const [opened, setOpened] = useState<Review | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const openReview = useCallback((review: Review, from: HTMLElement) => {
+    opener.current = from;
+    setOpened(review);
+  }, []);
+  const closeReview = useCallback(() => {
+    setOpened(null);
+    opener.current?.focus();
+  }, []);
 
   const load = useCallback(() => {
     fetch("/api/reviews", { cache: "no-store" })
@@ -159,13 +132,15 @@ export function HomeReviews({ locale }: { locale: Locale }) {
 
         <div className="reviews-feed">
           {board === null && (
-            <ul className="review-columns" aria-hidden="true">
+            <ul className="review-grid" aria-hidden="true">
               {Array.from({ length: SKELETONS }, (_, i) => <li key={i} className="review-card is-skeleton" />)}
             </ul>
           )}
           {shown.length > 0 && (
-            <ul className="review-columns">
-              {shown.map((r, i) => <ReviewCard key={`${r.name}-${r.date}-${i}`} review={r} locale={locale} />)}
+            <ul className="review-grid">
+              {shown.map((r, i) => (
+                <ReviewCard key={`${r.name}-${r.date}-${i}`} review={r} locale={locale} onOpen={openReview} />
+              ))}
             </ul>
           )}
           {reviews.length > FIRST_SHOWN && (
@@ -173,6 +148,7 @@ export function HomeReviews({ locale }: { locale: Locale }) {
               {showAll ? t.showLess : t.showAll(reviews.length)}
             </button>
           )}
+          <ReviewDialog review={opened} locale={locale} onClose={closeReview} />
         </div>
       </div>
     </section>

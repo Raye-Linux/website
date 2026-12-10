@@ -5,6 +5,7 @@ export const reviewMessages: Record<Locale, {
   outOf: (n: number) => string; count: (n: number) => string;
   none: string; noneHint: string; loading: string; failed: string;
   showAll: (n: number) => string; showLess: string;
+  showMore: string; readReview: (name: string) => string; reviewBy: (name: string) => string;
   writeCta: string; editCta: string; createAccount: string; accountNote: string; close: string;
   yours: string; write: string; edit: string; stars: string; text: string; textHelp: string;
   send: string; sending: string; sent: string; delete: string;
@@ -22,6 +23,9 @@ export const reviewMessages: Record<Locale, {
     failed: "Les avis ne se chargent pas pour le moment. Réessayez dans un instant.",
     showAll: (n) => `Voir les ${n} avis`,
     showLess: "Afficher moins",
+    showMore: "Afficher plus",
+    readReview: (name) => `Lire tout l'avis de ${name}`,
+    reviewBy: (name) => `Avis de ${name}`,
     writeCta: "Laisser un avis",
     editCta: "Modifier mon avis",
     createAccount: "Créer un compte Raye",
@@ -62,6 +66,9 @@ export const reviewMessages: Record<Locale, {
     failed: "The reviews cannot be loaded right now. Try again in a moment.",
     showAll: (n) => `See all ${n} reviews`,
     showLess: "Show less",
+    showMore: "Show more",
+    readReview: (name) => `Read the full review by ${name}`,
+    reviewBy: (name) => `Review by ${name}`,
     writeCta: "Write a review",
     editCta: "Edit my review",
     createAccount: "Create a Raye account",
