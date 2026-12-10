@@ -41,6 +41,6 @@ export const reviewsReturn = { fr: "/avis/", en: "/en/reviews/" } satisfies Reco
 
 export const externalLinks = {
   community: "https://community.rayelinux.com",
-  discord: "https://community.rayelinux.com",
+  discord: "https://discord.gg/rayelinux",
   github: "https://github.com/Raye-Linux",
 };

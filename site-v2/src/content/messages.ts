@@ -75,6 +75,15 @@ export type Messages = {
     team: string;
     source: string;
   };
+  discord: {
+    name: string;
+    title: string;
+    body: string;
+    join: string;
+    members: string;
+    online: string;
+    newTab: string;
+  };
   start: {
     eyebrow: string;
     title: string;
@@ -199,6 +208,15 @@ const fr: Messages = {
     contribute: "Rejoindre l'équipe",
     team: "Voir l'équipe",
     source: "Code source sur GitHub",
+  },
+  discord: {
+    name: "Discord",
+    title: "Rejoignez la communauté sur Discord",
+    body: "Discutez avec l'équipe et les autres utilisateurs, demandez de l'aide et suivez les nouveautés en direct.",
+    join: "Rejoindre le serveur Discord",
+    members: "membres",
+    online: "en ligne",
+    newTab: "(s'ouvre dans un nouvel onglet)",
   },
   start: {
     eyebrow: "Passer à l'action",
@@ -361,6 +379,15 @@ const en: Messages = {
     contribute: "Join the team",
     team: "Meet the team",
     source: "Source code on GitHub",
+  },
+  discord: {
+    name: "Discord",
+    title: "Join the community on Discord",
+    body: "Chat with the team and other users, ask for help and follow what's new as it happens.",
+    join: "Join the Discord server",
+    members: "members",
+    online: "online",
+    newTab: "(opens in a new tab)",
   },
   start: {
     eyebrow: "Ready to try it",

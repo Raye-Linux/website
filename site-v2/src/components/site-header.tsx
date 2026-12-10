@@ -2,7 +2,7 @@ import { Code2, MessageSquare } from "lucide-react";
 import { messages } from "@/content/messages";
 import { getSearchIndex } from "@/lib/docs";
 import { externalLinks, pageHref, reviewsReturn, type Locale } from "@/lib/locales";
-import { Brand } from "./ui";
+import { Brand, DiscordIcon } from "./ui";
 import { MobileNav } from "./mobile-nav";
 import { LanguageLink } from "./language-link";
 import { ThemeToggle } from "./theme-toggle";
@@ -48,6 +48,17 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             />
             <div className="header-tools">
               <a
+                className="header-discord"
+                href={externalLinks.discord}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t.discord.join}
+              >
+                <DiscordIcon size={17} />
+                <span>{t.discord.name}</span>
+                <span className="visually-hidden"> {t.discord.newTab}</span>
+              </a>
+              <a
                 className="icon-button"
                 href={externalLinks.community}
                 aria-label={t.community.openCommunity}
@@ -75,6 +86,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                   {link.label}
                 </a>
               ))}
+              <a className="mobile-discord" href={externalLinks.discord} target="_blank" rel="noopener noreferrer">
+                <DiscordIcon size={18} />
+                {t.discord.join}
+                <span className="visually-hidden"> {t.discord.newTab}</span>
+              </a>
               <a href={externalLinks.community}>{t.community.openCommunity}</a>
               <a href={externalLinks.github}>{t.nav.github}</a>
               <a href={signInHref(reviewsReturn[locale])}>{t.nav.signIn}</a>

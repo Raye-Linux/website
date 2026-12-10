@@ -18,6 +18,8 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
   assert.ok(html.includes(`id="${lang === "fr" ? "avis" : "reviews"}"`), `Reviews section on the home page: ${path}`);
   assert.ok(html.includes('href="#main"'));
+  assert.ok(html.includes('href="https://discord.gg/rayelinux"'), `Discord link: ${path}`);
+  assert.ok(html.includes('class="discord-card"'), `Discord card on the home page: ${path}`);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.notEqual(response.headers.get("x-robots-tag"), "noindex");
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {

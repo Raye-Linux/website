@@ -18,6 +18,7 @@ import { externalLinks, pageHref, type Locale } from "@/lib/locales";
 import { ButtonLink, Eyebrow } from "./ui";
 import { StructuredData } from "./structured-data";
 import { HomeReviews } from "./reviews/home-reviews";
+import { DiscordCard } from "./discord-card";
 
 const whyIcons = [LayoutGrid, AppWindow, RefreshCw, ShieldCheck];
 
@@ -138,6 +139,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div>
             <Eyebrow>{t.community.eyebrow}</Eyebrow>
             <h2 id="community-title">{t.community.title}</h2>
+            <DiscordCard locale={locale} />
           </div>
           <div className="community-copy">
             <p>{t.community.body}</p>
