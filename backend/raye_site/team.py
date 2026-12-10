@@ -204,6 +204,10 @@ def ai_review(url, model, app, opener=None, timeout=25):
         return None
 
 
+GITHUB_POINT_MAX = 2     # a merged pull request at most
+GITHUB_DAY_MAX = 2       # GitHub points a member gets in 24 hours at most
+
+
 class Team:
     def __init__(self, store, clock=time.time, ai=None):
         self.store = store          # applications.Store: the same SQLite file
@@ -422,14 +426,23 @@ class Team:
 
     def github_event(self, login, points, reason, source, red=False):
         """Score from GitHub (merged PR, review, red flag), found by login.
-        The source must say it comes from GitHub; it never counts twice."""
+        The source must say it comes from GitHub; it never counts twice.
+        Slow on purpose: GITHUB_POINT_MAX a contribution, GITHUB_DAY_MAX a day;
+        what does not fit today is refused and counted on a later run."""
         if not re.fullmatch(r"(?:gh-pr|gh-review|red):[\w.:#/-]{3,200}", source or ""):
             raise ValueError("source")
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT discord FROM members WHERE lower(github) = lower(?)"
                                " AND status = 'active'", (login,)).fetchone()
-        if row is None:
-            return False
+            if row is None:
+                return False
+            today = conn.execute(
+                "SELECT COALESCE(SUM(points), 0) FROM member_events WHERE discord = ? AND by ="
+                " 'github' AND points > 0 AND at > ?", (row["discord"], self.clock() - 86400)).fetchone()[0]
+        if not red:
+            points = min(int(points), GITHUB_POINT_MAX)
+            if points > 0 and today + points > GITHUB_DAY_MAX:
+                return False
         return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200], "github",
                               red=red, source=source)
 
@@ -444,6 +457,20 @@ class Team:
                 return False
             conn.execute("UPDATE members SET %s = ? WHERE discord = ?" % field,
                          (int(bool(value)), discord))
+            if field == "probation" and value:
+                # back on probation: the moderator powers go, the probation role comes back
+                roles = json.loads(row["roles"])
+                for site_role, keys in PROMOTED_ROLES.items():
+                    for key in keys if "site:" + site_role in roles else []:
+                        if "discord:" + key in roles:
+                            roles.remove("discord:" + key)
+                            self._queue(conn, discord, "discord", key, "remove")
+                        for pkey in PROBATION_ROLES.get(site_role, []):
+                            if "discord:" + pkey not in roles:
+                                roles.append("discord:" + pkey)
+                                self._queue(conn, discord, "discord", pkey, "add")
+                conn.execute("UPDATE members SET roles = ? WHERE discord = ?",
+                             (json.dumps(roles), discord))
             if field == "probation" and not value:
                 roles = json.loads(row["roles"])
                 for site_role, keys in PROMOTED_ROLES.items():

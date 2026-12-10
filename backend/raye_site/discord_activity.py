@@ -13,8 +13,8 @@ from contextlib import closing
 log = logging.getLogger(__name__)
 
 DAY = 86400
-PER_POINT = 20
-DAY_MAX = 3
+PER_POINT = 50
+DAY_MAX = 1
 DISCORD_EPOCH_MS = 1420070400000
 BOARD_EVERY = 3600
 PAUSE = 1                 # seconds between two searches (Discord rate limit)

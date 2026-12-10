@@ -311,6 +311,12 @@ class TeamTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.team.github_event("octocat", 5, "x", "manual:1")
         self.assertFalse(self.team.github_event("nobody", 5, "x", "gh-pr:files#4"))
+        # slow: a point value is capped, and so is a day; the rest counts later
+        start = self.team.member(name)["score"]
+        self.assertFalse(self.team.github_event("octocat", 2, "PR merged", "gh-pr:files#5"))
+        self.clock.advance(86400 + 1)
+        self.assertTrue(self.team.github_event("octocat", 2, "PR merged", "gh-pr:files#5"))
+        self.assertEqual(self.team.member(name)["score"], start + 2)
 
     def test_members_without_github_are_asked_once_and_their_reply_is_kept(self):
         from raye_site import grants

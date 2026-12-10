@@ -38,6 +38,17 @@ class ProbationRoleTests(unittest.TestCase):
         self.assertNotIn("discord:moderator", m["roles"])
         self.assertIn(("moderator_probation", "add"), self.discord_grants("mod.one"))
 
+    def test_probation_again_takes_the_moderator_powers_back(self):
+        self.team.add_member("mod.one", "mod@example.org", "beta", "owner")
+        self.team.change_role("mod.one", "moderator", True, "owner")
+        self.team.set_flag("mod.one", "probation", False, "owner")
+        self.assertTrue(self.team.set_flag("mod.one", "probation", True, "owner"))
+        m = self.team.member("mod.one")
+        self.assertNotIn("discord:moderator", m["roles"])
+        self.assertIn("discord:moderator_probation", m["roles"])
+        self.assertEqual(self.discord_grants("mod.one")[-2:],
+                         [("moderator", "remove"), ("moderator_probation", "add")])
+
     def test_ending_probation_swaps_the_roles(self):
         self.team.add_member("mod.one", "mod@example.org", "beta", "owner")
         self.team.change_role("mod.one", "moderator", True, "owner")

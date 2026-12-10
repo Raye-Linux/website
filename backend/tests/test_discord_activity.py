@@ -57,10 +57,10 @@ class DiscordActivityTests(unittest.TestCase):
 
     def test_messages_of_the_day_before_count_once(self):
         before = self.score("talker")
-        discord = FakeDiscord({"11": 45})
+        discord = FakeDiscord({"11": 120})
         da.score_yesterday(self.db, discord, self.clock)
         da.score_yesterday(self.db, discord, self.clock)
-        self.assertEqual(self.score("talker"), before + 2)
+        self.assertEqual(self.score("talker"), before + 1)
         searches = [p for _, p in discord.calls if "search" in p]
         self.assertEqual(len(searches), 3)   # the second run asks nothing again
 
@@ -76,10 +76,15 @@ class DiscordActivityTests(unittest.TestCase):
 
     def test_an_index_not_ready_is_retried_later(self):
         before = self.score("talker")
-        da.score_yesterday(self.db, FakeDiscord({"11": 45}, status=202), self.clock)
+        da.score_yesterday(self.db, FakeDiscord({"11": 60}, status=202), self.clock)
         self.assertEqual(self.score("talker"), before)
-        da.score_yesterday(self.db, FakeDiscord({"11": 45}), self.clock)
-        self.assertEqual(self.score("talker"), before + 2)
+        da.score_yesterday(self.db, FakeDiscord({"11": 60}), self.clock)
+        self.assertEqual(self.score("talker"), before + 1)
+
+    def test_under_fifty_messages_gives_nothing(self):
+        before = self.score("talker")
+        da.score_yesterday(self.db, FakeDiscord({"11": 49}), self.clock)
+        self.assertEqual(self.score("talker"), before)
 
     def test_the_search_asks_exactly_the_day_before(self):
         discord = FakeDiscord({})
