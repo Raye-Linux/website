@@ -28,24 +28,27 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const close = () => dialogRef.current?.close();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((prev) => !prev);
-      } else if (event.key === "Escape") {
-        setOpen(false);
+        if (dialogRef.current?.open) dialogRef.current.close();
+        else setOpen(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  /** Native modal dialog: the page behind is inert, Esc closes it and focus returns to the opener. */
   useEffect(() => {
-    if (open) {
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
+    const dialog = dialogRef.current;
+    if (!open || !dialog || dialog.open) return;
+    dialog.showModal();
+    inputRef.current?.focus();
   }, [open]);
 
   const results = useMemo(() => {
@@ -88,13 +91,13 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
       </button>
 
       {open && (
-        <div
+        <dialog
+          ref={dialogRef}
           className="search-backdrop"
-          role="dialog"
-          aria-modal="true"
           aria-label={labels.button}
+          onClose={() => setOpen(false)}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) close();
           }}
         >
           <div className="search-modal">
@@ -111,7 +114,7 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
               <button
                 type="button"
                 className="icon-button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 aria-label={labels.close}
               >
                 <X size={18} aria-hidden="true" />
@@ -128,7 +131,7 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
                       <a
                         href={item.href}
                         className="search-result-link"
-                        onClick={() => setOpen(false)}
+                        onClick={close}
                       >
                         <FileText size={16} aria-hidden="true" className="search-result-icon" />
                         <div>
@@ -145,7 +148,7 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
               )}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

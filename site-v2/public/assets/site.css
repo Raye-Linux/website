@@ -897,9 +897,9 @@ pre.code {
 .dl-check input { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; accent-color: var(--accent); flex: none; }
 .dl-accept-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0; }
 .dl-go[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-dialog.dl-dialog { max-width: 40rem; width: calc(100% - 2rem); padding: 0; border: 0; background: transparent; color: inherit; }
+dialog.dl-dialog { max-width: 40rem; width: calc(100% - 2rem); max-height: calc(100% - 2rem); margin: auto; padding: 0; border: 0; background: transparent; color: inherit; }
 dialog.dl-dialog::backdrop { background: rgba(10, 9, 14, 0.72); }
-dialog.dl-dialog .dl-accept { margin: 0; max-height: 85vh; overflow: auto; }
+dialog.dl-dialog .dl-accept { margin: 0; max-height: 85vh; max-height: min(85dvh, 100dvh - 2rem); overflow: auto; overscroll-behavior: contain; }
 
 /* help box (support.js): a floating panel with a header, the answers with
    their sources, a rounded input bar, and the Discord card at the bottom */
