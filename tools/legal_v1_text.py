@@ -10,8 +10,8 @@ words and not reviewed by a lawyer (the project's choice)."""
 
 from legal_text import (H, L, P, PRIVACY, PRIVACY_SUMMARY, S, T, TERMS, TERMS_SUMMARY)
 
-UPDATED = {"fr": "26 novembre 2026", "en": "November 26, 2026"}
-VERSION = "4.0"
+UPDATED = {"fr": "10 décembre 2026", "en": "December 10, 2026"}
+VERSION = "4.1"
 DRAFT = {
     "fr": "Version préparée pour la V1 du site. Elle s'appliquera à sa mise en ligne ; "
           "d'ici là, la version 3.0 publiée sur rayelinux.com reste celle qui vaut. Ces pages sont "
@@ -301,6 +301,35 @@ PROFILES = S(
 )
 
 
+REVIEWS = S(
+    "reviews", "Les avis sur Raye Linux", "Reviews of Raye Linux",
+    P("Pour laisser un avis, il faut se connecter avec un compte Raye. Je garde l'identifiant "
+      "du compte, son nom, la note, le texte, l'état de l'avis (en attente, publié, refusé), "
+      "la raison de la modération et les dates ; jamais votre adresse courriel ni votre "
+      "adresse IP. Le nom, la note, le texte et la date d'un avis publié sont visibles par tous.",
+      "To leave a review, you sign in with a Raye account. I keep the account's id, its name, "
+      "the rating, the text, the review's state (waiting, published, refused), the moderation "
+      "reason and the dates; never your address or your IP address. The name, rating, text "
+      "and date of a published review are visible to everyone."),
+    P("Le texte est d'abord lu par un modèle de langue qui tourne sur mon propre serveur, au "
+      "Québec : il n'est envoyé à aucune autre entreprise. Le modèle propose de le publier, de "
+      "le refuser ou de le garder pour une personne de l'équipe ; dans le doute, c'est une "
+      "personne qui décide. Un avis avec un lien ou des coordonnées attend toujours une "
+      "personne.",
+      "The text is first read by a language model running on my own server, in Québec: it is "
+      "not sent to any other company. The model suggests publishing it, refusing it or keeping it "
+      "for a team member; when unsure, a person decides. A review with a link or contact "
+      "details always waits for a person."),
+    P("Un avis par compte. Vous pouvez le modifier ou le supprimer vous-même sur la page Avis "
+      "tant que vous êtes connecté ; supprimé, il disparaît tout de suite de mon serveur. Il "
+      "est gardé tant que vous ne le supprimez pas, et un avis refusé peut être effacé par "
+      "l'équipe à tout moment.",
+      "One review per account. You can change it or delete it yourself on the Reviews page "
+      "while signed in; once deleted, it is gone from my server at once. It is kept until "
+      "you delete it, and the team can erase a refused review at any time."),
+)
+
+
 def _privacy():
     out = []
     for s in PRIVACY:
@@ -325,6 +354,10 @@ def _privacy():
                   "Raye account (email, name, picture, settings, library, PCs)"),
                  ("mon serveur, au Québec", "my server, in Québec"),
                  ("jusqu'à la suppression du compte", "until you delete the account")],
+                [("Avis sur le site (compte, nom, note, texte, état, raison, dates)",
+                  "Website reviews (account, name, rating, text, state, reason, dates)"),
+                 ("mon serveur, au Québec", "my server, in Québec"),
+                 ("jusqu'à ce que vous le supprimiez", "until you delete it")],
                 [("Raye Community (profil, messages, amis, signalements, modération)",
                   "Raye Community (profile, messages, friends, reports, moderation)"),
                  ("mon serveur, au Québec", "my server, in Québec"),
@@ -336,13 +369,17 @@ def _privacy():
                  ("étudier votre candidature, vous donner le rôle",
                   "review your application, give you the role"),
                  ("consentement exprès", "express consent")],
+                [("Avis", "Reviews"),
+                 ("publier votre avis, le modérer", "publish your review, moderate it"),
+                 ("consentement exprès", "express consent")],
                 [("Décision gardée pendant le rôle", "Decision kept while you hold the role"),
                  ("savoir qui a quel accès", "know who has which access"),
                  ("intérêt légitime", "legitimate interest")])
         out.append(s)
     out = _insert(out, "discord", APPLICATIONS, COMMUNITY_PAGE, BETA_CHANNELS)
     out = _insert(out, "accounts", PROFILES)
-    return _insert(out, "profiles", RAYE_COMMUNITY)
+    out = _insert(out, "profiles", RAYE_COMMUNITY)
+    return _insert(out, "raye-community", REVIEWS)
 
 
 PRIVACY_V1 = _privacy()
@@ -504,11 +541,23 @@ BETA_TERMS_SUMMARY = [
 COOKIES = [
     S("none", "Ce que le site pose aujourd'hui", "What the site sets today",
       P("rayelinux.com n'utilise <strong>aucun témoin (cookie)</strong>, aucun pixel, aucun "
-        "script, aucune police d'un tiers, et ne mesure pas son audience. Il n'y a donc rien à "
-        "accepter ni à refuser : aucune bannière de consentement n'est nécessaire.",
+        "script, aucune police d'un tiers, et ne mesure pas son audience, sauf si vous vous "
+        "connectez avec votre compte Raye pour laisser un avis (voir plus bas). Il n'y a donc "
+        "rien à accepter ni à refuser : aucune bannière de consentement n'est nécessaire.",
         "rayelinux.com uses <strong>no cookies</strong>, no pixels, and no third-party scripts "
-        "or fonts, and does not measure its audience. There is nothing to accept or refuse: no "
-        "consent banner is needed.")),
+        "or fonts, and does not measure its audience, unless you sign in with your Raye account "
+        "to leave a review (see below). There is nothing to accept or refuse: no consent banner "
+        "is needed.")),
+    S("reviews-cookie", "Si vous vous connectez pour laisser un avis",
+      "If you sign in to leave a review",
+      P("Se connecter pose un témoin de session, qui vous garde connecté 30 jours au plus "
+        "(ou jusqu'à « Se déconnecter »), et, le temps de la connexion, deux témoins de "
+        "vérification de 10 minutes. Ils ne servent qu'à savoir quel compte écrit l'avis ; "
+        "ils sont strictement nécessaires et ne suivent rien d'autre.",
+        "Signing in sets one session cookie, which keeps you signed in for 30 days at most "
+        "(or until \"Sign out\"), and, while you sign in, two check cookies that last 10 "
+        "minutes. They only tell which account writes the review; they are strictly "
+        "necessary and track nothing else.")),
     S("storage", "Ce qui reste dans votre navigateur", "What stays in your browser",
       T([("Quoi", "What"), ("Où", "Where"), ("Pourquoi", "Why"), ("Combien de temps", "How long")],
         [("Votre langue (« raye-lang », « fr » ou « en »)",
@@ -561,8 +610,10 @@ COOKIES = [
         "its own cookies, as on any system.")),
 ]
 COOKIES_SUMMARY = [
-    ("Le site n'utilise aucun témoin et ne mesure pas l'audience.",
-     "The site uses no cookies and does not measure its audience."),
+    ("Le site n'utilise aucun témoin et ne mesure pas l'audience, sauf un témoin de session "
+     "si vous vous connectez pour laisser un avis.",
+     "The site uses no cookies and does not measure its audience, except a session cookie "
+     "if you sign in to leave a review."),
     ("Seule votre langue peut rester sur votre appareil, si vous la choisissez.",
      "Only your language can stay on your device, if you pick one."),
     ("Le site des comptes et Raye Community posent chacun un témoin de session ; le site des "

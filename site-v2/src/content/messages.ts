@@ -11,6 +11,10 @@ export type Messages = {
     download: string;
     docs: string;
     whatsNew: string;
+    reviews: string;
+    signIn: string;
+    signUp: string;
+    signOut: string;
     team: string;
     community: string;
     search: string;
@@ -97,6 +101,10 @@ const fr: Messages = {
     download: "Télécharger",
     docs: "Documentation",
     whatsNew: "Nouveautés",
+    reviews: "Avis",
+    signIn: "Se connecter",
+    signUp: "Créer un compte",
+    signOut: "Se déconnecter",
     team: "Équipe",
     community: "Communauté",
     search: "Rechercher",
@@ -254,6 +262,10 @@ const en: Messages = {
     download: "Download",
     docs: "Docs",
     whatsNew: "What's new",
+    reviews: "Reviews",
+    signIn: "Sign in",
+    signUp: "Create account",
+    signOut: "Sign out",
     team: "Team",
     community: "Community",
     search: "Search",

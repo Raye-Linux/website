@@ -577,7 +577,7 @@ class PeopleAndLegalTests(unittest.TestCase):
                 text = read(rel_of(V.PAGES[key]["path"][lang]))
                 with self.subTest(page=key, lang=lang):
                     self.assertIn('class="legal-draft"', text)
-                    self.assertRegex(text, r"(version|Version) 4\.0")
+                    self.assertRegex(text, r"(version|Version) 4\.1")
 
     def test_the_privacy_page_covers_what_the_v1_keeps(self):
         for lang, words in (("en", ("Law 25", "GDPR", "Discord username", "180 days",

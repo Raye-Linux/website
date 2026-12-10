@@ -51,6 +51,8 @@ for (const route of routes) {
 console.log(`PASS ${routes.length} preserved pages: HTTP 200, original content and shared navigation/footer`);
 
 for (const target of targets) {
+  // /api/ is the backend (sign-in, reviews), behind nginx in production, not this server
+  if (target.startsWith("/api/")) continue;
   const response = await fetch(new URL(target, origin));
   assert.equal(response.status, 200, target);
   await response.arrayBuffer();

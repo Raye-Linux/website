@@ -7,6 +7,7 @@ import { MobileNav } from "./mobile-nav";
 import { LanguageLink } from "./language-link";
 import { ThemeToggle } from "./theme-toggle";
 import { DocsSearch } from "./docs-search";
+import { AccountButton } from "./reviews/account-button";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -15,6 +16,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     { href: pageHref("download", locale), label: t.nav.download },
     { href: pageHref("docs", locale), label: t.nav.docs },
     { href: pageHref("whatsNew", locale), label: t.nav.whatsNew },
+    { href: pageHref("reviews", locale), label: t.nav.reviews },
     { href: pageHref("team", locale), label: t.nav.team },
     { href: pageHref("community", locale), label: t.nav.community },
   ];
@@ -63,6 +65,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               <ThemeToggle lightLabel={t.nav.lightTheme} darkLabel={t.nav.darkTheme} />
               <LanguageLink locale={locale} label={t.nav.language} />
             </div>
+            <AccountButton labels={{ signIn: t.nav.signIn, signUp: t.nav.signUp, signOut: t.nav.signOut }} />
           </div>
           <MobileNav label={t.nav.menu}>
             <nav aria-label={t.nav.label}>
@@ -73,6 +76,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               ))}
               <a href={externalLinks.community}>{t.community.openCommunity}</a>
               <a href={externalLinks.github}>{t.nav.github}</a>
+              <a href={"/api/site/auth/start?return=" + pageHref("reviews", locale)}>{t.nav.signIn}</a>
+              <a href="https://account.rayelinux.com/signup?next=/account">{t.nav.signUp}</a>
             </nav>
           </MobileNav>
         </div>

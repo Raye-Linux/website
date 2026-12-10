@@ -24,6 +24,7 @@ export const routes = {
   source: { fr: "/code-source/", en: "/en/source/" },
   about: { fr: "/a-propos/", en: "/en/about/" },
   whatsNew: { fr: "/nouveautes/", en: "/en/whats-new/" },
+  reviews: { fr: "/avis/", en: "/en/reviews/" },
   questions: { fr: "/questions/", en: "/en/questions/" },
   privacy: { fr: "/confidentialite/", en: "/en/privacy/" },
   legal: { fr: "/mentions-legales/", en: "/en/legal/" },

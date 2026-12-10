@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 AUDIENCE = "raye-site"
 PREFIX = "raye-site-ticket-v1."
 ACCOUNT_SITE = "https://account.rayelinux.com/account/site/ticket"
-SIGNUP = "https://account.rayelinux.com/signup"
+SIGNUP = "https://account.rayelinux.com/signup?next=/account"
 STATE_COOKIE = "raye_site_state"
 RETURN_COOKIE = "raye_site_return"
 SESSION_COOKIE = "raye_site_session"

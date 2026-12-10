@@ -34,6 +34,20 @@ class LegalFaqTests(unittest.TestCase):
         self.assertIn("uses no cookies", page("en/cookies"))
         self.assertIn("n'utilise aucun témoin", page("temoins"))
 
+    def test_the_review_sign_in_cookie_is_named_on_the_cookies_page(self):
+        for rel, words in (("en/cookies", ("leave a review", "30 days")),
+                           ("temoins", ("laisser un avis", "30 jours"))):
+            text = page(rel)
+            for w in words:
+                self.assertIn(w, text, rel)
+
+    def test_privacy_says_what_a_review_keeps_and_how_to_remove_it(self):
+        for rel, words in (("en/privacy", ("Reviews", "delete it yourself", "never your address")),
+                           ("confidentialite", ("Avis", "le supprimer vous-même", "jamais votre adresse"))):
+            text = page(rel)
+            for w in words:
+                self.assertIn(w, text, rel)
+
     def test_every_legal_page_carries_the_honest_lawyer_notice(self):
         # Decision of the project: no lawyer reads these pages. They say who
         # wrote them and that no lawyer reviewed them, never that one will.
