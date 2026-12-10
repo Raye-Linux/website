@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, team_avatars
+from . import discord_activity, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -393,6 +393,10 @@ def main(argv=None):
                                               conf["leaderboard_channel"])
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
         log.warning("Could not score the Discord activity")
+    try:
+        sanctions.apply(args.db)
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+        log.warning("Could not apply the sanctions")
     if any(out.values()):
         log.info("grants: %s", out)
     return 0
