@@ -67,6 +67,9 @@ class Config:
     discord_oauth_paths: tuple = ()
     github_oauth_paths: tuple = ()
     oauth_base_url: str | None = None
+    # "Join the team" needs a linked Discord account: "auto" = when the Discord
+    # OAuth client is configured, "1" = always, "0" = never (the typed name is kept)
+    join_require_discord: str = "auto"
 
     @classmethod
     def from_env(cls, env=None) -> "Config":
@@ -137,6 +140,7 @@ class Config:
             discord_oauth_paths=tuple(discord_oauth_paths),
             github_oauth_paths=tuple(github_oauth_paths),
             oauth_base_url=oauth_base,
+            join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "auto").strip().lower(),
         )
 
 

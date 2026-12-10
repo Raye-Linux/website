@@ -10,6 +10,7 @@
     raye-site-admin applications notify [--all]   tell the staff channel again
     raye-site-admin applications delete REF       erase one (deletion request)
     raye-site-admin applications forget --email A | --discord NAME
+    raye-site-admin applications moderate [--apply]  automated moderation of open ones
 
 There is deliberately no command that sends mail to the list.
 """
@@ -20,6 +21,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
+from . import app_moderation
 from . import applications as apps
 from .config import Config
 from .store import Store
@@ -64,6 +66,8 @@ def main(argv=None) -> int:
     af = asub.add_parser("forget")
     af.add_argument("--email")
     af.add_argument("--discord")
+    am = asub.add_parser("moderate", help="moderate open applications not judged yet (dry run)")
+    am.add_argument("--apply", action="store_true", help="really block or clear them")
     t = sub.add_parser("team", help="the Raye Team after acceptance")
     tsub = t.add_subparsers(dest="what", required=True)
     tsub.add_parser("list")
@@ -147,6 +151,16 @@ def applications_command(args, join) -> int:
         print("deleted")
     elif args.what == "forget":
         print(f"deleted: {join.delete_person(email=args.email, discord=args.discord)}")
+    elif args.what == "moderate":
+        # the AI address comes from the same place as the service's; the text is never printed
+        config = Config.from_env()
+        mod = app_moderation.Moderator(join, ai=lambda a: app_moderation.ai_verdict(
+            config.support_ollama_url, config.support_model, a))
+        results = mod.scan(apply=args.apply)
+        for r in results:
+            print(f"{r['ref']}\t{r['was'] or '-'} -> {r['state']}\t{r['reason']}")
+        blocked = sum(r["state"] == "blocked" for r in results)
+        print(f"{'done' if args.apply else 'dry run'}: {len(results)} checked, {blocked} blocked")
     return 0
 
 

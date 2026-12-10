@@ -146,8 +146,8 @@ class V1Tests(unittest.TestCase):
         for rel in PAGES:
             for tag, attrs in parse(read(rel)).tags:
                 value = attrs.get("src") or (attrs.get("href") if tag in ("a", "link") else None)
-                if not value or not value.startswith("/"):
-                    continue
+                if not value or not value.startswith("/") or value.startswith("/api/"):
+                    continue    # /api/ is the backend (the Discord link of the join forms)
                 target = value.split("#")[0].split("?")[0]
                 path = os.path.join(ROOT, target.lstrip("/"))
                 if target.endswith("/"):
@@ -585,10 +585,11 @@ class PeopleAndLegalTests(unittest.TestCase):
                     self.assertRegex(text, r"(version|Version) 4\.1")
 
     def test_the_privacy_page_covers_what_the_v1_keeps(self):
-        for lang, words in (("en", ("Law 25", "GDPR", "Discord username", "180 days",
-                                    "never sent to Discord")),
-                            ("fr", ("Loi 25", "RGPD", "nom d'utilisateur Discord", "180 jours",
-                                    "jamais envoyé sur Discord"))):
+        for lang, words in (("en", ("Law 25", "GDPR", "Discord account", "its id", "180 days",
+                                    "never sent to Discord", "automated check")),
+                            ("fr", ("Loi 25", "RGPD", "compte Discord", "son identifiant",
+                                    "180 jours", "jamais envoyé sur Discord",
+                                    "vérification automatique"))):
             text = " ".join(parse(read(rel_of(V.PAGES["privacy"]["path"][lang]))).text)
             text = text.replace("\u00a0", " ")
             for w in words:

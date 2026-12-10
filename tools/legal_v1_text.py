@@ -68,8 +68,11 @@ APPLICATIONS = S(
     L(("le rôle demandé et la langue de la page ;", "the role asked for and the page language;"),
       ("votre <strong>adresse courriel</strong>, pour vous répondre ;",
        "your <strong>email address</strong>, to answer you;"),
-      ("votre <strong>nom d'utilisateur Discord</strong>, pour vous donner le rôle ;",
-       "your <strong>Discord username</strong>, to give you the role;"),
+      ("votre <strong>compte Discord</strong>, que vous connectez par Discord : son identifiant "
+       "et votre nom d'utilisateur, pour vous donner le rôle (Discord ne nous donne rien "
+       "d'autre) ;",
+       "your <strong>Discord account</strong>, which you connect through Discord: its id and "
+       "your username, to give you the role (Discord gives us nothing else);"),
       ("ce que vous écrivez : langues, ce que vous savez faire, pourquoi vous voulez aider ;",
        "what you write: languages, what you're good at, why you want to help;"),
       ("la version du texte d'accord que vous avez coché, et les dates : envoi, décision, "
@@ -82,15 +85,35 @@ APPLICATIONS = S(
       "pendant une heure, à limiter le nombre de candidatures par visiteur.",
       "I do <strong>not</strong> keep your IP address: it is only used, in memory and for one "
       "hour, to limit the number of applications per visitor."),
+    H("Vérification automatique", "Automated check"),
+    P("Avant que quiconque dans l'équipe la voie, chaque candidature passe par une "
+      "<strong>vérification automatique</strong> qui tourne entièrement sur mes propres "
+      "serveurs : rien n'est envoyé à un service extérieur. Elle cherche la haine, les insultes, "
+      "le harcèlement, les menaces, le contenu sexuel et le pourriel, dans votre texte et dans "
+      "vos noms Discord et GitHub. Une candidature qu'elle arrête est refusée : elle n'est pas "
+      "montrée aux personnes qui étudient les candidatures et ne part pas dans le salon privé, "
+      "et on vous dit seulement qu'elle n'a pas pu être acceptée. L'équipe peut encore la lire "
+      "dans son panneau, avec la raison, pour corriger une erreur ; elle est effacée 30 jours "
+      "après, comme toute candidature refusée. Cette vérification n'accepte jamais personne : "
+      "chaque candidature acceptée l'est par une personne.",
+      "Before anyone on the team sees it, every application goes through an <strong>automated "
+      "check</strong> that runs entirely on my own servers: nothing is sent to an outside "
+      "service. It looks for hate, slurs, harassment, threats, sexual content and spam, in your "
+      "text and in your Discord and GitHub names. An application it stops is declined: it is "
+      "not shown to the people who review applications and is not posted to the private "
+      "channel, and you are only told it could not be accepted. The team can still read it in "
+      "its panel, with the reason, to correct a mistake; it is deleted 30 days later, like any "
+      "declined application. This check never accepts anyone: every accepted application is "
+      "accepted by a person."),
     H("Qui la lit", "Who reads it"),
-    P("Un message part dans un salon Discord privé de la Raye Team, pour qu'elle sache qu'une "
-      "candidature attend. Il contient le rôle, votre nom Discord, vos langues, ce que vous "
+    P("Une fois la vérification passée, un message part dans un salon Discord privé de la Raye "
+      "Team, pour qu'elle sache qu'une candidature attend. Il contient le rôle, votre nom Discord, vos langues, ce que vous "
       "savez faire et votre texte. Il ne contient <strong>pas</strong> votre adresse courriel, "
       "qui reste sur mon serveur. Discord est aux États-Unis : voyez la section sur les "
       "transferts plus bas. Seules les personnes de l'équipe qui étudient les candidatures y "
       "ont accès, et elles s'engagent à ne rien en faire d'autre.",
-      "A message goes to a private Discord channel of the Raye Team, so it knows an "
-      "application is waiting. It holds the role, your Discord name, your languages, what "
+      "Once the check is passed, a message goes to a private Discord channel of the Raye Team, "
+      "so it knows an application is waiting. It holds the role, your Discord name, your languages, what "
       "you're good at and your text. It does <strong>not</strong> hold your email address, "
       "which stays on my server. Discord is in the United States: see the section on "
       "transfers below. Only the people on the team who review applications can see it, and "
@@ -117,6 +140,8 @@ APPLICATIONS = S(
        ("180 jours au plus, puis effacée", "180 days at most, then deleted")],
       [("Refusée ou retirée", "Declined or withdrawn"),
        ("effacée 30 jours après la décision", "deleted 30 days after the decision")],
+      [("Arrêtée par la vérification automatique", "Stopped by the automated check"),
+       ("effacée 30 jours après", "deleted 30 days after")],
       [("Acceptée", "Accepted"),
        ("tant que vous avez le rôle ; effacée sous 30 jours quand vous le quittez",
         "as long as you hold the role; deleted within 30 days when you leave it")],
@@ -338,10 +363,11 @@ def _privacy():
         if s["id"] == "overview":
             s = _with_rows(
                 s,
-                [("Candidature pour rejoindre l'équipe (rôle, courriel, nom Discord, texte, "
-                  "dates, décision)",
-                  "Application to join the team (role, email, Discord name, text, dates, "
-                  "decision)"),
+                [("Candidature pour rejoindre l'équipe (rôle, courriel, compte Discord : "
+                  "identifiant et nom, texte, dates, décision, résultat de la vérification "
+                  "automatique)",
+                  "Application to join the team (role, email, Discord account: id and name, "
+                  "text, dates, decision, result of the automated check)"),
                  ("mon serveur, au Québec ; sans le courriel : salon Discord privé",
                   "my server, in Québec; without the email: private Discord channel"),
                  ("en attente : 180 jours ; refusée : 30 jours ; acceptée : tant que vous avez "
@@ -384,10 +410,12 @@ def _privacy():
 
 PRIVACY_V1 = _privacy()
 PRIVACY_V1_SUMMARY = PRIVACY_SUMMARY[:4] + [
-    ("Une candidature pour rejoindre l'équipe garde votre courriel, votre nom Discord et votre "
-     "texte, le temps de l'étudier ; votre courriel n'est jamais envoyé sur Discord.",
-     "An application to join the team keeps your email, your Discord name and your text, while "
-     "it is reviewed; your email is never sent to Discord."),
+    ("Une candidature pour rejoindre l'équipe garde votre courriel, votre compte Discord "
+     "(identifiant et nom) et votre texte, le temps de l'étudier ; elle passe d'abord par une "
+     "vérification automatique sur nos serveurs ; votre courriel n'est jamais envoyé sur Discord.",
+     "An application to join the team keeps your email, your Discord account (id and name) and "
+     "your text, while it is reviewed; it first goes through an automated check on our "
+     "servers; your email is never sent to Discord."),
 ] + PRIVACY_SUMMARY[4:]
 
 # ------------------------------------------------------------- terms

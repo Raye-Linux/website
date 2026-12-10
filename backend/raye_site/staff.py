@@ -38,13 +38,20 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{1,38}[A-Za-z0-9.]$")
 REF_RE = re.compile(r"^[0-9a-f]{16}$")
 
 # what staff sees -> where it lives in the table
-STATES = ("new", "in_review", "accepted", "declined", "withdrawn")
-ACTIONS = ("in_review", "new", "accepted", "declined", "role_given")
+# "blocked": declined by the automated moderation (app_moderation.py), shown apart;
+# "checking": just sent, being moderated, shown nowhere yet
+STATES = ("new", "in_review", "accepted", "declined", "withdrawn", "blocked", "checking")
+ACTIONS = ("in_review", "new", "accepted", "declined", "role_given", "restore")
+FLAGGED = ("flagged", "unchecked", "blocked")
 
 
 def state_of(row):
     """The panel's word for an application."""
+    if row.get("moderation") == "blocked" and row["status"] == "declined":
+        return "blocked"
     if row["status"] == "pending":
+        if row.get("moderation") == "checking":
+            return "checking"
         return "in_review" if row.get("in_review_at") else "new"
     return {"approved": "accepted"}.get(row["status"], row["status"])
 
@@ -79,6 +86,7 @@ class Staff:
         self.clock = clock
         self.fails = RateLimiter(FAILS_PER_10_MIN, 600, clock)
         self.auth = None            # staff_auth.StaffAuth: sign in with the Raye account
+        self.on_restore = None      # callable(ref): a restored application, as if just cleared
 
     def enabled(self):
         return (bool(self.token) or bool(self.auth and self.auth.enabled())
@@ -140,16 +148,18 @@ class Staff:
         return {"ref": row["id"], "state": state_of(row), "role": row["role"],
                 "lang": row["lang"], "discord": row["discord"],
                 "created_at": row["created_at"], "decided_at": row["decided_at"],
-                "role_given_at": row["role_given_at"], "start_score": row.get("start_score")}
+                "role_given_at": row["role_given_at"], "start_score": row.get("start_score"),
+                "moderation": row.get("moderation"),
+                "flag": row.get("moderation_reason") if row.get("moderation") in FLAGGED else None}
 
     def list(self, state=None, role=None):
         if state is not None and state not in STATES:
             raise ValueError("state")
-        status = {"accepted": "approved", "new": "pending", "in_review": "pending"}.get(
-            state, state)
+        status = {"accepted": "approved", "new": "pending", "in_review": "pending",
+                  "checking": "pending", "blocked": "declined"}.get(state, state)
         rows = self.store.list(status=status, role=role, limit=500)
         out = [self._summary(r) for r in rows]
-        if state in ("new", "in_review"):
+        if state:
             out = [r for r in out if r["state"] == state]
         return out
 
@@ -174,7 +184,8 @@ class Staff:
         data.update(email=row["email"], account=bool(row["account_id"]),
                     languages=row["languages"], skills=row["skills"], why=row["why"],
                     decided_by=row["decided_by"], decision_note=row["decision_note"],
-                    links=row.get("links") or "",
+                    links=row.get("links") or "", discord_id=row.get("discord_id"),
+                    moderation_reason=row.get("moderation_reason"),
                     start_reasons=json.loads(row.get("start_reasons") or "[]"),
                     notes=self.notes(ref))
         return data
@@ -207,14 +218,19 @@ class Staff:
                 self.team.queue_mail(ref, "declined")
         elif action == "role_given":
             ok = self.store.role_given(ref)
+        elif action == "restore":
+            ok = self.store.restore(ref)
         if not ok:
             return None
         self.record(staff, action, ref)
         if action in ("accepted", "declined"):
             self.on_change()
+        if action == "restore" and self.on_restore:
+            self.on_restore(ref)
         # a move that is not a decision has no decision note: what came with
         # it is an internal note, not something to drop on the floor
-        if action in ("in_review", "new", "role_given") and isinstance(note, str) and note.strip():
+        if action in ("in_review", "new", "role_given", "restore") and isinstance(note, str) \
+                and note.strip():
             self.add_note(ref, staff, note[:NOTE_MAX])
         return state_of(self.store.get(ref))
 

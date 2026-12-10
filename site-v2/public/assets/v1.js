@@ -16,7 +16,53 @@
   // which field an answer of /api/join is about
   var FIELD = { email: "email", discord: "discord", why_short: "why", links: "why", work_links: "links",
     languages: "languages", consent: "consent", account: "email", github: "github",
-    account_unavailable: "email" };
+    account_unavailable: "email", discord_link: "discord" };
+
+  // the Discord account is linked through Discord (/api/oauth/*), not typed
+  function setupDiscord(form) {
+    var box = form.querySelector("[data-discord-link]");
+    if (!box) return;
+    var status = document.getElementById("discord-status");
+    var connect = document.getElementById("discord-connect");
+    if (/[?&]oauth_error=discord/.test(location.search)) {
+      status.textContent = status.getAttribute("data-failed");
+    }
+    // what was already typed survives the trip to Discord (this tab only)
+    var key = "raye-join-draft:" + location.pathname;
+    try {
+      var draft = JSON.parse(sessionStorage.getItem(key) || "null");
+      sessionStorage.removeItem(key);
+      if (draft) Object.keys(draft).forEach(function (name) {
+        var el = form.elements[name];
+        if (el && el.type !== "hidden" && el.type !== "checkbox" && !el.value) el.value = draft[name];
+      });
+    } catch (e) { /* storage off: nothing kept */ }
+    connect.addEventListener("click", function () {
+      var keep = {};
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.name && el.value && el.type !== "hidden" && el.type !== "checkbox" && el.name !== "website") keep[el.name] = el.value;
+      });
+      try { sessionStorage.setItem(key, JSON.stringify(keep)); } catch (e) { /* nothing kept */ }
+    });
+    fetch("/api/oauth/status", { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || !data.providers) return;
+        if (!data.providers.discord) {
+          // no Discord sign-in on this server: the typed name is used instead
+          connect.parentNode.hidden = true;
+          status.hidden = true;
+          box.querySelector("[data-discord-typed]").hidden = false;
+          return;
+        }
+        var linked = data.connected && data.connected.discord;
+        if (linked) {
+          status.textContent = status.getAttribute("data-connected").replace("{name}", linked.username);
+          connect.textContent = connect.getAttribute("data-change");
+        }
+      })
+      .catch(function () { /* the button still works */ });
+  }
 
   function setupForm(form) {
     var button = form.querySelector("button[type=submit]");
@@ -172,7 +218,7 @@
 
   ready(function () {
     var form = document.getElementById("join-form");
-    if (form) setupForm(form);
+    if (form) { setupForm(form); setupDiscord(form); }
     var live = document.querySelector("[data-community]");
     if (live) setupCommunity(live);
     var team = document.querySelector("[data-team]");

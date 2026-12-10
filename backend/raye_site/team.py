@@ -375,17 +375,19 @@ class Team:
             if row is None:
                 conn.execute(
                     "INSERT INTO members (discord, account_id, email, lang, probation, score,"
-                    " start_reasons, joined_at, github) VALUES (?,?,?,?,?,?,?,?,?)",
+                    " start_reasons, joined_at, github, discord_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (name, app.get("account_id"), app.get("email"), app["lang"], staff_role,
-                     score, json.dumps(reasons), self.clock(), app.get("github")))
+                     score, json.dumps(reasons), self.clock(), app.get("github"),
+                     app.get("discord_id")))
             else:
                 conn.execute(
                     "UPDATE members SET status = 'active', revoked_at = NULL,"
                     " score = MAX(score, ?), probation = MAX(probation, ?),"
                     " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
-                    " github = COALESCE(github, ?) WHERE discord = ?",
+                    " github = COALESCE(github, ?), discord_id = COALESCE(discord_id, ?)"
+                    " WHERE discord = ?",
                     (score, staff_role, app.get("email"), app.get("account_id"),
-                     app.get("github"), name))
+                     app.get("github"), app.get("discord_id"), name))
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
                     roles.append("discord:" + key)

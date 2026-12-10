@@ -117,7 +117,7 @@ JS = r"""
   'use strict';
   var KEY = 'raye-staff';
   var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
   var PROBATION_ROLES = ['moderator'];
@@ -330,7 +330,9 @@ JS = r"""
     api('GET', 'applications?state=' + state).then(function (j) {
       if (section !== 'applications') return;
       fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
-        function (a) { return [a.discord, a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)]; },
+        function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + a.discord,
+          a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)
+          + (a.flag ? ' \u2014 ' + (a.state === 'blocked' ? '' : 'flagged: ') + a.flag : '')]; },
         function (a) { return a.ref; }, function (a) { openApp(a.ref); },
         function (a) { return a.start_score; });
     });
@@ -348,8 +350,13 @@ JS = r"""
     if (msg) box.appendChild(el('p', msg, 'done'));
     box.appendChild(el('h2', a.discord));
     box.appendChild(el('p', a.role + ' application, ' + a.state.replace('_', ' '), 'meta'));
+    if (a.state === 'blocked') box.appendChild(el('p', 'Blocked by the automated moderation: ' + (a.moderation_reason || '')
+      + '. It was never in New nor posted to Discord; the person was only told it could not be accepted.', 'error'));
+    else if (a.flag) box.appendChild(el('p', '\u26a0 Flagged by the automated moderation: ' + a.flag + '. Read it with care.', 'error'));
     box.appendChild(facts([
       ['Reference', a.ref], ['Language', a.lang], ['Email', a.email || (a.account ? 'Raye account' : '')],
+      ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : 'not linked (applied before the Discord link)'],
+      ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
       ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
       ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
       ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)],
@@ -378,6 +385,7 @@ JS = r"""
       row.appendChild(button('Accept', null, function () { decide('accepted', 'Accept'); }));
       row.appendChild(button('Decline', 'plain', function () { decide('declined', 'Decline'); }));
     }
+    if (a.state === 'blocked') row.appendChild(button('Restore to New', 'plain', function () { move('restore'); }));
     if (a.state === 'accepted') {
       row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openMember(a.discord); }));
     }

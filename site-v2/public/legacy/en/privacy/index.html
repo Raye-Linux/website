@@ -88,7 +88,7 @@
 <li>The site, the help bubble and the mailing list run on my own servers in Québec. Connections go through Cloudflare (United States).</li>
 <li>The mailing list keeps your address, your language and the proof of your consent, until you unsubscribe.</li>
 <li>Help bubble questions are not kept. Published bug reports go to our Discord server; how to reach you is never posted there.</li>
-<li>An application to join the team keeps your email, your Discord name and your text, while it is reviewed; your email is never sent to Discord.</li>
+<li>An application to join the team keeps your email, your Discord account (id and name) and your text, while it is reviewed; it first goes through an automated check on our servers; your email is never sent to Discord.</li>
 <li>Raye Linux sends no usage reports and no crash reports from your PC.</li>
 <li>You can see, correct or delete everything: write to bonjour@rayelinux.com, answer within 30 days.</li>
 </ul>
@@ -166,7 +166,7 @@
 <tr><td>Front server log (IP, date, page, browser)</td><td>my server, in Québec</td><td>no limit for now (to fix: 14 days)</td></tr>
 <tr><td>Emails you write to me</td><td>my mail server, in Québec</td><td>while I answer and follow up your request</td></tr>
 <tr><td>Language choice</td><td>your browser</td><td>until you clear it</td></tr>
-<tr><td>Application to join the team (role, email, Discord name, text, dates, decision)</td><td>my server, in Québec; without the email: private Discord channel</td><td>waiting: 180 days; declined: 30 days; accepted: while you hold the role</td></tr>
+<tr><td>Application to join the team (role, email, Discord account: id and name, text, dates, decision, result of the automated check)</td><td>my server, in Québec; without the email: private Discord channel</td><td>waiting: 180 days; declined: 30 days; accepted: while you hold the role</td></tr>
 <tr><td>Discord server numbers (home and Community pages)</td><td>my server's memory</td><td>10 minutes; nothing about you</td></tr>
 <tr><td>Raye account (email, name, picture, settings, library, PCs)</td><td>my server, in Québec</td><td>until you delete the account</td></tr>
 <tr><td>Website reviews (account, name, rating, text, state, reason, dates)</td><td>my server, in Québec</td><td>until you delete it</td></tr>
@@ -253,14 +253,16 @@
 <ul>
 <li>the role asked for and the page language;</li>
 <li>your <strong>email address</strong>, to answer you;</li>
-<li>your <strong>Discord username</strong>, to give you the role;</li>
+<li>your <strong>Discord account</strong>, which you connect through Discord: its id and your username, to give you the role (Discord gives us nothing else);</li>
 <li>what you write: languages, what you're good at, why you want to help;</li>
 <li>the version of the consent text you ticked, and the dates: sent, decided, role given;</li>
 <li>the decision and who on the team made it.</li>
 </ul>
 <p>I do <strong>not</strong> keep your IP address: it is only used, in memory and for one hour, to limit the number of applications per visitor.</p>
+<h3>Automated check</h3>
+<p>Before anyone on the team sees it, every application goes through an <strong>automated check</strong> that runs entirely on my own servers: nothing is sent to an outside service. It looks for hate, slurs, harassment, threats, sexual content and spam, in your text and in your Discord and GitHub names. An application it stops is declined: it is not shown to the people who review applications and is not posted to the private channel, and you are only told it could not be accepted. The team can still read it in its panel, with the reason, to correct a mistake; it is deleted 30 days later, like any declined application. This check never accepts anyone: every accepted application is accepted by a person.</p>
 <h3>Who reads it</h3>
-<p>A message goes to a private Discord channel of the Raye Team, so it knows an application is waiting. It holds the role, your Discord name, your languages, what you're good at and your text. It does <strong>not</strong> hold your email address, which stays on my server. Discord is in the United States: see the section on transfers below. Only the people on the team who review applications can see it, and they commit to doing nothing else with it.</p>
+<p>Once the check is passed, a message goes to a private Discord channel of the Raye Team, so it knows an application is waiting. It holds the role, your Discord name, your languages, what you're good at and your text. It does <strong>not</strong> hold your email address, which stays on my server. Discord is in the United States: see the section on transfers below. Only the people on the team who review applications can see it, and they commit to doing nothing else with it.</p>
 <h3>The team panel</h3>
 <p>The people of the Raye Team who review applications read them in a restricted panel, protected by a token or by a Raye account with the team role; it has no public address on the site and is not indexed. There they see your text and your email, mark the application (new, in review, accepted, declined) and can write <strong>internal notes</strong>, which you do not see. Every time an application is opened and every action is written to a log: who, what, which reference, when. The log holds no email and no text, and is deleted after one year. Notes are deleted with the application.</p>
 <h3>How long</h3>
@@ -269,6 +271,7 @@
 <tbody>
 <tr><td>Waiting for an answer</td><td>180 days at most, then deleted</td></tr>
 <tr><td>Declined or withdrawn</td><td>deleted 30 days after the decision</td></tr>
+<tr><td>Stopped by the automated check</td><td>deleted 30 days after</td></tr>
 <tr><td>Accepted</td><td>as long as you hold the role; deleted within 30 days when you leave it</td></tr>
 <tr><td>Team's internal notes</td><td>deleted with the application</td></tr>
 <tr><td>Team action log</td><td>one year, no email and no text</td></tr>

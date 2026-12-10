@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=9e95ef5190" defer></script>
+<script src="/assets/v1.js?v=a282291ad0" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -111,7 +111,7 @@
 <p class="approval">Every application is read by the Raye Team. Nothing is accepted automatically.</p>
 <section class="apply card" id="apply" aria-labelledby="apply-title" tabindex="-1">
 <h2 id="apply-title">Your application</h2>
-<p class="hint">Fields with an asterisk are required. It takes two minutes. You can apply for several roles: send one form per role, with the same email and Discord name.</p>
+<p class="hint">Fields with an asterisk are required. It takes two minutes. You can apply for several roles: send one form per role, with the same email and Discord account. Every application first goes through an automated check.</p>
 <form class="join-form" id="join-form" method="post" action="/api/join" novalidate data-done="Application sent">
 <input type="hidden" name="role" value="moderator">
 <input type="hidden" name="lang" value="en">
@@ -122,10 +122,16 @@
 <p class="field-err" id="email-err" data-err-for="email"></p>
 </div>
 <p class="form-note">The form asks for an email address, not your Raye account. For the testing roles, your Raye account is then what unlocks the channel in Raye Insider.</p>
-<div class="field">
-<label class="field-label" for="discord">Discord username <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
+<div class="field discord-link" data-discord-link>
+<p class="field-label" id="discord-label">Discord account <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></p>
+<p class="field-hint" id="discord-link-hint">Connect your Discord account: the role is given to this account. Discord only gives us its id and your username, nothing else.</p>
+<p class="discord-status" id="discord-status" role="status" aria-live="polite" data-connected="Connected: {name}" data-none="Not connected yet." data-failed="Connecting to Discord did not work. Please try again.">Not connected yet.</p>
+<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/en/join/moderator/" data-change="Use another account" aria-describedby="discord-link-hint discord-err">Connect Discord</a></p>
+<div data-discord-typed hidden>
+<label class="field-label" for="discord">Discord username</label>
+<input class="input" id="discord" name="discord" aria-describedby="discord-hint discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" autocapitalize="off">
 <p class="field-hint" id="discord-hint">The role is given to this account. You'll find it in Discord, on your profile, under your name.</p>
-<input class="input" id="discord" name="discord" required aria-describedby="discord-hint discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" autocapitalize="off">
+</div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
 </div>
 <div class="field">

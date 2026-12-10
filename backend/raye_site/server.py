@@ -18,7 +18,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import (applications, bugs, community, internal_routes, join_oauth, moderation, pages,
+from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
                staff, staff_auth, staff_routes, support, tasks, team, team_avatars, team_mail)
 from . import reviews
 from .config import Config
@@ -101,6 +101,12 @@ JOIN_ANSWERS = {
     "account_unavailable": {"fr": "Les comptes Raye ne sont pas encore ouverts : utilisez une "
                                   "adresse courriel.",
                             "en": "Raye accounts are not open yet: use an email address."},
+    "discord_link": {"fr": "Connectez d'abord votre compte Discord avec le bouton « Connecter "
+                           "Discord ».",
+                     "en": "Connect your Discord account first, with the \u201cConnect Discord\u201d "
+                           "button."},
+    "not_accepted": {"fr": "Votre candidature n'a pas pu être acceptée.",
+                     "en": "Your application could not be accepted."},
     "rate": ANSWERS["rate"],
     "bad_request": ANSWERS["bad_request"],
 }
@@ -156,6 +162,10 @@ class App:
             config.support_ollama_url, config.support_model, a))
         self.team.init()
         self.team.give_probation_roles()
+        # every application is moderated before staff sees it (app_moderation.py)
+        self.moderator = app_moderation.Moderator(join_store, clock, ai=lambda a: app_moderation.ai_verdict(
+            config.support_ollama_url, config.support_model, a))
+        self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
         self.team_mail = team_mail.Sender(self.team, join_store, config)
@@ -163,6 +173,7 @@ class App:
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
+        self.staff.on_restore = self._cleared
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(
@@ -258,22 +269,45 @@ class App:
             return bundle
 
 
+    def require_discord(self):
+        """A linked Discord account is needed to apply (config.join_require_discord)."""
+        switch = getattr(self.config, "join_require_discord", "auto")
+        if switch == "auto":
+            return self.join_oauth.available()["discord"]
+        return switch in ("1", "true", "yes", "on")
+
     def _applied(self, ref):
-        """A new application: the "received" mail, then its start score
-        (the local AI can take a while, so not in the request)."""
-        self.team.queue_mail(ref, "received")
+        """A new application: moderated first. The word list answers in the
+        request (a blocked one is never seen by staff); the local AI can take
+        a while, so it runs in the background, and only a cleared application
+        gets the "received" mail, its start score and the staff channel."""
+        if self.moderator.precheck_now(ref) == "blocked":
+            return
 
         def work():
             try:
-                self.team.score_application(ref)
-            except Exception:   # the score is worked out again at acceptance
-                log.exception("start score failed")
-            self.team_mail.process_once()
+                result = self.moderator.check(ref)
+            except Exception:   # left "checking": the ten-minute loop tries again
+                log.exception("application moderation failed")
+                return
+            if result is None:
+                log.warning("application moderation found nothing to check")
 
         if self.join.background:
             threading.Thread(target=work, daemon=True).start()
         else:
             work()
+
+    def _cleared(self, ref):
+        """Moderation let it through (or staff restored it): the "received"
+        mail, the start score, the staff channel."""
+        self.team.queue_mail(ref, "received")
+        try:
+            self.team.score_application(ref)
+        except Exception:   # the score is worked out again at acceptance
+            log.exception("start score failed")
+        self.join.notify_soon()
+        self.team_mail.process_once()
 
 
 class BadRequest(Exception):
@@ -595,6 +629,8 @@ class Handler(BaseHTTPRequestHandler):
             return answer(200, "ok")  # a robot filled the hidden field
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
         connected = self.app.join_oauth.connected(sid)
+        if self.app.require_discord() and not connected["discord"]:
+            return answer(400, "discord_link")
         if connected["discord"]:
             fields = dict(fields)
             fields["discord"] = connected["discord"]["username"]
@@ -607,6 +643,7 @@ class Handler(BaseHTTPRequestHandler):
             return answer(400, str(exc))
         if connected["discord"]:
             app["discord_verified"] = True
+            app["discord_id"] = connected["discord"]["id"]
         if connected["github"]:
             app["github_verified"] = True
         # only well-formed applications count: a typo must not lock anyone out
@@ -619,8 +656,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             ref = j.submit(app)
         except ValueError as exc:
+            if str(exc) == "not_accepted":
+                self.app.join_oauth.clear(sid)
             return answer(400, str(exc))
         self.app.join_oauth.clear(sid)
+        if (j.store.get(ref) or {}).get("moderation") == "blocked":
+            return answer(400, "not_accepted")
         return answer(200, "ok", ref=ref)
 
     # OAuth connect for "Join the team" (Discord / GitHub)
@@ -870,6 +911,7 @@ def main() -> int:
         while True:
             time.sleep(600)
             try:
+                httpd.app.moderator.scan(apply=True)   # what the AI could not read yet
                 httpd.app.join.deliver_pending()
                 httpd.app.team_mail.process_once()
             except Exception:   # never let this thread die

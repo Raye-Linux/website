@@ -88,7 +88,7 @@
 <li>Le site, la bulle d'aide et la liste de courriels tournent sur mes propres serveurs, au Québec. Les connexions passent par Cloudflare (États-Unis).</li>
 <li>La liste de courriels garde votre adresse, votre langue et la preuve de votre consentement, jusqu'à votre désabonnement.</li>
 <li>Les questions de la bulle d'aide ne sont pas gardées. Les rapports de bogue publiés vont sur notre serveur Discord ; le moyen de vous joindre n'y est jamais publié.</li>
-<li>Une candidature pour rejoindre l'équipe garde votre courriel, votre nom Discord et votre texte, le temps de l'étudier ; votre courriel n'est jamais envoyé sur Discord.</li>
+<li>Une candidature pour rejoindre l'équipe garde votre courriel, votre compte Discord (identifiant et nom) et votre texte, le temps de l'étudier ; elle passe d'abord par une vérification automatique sur nos serveurs ; votre courriel n'est jamais envoyé sur Discord.</li>
 <li>Raye Linux n'envoie aucun rapport d'utilisation ni de plantage depuis votre PC.</li>
 <li>Vous pouvez tout consulter, corriger ou faire effacer : écrivez à bonjour@rayelinux.com, réponse sous 30 jours.</li>
 </ul>
@@ -166,7 +166,7 @@
 <tr><td>Journal du serveur d'entrée (IP, date, page, navigateur)</td><td>mon serveur, au Québec</td><td>sans limite pour l'instant (à corriger : 14 jours)</td></tr>
 <tr><td>Courriels que vous m'écrivez</td><td>mon serveur de courrier, au Québec</td><td>le temps de vous répondre et de suivre la demande</td></tr>
 <tr><td>Choix de langue</td><td>votre navigateur</td><td>jusqu'à ce que vous l'effaciez</td></tr>
-<tr><td>Candidature pour rejoindre l'équipe (rôle, courriel, nom Discord, texte, dates, décision)</td><td>mon serveur, au Québec ; sans le courriel : salon Discord privé</td><td>en attente : 180 jours ; refusée : 30 jours ; acceptée : tant que vous avez le rôle</td></tr>
+<tr><td>Candidature pour rejoindre l'équipe (rôle, courriel, compte Discord : identifiant et nom, texte, dates, décision, résultat de la vérification automatique)</td><td>mon serveur, au Québec ; sans le courriel : salon Discord privé</td><td>en attente : 180 jours ; refusée : 30 jours ; acceptée : tant que vous avez le rôle</td></tr>
 <tr><td>Nombres du serveur Discord (accueil et page Communauté)</td><td>mémoire de mon serveur</td><td>10 minutes ; rien sur vous</td></tr>
 <tr><td>Compte Raye (courriel, nom, photo, réglages, bibliothèque, PC)</td><td>mon serveur, au Québec</td><td>jusqu'à la suppression du compte</td></tr>
 <tr><td>Avis sur le site (compte, nom, note, texte, état, raison, dates)</td><td>mon serveur, au Québec</td><td>jusqu'à ce que vous le supprimiez</td></tr>
@@ -253,14 +253,16 @@
 <ul>
 <li>le rôle demandé et la langue de la page ;</li>
 <li>votre <strong>adresse courriel</strong>, pour vous répondre ;</li>
-<li>votre <strong>nom d'utilisateur Discord</strong>, pour vous donner le rôle ;</li>
+<li>votre <strong>compte Discord</strong>, que vous connectez par Discord : son identifiant et votre nom d'utilisateur, pour vous donner le rôle (Discord ne nous donne rien d'autre) ;</li>
 <li>ce que vous écrivez : langues, ce que vous savez faire, pourquoi vous voulez aider ;</li>
 <li>la version du texte d'accord que vous avez coché, et les dates : envoi, décision, rôle donné ;</li>
 <li>la décision et qui, dans l'équipe, l'a prise.</li>
 </ul>
 <p>Je ne garde <strong>pas</strong> votre adresse IP : elle sert seulement, en mémoire et pendant une heure, à limiter le nombre de candidatures par visiteur.</p>
+<h3>Vérification automatique</h3>
+<p>Avant que quiconque dans l'équipe la voie, chaque candidature passe par une <strong>vérification automatique</strong> qui tourne entièrement sur mes propres serveurs : rien n'est envoyé à un service extérieur. Elle cherche la haine, les insultes, le harcèlement, les menaces, le contenu sexuel et le pourriel, dans votre texte et dans vos noms Discord et GitHub. Une candidature qu'elle arrête est refusée : elle n'est pas montrée aux personnes qui étudient les candidatures et ne part pas dans le salon privé, et on vous dit seulement qu'elle n'a pas pu être acceptée. L'équipe peut encore la lire dans son panneau, avec la raison, pour corriger une erreur ; elle est effacée 30 jours après, comme toute candidature refusée. Cette vérification n'accepte jamais personne : chaque candidature acceptée l'est par une personne.</p>
 <h3>Qui la lit</h3>
-<p>Un message part dans un salon Discord privé de la Raye Team, pour qu'elle sache qu'une candidature attend. Il contient le rôle, votre nom Discord, vos langues, ce que vous savez faire et votre texte. Il ne contient <strong>pas</strong> votre adresse courriel, qui reste sur mon serveur. Discord est aux États-Unis : voyez la section sur les transferts plus bas. Seules les personnes de l'équipe qui étudient les candidatures y ont accès, et elles s'engagent à ne rien en faire d'autre.</p>
+<p>Une fois la vérification passée, un message part dans un salon Discord privé de la Raye Team, pour qu'elle sache qu'une candidature attend. Il contient le rôle, votre nom Discord, vos langues, ce que vous savez faire et votre texte. Il ne contient <strong>pas</strong> votre adresse courriel, qui reste sur mon serveur. Discord est aux États-Unis : voyez la section sur les transferts plus bas. Seules les personnes de l'équipe qui étudient les candidatures y ont accès, et elles s'engagent à ne rien en faire d'autre.</p>
 <h3>Le panneau de l'équipe</h3>
 <p>Les personnes de la Raye Team qui étudient les candidatures les lisent dans un panneau réservé, protégé par un jeton ou par un compte Raye ayant le rôle équipe ; il n'a aucune adresse publique dans le site et n'est pas indexé. Elles y voient votre texte et votre courriel, y marquent la candidature (nouvelle, en revue, acceptée, refusée) et peuvent y écrire des <strong>notes internes</strong>, que vous ne voyez pas. Chaque ouverture d'une candidature et chaque action y est inscrite dans un journal : qui, quoi, quelle référence, quand. Ce journal ne contient ni courriel ni texte, et il est effacé au bout d'un an. Les notes sont effacées avec la candidature.</p>
 <h3>Combien de temps</h3>
@@ -269,6 +271,7 @@
 <tbody>
 <tr><td>En attente de réponse</td><td>180 jours au plus, puis effacée</td></tr>
 <tr><td>Refusée ou retirée</td><td>effacée 30 jours après la décision</td></tr>
+<tr><td>Arrêtée par la vérification automatique</td><td>effacée 30 jours après</td></tr>
 <tr><td>Acceptée</td><td>tant que vous avez le rôle ; effacée sous 30 jours quand vous le quittez</td></tr>
 <tr><td>Notes internes de l'équipe</td><td>effacées avec la candidature</td></tr>
 <tr><td>Journal des actions de l'équipe</td><td>un an, sans courriel ni texte</td></tr>

@@ -103,6 +103,32 @@ def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_
             f'<p class="field-err" id="{name}-err" data-err-for="{name}"></p>\n</div>')
 
 
+def discord_link(lang, return_path):
+    """The Discord account, linked through Discord (the backend refuses an
+    application without it). The typed field stays hidden: the script shows
+    it only when the server has no Discord sign-in configured."""
+    f = J.FORM
+    start = "/api/oauth/discord/start?return=" + return_path
+    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
+           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
+    return (f'<div class="field discord-link" data-discord-link>\n'
+            f'<p class="field-label" id="discord-label">{f["discord_account"][lang]}{req}</p>\n'
+            f'<p class="field-hint" id="discord-link-hint">{f["discord_link_hint"][lang]}</p>\n'
+            f'<p class="discord-status" id="discord-status" role="status" aria-live="polite" '
+            f'data-connected="{f["discord_connected"][lang]}" data-none="{f["discord_none"][lang]}" '
+            f'data-failed="{f["discord_failed"][lang]}">{f["discord_none"][lang]}</p>\n'
+            f'<p><a class="btn btn-quiet btn-small" id="discord-connect" href="{start}" '
+            f'data-change="{f["discord_change"][lang]}" aria-describedby="discord-link-hint '
+            f'discord-err">{f["discord_connect"][lang]}</a></p>\n'
+            f'<div data-discord-typed hidden>\n'
+            f'<label class="field-label" for="discord">{f["discord"][lang]}</label>\n'
+            f'<input class="input" id="discord" name="discord" aria-describedby="discord-hint '
+            f'discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" '
+            f'autocapitalize="off">\n'
+            f'<p class="field-hint" id="discord-hint">{f["discord_hint"][lang]}</p>\n</div>\n'
+            f'<p class="field-err" id="discord-err" data-err-for="discord"></p>\n</div>')
+
+
 def apply_form(site, lang, role):
     f = J.FORM
     privacy = (f'<a href="{site.path("privacy", lang)}#applications">'
@@ -117,9 +143,7 @@ def apply_form(site, lang, role):
               attrs='type="email" inputmode="email" autocomplete="email" maxlength="254" '
                     'spellcheck="false" autocapitalize="off"'),
         f'<p class="form-note">{f["accounts"][lang]}</p>',
-        field("discord", f["discord"][lang], f["discord_hint"][lang], lang, required=True,
-              attrs='type="text" autocomplete="off" maxlength="37" spellcheck="false" '
-                    'autocapitalize="off"'),
+        discord_link(lang, site.path(J.ROLES[role]["page"], lang)),
         field("languages", langs_label, f["languages_hint"][lang], lang,
               required=role == "translator", attrs='type="text" maxlength="120"'),
         field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",

@@ -188,8 +188,23 @@ class StaffChannelTests(unittest.TestCase):
         self.tmpctx.__exit__(None, None, None)
 
     def make(self, opener):
-        return apps.Applications(self.store, (self.hookfile,), self.clock, opener=opener,
-                                 background=False)
+        j = apps.Applications(self.store, (self.hookfile,), self.clock, opener=opener,
+                              background=False)
+
+        def cleared(ref):   # what app_moderation does for a clean application
+            self.store.set_moderation(ref, "clear", "test")
+            j.notify_soon()
+
+        j.on_created = cleared
+        return j
+
+    def test_the_channel_waits_for_moderation(self):
+        j = apps.Applications(self.store, (self.hookfile,), self.clock, opener=FakeOpener(),
+                              background=False)
+        ref = j.submit(apps.validate(good()))
+        self.assertEqual(j.opener.requests, [])
+        self.store.block(ref, "word list: test")
+        self.assertEqual(j.deliver_pending(every=True), (0, 0))
 
     def test_message_has_no_email_and_cannot_ping(self):
         j = self.make(FakeOpener())

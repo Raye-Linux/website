@@ -137,7 +137,10 @@ CREATE TABLE IF NOT EXISTS staff_log (
 FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "skills", "why",
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
-          "links", "start_score", "start_reasons", "github")
+          "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
+          "moderation_reason")
+# the staff channel never hears of an application still being moderated, nor of a blocked one
+NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
 WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
 
@@ -276,8 +279,11 @@ class Store:
                 if "in_review_at" not in cols:
                     conn.execute("ALTER TABLE applications ADD COLUMN in_review_at REAL")
                 # links to past work and the start trust score (team.py), added later
+                # the verified Discord id and the automated moderation (app_moderation.py)
                 for col, kind in (("links", "TEXT NOT NULL DEFAULT ''"), ("start_score", "INTEGER"),
-                                  ("start_reasons", "TEXT"), ("github", "TEXT")):
+                                  ("start_reasons", "TEXT"), ("github", "TEXT"),
+                                  ("discord_id", "TEXT"), ("moderation", "TEXT"),
+                                  ("moderation_reason", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
         finally:
@@ -300,12 +306,61 @@ class Store:
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
-                " skills, why, links, github, consent_version, created_at)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " skills, why, links, github, consent_version, created_at, discord_id, moderation)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'checking')",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
-                 app.get("github") or None, CONSENT_VERSION, now))
+                 app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id")))
             return ref, True
+
+    # automated moderation (app_moderation.py)
+
+    def block(self, ref, reason):
+        """Decline an open application for its content: it leaves "New" for
+        "Blocked" and the staff channel never hears of it."""
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE applications SET status = 'declined', decided_at = ?, decided_by = ?,"
+                " decision_note = ?, moderation = 'blocked', moderation_reason = ?,"
+                " in_review_at = NULL WHERE id = ? AND status = 'pending'",
+                (self.clock(), "automated moderation", (reason or "")[:500], (reason or "")[:500],
+                 ref)).rowcount > 0
+
+    def set_moderation(self, ref, state, reason):
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE applications SET moderation = ?, moderation_reason = ?"
+                         " WHERE id = ? AND status = 'pending'", (state, (reason or "")[:500], ref))
+
+    def restore(self, ref):
+        """A blocked application staff judges fine: back to "New"."""
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE applications SET status = 'pending', decided_at = NULL, decided_by = NULL,"
+                " decision_note = NULL, moderation = 'restored' WHERE id = ?"
+                " AND status = 'declined' AND moderation = 'blocked'", (ref,)).rowcount > 0
+
+    def unmoderated(self, settle=300):
+        """Open applications with no verdict yet (or none the AI could give).
+        One still "checking" is left alone for `settle` seconds: its own
+        check is probably running."""
+        with closing(self._connect()) as conn:
+            return [self._row(r) for r in conn.execute(
+                "SELECT * FROM applications WHERE status = 'pending' AND (moderation IS NULL"
+                " OR moderation = 'unchecked' OR (moderation = 'checking' AND created_at < ?))"
+                " ORDER BY created_at", (self.clock() - settle,))]
+
+    def blocked_person(self, discord_id=None, discord=None, email=None):
+        """True when this Discord account (or name, or address) was blocked
+        and the blocked application is still kept (30 days)."""
+        keys = [(c, v) for c, v in (("discord_id", discord_id), ("discord", discord),
+                                    ("email", email)) if v]
+        if not keys:
+            return False
+        where = " OR ".join("%s = ?" % c for c, _ in keys)
+        with closing(self._connect()) as conn:
+            return conn.execute(
+                "SELECT 1 FROM applications WHERE moderation = 'blocked' AND (%s) LIMIT 1" % where,
+                [v for _, v in keys]).fetchone() is not None
 
     @staticmethod
     def _row(row):
@@ -405,11 +460,11 @@ class Store:
         with closing(self._connect()) as conn:
             if every:
                 rows = conn.execute("SELECT * FROM applications WHERE notified_at IS NULL"
-                                    " ORDER BY created_at LIMIT ?", (limit,))
+                                    + NOT_HELD + " ORDER BY created_at LIMIT ?", (limit,))
             else:
                 rows = conn.execute(
                     "SELECT * FROM applications WHERE notified_at IS NULL AND next_notify_at <= ?"
-                    " AND notify_attempts < ? ORDER BY created_at LIMIT ?",
+                    " AND notify_attempts < ?" + NOT_HELD + " ORDER BY created_at LIMIT ?",
                     (self.clock(), NOTIFY_TRIES, limit))
             return [self._row(r) for r in rows.fetchall()]
 
@@ -541,6 +596,8 @@ class Applications:
             if found is None:
                 raise ValueError("account")
             account_id, app["email"] = found
+        if self.store.blocked_person(app.get("discord_id"), app["discord"], app["email"]):
+            raise ValueError("not_accepted")
         ref, created = self.store.add(app, account_id=account_id)
         if created:
             log.info("application stored (%s)", app["role"])

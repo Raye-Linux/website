@@ -377,9 +377,11 @@ FORM = {
     "title": L("Votre candidature", "Your application"),
     "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
                "Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la "
-               "même adresse et le même nom Discord.",
+               "même adresse et le même compte Discord. Chaque candidature passe d'abord par une "
+               "vérification automatique.",
                "Fields with an asterisk are required. It takes two minutes. You can apply for "
-               "several roles: send one form per role, with the same email and Discord name."),
+               "several roles: send one form per role, with the same email and Discord account. "
+               "Every application first goes through an automated check."),
     "email": L("Adresse courriel", "Email address"),
     "email_hint": L("Pour vous répondre. Elle n'est jamais publiée, ni envoyée sur Discord.",
                     "To answer you. It is never published, nor sent to Discord."),
@@ -390,6 +392,19 @@ FORM = {
                   "roles, your Raye account is then what unlocks the channel in Raye "
                   "Insider."),
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
+    # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
+    "discord_account": L("Compte Discord", "Discord account"),
+    "discord_link_hint": L("Connectez votre compte Discord : le rôle est donné à ce compte. "
+                           "Discord nous donne seulement son identifiant et votre nom "
+                           "d'utilisateur, rien d'autre.",
+                           "Connect your Discord account: the role is given to this account. "
+                           "Discord only gives us its id and your username, nothing else."),
+    "discord_connect": L("Connecter Discord", "Connect Discord"),
+    "discord_change": L("Utiliser un autre compte", "Use another account"),
+    "discord_connected": L("Connecté : {name}", "Connected: {name}"),
+    "discord_none": L("Pas encore connecté.", "Not connected yet."),
+    "discord_failed": L("La connexion à Discord n'a pas abouti. Réessayez.",
+                        "Connecting to Discord did not work. Please try again."),
     "discord_hint": L("Le rôle est donné à ce compte. Vous le trouvez dans Discord, sur votre "
                       "profil, sous votre nom.",
                       "The role is given to this account. You'll find it in Discord, on your "

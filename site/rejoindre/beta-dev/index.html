@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=9e95ef5190" defer></script>
+<script src="/assets/v1.js?v=a282291ad0" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -111,7 +111,7 @@
 <p class="approval">Chaque candidature est lue par la Raye Team. Rien n'est accepté automatiquement.</p>
 <section class="apply card" id="apply" aria-labelledby="apply-title" tabindex="-1">
 <h2 id="apply-title">Votre candidature</h2>
-<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la même adresse et le même nom Discord.</p>
+<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la même adresse et le même compte Discord. Chaque candidature passe d'abord par une vérification automatique.</p>
 <form class="join-form" id="join-form" method="post" action="/api/join" novalidate data-done="Candidature envoyée">
 <input type="hidden" name="role" value="beta-dev">
 <input type="hidden" name="lang" value="fr">
@@ -122,10 +122,16 @@
 <p class="field-err" id="email-err" data-err-for="email"></p>
 </div>
 <p class="form-note">Le formulaire demande une adresse courriel, pas votre compte Raye. Pour les rôles de test, c'est ensuite votre compte Raye qui débloque le canal dans Raye Insider.</p>
-<div class="field">
-<label class="field-label" for="discord">Nom d'utilisateur Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+<div class="field discord-link" data-discord-link>
+<p class="field-label" id="discord-label">Compte Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></p>
+<p class="field-hint" id="discord-link-hint">Connectez votre compte Discord : le rôle est donné à ce compte. Discord nous donne seulement son identifiant et votre nom d'utilisateur, rien d'autre.</p>
+<p class="discord-status" id="discord-status" role="status" aria-live="polite" data-connected="Connecté : {name}" data-none="Pas encore connecté." data-failed="La connexion à Discord n'a pas abouti. Réessayez.">Pas encore connecté.</p>
+<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/beta-dev/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord</a></p>
+<div data-discord-typed hidden>
+<label class="field-label" for="discord">Nom d'utilisateur Discord</label>
+<input class="input" id="discord" name="discord" aria-describedby="discord-hint discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" autocapitalize="off">
 <p class="field-hint" id="discord-hint">Le rôle est donné à ce compte. Vous le trouvez dans Discord, sur votre profil, sous votre nom.</p>
-<input class="input" id="discord" name="discord" required aria-describedby="discord-hint discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" autocapitalize="off">
+</div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
 </div>
 <div class="field">
