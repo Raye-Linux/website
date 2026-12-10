@@ -11,9 +11,11 @@
     GET  /api/staff/members/<discord>               one member: score history, access
     POST /api/staff/members/<discord>/event         {"points", "reason", "red"}
     POST /api/staff/members/<discord>/flag          {"field": probation|frozen|level3, "value"}
-    POST /api/staff/members/<discord>/revoke        every access removed at once
+    POST /api/staff/members/<discord>/revoke        {"note", "bug"}: every access removed at once
+                                                    (bug: the note starts with BUG:, no return penalty)
+    POST /api/staff/members/<discord>/away          {"days" 0-90, "reason"}: absence, no inactivity loss
     POST /api/staff/members/<discord>/github        {"login"}
-    POST /api/staff/members/<discord>/role          {"role", "add": true|false}
+    POST /api/staff/members/<discord>/role          {"role", "add": true|false, "note", "bug"}
     POST /api/staff/members/<discord>/email         {"email"} (links the Raye account by it)
     POST /api/staff/members                         {"discord", "email", "role", "lang"}: add by hand
 
@@ -198,6 +200,16 @@ def _owner(who):
     return not who.startswith("account:")
 
 
+def _note(fields):
+    note = fields.get("note")
+    return note.strip()[:200] if isinstance(note, str) else ""
+
+
+def _bug_note(note):
+    from .inactivity import BUG_PREFIX, is_bug_note
+    return note if is_bug_note(note) else BUG_PREFIX + " " + (note or "removed because of a bug")
+
+
 def _member_action(sf, who, name, action, fields, ok, fail):
     team = sf.team
     try:
@@ -213,12 +225,20 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             target = team.member(name) or {}
             if not _owner(who) and target.get("level3"):
                 return fail(403, "owner_only")
-            done = team.revoke(name, who)
+            done = team.revoke(name, who, note=_note(fields), bug=fields.get("bug") is True)
         elif action == "role":
             role = fields.get("role")
             if role in st_staff_roles() and not _owner(who):
                 return fail(403, "owner_only")
-            done = team.change_role(name, role, fields.get("add") is True, who)
+            note = _note(fields)
+            if fields.get("bug") is True and fields.get("add") is not True:
+                note = _bug_note(note)
+            done = team.change_role(name, role, fields.get("add") is True, who, note=note)
+        elif action == "away":
+            days = fields.get("days")
+            if isinstance(days, bool) or not isinstance(days, (int, str)) or not str(days).isdigit():
+                return fail(400, "bad_request")
+            done = team.set_away(name, int(days), str(fields.get("reason") or ""), who)
         elif action == "email":
             done = team.set_email(name, fields.get("email"), who)
         elif action == "github":

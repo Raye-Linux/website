@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, sanctions, team_avatars
+from . import discord_activity, inactivity, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -101,6 +101,7 @@ def run_once(db_path, conf, discord, clock=time.time):
     conn = sqlite3.connect(db_path, timeout=15)
     conn.row_factory = sqlite3.Row
     with closing(conn):
+        inactivity.ensure_columns(conn)     # before anything writes points (older database)
         follow_names(conn, discord)
         github_replies(conn, db_path, discord, clock)
         missing = Team(Store(db_path), clock).reconcile_senior_roles(conn, role_ids)
@@ -191,6 +192,11 @@ def _notice(conn, db_path, g, discord, clock):
     user = g["discord_id"] or discord.find(g["discord"])
     if member is None or user is None:
         _mark(conn, g["id"], "done", "not on the Discord server", clock)
+        return "done"
+    if g["value"].startswith("inactive:"):
+        text = inactivity.notice_text(g["value"], member)
+        ok = bool(text) and discord.dm(user, text)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown notice", clock)
         return "done"
     if g["value"].startswith("task:"):
         from .tasks import Tasks, notice_text
@@ -306,7 +312,7 @@ def github_replies(conn, db_path, discord, clock):
     for a in late:
         member = team.member(a["discord"])
         if member and needs_github(member):
-            team.revoke(a["discord"], "no GitHub account within 48 hours")
+            team.revoke(a["discord"], "no GitHub account within 48 hours", penalty=False)
             discord.dm(a["discord_id"], GITHUB_UNRANKED)
             with conn:
                 conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ?",
@@ -348,6 +354,32 @@ def discover(db_path, conf, discord, apply=False, clock=time.time):
     return out
 
 
+def after_grants(db_path, conf, make_discord):
+    """The other jobs of each run, each on its own: one failing (a locked
+    database, Discord down) never stops the next. The board goes last, so it
+    shows what this run changed."""
+    def roster():
+        team_avatars.sync_roster(db_path, make_discord(), conf["roles"])
+
+    def activity():
+        given = discord_activity.score_yesterday(db_path, make_discord())
+        if given:
+            log.info("Discord activity: %d points given", given)
+
+    def board():
+        if conf.get("leaderboard_channel"):
+            discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
+
+    for name, job in (("the Discord roster", roster), ("the Discord activity", activity),
+                      ("the sanctions", lambda: sanctions.apply(db_path)),
+                      ("the inactivity rules", lambda: inactivity.apply(db_path)),
+                      ("the Trust Score board", board)):
+        try:
+            job()
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            log.warning("Could not run %s", name)
+
+
 def _mark(conn, grant_id, state, error, clock):
     with conn:
         if state == "pending":
@@ -383,23 +415,7 @@ def main(argv=None):
             print("%s\t%s" % (name, ",".join(keys)))
         return 0
     out = run_once(args.db, conf, Discord(token, conf["guild"]))
-    try:
-        team_avatars.sync_roster(args.db, Discord(token, conf["guild"]), conf["roles"])
-    except (OSError, ValueError, KeyError, TypeError):
-        log.warning("Could not synchronize the Discord roster")
-    try:
-        given = discord_activity.score_yesterday(args.db, Discord(token, conf["guild"]))
-        if given:
-            log.info("Discord activity: %d points given", given)
-        if conf.get("leaderboard_channel"):
-            discord_activity.post_leaderboard(args.db, Discord(token, conf["guild"]),
-                                              conf["leaderboard_channel"])
-    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
-        log.warning("Could not score the Discord activity")
-    try:
-        sanctions.apply(args.db)
-    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
-        log.warning("Could not apply the sanctions")
+    after_grants(args.db, conf, lambda: Discord(token, conf["guild"]))
     if any(out.values()):
         log.info("grants: %s", out)
     return 0

@@ -74,6 +74,18 @@ class LegalFaqTests(unittest.TestCase):
         self.assertIn("effacé au bout d'un an", fr)
         self.assertEqual(apps.KEEP_LOG, 365 * 24 * 3600)
 
+    def test_privacy_describes_the_trust_score_inactivity_and_returns(self):
+        for rel, words in (
+                ("en/privacy", ("Trust Score", "number of messages", "never their content",
+                                "7 days", "absence", "removal")),
+                ("confidentialite", ("Trust Score", "nombre de messages", "jamais leur contenu",
+                                     "7 jours", "absence", "retrait"))):
+            text = page(rel)
+            for w in words:
+                self.assertIn(w, text, rel)
+            start = text.index("Trust Score")
+            self.assertNotRegex(text[start:start + 2500], r"\b(IA|AI)\b")
+
     def test_privacy_and_terms_say_raye_community_is_open_as_a_beta(self):
         # open since 1.0: the pages say what it keeps now, not what it will
         for rel in ("en/privacy", "en/terms", "confidentialite", "conditions",

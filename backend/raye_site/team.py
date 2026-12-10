@@ -26,6 +26,8 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import inactivity as ia
+
 log = logging.getLogger(__name__)
 
 # role of the site -> Discord roles given at level 0 (keys of the grant
@@ -233,6 +235,7 @@ class Team:
                         ("CREATE TABLE grants", ";"))
                     + "INSERT INTO grants SELECT * FROM grants_old; DROP TABLE grants_old;"
                     " CREATE INDEX grants_pending ON grants(state, kind); COMMIT;")
+            ia.ensure_columns(conn)
 
     def give_probation_roles(self):
         """Members already in probation get the probation role they lack (run at
@@ -252,10 +255,10 @@ class Team:
                              (json.dumps(roles), row["discord"]))
         return n
 
-    def _event(self, conn, discord, points, reason, by, red=0, source=None):
-        conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source)"
-                     " VALUES (?,?,?,?,?,?,?)",
-                     (discord, self.clock(), points, reason[:300], by[:80], red, source))
+    def _event(self, conn, discord, points, reason, by, red=0, source=None, earned=None):
+        conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source,"
+                     " earned) VALUES (?,?,?,?,?,?,?,?)",
+                     (discord, self.clock(), points, reason[:300], by[:80], red, source, earned))
 
     def _queue(self, conn, discord, kind, value, op):
         conn.execute("INSERT INTO grants (discord, kind, value, op, at) VALUES (?,?,?,?,?)",
@@ -285,6 +288,10 @@ class Team:
             m["grants"] = [dict(r) for r in conn.execute(
                 "SELECT id, kind, value, op, state, error, at FROM grants WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 30", (discord,))]
+            m["last_active"] = min(self.clock(), ia.last_active(conn, m, self.clock()))
+        m["idle_days"] = int((self.clock() - m["last_active"]) // ia.DAY)
+        m["inactivity_rules"] = ia.rules()
+        m["suspended"] = json.loads(m["suspended"] or "[]")
         m["roles"] = json.loads(m["roles"])
         m["start_reasons"] = json.loads(m["start_reasons"])
         m.pop("key_hash", None)
@@ -297,6 +304,7 @@ class Team:
             rows = [dict(r) for r in conn.execute("SELECT * FROM members ORDER BY joined_at DESC")]
         for m in rows:
             m["roles"] = json.loads(m["roles"])
+            m["suspended"] = json.loads(m.get("suspended") or "[]")
             m.pop("key_hash", None)
             m.pop("key_at", None)
             m["level"] = self.level(m)
@@ -370,7 +378,7 @@ class Team:
         staff_role = int(role in STAFF_ROLES)
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT roles FROM members WHERE discord = ?", (name,)).fetchone()
+            row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
             roles = json.loads(row["roles"]) if row else []
             if row is None:
                 conn.execute(
@@ -380,13 +388,14 @@ class Team:
                      score, json.dumps(reasons), self.clock(), app.get("github"),
                      app.get("discord_id")))
             else:
+                score = self._return_score(conn, row, score, role)
                 conn.execute(
                     "UPDATE members SET status = 'active', revoked_at = NULL,"
-                    " score = MAX(score, ?), probation = MAX(probation, ?),"
+                    " score = ?, probation = MAX(probation, ?), returned_at = ?,"
                     " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
                     " github = COALESCE(github, ?), discord_id = COALESCE(discord_id, ?)"
                     " WHERE discord = ?",
-                    (score, staff_role, app.get("email"), app.get("account_id"),
+                    (score, staff_role, self.clock(), app.get("email"), app.get("account_id"),
                      app.get("github"), app.get("discord_id"), name))
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
@@ -402,6 +411,92 @@ class Team:
             self._event(conn, name, 0, "accepted as %s, start score %d" % (role, score), staff)
         self.queue_mail(app["id"], "accepted")
         return name
+
+    # inactivity, removals and returns (the numbers are in inactivity.py)
+
+    def _return_score(self, conn, row, start, role):
+        """The score of someone accepted again. After a removal (not a bug),
+        a revoked member restarts lower and anyone earns slower for a while."""
+        suspended = json.loads(row["suspended"] or "[]")
+        if role in suspended:
+            suspended.remove(role)
+            conn.execute("UPDATE members SET suspended = ? WHERE discord = ?",
+                         (json.dumps(suspended), row["discord"]))
+        if not row["return_due"]:
+            return max(row["score"], start)
+        if row["status"] == "active":       # a decayed score is not lifted by applying again
+            score = row["score"]
+        else:
+            score = min(row["removed_score"] or 0, int(start * ia.RETURN_START_FACTOR))
+        self._returned(conn, row["discord"], row["removals"])
+        self._event(conn, row["discord"], 0, "back after a removal: score %d, automatic points"
+                    " count half for %d days" % (score, ia.slow_days(row["removals"])), "return")
+        return score
+
+    def _returned(self, conn, discord, removals):
+        conn.execute("UPDATE members SET return_due = 0, returned_at = ?, slow_until = ?"
+                     " WHERE discord = ?",
+                     (self.clock(), self.clock() + ia.slow_days(removals) * ia.DAY, discord))
+
+    def _removed(self, conn, discord, kind):
+        """A removal that slows the next return (inactivity, staff without BUG:)."""
+        conn.execute("UPDATE members SET removals = removals + (1 - return_due), return_due = 1,"
+                     " removed_score = score, last_removal = ? WHERE discord = ?", (kind, discord))
+
+    def set_away(self, discord, days, reason, by):
+        """An absence: no inactivity loss until it ends. 0 days ends it."""
+        days = max(0, min(ia.AWAY_MAX_DAYS, int(days)))
+        until = self.clock() + days * ia.DAY if days else None
+        reason = (reason or "").strip()[:200]
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE members SET away_until = ?, away_reason = ? WHERE discord = ?"
+                             " AND status = 'active'", (until, reason or None, discord)).rowcount
+            if n:
+                text = "away for %d days" % days + (": " + reason if reason else "")
+                self._event(conn, discord, 0, text if days else "absence ended", by)
+        return n > 0
+
+    def suspend_role(self, discord, role, score, floor):
+        """A role lost to inactivity: its access goes, it is kept as suspended."""
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            if row is None or "site:" + role not in json.loads(row["roles"]):
+                return False
+            roles = json.loads(row["roles"])
+            self._role_grants(conn, discord, roles, role, "remove", row["probation"])
+            suspended = json.loads(row["suspended"] or "[]") + [role]
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            self._removed(conn, discord, "inactivity")
+            self._event(conn, discord, 0, "%s role removed for inactivity (score %d, minimum %d;"
+                        " back at %d)" % (role, score, floor, floor + ia.ROLE_MARGIN), "inactivity")
+            self._queue(conn, discord, "notice", "inactive:lost:" + role, "add")
+        return True
+
+    def restore_role(self, discord, role):
+        """A suspended role back, once the score is over its minimum + margin."""
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            suspended = json.loads(row["suspended"] or "[]") if row else []
+            if role not in suspended:
+                return False
+            suspended.remove(role)
+            roles = json.loads(row["roles"])
+            self._role_grants(conn, discord, roles, role, "add", row["probation"])
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            if row["return_due"]:
+                self._returned(conn, discord, row["removals"])
+            else:                       # the idle clock starts again either way
+                conn.execute("UPDATE members SET returned_at = ? WHERE discord = ?",
+                             (self.clock(), discord))
+            self._event(conn, discord, 0, "%s role back: score %d" % (role, row["score"]),
+                        "inactivity")
+        return True
 
     def score_application(self, ref):
         """Work out and keep the start score of an application, so staff sees
@@ -426,12 +521,23 @@ class Team:
             if source and conn.execute("SELECT 1 FROM member_events WHERE source = ?",
                                        (source,)).fetchone():
                 return False
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            if row is None:
+                return False
+            earned = None
+            if points > 0 and ia.is_slow(row, source, self.clock()):
+                total = row["slow_carry"] + points       # half, the odd point kept for later
+                earned, points = points, total // 2
+                conn.execute("UPDATE members SET slow_carry = ? WHERE discord = ?",
+                             (total % 2, discord))
+                reason += " (counts half after a removal)"
             n = conn.execute(
                 "UPDATE members SET score = MAX(0, (score + CASE WHEN frozen THEN 0"
                 " ELSE ? END)), frozen = MAX(frozen, ?) WHERE discord = ? AND status = 'active'",
                 (points, int(red), discord)).rowcount
             if n:
-                self._event(conn, discord, points, reason, by, int(red), source)
+                self._event(conn, discord, points, reason, by, int(red), source, earned)
         return n > 0
 
     def developers(self):
@@ -566,25 +672,39 @@ class Team:
         if "site:" + role in roles:
             roles.remove("site:" + role)
 
-    def change_role(self, discord, role, add, by):
-        """Give or take one role of the site from a member, with its access."""
+    def change_role(self, discord, role, add, by, note=None):
+        """Give or take one role of the site from a member, with its access.
+        Taking the last one is a removal (slower return) unless the note
+        starts with BUG:; giving one back after a removal is a return."""
         if role not in LEVEL0_ROLES:
             raise ValueError("role")
+        note = (note or "").strip()[:200]
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT roles, probation FROM members WHERE discord = ? AND"
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND"
                                " status = 'active'", (discord,)).fetchone()
             if row is None:
                 return False
             roles = json.loads(row["roles"])
+            held = "site:" + role in roles or role in json.loads(row["suspended"] or "[]")
+            suspended = [r for r in json.loads(row["suspended"] or "[]") if r != role]
             # a new moderator starts in probation, like an accepted one
             new_staff = add and role in STAFF_ROLES and "site:" + role not in roles
             if new_staff:
                 conn.execute("UPDATE members SET probation = 1 WHERE discord = ?", (discord,))
             self._role_grants(conn, discord, roles, role, "add" if add else "remove",
                               row["probation"] or new_staff)
-            conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
-            self._event(conn, discord, 0, "%s role %s" % (role, "given" if add else "taken"), by)
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            text = "%s role %s" % (role, "given" if add else "taken")
+            if add and row["return_due"]:
+                self._returned(conn, discord, row["removals"])
+                text += ", back after a removal: automatic points count half for %d days" % (
+                    ia.slow_days(row["removals"]))
+            last = not any(r.startswith("site:") for r in roles) and not suspended
+            if not add and held and last and not ia.is_bug_note(note):
+                self._removed(conn, discord, "staff")
+            self._event(conn, discord, 0, (note + " (" + text + ")") if note else text, by)
         return True
 
     def set_email(self, discord, email, by):
@@ -672,8 +792,14 @@ class Team:
                 self._event(conn, discord, 0, "GitHub login set to %s" % (login or "none"), by)
         return n > 0
 
-    def revoke(self, discord, by):
-        """One click: every access is queued for removal, the key dies."""
+    def revoke(self, discord, by, note=None, bug=False, penalty=True):
+        """One click: every access is queued for removal, the key dies. The
+        return is slower afterwards, unless the note starts with BUG: (bug
+        writes it) or penalty is False (a rule of the system, not trust)."""
+        note = (note or "").strip()[:200]
+        if bug and not ia.is_bug_note(note):
+            note = ia.BUG_PREFIX + " " + (note or "removed because of a bug")
+        text = (note + " (revoked: every access removed)") if note else "revoked: every access removed"
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT roles FROM members WHERE discord = ? AND status = 'active'",
@@ -684,9 +810,14 @@ class Team:
                 kind, _, value = r.partition(":")
                 if kind in ("discord", "badge"):
                     self._queue(conn, discord, kind, value, "remove")
+            if penalty and not ia.is_bug_note(note):
+                self._removed(conn, discord, "staff")
+            else:
+                conn.execute("UPDATE members SET last_removal = ? WHERE discord = ?",
+                             ("bug" if penalty else "system", discord))
             conn.execute("UPDATE members SET status = 'revoked', revoked_at = ?, roles = '[]',"
-                         " level3 = 0 WHERE discord = ?", (self.clock(), discord))
-            self._event(conn, discord, 0, "revoked: every access removed", by)
+                         " suspended = '[]', level3 = 0 WHERE discord = ?", (self.clock(), discord))
+            self._event(conn, discord, 0, text, by)
         return True
 
     def by_account(self, account_id):

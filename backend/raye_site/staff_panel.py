@@ -65,6 +65,12 @@ details summary{cursor:pointer;color:var(--mute);margin-top:28px}
 details form{margin-top:12px}
 label{display:block;margin:0 0 12px}
 label span{display:block;font-size:.85rem;color:var(--mute);margin-bottom:3px}
+label.check{display:flex;gap:8px;align-items:flex-start}
+label.check span{display:inline;margin:0}
+label input[type=checkbox]{width:auto;margin:3px 0 0}
+details.rules{margin-top:14px}
+details.rules summary{cursor:pointer;color:var(--mute)}
+details.rules p{margin:6px 0}
 input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 9px}
 textarea{min-height:84px;resize:vertical}
 button,a.button{display:inline-block;font:inherit;cursor:pointer;text-decoration:none;border-radius:4px;padding:6px 14px;
@@ -165,6 +171,14 @@ JS = r"""
   function probationNote(m, role) {
     return 'Added as ' + role + ', in probation: the Discord ' + role + ' role is given when you end the probation.';
   }
+  // The one exception to the return penalty: a note starting exactly with
+  // BUG:. The box makes the server write it, so nobody has to type it right.
+  var BUG_LABEL = 'Removed because of a bug: no return penalty / Retrait dû à un bug : aucune pénalité de retour';
+  function bugFields() {
+    return [{ name: 'note', label: 'Note (kept in the history) / Note (gardée dans l’historique)', input: input('text', '', { maxlength: '200' }) },
+            { name: 'bug', label: BUG_LABEL, input: input('checkbox', null, {}) }];
+  }
+  function days(n) { return n === 1 ? '1 day' : n + ' days'; }
   function unselect() {
     current = null;
     Array.prototype.forEach.call($('list').querySelectorAll('button'), function (x) { x.removeAttribute('aria-current'); });
@@ -190,7 +204,10 @@ JS = r"""
     if (opts.title) f.appendChild(el('h3', opts.title));
     if (opts.text) f.appendChild(el('p', opts.text));
     fields.forEach(function (x) {
-      var l = el('label'); l.appendChild(el('span', x.label)); l.appendChild(x.input); f.appendChild(l);
+      var l = el('label', null, x.input.type === 'checkbox' ? 'check' : null);
+      if (x.input.type === 'checkbox') { l.appendChild(x.input); l.appendChild(el('span', x.label)); }
+      else { l.appendChild(el('span', x.label)); l.appendChild(x.input); }
+      f.appendChild(l);
     });
     var ok = el('button', opts.ok, opts.danger ? 'danger' : null); ok.type = 'submit';
     var row = el('div', null, 'row');
@@ -200,7 +217,7 @@ JS = r"""
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var values = {};
-      fields.forEach(function (x) { values[x.name] = x.input.value.trim(); });
+      fields.forEach(function (x) { values[x.name] = x.input.type === 'checkbox' ? x.input.checked : x.input.value.trim(); });
       ok.disabled = true; err.textContent = '';
       api('POST', opts.path, opts.body ? opts.body(values) : {}).then(function (j) {
         ok.disabled = false;
@@ -427,7 +444,8 @@ JS = r"""
       if (section !== 'team') return;
       fill(j.ok ? j.members : null, 'Cannot load the team.', 'Nobody in the team yet.',
         function (m) {
-          return [m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '')];
+          return [m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '')];
         },
         function (m) { return m.discord; }, function (m) { openMember(m.discord); },
         function (m) { return m.score; });
@@ -470,7 +488,12 @@ JS = r"""
     box.appendChild(facts([
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
       ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
-      ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')]]));
+      ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
+      ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
+      ['Away until', m.away_until ? when(m.away_until) + (m.away_reason ? ', ' + m.away_reason : '') : ''],
+      ['Suspended for inactivity', (m.suspended || []).join(', ')],
+      ['Return penalty', m.slow_until && m.slow_until * 1000 > Date.now() ? 'automatic points count half until ' + when(m.slow_until) : ''],
+      ['Removals', m.removals ? m.removals + (m.last_removal ? ' (last: ' + m.last_removal + ')' : '') : '']]));
 
     var base = 'members/' + encodeURIComponent(m.discord) + '/';
     if (m.status === 'active' && m.probation) {
@@ -512,8 +535,8 @@ JS = r"""
         } });
       var take = rolesFor(have.length ? have : ROLES);
       if (take.length) act('Take role', { title: 'Take a role', ok: 'Take', path: 'role',
-        fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }],
-        body: function (v) { return { role: v.role, add: false }; } });
+        fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }].concat(bugFields()),
+        body: function (v) { return { role: v.role, add: false, note: v.note, bug: v.bug === true }; } });
       if (!m.email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
         text: 'They get a link to create their Raye account, already signed in.',
         fields: [{ name: 'email', label: 'Email', input: input('email', '', { required: '' }) }],
@@ -523,8 +546,25 @@ JS = r"""
         body: function (v) { return { login: v.login }; } });
       if (owner && !m.level3) act('Open level 3', { text: 'Give ' + m.discord + ' access to the servers (level 3)?',
         ok: 'Open level 3', path: 'flag', body: function () { return { field: 'level3', value: true }; } });
-      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? This cannot be undone from here.',
-        ok: 'Revoke all access', danger: true, path: 'revoke' });
+      act('Set absence', { title: 'Absence / Absence', ok: 'Save', path: 'away',
+        text: 'No inactivity loss until it ends. / Aucune perte pour inactivité jusqu’à la fin.',
+        fields: [{ name: 'days', label: 'Days (1 to 90) / Jours (1 à 90)', input: input('number', '14', { min: '1', max: '90', step: '1', required: '' }) },
+                 { name: 'reason', label: 'Reason / Raison', input: input('text', '', { maxlength: '200' }) }],
+        body: function (v) { return { days: parseInt(v.days, 10) || 0, reason: v.reason }; } });
+      if (m.away_until) act('End absence', { text: 'End the absence of ' + m.discord + '?', ok: 'End absence', path: 'away',
+        body: function () { return { days: 0 }; } });
+      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? This cannot be undone from here. ' +
+        'Coming back later is slower, unless you tick the bug box. / Le retour sera plus lent, sauf si vous cochez la case bug.',
+        ok: 'Revoke all access', danger: true, path: 'revoke', fields: bugFields(),
+        body: function (v) { return { note: v.note, bug: v.bug === true }; } });
+    }
+    if (m.inactivity_rules) {
+      var rules = el('details', null, 'rules');
+      rules.appendChild(el('summary', 'Inactivity and returns / Inactivité et retours'));
+      m.inactivity_rules.en.forEach(function (t, i) {
+        rules.appendChild(el('p', t)); rules.appendChild(el('p', m.inactivity_rules.fr[i], 'muted'));
+      });
+      box.appendChild(rules);
     }
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
