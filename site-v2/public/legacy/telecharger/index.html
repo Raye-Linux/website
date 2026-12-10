@@ -129,6 +129,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <ul class="plain">
 <li><strong>Rufus</strong> : choisissez l'ISO et, quand il le demande, écrivez-la en <strong>mode image DD</strong>. Le mode ISO donne une clé qui ne démarre pas.</li>
 <li><strong>balenaEtcher</strong> : choisissez l'ISO, puis la clé, puis Flash.</li>
+<li><strong>Ventoy</strong> : copiez l'ISO sur la clé, attendez la fin de la copie et éjectez la clé avant de la débrancher. Si la clé s'arrête sur « invalid magic number » ou « you need to load the kernel first », la copie est incomplète : choisissez <strong>File checksum</strong> dans le menu de Ventoy, comparez avec le SHA-256 ci-dessus, et copiez l'ISO à nouveau.</li>
 <li><strong>dd</strong> : remplacez <code>sdX</code> par votre clé et vérifiez deux fois avec <code>lsblk</code> : tout ce qu'elle contient sera effacé.</li>
 </ul>
 <pre class="code"><code>sudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>

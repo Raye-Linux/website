@@ -1228,7 +1228,7 @@
   {
    "id": "handbook:fr:01-installer:2",
    "lang": "fr",
-   "text": "Copier le fichier sur la clé ne suffit pas : un outil doit la rendre\ndémarrable.\n\n- **Sous Windows :** Rufus (rufus.ie). Choisissez la clé sous Périphérique,\n cliquez sur SÉLECTION et choisissez l'image, cliquez sur DÉMARRER, puis\n choisissez **le mode DD** quand il le demande. Attendez « PRÊT ».\n- **Sous Windows, Mac ou Linux :** balenaEtcher. Flash from file (l'image),\n Select target (la clé), Flash. Sous Windows, si ça échoue, faites un clic\n droit dessus et lancez-le avec tous les droits.\n- **Sous Linux Mint :** clic droit sur l'image, « Créer une clé USB\n démarrable ». Fedora Media Writer et GNOME Disques (« Restaurer l'image\n disque ») fonctionnent aussi.\n- Ventoy n'est pas encore testé. Il peut fonctionner (avec le Secure Boot,\n il demande une fois d'enregistrer sa clé), mais Rufus en mode DD reste le\n plus sûr.\n\nSi l'outil dit que l'écriture a échoué, essayez un autre port USB, lancez\nl'outil avec tous les droits, ou prenez une autre clé : les clés sans marque\néchouent souvent sur les gros fichiers.",
+   "text": "Copier le fichier sur la clé ne suffit pas : un outil doit la rendre\ndémarrable.\n\n- **Sous Windows :** Rufus (rufus.ie). Choisissez la clé sous Périphérique,\n cliquez sur SÉLECTION et choisissez l'image, cliquez sur DÉMARRER, puis\n choisissez **le mode DD** quand il le demande. Attendez « PRÊT ».\n- **Sous Windows, Mac ou Linux :** balenaEtcher. Flash from file (l'image),\n Select target (la clé), Flash. Sous Windows, si ça échoue, faites un clic\n droit dessus et lancez-le avec tous les droits.\n- **Sous Linux Mint :** clic droit sur l'image, « Créer une clé USB\n démarrable ». Fedora Media Writer et GNOME Disques (« Restaurer l'image\n disque ») fonctionnent aussi.\n- **Ventoy** (testé avec la 1.1.19, UEFI et BIOS) : copiez l'image sur la\n clé, attendez la fin de la copie et éjectez la clé avant de la débrancher.\n Avec le Secure Boot, Ventoy demande une fois d'enregistrer sa clé. Prenez\n « Boot in normal mode ». S'il s'arrête sur « invalid magic number » ou\n « you need to load the kernel first », la copie sur la clé est incomplète :\n choisissez **File checksum** dans le menu de Ventoy, comparez le SHA-256\n avec la page de téléchargement, et copiez l'image à nouveau (ou utilisez\n Rufus en mode DD).\n\nSi l'outil dit que l'écriture a échoué, essayez un autre port USB, lancez\nl'outil avec tous les droits, ou prenez une autre clé : les clés sans marque\néchouent souvent sur les gros fichiers.",
    "title": "Installer Raye Linux › 2. Préparer la clé USB",
    "url": null
   },
@@ -1683,7 +1683,7 @@
   {
    "id": "handbook:en:01-installing:2",
    "lang": "en",
-   "text": "Copying the file onto the stick is not enough: a tool has to make it\nbootable.\n\n- **On Windows:** Rufus (rufus.ie). Pick the stick under Device, click\n SELECT and choose the image, click START, and when it asks, choose\n **DD mode**. Wait until it says READY.\n- **On Windows, Mac or Linux:** balenaEtcher. Flash from file (the image),\n Select target (the stick), Flash. On Windows, if it fails, right-click it\n and start it with full rights.\n- **On Linux Mint:** right-click the image and choose \"Make bootable USB\n stick\". Fedora Media Writer and GNOME Disks (\"Restore Disk Image\") work too.\n- Ventoy is not tested yet. It may work (with Secure Boot it asks once to\n enroll its key), but Rufus in DD mode is the surest.\n\nIf the tool says the write failed, try another USB port, start the tool\nwith full rights, or use another stick: cheap no-name sticks often fail on\nlarge writes.",
+   "text": "Copying the file onto the stick is not enough: a tool has to make it\nbootable.\n\n- **On Windows:** Rufus (rufus.ie). Pick the stick under Device, click\n SELECT and choose the image, click START, and when it asks, choose\n **DD mode**. Wait until it says READY.\n- **On Windows, Mac or Linux:** balenaEtcher. Flash from file (the image),\n Select target (the stick), Flash. On Windows, if it fails, right-click it\n and start it with full rights.\n- **On Linux Mint:** right-click the image and choose \"Make bootable USB\n stick\". Fedora Media Writer and GNOME Disks (\"Restore Disk Image\") work too.\n- **Ventoy** (tested with 1.1.19, UEFI and BIOS): copy the image onto the\n stick, wait until the copy has finished, and eject the stick before\n unplugging it. With Secure Boot, Ventoy asks once to enroll its key. Pick\n \"Boot in normal mode\". If it stops on \"invalid magic number\" or \"you need\n to load the kernel first\", the copy on the stick is incomplete: choose\n **File checksum** in Ventoy's menu, compare the SHA-256 with the download\n page, and copy the image again (or use Rufus in DD mode).\n\nIf the tool says the write failed, try another USB port, start the tool\nwith full rights, or use another stick: cheap no-name sticks often fail on\nlarge writes.",
    "title": "Installing Raye Linux › 2. Make the USB stick",
    "url": null
   },
@@ -2340,7 +2340,7 @@
   "bureau/index.html": "ce4c7c44e52f2454",
   "deux-bureaux/index.html": "ff62a6c1cda5834f",
   "discord/texts.py": "5bff52e13c468251",
-  "en/01-installing.md": "395684ff312893d0",
+  "en/01-installing.md": "02c8bafaa892a4dd",
   "en/02-first-steps.md": "327774439b2c0c38",
   "en/03-updates.md": "55e63fd65d21506a",
   "en/04-windows-programs.md": "566dc5bf7cd9c6aa",
@@ -2364,7 +2364,7 @@
   "en/updates/index.html": "9c8eeb4e1877abcb",
   "en/whats-new/index.html": "23ed0c2b3c117bc1",
   "en/windows-programs/index.html": "a025bcb4f86d919c",
-  "fr/01-installer.md": "d0c40af24cf33b3f",
+  "fr/01-installer.md": "0bdea37695d9b79d",
   "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
   "fr/03-mises-a-jour.md": "3a87ba7037178d8a",
   "fr/04-programmes-windows.md": "8fea29e8a0806a07",

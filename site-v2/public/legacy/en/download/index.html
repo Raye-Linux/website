@@ -129,6 +129,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <ul class="plain">
 <li><strong>Rufus</strong>: choose the ISO and, when asked, write it in <strong>DD image mode</strong>. ISO mode gives a stick that doesn't start.</li>
 <li><strong>balenaEtcher</strong>: choose the ISO, then the stick, then Flash.</li>
+<li><strong>Ventoy</strong>: copy the ISO onto the stick, wait until the copy has finished, and eject the stick before unplugging it. If the stick stops on "invalid magic number" or "you need to load the kernel first", the copy is incomplete: choose <strong>File checksum</strong> in Ventoy's menu, compare it with the SHA-256 above, and copy the ISO again.</li>
 <li><strong>dd</strong>: replace <code>sdX</code> with your stick and check twice with <code>lsblk</code>: everything on it will be erased.</li>
 </ul>
 <pre class="code"><code>sudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
