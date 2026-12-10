@@ -20,6 +20,7 @@ from pathlib import Path
 
 from . import (applications, bugs, community, internal_routes, join_oauth, moderation, pages,
                staff, staff_auth, staff_routes, support, tasks, team, team_avatars, team_mail)
+from . import reviews
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -164,6 +165,11 @@ class App:
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
+        self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(
+            config.support_ollama_url, config.support_model, text))
+        self.reviews.init()
+        self.site_auth = reviews.SiteAuth(
+            staff_auth.load_public_key(config.site_ticket_key_paths), None, clock, join_store)
         self.community = community.Community(config.discord_invite, clock, stats_url=config.community_stats_url)
         oauth_base = config.oauth_base_url or config.site_url.replace(
             "https://www.rayelinux.com", "https://rayelinux.com")
@@ -401,6 +407,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._text(200, "ok\n")
         if path.startswith("/api/staff/"):
             return staff_routes.handle(self, "GET", path, query)
+        if path.startswith("/api/site/") or path == "/api/reviews":
+            return reviews.handle(self, "GET", path, query)
         if path.startswith("/api/team/internal/"):
             return internal_routes.handle(self, "GET", path)
         if path == "/api/confirm":
@@ -465,6 +473,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._oauth_disconnect()
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
+            if path.startswith("/api/site/") or path in ("/api/reviews", "/api/reviews/delete"):
+                return reviews.handle(self, "POST", path, query)
             if path.startswith("/api/team/internal/"):
                 return internal_routes.handle(self, "POST", path)
             if path == "/api/team/task":

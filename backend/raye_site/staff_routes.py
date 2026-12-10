@@ -23,6 +23,7 @@ The credential goes in `Authorization: Bearer ...`; with the admin token the
 caller also gives `X-Staff-Name`."""
 
 import logging
+import re
 from http import HTTPStatus
 
 from . import applications as apps
@@ -35,6 +36,7 @@ log = logging.getLogger(__name__)
 PANEL_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
              "img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 NOINDEX = {"X-Robots-Tag": "noindex, nofollow, noarchive"}
+REVIEW_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 
 
 def handle(h, method, path, query):
@@ -99,6 +101,11 @@ def handle(h, method, path, query):
             return ok({"members": sf.team.members()})
         if tail == "tasks" and tasks:
             return ok({"tasks": tasks.list(), "skills": list(tasks_mod.SKILLS)})
+        if tail == "reviews" and getattr(app, "reviews", None):
+            try:
+                return ok({"reviews": app.reviews.list(query.get("state") or None)})
+            except ValueError:
+                return fail(400, "bad_request")
         if len(parts) == 2 and parts[0] == "members" and sf.team:
             m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
             if m:
@@ -132,6 +139,16 @@ def handle(h, method, path, query):
             except ValueError:
                 return fail(400, "note")
             return ok({"notes": sf.notes(ref)}) if found else fail(404, "not_found")
+    if (len(parts) == 3 and parts[0] == "reviews" and REVIEW_ACCOUNT_RE.match(parts[1])
+            and getattr(app, "reviews", None)):
+        try:
+            done = app.reviews.moderate(parts[1], parts[2], who)
+        except ValueError:
+            return fail(400, "bad_request")
+        if not done:
+            return fail(404, "not_found")
+        sf.record(who, "review " + parts[2], None, parts[1])
+        return ok({})
     if tail == "tasks" and tasks:
         try:
             tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),

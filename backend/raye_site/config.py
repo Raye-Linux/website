@@ -55,6 +55,7 @@ class Config:
     team_github_ips: tuple = ("192.168.8.213",)       # the GitHub tool on VM 114
     # public half of the account server's key for Raye Team panel sign-in tickets
     staff_ticket_key_paths: tuple = ("/etc/raye-site/staff-ticket.pub",)
+    site_ticket_key_paths: tuple = ("/etc/raye-site/site-ticket.pub",)
     # the Raye account server, to sign an application with an account;
     # unset while accounts are not online, and the form asks for an email
     account_api_url: str | None = None
@@ -124,6 +125,9 @@ class Config:
             staff_ticket_key_paths=tuple(
                 ([os.path.join(creds, "smtp_staff-ticket.pub")] if creds else [])
                 + [env.get("RAYE_SITE_STAFF_TICKET_KEY", "/etc/raye-site/staff-ticket.pub")]),
+            site_ticket_key_paths=tuple(
+                ([os.path.join(creds, "smtp_site-ticket.pub")] if creds else [])
+                + [env.get("RAYE_SITE_SITE_TICKET_KEY", "/etc/raye-site/site-ticket.pub")]),
             team_internal_token_paths=tuple(
                 ([os.path.join(creds, "smtp_team-internal-token")] if creds else [])
                 + [env.get("RAYE_SITE_TEAM_INTERNAL_TOKEN", "/etc/raye-site/team-internal-token")]),

@@ -116,7 +116,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['log', 'Log']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
   var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
@@ -262,6 +262,7 @@ JS = r"""
     if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
+    if (section === 'reviews') { loadReviews(); blank('Pick a review.'); }
     if (section === 'log') loadLog();
   }
 
@@ -608,6 +609,57 @@ JS = r"""
     if (t.state === 'open' || t.state === 'taken') act('Withdraw', { path: 'state', ok: 'Withdraw', danger: true,
       text: 'Withdraw this task? Open offers close.', body: function () { return { state: 'closed' }; } });
     if (row.childNodes.length) box.appendChild(row);
+    box.appendChild(area);
+    d.appendChild(box);
+  }
+
+  // ---- reviews of the website (reviews.py): the AI's verdict, then people decide
+
+  var reviewState = 'pending';
+  var REVIEW_STATES = [['pending', 'Waiting'], ['published', 'Published'], ['rejected', 'Refused']];
+  function stars(n) { return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); }
+
+  function loadReviews(msg) {
+    api('GET', 'reviews?state=' + reviewState).then(function (j) {
+      if (section !== 'reviews') return;
+      var tools = $('tools'); tools.textContent = '';
+      REVIEW_STATES.forEach(function (st) {
+        var b = button(st[1], st[0] === reviewState ? '' : 'plain', function () {
+          reviewState = st[0]; current = null; loadReviews(); blank('Pick a review.'); });
+        tools.appendChild(b);
+      });
+      var shown = null;
+      fill(j.ok ? j.reviews : null, 'Cannot load the reviews.', 'No review here.',
+        function (r) {
+          if (r.account === current) shown = r;
+          return [r.name + '  ' + stars(r.stars), r.text.slice(0, 80)];
+        },
+        function (r) { return r.account; }, function (r) { showReview(r); });
+      if (shown) showReview(shown, msg);
+      else if (msg) blank(msg);
+    });
+  }
+
+  function showReview(r, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', r.name + '  ' + stars(r.stars)));
+    box.appendChild(el('p', r.state + ', ' + when(r.updated), 'meta'));
+    box.appendChild(facts([['Review', r.text], ['Why', r.reason || ''], ['Decided by', r.by || '']]));
+    var row = el('div', null, 'row');
+    function act(label, action, opts, cls) {
+      opts.path = 'reviews/' + r.account + '/' + action;
+      opts.done = function () { loadReviews(label + ': done.'); };
+      row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
+    }
+    if (r.state !== 'published') act('Publish', 'publish', { ok: 'Publish',
+      text: 'Show this review on rayelinux.com?' }, '');
+    if (r.state !== 'rejected') act('Refuse', 'reject', { ok: 'Refuse',
+      text: 'Hide this review from the site? Its author still sees it as refused.' });
+    act('Delete', 'delete', { ok: 'Delete', danger: true,
+      text: 'Delete this review for good? The author may write a new one.' });
+    box.appendChild(row);
     box.appendChild(area);
     d.appendChild(box);
   }

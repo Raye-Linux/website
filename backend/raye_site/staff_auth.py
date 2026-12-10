@@ -47,6 +47,13 @@ def load_public_key(paths):
 
 
 class StaffAuth:
+    # what this sign-in accepts: a subclass changes them (the site's reviews)
+    AUD = AUDIENCE
+    PFX = PREFIX
+    TABLE = "staff_sessions"
+    TOKEN = "rss_"
+    TTL = SESSION_TTL
+
     def __init__(self, public_key, team=None, clock=time.time, store=None):
         self.key = public_key
         self.team = team
@@ -54,7 +61,7 @@ class StaffAuth:
         self.store = store      # applications.Store, for sessions that survive a restart
         self.sessions = {}      # sha256(token) -> (who, expires), when there is no store
         if store:
-            self._db("CREATE TABLE IF NOT EXISTS staff_sessions (hash TEXT PRIMARY KEY,"
+            self._db("CREATE TABLE IF NOT EXISTS " + self.TABLE + " (hash TEXT PRIMARY KEY,"
                      " who TEXT NOT NULL, expires REAL NOT NULL)")
         self.nonces = {}        # nonce -> expires
         self.lock = threading.Lock()
@@ -74,12 +81,12 @@ class StaffAuth:
         if len(parts) != 3 or parts[0] != "rc1" or len(ticket) > 4000:
             return None
         try:
-            self.key.verify(_b64(parts[2]), (PREFIX + parts[1]).encode())
+            self.key.verify(_b64(parts[2]), (self.PFX + parts[1]).encode())
             p = json.loads(_b64(parts[1]))
         except Exception:   # bad signature, bad base64, bad JSON: all the same answer
             return None
         now = self.clock()
-        if (not isinstance(p, dict) or p.get("aud") != AUDIENCE or p.get("state") != state
+        if (not isinstance(p, dict) or p.get("aud") != self.AUD or p.get("state") != state
                 or not isinstance(p.get("exp"), int) or p["exp"] < now
                 or not isinstance(p.get("iat"), int) or p["iat"] > now + 60
                 or not isinstance(p.get("nonce"), str) or not isinstance(p.get("sub"), str)):
@@ -114,24 +121,24 @@ class StaffAuth:
             return conn.execute(sql, args).fetchone()
 
     def open_session(self, who):
-        token = "rss_" + secrets.token_urlsafe(32)
+        token = self.TOKEN + secrets.token_urlsafe(32)
         h, now = hashlib.sha256(token.encode()).hexdigest(), self.clock()
         if self.store:
-            self._db("DELETE FROM staff_sessions WHERE expires < ?", (now,))
-            self._db("INSERT INTO staff_sessions (hash, who, expires) VALUES (?,?,?)",
-                     (h, who, now + SESSION_TTL))
+            self._db("DELETE FROM " + self.TABLE + " WHERE expires < ?", (now,))
+            self._db("INSERT INTO " + self.TABLE + " (hash, who, expires) VALUES (?,?,?)",
+                     (h, who, now + self.TTL))
             return token
         with self.lock:
             self.sessions = {k: v for k, v in self.sessions.items() if v[1] > now}
-            self.sessions[h] = (who, now + SESSION_TTL)
+            self.sessions[h] = (who, now + self.TTL)
         return token
 
     def session(self, token):
-        if not isinstance(token, str) or not token.startswith("rss_") or len(token) > 100:
+        if not isinstance(token, str) or not token.startswith(self.TOKEN) or len(token) > 100:
             return None
         h = hashlib.sha256(token.encode()).hexdigest()
         if self.store:
-            v = self._db("SELECT who, expires FROM staff_sessions WHERE hash = ?", (h,))
+            v = self._db("SELECT who, expires FROM " + self.TABLE + " WHERE hash = ?", (h,))
         else:
             with self.lock:
                 v = self.sessions.get(h)
@@ -140,6 +147,6 @@ class StaffAuth:
     def close(self, token):
         h = hashlib.sha256((token or "").encode()).hexdigest()
         if self.store:
-            self._db("DELETE FROM staff_sessions WHERE hash = ?", (h,))
+            self._db("DELETE FROM " + self.TABLE + " WHERE hash = ?", (h,))
         with self.lock:
             self.sessions.pop(h, None)
