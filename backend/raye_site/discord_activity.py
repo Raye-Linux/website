@@ -2,7 +2,9 @@
 
 Each day the grants worker counts what every member wrote on the Raye server the
 day before (UTC), with Discord's message search, and adds a point per PER_POINT
-messages, DAY_MAX at most. A day counts once: the count is kept per member.
+messages, DAY_MAX a day and WEEK_MAX in seven days at most: talking a lot is
+worth little, helping is what counts (discord_good.py). A day counts once: the
+count is kept per member, and the inactivity rules read it.
 It also keeps one message in the team channel with every score, highest first."""
 
 import json
@@ -15,10 +17,13 @@ from contextlib import closing
 log = logging.getLogger(__name__)
 
 DAY = 86400
-PER_POINT = 50
+PER_POINT = 100
 DAY_MAX = 1
+WEEK_MAX = 2         # message volume gives 2 points a week at most (2026-12-11)
 DISCORD_EPOCH_MS = 1420070400000
 BOARD_EVERY = 3600
+BOARD_MIN_GAP = 300      # a changed score shows within minutes, the board is not edited more often
+WEEK = 7 * DAY
 PER_PAGE = 15
 BOARD_FILE = "/var/lib/raye-team-board/board.json"   # RivenBot reads it for the buttons
 COLOR = 0x7C4DFF
@@ -71,6 +76,13 @@ def score_yesterday(db_path, discord, clock=time.time):
             conn.execute("INSERT OR IGNORE INTO discord_activity VALUES (?, ?, ?)",
                          (row["discord_id"], day, count))
         points = min(DAY_MAX, count // PER_POINT)
+        if points:
+            with closing(_connect(db_path)) as conn:
+                week = conn.execute(
+                    "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
+                    " discord = ? AND by = 'discord' AND (points > 0 OR earned > 0) AND source LIKE 'discord:2%'"
+                    " AND at > ?", (row["discord"], clock() - WEEK)).fetchone()[0]
+            points = max(0, min(points, WEEK_MAX - week))
         if points and team.add_event(row["discord"], points,
                                      "Discord: %d messages on %s" % (count, day), "discord",
                                      source="discord:%s:%s" % (day, row["discord_id"])):
@@ -79,16 +91,27 @@ def score_yesterday(db_path, discord, clock=time.time):
     return given
 
 
-def board_rows(members):
+def board_rows(members, week=None):
+    """week: {name: points of the last 7 days}, shown so a rise is seen."""
     rows = sorted((m for m in members if m.get("status") == "active"),
                   key=lambda m: (-m["score"], m["discord"]))
     return [{"name": m["discord"], "score": m["score"], "level": m.get("level", 0),
-             "frozen": bool(m.get("frozen"))} for m in rows]
+             "frozen": bool(m.get("frozen")), "week": int((week or {}).get(m["discord"], 0))}
+            for m in rows]
+
+
+def week_changes(db_path, clock):
+    with closing(_connect(db_path)) as conn:
+        return {r[0]: r[1] for r in conn.execute(
+            "SELECT discord, SUM(points) FROM member_events WHERE at > ? GROUP BY discord",
+            (clock() - WEEK,))}
 
 
 def line(rank, r):
-    return "`%2d.` **%s**  %d, level %d%s" % (rank, r["name"], r["score"], r["level"],
-                                             " (frozen)" if r["frozen"] else "")
+    week = r.get("week") or 0
+    return "`%2d.` **%s**  %d%s, level %d%s" % (
+        rank, r["name"], r["score"], " (%+d in 7 days)" % week if week else "", r["level"],
+        " (frozen)" if r["frozen"] else "")
 
 
 def leaderboard_text(members):
@@ -96,7 +119,7 @@ def leaderboard_text(members):
     return "\n".join(["**Raye Team Trust Score** (highest first)"] + lines)[:1990]
 
 
-def board_message(rows):
+def board_message(rows, now=None):
     """Page 1 for the channel; RivenBot answers the buttons from board.json,
     only to the person who clicks."""
     pages = max(1, -(-len(rows) // PER_PAGE))
@@ -105,8 +128,10 @@ def board_message(rows):
         "content": "",
         "embeds": [{"title": "Raye Team Trust Score", "color": COLOR,
                     "description": first or "Nobody yet.",
-                    "footer": {"text": "Page 1/%d \u00b7 grows with merged pull requests, reviews and "
-                                       "Discord activity" % pages}}],
+                    "footer": {"text": "Page 1/%d \u00b7 grows with the value of merged pull requests, "
+                                       "reviews and help on Discord \u00b7 updated" % pages},
+                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(
+                        time.time() if now is None else now))}],
         "components": [{"type": 1, "components": [
             {"type": 2, "style": 2, "custom_id": "trustboard:p:0", "emoji": {"name": "\u25c0"},
              "disabled": True},
@@ -129,6 +154,15 @@ def write_board(rows, path, clock):
     os.replace(tmp, path)
 
 
+def _shown(path):
+    """The rows the board shows now (board.json), or None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f).get("rows")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def post_leaderboard(db_path, discord, channel, clock=time.time, force=False, board_file=BOARD_FILE):
     """Keep one message in the channel with the scores, edited at most once an hour."""
     from .applications import Store
@@ -137,14 +171,16 @@ def post_leaderboard(db_path, discord, channel, clock=time.time, force=False, bo
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT message, at FROM discord_board WHERE channel = ?",
                            (channel,)).fetchone()
-    if row and not force and clock() - row["at"] < BOARD_EVERY and row["at"] > 0:
-        return False
-    rows = board_rows(Team(Store(db_path), clock).members())
+    rows = board_rows(Team(Store(db_path), clock).members(), week_changes(db_path, clock))
+    if row and not force and row["at"] > 0:
+        age = clock() - row["at"]
+        if age < BOARD_MIN_GAP or (age < BOARD_EVERY and rows == _shown(board_file)):
+            return False
     try:
         write_board(rows, board_file, clock)
     except OSError as exc:
         log.warning("board.json not written (%s)", type(exc).__name__)
-    body = board_message(rows)
+    body = board_message(rows, clock())
     message = None
     if row:
         status, _ = discord.call("PATCH", "/channels/%s/messages/%s" % (channel, row["message"]),

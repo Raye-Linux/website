@@ -26,6 +26,8 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import inactivity as ia
+
 log = logging.getLogger(__name__)
 
 # role of the site -> Discord roles given at level 0 (keys of the grant
@@ -209,8 +211,40 @@ def ai_review(url, model, app, opener=None, timeout=25):
         return None
 
 
-GITHUB_POINT_MAX = 2     # a merged pull request at most
-GITHUB_DAY_MAX = 2       # GitHub points a member gets in 24 hours at most
+# What a pull request is worth is decided by raye-forge (github/value.py: value,
+# not count). The site caps it and pays it in tranches, GITHUB_DAY_MAX a day.
+GITHUB_POINT_MAX = 8     # a merged pull request at most
+GITHUB_DAY_MAX = 5       # GitHub points a member gets in 24 hours at most; the rest the next days
+GITHUB_WEEK_MAX = 20     # and in 7 days: splitting work into many PRs cannot run away
+GITHUB_SOURCE = re.compile(r"(gh-pr|gh-review|gh-revert|red):([\w.:#/-]{3,200})")
+REPO_PAGE = "https://github.com/Raye-Linux/%s/pull/%s"
+SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review"),
+                ("gh-revert:", "GitHub revert"), ("red:", "Red flag"),
+                ("discord:good:", "Discord: helpful"), ("discord:", "Discord activity"),
+                ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
+                ("task:", "Team task"))
+BY_KINDS = {"github": "GitHub", "discord": "Discord", "moderation": "Sanction",
+            "inactivity": "Inactivity", "rebalance": "Rebalance"}
+
+
+def source_kind(source, by):
+    """(what kind of thing gave the points, a link to it or None), for the panel."""
+    for prefix, kind in SOURCE_KINDS:
+        if source and source.startswith(prefix):
+            rest = source[len(prefix):]
+            m = re.match(r"([\w.-]+)#(\d+)", rest)
+            if prefix.startswith(("gh-", "red:")) and m:
+                return kind, REPO_PAGE % m.groups()
+            if prefix == "discord:good:" and re.fullmatch(r"\d+/\d+/\d+", rest):
+                return kind, "https://discord.com/channels/" + rest
+            return kind, None
+    return BY_KINDS.get(by, "Staff"), None
+
+
+def _github_ref(source):
+    """apps#5 for gh-pr:apps#5, gh-pr:apps#5~2 and gh-review:apps#5:login."""
+    m = re.match(r"[\w-]+:([\w.-]+#\d+)", source)
+    return m.group(1) if m else None
 
 
 class Team:
@@ -233,6 +267,7 @@ class Team:
                         ("CREATE TABLE grants", ";"))
                     + "INSERT INTO grants SELECT * FROM grants_old; DROP TABLE grants_old;"
                     " CREATE INDEX grants_pending ON grants(state, kind); COMMIT;")
+            ia.ensure_columns(conn)
 
     def give_probation_roles(self):
         """Members already in probation get the probation role they lack (run at
@@ -252,10 +287,10 @@ class Team:
                              (json.dumps(roles), row["discord"]))
         return n
 
-    def _event(self, conn, discord, points, reason, by, red=0, source=None):
-        conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source)"
-                     " VALUES (?,?,?,?,?,?,?)",
-                     (discord, self.clock(), points, reason[:300], by[:80], red, source))
+    def _event(self, conn, discord, points, reason, by, red=0, source=None, earned=None):
+        conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source,"
+                     " earned) VALUES (?,?,?,?,?,?,?,?)",
+                     (discord, self.clock(), points, reason[:300], by[:80], red, source, earned))
 
     def _queue(self, conn, discord, kind, value, op):
         conn.execute("INSERT INTO grants (discord, kind, value, op, at) VALUES (?,?,?,?,?)",
@@ -280,11 +315,22 @@ class Team:
                 return None
             m = dict(row)
             m["events"] = [dict(r) for r in conn.execute(
-                "SELECT at, points, reason, by, red FROM member_events WHERE discord = ?"
+                "SELECT at, points, reason, by, red, source FROM member_events WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 50", (discord,))]
+            for e in m["events"]:
+                e["kind"], e["link"] = source_kind(e.pop("source"), e["by"])
+            m["by_kind"] = {}
+            for source, by, points in conn.execute(
+                    "SELECT source, by, points FROM member_events WHERE discord = ?", (discord,)):
+                kind = source_kind(source, by)[0]
+                m["by_kind"][kind] = m["by_kind"].get(kind, 0) + points
             m["grants"] = [dict(r) for r in conn.execute(
                 "SELECT id, kind, value, op, state, error, at FROM grants WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 30", (discord,))]
+            m["last_active"] = min(self.clock(), ia.last_active(conn, m, self.clock()))
+        m["idle_days"] = int((self.clock() - m["last_active"]) // ia.DAY)
+        m["inactivity_rules"] = ia.rules()
+        m["suspended"] = json.loads(m["suspended"] or "[]")
         m["roles"] = json.loads(m["roles"])
         m["start_reasons"] = json.loads(m["start_reasons"])
         m.pop("key_hash", None)
@@ -297,6 +343,7 @@ class Team:
             rows = [dict(r) for r in conn.execute("SELECT * FROM members ORDER BY joined_at DESC")]
         for m in rows:
             m["roles"] = json.loads(m["roles"])
+            m["suspended"] = json.loads(m.get("suspended") or "[]")
             m.pop("key_hash", None)
             m.pop("key_at", None)
             m["level"] = self.level(m)
@@ -370,7 +417,7 @@ class Team:
         staff_role = int(role in STAFF_ROLES)
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT roles FROM members WHERE discord = ?", (name,)).fetchone()
+            row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
             roles = json.loads(row["roles"]) if row else []
             if row is None:
                 conn.execute(
@@ -380,13 +427,14 @@ class Team:
                      score, json.dumps(reasons), self.clock(), app.get("github"),
                      app.get("discord_id")))
             else:
+                score = self._return_score(conn, row, score, role)
                 conn.execute(
                     "UPDATE members SET status = 'active', revoked_at = NULL,"
-                    " score = MAX(score, ?), probation = MAX(probation, ?),"
+                    " score = ?, probation = MAX(probation, ?), returned_at = ?,"
                     " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
                     " github = COALESCE(github, ?), discord_id = COALESCE(discord_id, ?)"
                     " WHERE discord = ?",
-                    (score, staff_role, app.get("email"), app.get("account_id"),
+                    (score, staff_role, self.clock(), app.get("email"), app.get("account_id"),
                      app.get("github"), app.get("discord_id"), name))
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
@@ -402,6 +450,92 @@ class Team:
             self._event(conn, name, 0, "accepted as %s, start score %d" % (role, score), staff)
         self.queue_mail(app["id"], "accepted")
         return name
+
+    # inactivity, removals and returns (the numbers are in inactivity.py)
+
+    def _return_score(self, conn, row, start, role):
+        """The score of someone accepted again. After a removal (not a bug),
+        a revoked member restarts lower and anyone earns slower for a while."""
+        suspended = json.loads(row["suspended"] or "[]")
+        if role in suspended:
+            suspended.remove(role)
+            conn.execute("UPDATE members SET suspended = ? WHERE discord = ?",
+                         (json.dumps(suspended), row["discord"]))
+        if not row["return_due"]:
+            return max(row["score"], start)
+        if row["status"] == "active":       # a decayed score is not lifted by applying again
+            score = row["score"]
+        else:
+            score = min(row["removed_score"] or 0, int(start * ia.RETURN_START_FACTOR))
+        self._returned(conn, row["discord"], row["removals"])
+        self._event(conn, row["discord"], 0, "back after a removal: score %d, automatic points"
+                    " count half for %d days" % (score, ia.slow_days(row["removals"])), "return")
+        return score
+
+    def _returned(self, conn, discord, removals):
+        conn.execute("UPDATE members SET return_due = 0, returned_at = ?, slow_until = ?"
+                     " WHERE discord = ?",
+                     (self.clock(), self.clock() + ia.slow_days(removals) * ia.DAY, discord))
+
+    def _removed(self, conn, discord, kind):
+        """A removal that slows the next return (inactivity, staff without BUG:)."""
+        conn.execute("UPDATE members SET removals = removals + (1 - return_due), return_due = 1,"
+                     " removed_score = score, last_removal = ? WHERE discord = ?", (kind, discord))
+
+    def set_away(self, discord, days, reason, by):
+        """An absence: no inactivity loss until it ends. 0 days ends it."""
+        days = max(0, min(ia.AWAY_MAX_DAYS, int(days)))
+        until = self.clock() + days * ia.DAY if days else None
+        reason = (reason or "").strip()[:200]
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE members SET away_until = ?, away_reason = ? WHERE discord = ?"
+                             " AND status = 'active'", (until, reason or None, discord)).rowcount
+            if n:
+                text = "away for %d days" % days + (": " + reason if reason else "")
+                self._event(conn, discord, 0, text if days else "absence ended", by)
+        return n > 0
+
+    def suspend_role(self, discord, role, score, floor):
+        """A role lost to inactivity: its access goes, it is kept as suspended."""
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            if row is None or "site:" + role not in json.loads(row["roles"]):
+                return False
+            roles = json.loads(row["roles"])
+            self._role_grants(conn, discord, roles, role, "remove", row["probation"])
+            suspended = json.loads(row["suspended"] or "[]") + [role]
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            self._removed(conn, discord, "inactivity")
+            self._event(conn, discord, 0, "%s role removed for inactivity (score %d, minimum %d;"
+                        " back at %d)" % (role, score, floor, floor + ia.ROLE_MARGIN), "inactivity")
+            self._queue(conn, discord, "notice", "inactive:lost:" + role, "add")
+        return True
+
+    def restore_role(self, discord, role):
+        """A suspended role back, once the score is over its minimum + margin."""
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            suspended = json.loads(row["suspended"] or "[]") if row else []
+            if role not in suspended:
+                return False
+            suspended.remove(role)
+            roles = json.loads(row["roles"])
+            self._role_grants(conn, discord, roles, role, "add", row["probation"])
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            if row["return_due"]:
+                self._returned(conn, discord, row["removals"])
+            else:                       # the idle clock starts again either way
+                conn.execute("UPDATE members SET returned_at = ? WHERE discord = ?",
+                             (self.clock(), discord))
+            self._event(conn, discord, 0, "%s role back: score %d" % (role, row["score"]),
+                        "inactivity")
+        return True
 
     def score_application(self, ref):
         """Work out and keep the start score of an application, so staff sees
@@ -426,12 +560,23 @@ class Team:
             if source and conn.execute("SELECT 1 FROM member_events WHERE source = ?",
                                        (source,)).fetchone():
                 return False
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'active'",
+                               (discord,)).fetchone()
+            if row is None:
+                return False
+            earned = None
+            if points > 0 and ia.is_slow(row, source, self.clock()):
+                total = row["slow_carry"] + points       # half, the odd point kept for later
+                earned, points = points, total // 2
+                conn.execute("UPDATE members SET slow_carry = ? WHERE discord = ?",
+                             (total % 2, discord))
+                reason += " (counts half after a removal)"
             n = conn.execute(
                 "UPDATE members SET score = MAX(0, (score + CASE WHEN frozen THEN 0"
                 " ELSE ? END)), frozen = MAX(frozen, ?) WHERE discord = ? AND status = 'active'",
                 (points, int(red), discord)).rowcount
             if n:
-                self._event(conn, discord, points, reason, by, int(red), source)
+                self._event(conn, discord, points, reason, by, int(red), source, earned)
         return n > 0
 
     def developers(self):
@@ -441,26 +586,77 @@ class Team:
                 for m in self.members() if m.get("github")]
 
     def github_event(self, login, points, reason, source, red=False):
-        """Score from GitHub (merged PR, review, red flag), found by login.
-        The source must say it comes from GitHub; it never counts twice.
-        Slow on purpose: GITHUB_POINT_MAX a contribution, GITHUB_DAY_MAX a day;
-        what does not fit today is refused and counted on a later run."""
-        if not re.fullmatch(r"(?:gh-pr|gh-review|red):[\w.:#/-]{3,200}", source or ""):
+        """Score from GitHub (merged PR, review, revert, red flag), found by login.
+        The value comes from raye-forge, sent again on every run until it is all
+        paid: at most GITHUB_DAY_MAX a day, the rest in tranches (source~2, ~3)
+        on the next days. 0 is kept once in the history (a trivial or
+        self-merged PR), so the member sees why. A revert takes back the PR and
+        its reviews, and nothing more is paid for that PR."""
+        if not GITHUB_SOURCE.fullmatch(source or ""):
             raise ValueError("source")
+        if source.startswith("gh-revert:"):
+            return self.github_revert(_github_ref(source))
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT discord FROM members WHERE lower(github) = lower(?)"
                                " AND status = 'active'", (login,)).fetchone()
             if row is None:
                 return False
-            today = conn.execute(
-                "SELECT COALESCE(SUM(points), 0) FROM member_events WHERE discord = ? AND by ="
-                " 'github' AND points > 0 AND at > ?", (row["discord"], self.clock() - 86400)).fetchone()[0]
-        if not red:
-            points = min(int(points), GITHUB_POINT_MAX)
-            if points > 0 and today + points > GITHUB_DAY_MAX:
+            if red:
+                return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200],
+                                      "github", red=True, source=source)
+            ref = _github_ref(source)
+            if ref and self._reverted(conn, ref):
                 return False
-        return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200], "github",
-                              red=red, source=source)
+            n, paid = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events"
+                " WHERE source = ? OR substr(source, 1, ?) = ?",
+                (source, len(source) + 1, source + "~")).fetchone()
+            today, week = (conn.execute(
+                "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
+                " discord = ? AND by = 'github' AND (points > 0 OR earned > 0) AND at > ?",
+                (row["discord"], self.clock() - span)).fetchone()[0] for span in (86400, 7 * 86400))
+            room = min(GITHUB_DAY_MAX - today, GITHUB_WEEK_MAX - week)
+        target = max(0, min(int(points), GITHUB_POINT_MAX))
+        if target == 0:
+            give = 0 if n == 0 else None
+        elif paid >= target or room <= 0:
+            give = None
+        else:
+            give = min(target - paid, room)
+        if give is None:
+            return False
+        part = source if n == 0 else "%s~%d" % (source, n + 1)
+        return self.add_event(row["discord"], give, "GitHub: " + reason[:200], "github", source=part)
+
+    @staticmethod
+    def _reverted(conn, ref):
+        head = "gh-revert:" + ref
+        return conn.execute("SELECT 1 FROM member_events WHERE source = ? OR substr(source, 1, ?) = ?",
+                            (head, len(head) + 1, head + ":")).fetchone() is not None
+
+    def github_revert(self, ref):
+        """A merged PR was reverted: every point it gave (the PR, its tranches,
+        its reviews) is taken back, once."""
+        if not ref:
+            raise ValueError("source")
+        pr, review = "gh-pr:" + ref, "gh-review:%s:" % ref
+        with closing(self._connect()) as conn, conn:
+            if self._reverted(conn, ref):
+                return False
+            given = conn.execute(
+                "SELECT discord, SUM(points) FROM member_events WHERE source = ? OR"
+                " substr(source, 1, ?) = ? OR substr(source, 1, ?) = ? GROUP BY discord",
+                (pr, len(pr) + 1, pr + "~", len(review), review)).fetchall()
+            taken = 0
+            for discord, points in given:
+                if points <= 0:
+                    continue
+                conn.execute("UPDATE members SET score = MAX(0, score - CASE WHEN frozen THEN 0"
+                             " ELSE ? END) WHERE discord = ?", (points, discord))
+                self._event(conn, discord, -points, "GitHub: %s was reverted: -%d" % (ref, points),
+                            "github", source="gh-revert:%s:%s" % (ref, discord))
+                taken += 1
+        return taken > 0
 
     def set_flag(self, discord, field, value, by):
         """Unfreeze, end probation (gives the promoted roles) or open level 3."""
@@ -566,25 +762,39 @@ class Team:
         if "site:" + role in roles:
             roles.remove("site:" + role)
 
-    def change_role(self, discord, role, add, by):
-        """Give or take one role of the site from a member, with its access."""
+    def change_role(self, discord, role, add, by, note=None):
+        """Give or take one role of the site from a member, with its access.
+        Taking the last one is a removal (slower return) unless the note
+        starts with BUG:; giving one back after a removal is a return."""
         if role not in LEVEL0_ROLES:
             raise ValueError("role")
+        note = (note or "").strip()[:200]
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT roles, probation FROM members WHERE discord = ? AND"
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND"
                                " status = 'active'", (discord,)).fetchone()
             if row is None:
                 return False
             roles = json.loads(row["roles"])
+            held = "site:" + role in roles or role in json.loads(row["suspended"] or "[]")
+            suspended = [r for r in json.loads(row["suspended"] or "[]") if r != role]
             # a new moderator starts in probation, like an accepted one
             new_staff = add and role in STAFF_ROLES and "site:" + role not in roles
             if new_staff:
                 conn.execute("UPDATE members SET probation = 1 WHERE discord = ?", (discord,))
             self._role_grants(conn, discord, roles, role, "add" if add else "remove",
                               row["probation"] or new_staff)
-            conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
-            self._event(conn, discord, 0, "%s role %s" % (role, "given" if add else "taken"), by)
+            conn.execute("UPDATE members SET roles = ?, suspended = ? WHERE discord = ?",
+                         (json.dumps(roles), json.dumps(suspended), discord))
+            text = "%s role %s" % (role, "given" if add else "taken")
+            if add and row["return_due"]:
+                self._returned(conn, discord, row["removals"])
+                text += ", back after a removal: automatic points count half for %d days" % (
+                    ia.slow_days(row["removals"]))
+            last = not any(r.startswith("site:") for r in roles) and not suspended
+            if not add and held and last and not ia.is_bug_note(note):
+                self._removed(conn, discord, "staff")
+            self._event(conn, discord, 0, (note + " (" + text + ")") if note else text, by)
         return True
 
     def set_email(self, discord, email, by):
@@ -672,8 +882,14 @@ class Team:
                 self._event(conn, discord, 0, "GitHub login set to %s" % (login or "none"), by)
         return n > 0
 
-    def revoke(self, discord, by):
-        """One click: every access is queued for removal, the key dies."""
+    def revoke(self, discord, by, note=None, bug=False, penalty=True):
+        """One click: every access is queued for removal, the key dies. The
+        return is slower afterwards, unless the note starts with BUG: (bug
+        writes it) or penalty is False (a rule of the system, not trust)."""
+        note = (note or "").strip()[:200]
+        if bug and not ia.is_bug_note(note):
+            note = ia.BUG_PREFIX + " " + (note or "removed because of a bug")
+        text = (note + " (revoked: every access removed)") if note else "revoked: every access removed"
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT roles FROM members WHERE discord = ? AND status = 'active'",
@@ -684,9 +900,14 @@ class Team:
                 kind, _, value = r.partition(":")
                 if kind in ("discord", "badge"):
                     self._queue(conn, discord, kind, value, "remove")
+            if penalty and not ia.is_bug_note(note):
+                self._removed(conn, discord, "staff")
+            else:
+                conn.execute("UPDATE members SET last_removal = ? WHERE discord = ?",
+                             ("bug" if penalty else "system", discord))
             conn.execute("UPDATE members SET status = 'revoked', revoked_at = ?, roles = '[]',"
-                         " level3 = 0 WHERE discord = ?", (self.clock(), discord))
-            self._event(conn, discord, 0, "revoked: every access removed", by)
+                         " suspended = '[]', level3 = 0 WHERE discord = ?", (self.clock(), discord))
+            self._event(conn, discord, 0, text, by)
         return True
 
     def by_account(self, account_id):

@@ -19,8 +19,10 @@ def load(path=BOARD_FILE):
 
 
 def _line(rank, r):
-    return "`%2d.` **%s**  %d, level %d%s" % (rank, r["name"], r["score"], r["level"],
-                                             " (frozen)" if r.get("frozen") else "")
+    week = r.get("week") or 0
+    return "`%2d.` **%s**  %d%s, level %d%s" % (
+        rank, r["name"], r["score"], " (%+d in 7 days)" % week if isinstance(week, int) and week else "",
+        r["level"], " (frozen)" if r.get("frozen") else "")
 
 
 def page_of(custom_id):

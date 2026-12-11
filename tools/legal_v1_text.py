@@ -170,6 +170,32 @@ APPLICATIONS = S(
       "notes</strong>, which you do not see. Every time an application is opened and every "
       "action is written to a log: who, what, which reference, when. The log holds no email "
       "and no text, and is deleted after one year. Notes are deleted with the application."),
+    H("Une fois dans l'équipe : le Trust Score", "Once on the team: the Trust Score"),
+    P("Si vous êtes accepté, votre fiche d'équipe garde votre nom et votre identifiant Discord, "
+      "votre nom GitHub si vous le donnez, vos rôles et un <strong>Trust Score</strong> avec son "
+      "historique (points, raison, date). Le score monte avec vos contributions : pull requests "
+      "fusionnées et revues sur GitHub, tâches terminées, et votre activité sur notre serveur "
+      "Discord, dont mon serveur compte chaque jour le <strong>nombre de messages</strong> de la "
+      "veille, jamais leur contenu. Les sanctions données par un modérateur le font baisser.",
+      "If you are accepted, your team record keeps your Discord name and ID, your GitHub name "
+      "if you give it, your roles and a <strong>Trust Score</strong> with its history (points, "
+      "reason, date). The score grows with your contributions: merged pull requests and reviews "
+      "on GitHub, tasks done, and your activity on our Discord server, where my server counts "
+      "each day the <strong>number of messages</strong> of the day before, never their content. "
+      "Sanctions given by a moderator lower it."),
+    P("Sans aucune activité pendant plus de 7 jours, le score baisse doucement ; un message "
+      "Discord vous prévient avant, et encore avant qu'un rôle soit retiré parce que le score est "
+      "passé sous le minimum de ce rôle. Une absence posée par l'équipe arrête tout. Après un "
+      "retrait, la fiche garde le nombre de retraits et le score au moment du retrait, pour qu'un "
+      "retour reparte plus bas et monte plus lentement, sauf si le retrait venait d'une erreur de "
+      "notre part. Les noms Discord, scores et niveaux sont affichés aux membres de l'équipe dans "
+      "un salon Discord réservé.",
+      "With no activity for more than 7 days, the score goes down slowly; a Discord message "
+      "warns you first, and again before a role is removed because the score fell under that "
+      "role's minimum. An absence set by the team stops all of it. After a removal, the record "
+      "keeps the number of removals and the score at the time, so a return starts lower and "
+      "grows slower, unless the removal came from a mistake on our side. Discord names, scores "
+      "and levels are shown to team members in a restricted Discord channel."),
     H("Combien de temps", "How long"),
     T([("Situation", "Situation"), ("Durée", "How long")],
       [("En attente de réponse", "Waiting for an answer"),
@@ -181,6 +207,11 @@ APPLICATIONS = S(
       [("Acceptée", "Accepted"),
        ("tant que vous avez le rôle ; effacée sous 30 jours quand vous le quittez",
         "as long as you hold the role; deleted within 30 days when you leave it")],
+      [("Fiche d'équipe et historique du Trust Score", "Team record and Trust Score history"),
+       ("tant que vous êtes dans l'équipe, puis gardée après un départ pour un retour ; effacée "
+        "si vous le demandez",
+        "while you are on the team, then kept after you leave for a possible return; deleted "
+        "if you ask")],
       [("Notes internes de l'équipe", "Team's internal notes"),
        ("effacées avec la candidature", "deleted with the application")],
       [("Journal des actions de l'équipe", "Team action log"),

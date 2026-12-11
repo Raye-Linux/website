@@ -17,6 +17,7 @@ There is deliberately no command that sends mail to the list.
 
 import argparse
 import csv
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -78,6 +79,9 @@ def main(argv=None) -> int:
     ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
     tg = tsub.add_parser("ask-github", help="ask members with no GitHub account, once, on Discord")
     tg.add_argument("--send", action="store_true", help="really queue the Discord messages")
+    tr = tsub.add_parser("rescore", help="the value scale on the points already given (dry run)")
+    tr.add_argument("--prs", help="what each merged PR is worth: raye-forge github.sync assess --dump")
+    tr.add_argument("--apply", action="store_true", help="really change the scores (owner's go only)")
     tb = tsub.add_parser("badges", help="queue Raye account badges owed to linked members")
     tb.add_argument("--send", action="store_true", help="really queue them")
     args = parser.parse_args(argv)
@@ -175,6 +179,21 @@ def team_command(args, join) -> int:
         for m in group.members():
             print(f"{m['discord']}\t{m['status']}\tlevel {m['level']}\tscore {m['score']}\t"
                   f"{','.join(m['roles'])}")
+        return 0
+    if args.what == "rescore":
+        from . import rescore
+        prs = {}
+        if args.prs:
+            with open(args.prs, encoding="utf-8") as f:
+                prs = json.load(f)
+        group = tm.Team(join)
+        group.init()
+        rows = rescore.plan(args.db, prs)
+        print(rescore.table(rows))
+        if args.apply:
+            print("applied: %d members" % rescore.apply(args.db, rows))
+        else:
+            print("dry run: nothing changed (add --apply after the owner's go)")
         return 0
     if args.what == "badges":
         group = tm.Team(join)
