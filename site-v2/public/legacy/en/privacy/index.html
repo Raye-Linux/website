@@ -89,6 +89,7 @@
 <li>The mailing list keeps your address, your language and the proof of your consent, until you unsubscribe.</li>
 <li>Help bubble questions are not kept. Published bug reports go to our Discord server; how to reach you is never posted there.</li>
 <li>An application to join the team keeps your email, your Discord account (id and name) and your text, while it is reviewed; it first goes through an automated check on our servers; your email is never sent to Discord.</li>
+<li>On the Discord server, the address of posted links (nothing else) is checked with VirusTotal, then by an automated check on our servers; a dangerous link is removed.</li>
 <li>Raye Linux sends no usage reports and no crash reports from your PC.</li>
 <li>You can see, correct or delete everything: write to bonjour@rayelinux.com, answer within 30 days.</li>
 </ul>
@@ -108,6 +109,7 @@
 <li><a href="#cloudflare">Cloudflare and downloads</a></li>
 <li><a href="#browser">Cookies and browser storage</a></li>
 <li><a href="#discord">The Discord server</a></li>
+<li><a href="#link-check">Link check on Discord</a></li>
 <li><a href="#applications">Applications to join the team</a></li>
 <li><a href="#community-page">The Community page</a></li>
 <li><a href="#beta-channels">The beta program and update channels</a></li>
@@ -170,6 +172,7 @@
 <tr><td>Discord server numbers (home and Community pages)</td><td>my server's memory</td><td>10 minutes; nothing about you</td></tr>
 <tr><td>Raye account (email, name, picture, settings, library, PCs)</td><td>my server, in Québec</td><td>until you delete the account</td></tr>
 <tr><td>Website reviews (account, name, rating, text, state, reason, dates)</td><td>my server, in Québec</td><td>until you delete it</td></tr>
+<tr><td>Links posted on the Discord server (link address, verdict)</td><td>my server, in Québec; the address alone: VirusTotal (Google)</td><td>24 hours</td></tr>
 <tr><td>Raye Community (profile, messages, friends, reports, moderation)</td><td>my server, in Québec</td><td>until they are deleted</td></tr>
 </tbody>
 </table></div>
@@ -245,6 +248,16 @@
 <h2>The Discord server</h2>
 <p>The community meets on a Discord server. Discord is a third-party service with its own terms and privacy policy, and you must be the age it requires to join. What you write there is seen by the server's members and by Discord. Announcements are posted there by RivenBot, a Discord bot I also make; what it keeps is described in its own policy, on rivenbot.ca.</p>
 <p>Moderators can delete messages and remove members under the server's rules. You can delete your own messages at any time.</p>
+</section>
+
+<section id="link-check" tabindex="-1">
+<h2>Link check on Discord</h2>
+<p>On the Raye Linux Discord server, Raye Assistant checks every link a member posts or adds by editing a message, except well-known safe sites (rayelinux.com, GitHub, YouTube, etc.). The message shows at once; the check happens afterwards. It has two steps:</p>
+<ul>
+<li><strong>VirusTotal</strong> (Google): only the <strong>link's address</strong> is sent to it, to learn whether antivirus engines have already flagged it. Neither your message, nor your name, nor your account is sent. A link VirusTotal has never seen is not submitted to it for a scan;</li>
+<li>an <strong>automated check on my own servers</strong> then reads the link, VirusTotal's answer and your message; nothing of this step leaves my servers.</li>
+</ul>
+<p>A link judged dangerous is removed with its message and the moderators are told in a private channel; a doubtful link, or one that could not be checked, stays visible and the moderators look at it. Each link's result (address and verdict, without your message or your name) is kept 24 hours on my server so it is not checked twice. The basis: keeping the server safe for everyone (legitimate interest).</p>
 </section>
 
 <section id="applications" tabindex="-1">
@@ -363,6 +376,7 @@
 <tr><td>Applications</td><td>review your application, give you the role</td><td>express consent</td></tr>
 <tr><td>Reviews</td><td>publish your review, moderate it</td><td>express consent</td></tr>
 <tr><td>Decision kept while you hold the role</td><td>know who has which access</td><td>legitimate interest</td></tr>
+<tr><td>Link check on Discord</td><td>remove dangerous links</td><td>legitimate interest</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -376,6 +390,7 @@
 <tr><td>Cloudflare, Inc.</td><td>site connections, protection, downloads</td><td>United States</td></tr>
 <tr><td>Contabo GmbH</td><td>outgoing emails pass through</td><td>Germany</td></tr>
 <tr><td>Discord, Inc.</td><td>#bugs forum, private staff channel, community</td><td>United States</td></tr>
+<tr><td>VirusTotal (Google LLC)</td><td>check the address of links posted on the Discord server, nothing else</td><td>United States</td></tr>
 </tbody>
 </table></div>
 <p>These countries don't have the same laws as Québec: a foreign government can, under its laws, ask for access to information a company keeps there. I keep what goes there to what is needed: nothing from the mailing list or the help bubble is kept by these companies, and a bug report only goes there if you send it.</p>

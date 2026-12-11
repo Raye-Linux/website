@@ -89,6 +89,7 @@
 <li>La liste de courriels garde votre adresse, votre langue et la preuve de votre consentement, jusqu'à votre désabonnement.</li>
 <li>Les questions de la bulle d'aide ne sont pas gardées. Les rapports de bogue publiés vont sur notre serveur Discord ; le moyen de vous joindre n'y est jamais publié.</li>
 <li>Une candidature pour rejoindre l'équipe garde votre courriel, votre compte Discord (identifiant et nom) et votre texte, le temps de l'étudier ; elle passe d'abord par une vérification automatique sur nos serveurs ; votre courriel n'est jamais envoyé sur Discord.</li>
+<li>Sur le serveur Discord, l'adresse des liens publiés (rien d'autre) est vérifiée auprès de VirusTotal, puis par une vérification automatique sur nos serveurs ; un lien dangereux est retiré.</li>
 <li>Raye Linux n'envoie aucun rapport d'utilisation ni de plantage depuis votre PC.</li>
 <li>Vous pouvez tout consulter, corriger ou faire effacer : écrivez à bonjour@rayelinux.com, réponse sous 30 jours.</li>
 </ul>
@@ -108,6 +109,7 @@
 <li><a href="#cloudflare">Cloudflare et les téléchargements</a></li>
 <li><a href="#browser">Témoins et stockage dans votre navigateur</a></li>
 <li><a href="#discord">Le serveur Discord</a></li>
+<li><a href="#link-check">La vérification des liens sur Discord</a></li>
 <li><a href="#applications">Les candidatures pour rejoindre l'équipe</a></li>
 <li><a href="#community-page">La page Communauté</a></li>
 <li><a href="#beta-channels">Le programme bêta et les canaux de mises à jour</a></li>
@@ -170,6 +172,7 @@
 <tr><td>Nombres du serveur Discord (accueil et page Communauté)</td><td>mémoire de mon serveur</td><td>10 minutes ; rien sur vous</td></tr>
 <tr><td>Compte Raye (courriel, nom, photo, réglages, bibliothèque, PC)</td><td>mon serveur, au Québec</td><td>jusqu'à la suppression du compte</td></tr>
 <tr><td>Avis sur le site (compte, nom, note, texte, état, raison, dates)</td><td>mon serveur, au Québec</td><td>jusqu'à ce que vous le supprimiez</td></tr>
+<tr><td>Liens publiés sur le serveur Discord (adresse du lien, verdict)</td><td>mon serveur, au Québec ; l'adresse seule : VirusTotal (Google)</td><td>24 heures</td></tr>
 <tr><td>Raye Community (profil, messages, amis, signalements, modération)</td><td>mon serveur, au Québec</td><td>jusqu'à leur suppression</td></tr>
 </tbody>
 </table></div>
@@ -247,6 +250,16 @@
 <p>Les modérateurs peuvent supprimer des messages et exclure des membres selon les règles du serveur. Vous pouvez supprimer vos propres messages à tout moment.</p>
 </section>
 
+<section id="link-check" tabindex="-1">
+<h2>La vérification des liens sur Discord</h2>
+<p>Sur le serveur Discord de Raye Linux, Raye Assistant vérifie chaque lien qu'un membre publie ou ajoute en modifiant un message, sauf les sites connus et sûrs (rayelinux.com, GitHub, YouTube, etc.). Le message s'affiche tout de suite ; la vérification se fait après. Elle se fait en deux temps :</p>
+<ul>
+<li><strong>VirusTotal</strong> (Google) : seule l'<strong>adresse du lien</strong> lui est envoyée, pour savoir si des antivirus l'ont déjà signalée. Ni votre message, ni votre nom, ni votre compte ne lui sont envoyés. Un lien que VirusTotal n'a jamais vu ne lui est pas soumis pour analyse ;</li>
+<li>une <strong>vérification automatique sur mes propres serveurs</strong> lit ensuite le lien, la réponse de VirusTotal et votre message ; rien de cette étape ne sort de mes serveurs.</li>
+</ul>
+<p>Un lien jugé dangereux est retiré avec son message et les modérateurs sont prévenus dans un salon privé ; un lien douteux, ou qu'on n'a pas pu vérifier, reste visible et les modérateurs le regardent. Le résultat de chaque lien (adresse et verdict, sans votre message ni votre nom) est gardé 24 heures sur mon serveur pour ne pas le vérifier deux fois. La base : garder le serveur sûr pour tous (intérêt légitime).</p>
+</section>
+
 <section id="applications" tabindex="-1">
 <h2>Les candidatures pour rejoindre l'équipe</h2>
 <p>Les pages « Rejoindre l'équipe » ont un formulaire. Quand vous l'envoyez, je garde, sur mon serveur au Québec :</p>
@@ -284,7 +297,7 @@
 
 <section id="community-page" tabindex="-1">
 <h2>La page Communauté</h2>
-<p>La page d'accueil et la page Communauté affichent le nombre de membres du serveur Discord et combien sont en ligne. C'est mon serveur qui demande ces deux nombres à Discord, toutes les dix minutes, par l'adresse publique d'invitation ; votre navigateur ne contacte pas Discord. Rien sur vous n'est envoyé ni gardé pour cela. Si vous cliquez sur « Rejoindre le serveur Discord », vous allez sur Discord, et ses propres règles s'appliquent. Les autres liens vers Discord, en haut et en bas des pages, sont de simples liens : rien n'est chargé depuis Discord tant que vous ne cliquez pas.</p>
+<p>La page d'accueil et la page Communauté affichent le nombre de membres du serveur Discord et combien sont en ligne. C'est mon serveur qui demande ces deux nombres à Discord, toutes les dix minutes, par l'adresse publique d'invitation ; votre navigateur ne contacte pas Discord. Rien sur vous n'est envoyé ni gardé pour cela. Si vous cliquez sur « Rejoindre le serveur Discord », vous allez sur Discord, et ses propres règles s'appliquent. Les autres liens vers Discord, en haut et en bas des pages, sont de simples liens : rien n'est chargé depuis Discord tant que vous ne cliquez pas.</p>
 </section>
 
 <section id="beta-channels" tabindex="-1">
@@ -363,6 +376,7 @@
 <tr><td>Candidatures</td><td>étudier votre candidature, vous donner le rôle</td><td>consentement exprès</td></tr>
 <tr><td>Avis</td><td>publier votre avis, le modérer</td><td>consentement exprès</td></tr>
 <tr><td>Décision gardée pendant le rôle</td><td>savoir qui a quel accès</td><td>intérêt légitime</td></tr>
+<tr><td>Vérification des liens sur Discord</td><td>retirer les liens dangereux</td><td>intérêt légitime</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -376,6 +390,7 @@
 <tr><td>Cloudflare, Inc.</td><td>connexions au site, protection, fichiers à télécharger</td><td>États-Unis</td></tr>
 <tr><td>Contabo GmbH</td><td>passage des courriels sortants</td><td>Allemagne</td></tr>
 <tr><td>Discord, Inc.</td><td>forum #bugs, salon privé de l'équipe, communauté</td><td>États-Unis</td></tr>
+<tr><td>VirusTotal (Google LLC)</td><td>vérifier l'adresse des liens publiés sur le serveur Discord, rien d'autre</td><td>États-Unis</td></tr>
 </tbody>
 </table></div>
 <p>Ces pays n'ont pas les mêmes lois que le Québec : un gouvernement étranger peut, selon ses lois, demander l'accès aux renseignements qu'une entreprise y garde. Je limite ce qui y va au strict nécessaire : rien de la liste de courriels ni de la bulle d'aide n'est gardé chez ces entreprises, et un rapport de bogue n'y va que si vous l'envoyez.</p>

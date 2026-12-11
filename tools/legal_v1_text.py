@@ -58,6 +58,42 @@ def _insert(sections, after, *new):
 
 # ------------------------------------------------------------- privacy
 
+LINK_CHECK = S(
+    "link-check", "La vérification des liens sur Discord", "Link check on Discord",
+    P("Sur le serveur Discord de Raye Linux, Raye Assistant vérifie chaque lien qu'un membre "
+      "publie ou ajoute en modifiant un message, sauf les sites connus et sûrs (rayelinux.com, "
+      "GitHub, YouTube, etc.). Le message s'affiche tout de suite ; la vérification se fait "
+      "après. Elle se fait en deux temps :",
+      "On the Raye Linux Discord server, Raye Assistant checks every link a member posts or "
+      "adds by editing a message, except well-known safe sites (rayelinux.com, GitHub, "
+      "YouTube, etc.). The message shows at once; the check happens afterwards. It has two "
+      "steps:"),
+    L(("<strong>VirusTotal</strong> (Google) : seule l'<strong>adresse du lien</strong> lui est "
+       "envoyée, pour savoir si des antivirus l'ont déjà signalée. Ni votre message, ni votre "
+       "nom, ni votre compte ne lui sont envoyés. Un lien que VirusTotal n'a jamais vu ne lui "
+       "est pas soumis pour analyse ;",
+       "<strong>VirusTotal</strong> (Google): only the <strong>link's address</strong> is sent "
+       "to it, to learn whether antivirus engines have already flagged it. Neither your "
+       "message, nor your name, nor your account is sent. A link VirusTotal has never seen is "
+       "not submitted to it for a scan;"),
+      ("une <strong>vérification automatique sur mes propres serveurs</strong> lit ensuite le "
+       "lien, la réponse de VirusTotal et votre message ; rien de cette étape ne sort de mes "
+       "serveurs.",
+       "an <strong>automated check on my own servers</strong> then reads the link, "
+       "VirusTotal's answer and your message; nothing of this step leaves my servers.")),
+    P("Un lien jugé dangereux est retiré avec son message et les modérateurs sont prévenus "
+      "dans un salon privé ; un lien douteux, ou qu'on n'a pas pu vérifier, reste visible et "
+      "les modérateurs le regardent. Le résultat de chaque lien (adresse et verdict, sans votre "
+      "message ni votre nom) est gardé 24 heures sur mon serveur pour ne pas le vérifier deux "
+      "fois. La base : garder le serveur sûr pour tous (intérêt légitime).",
+      "A link judged dangerous is removed with its message and the moderators are told in a "
+      "private channel; a doubtful link, or one that could not be checked, stays visible and "
+      "the moderators look at it. Each link's result (address and verdict, without your "
+      "message or your name) is kept 24 hours on my server so it is not checked twice. The "
+      "basis: keeping the server safe for everyone (legitimate interest)."),
+)
+
+
 APPLICATIONS = S(
     "applications", "Les candidatures pour rejoindre l'équipe",
     "Applications to join the team",
@@ -164,16 +200,19 @@ APPLICATIONS = S(
 
 COMMUNITY_PAGE = S(
     "community-page", "La page Communauté", "The Community page",
-    P("La page Communauté affiche le nombre de membres du serveur Discord et combien sont en "
-      "ligne. C'est mon serveur qui demande ces deux nombres à Discord, toutes les dix minutes, "
-      "par l'adresse publique d'invitation ; votre navigateur ne contacte pas Discord. Rien sur "
-      "vous n'est envoyé ni gardé pour cela. Si vous cliquez sur « Rejoindre le serveur "
-      "Discord », vous allez sur Discord, et ses propres règles s'appliquent.",
-      "The Community page shows how many members the Discord server has and how many are "
-      "online. My server asks Discord for these two numbers, every ten minutes, through the "
-      "public invite address; your browser does not contact Discord. Nothing about you is "
-      "sent or kept for it. If you click \"Join the Discord server\", you go to Discord, and "
-      "its own rules apply."),
+    P("La page d'accueil et la page Communauté affichent le nombre de membres du serveur "
+      "Discord et combien sont en ligne. C'est mon serveur qui demande ces deux nombres à "
+      "Discord, toutes les dix minutes, par l'adresse publique d'invitation ; votre navigateur "
+      "ne contacte pas Discord. Rien sur vous n'est envoyé ni gardé pour cela. Si vous cliquez "
+      "sur « Rejoindre le serveur Discord », vous allez sur Discord, et ses propres règles "
+      "s'appliquent. Les autres liens vers Discord, en haut et en bas des pages, sont de "
+      "simples liens : rien n'est chargé depuis Discord tant que vous ne cliquez pas.",
+      "The home page and the Community page show how many members the Discord server has and "
+      "how many are online. My server asks Discord for these two numbers, every ten minutes, "
+      "through the public invite address; your browser does not contact Discord. Nothing about "
+      "you is sent or kept for it. If you click \"Join the Discord server\", you go to Discord, "
+      "and its own rules apply. The other Discord links, at the top and bottom of the pages, "
+      "are plain links: nothing is loaded from Discord until you click."),
 )
 
 BETA_CHANNELS = S(
@@ -373,7 +412,8 @@ def _privacy():
                  ("en attente : 180 jours ; refusée : 30 jours ; acceptée : tant que vous avez "
                   "le rôle",
                   "waiting: 180 days; declined: 30 days; accepted: while you hold the role")],
-                [("Nombres de la page Communauté", "Community page numbers"),
+                [("Nombres du serveur Discord (accueil et page Communauté)",
+                  "Discord server numbers (home and Community pages)"),
                  ("mémoire de mon serveur", "my server's memory"),
                  ("10 minutes ; rien sur vous", "10 minutes; nothing about you")],
                 [("Compte Raye (courriel, nom, photo, réglages, bibliothèque, PC)",
@@ -384,6 +424,11 @@ def _privacy():
                   "Website reviews (account, name, rating, text, state, reason, dates)"),
                  ("mon serveur, au Québec", "my server, in Québec"),
                  ("jusqu'à ce que vous le supprimiez", "until you delete it")],
+                [("Liens publiés sur le serveur Discord (adresse du lien, verdict)",
+                  "Links posted on the Discord server (link address, verdict)"),
+                 ("mon serveur, au Québec ; l'adresse seule : VirusTotal (Google)",
+                  "my server, in Québec; the address alone: VirusTotal (Google)"),
+                 ("24 heures", "24 hours")],
                 [("Raye Community (profil, messages, amis, signalements, modération)",
                   "Raye Community (profile, messages, friends, reports, moderation)"),
                  ("mon serveur, au Québec", "my server, in Québec"),
@@ -400,9 +445,19 @@ def _privacy():
                  ("consentement exprès", "express consent")],
                 [("Décision gardée pendant le rôle", "Decision kept while you hold the role"),
                  ("savoir qui a quel accès", "know who has which access"),
+                 ("intérêt légitime", "legitimate interest")],
+                [("Vérification des liens sur Discord", "Link check on Discord"),
+                 ("retirer les liens dangereux", "remove dangerous links"),
                  ("intérêt légitime", "legitimate interest")])
+        elif s["id"] == "recipients":
+            s = _with_rows(
+                s,
+                [("VirusTotal (Google LLC)", "VirusTotal (Google LLC)"),
+                 ("vérifier l'adresse des liens publiés sur le serveur Discord, rien d'autre",
+                  "check the address of links posted on the Discord server, nothing else"),
+                 ("États-Unis", "United States")])
         out.append(s)
-    out = _insert(out, "discord", APPLICATIONS, COMMUNITY_PAGE, BETA_CHANNELS)
+    out = _insert(out, "discord", LINK_CHECK, APPLICATIONS, COMMUNITY_PAGE, BETA_CHANNELS)
     out = _insert(out, "accounts", PROFILES)
     out = _insert(out, "profiles", RAYE_COMMUNITY)
     return _insert(out, "raye-community", REVIEWS)
@@ -416,6 +471,11 @@ PRIVACY_V1_SUMMARY = PRIVACY_SUMMARY[:4] + [
      "An application to join the team keeps your email, your Discord account (id and name) and "
      "your text, while it is reviewed; it first goes through an automated check on our "
      "servers; your email is never sent to Discord."),
+    ("Sur le serveur Discord, l'adresse des liens publiés (rien d'autre) est vérifiée auprès "
+     "de VirusTotal, puis par une vérification automatique sur nos serveurs ; un lien dangereux "
+     "est retiré.",
+     "On the Discord server, the address of posted links (nothing else) is checked with "
+     "VirusTotal, then by an automated check on our servers; a dangerous link is removed."),
 ] + PRIVACY_SUMMARY[4:]
 
 # ------------------------------------------------------------- terms
