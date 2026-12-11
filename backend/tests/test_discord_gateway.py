@@ -214,7 +214,8 @@ def test_service_uses_only_bot_credential():
     deploy = Path(__file__).resolve().parents[2] / "deploy"
     unit = (deploy / "systemd" / "raye-discord-ai.service").read_text()
     assert [line for line in unit.splitlines() if line.startswith("LoadCredential=")] == [
-        "LoadCredential=discord-bot-token:/etc/raye-site/discord-bot-token"
+        "LoadCredential=discord-bot-token:/etc/raye-site/discord-bot-token",
+        "LoadCredential=virustotal-api-key",    # no path: optional, from /etc/credstore
     ]
     assert "LoadCredentialEncrypted=anthropic-api-key" in unit.splitlines()
     env = dict(line.split("=", 1) for line in (deploy / "discord-ai.env.example").read_text().splitlines()
@@ -252,3 +253,120 @@ def test_gateway_supplies_official_website_excerpts(discord_runtime):
     assert "https://rayelinux.com/" in messages[0]["content"]
     assert "Official Raye Linux website excerpts" in messages[0]["content"]
     assert "https://rayelinux.comNone" not in messages[0]["content"]
+
+
+def link_watch(monkeypatch, results):
+    from raye_site import link_scan
+    scanner = SimpleNamespace(check_message=AsyncMock(return_value=results))
+    monkeypatch.setattr(link_scan, "from_env",
+                        lambda env, config: link_scan.LinkWatch(scanner, 555))
+    return scanner
+
+
+def test_link_check_runs_beside_the_assistant_and_removes_a_dangerous_link(discord_runtime, monkeypatch):
+    from raye_site import link_scan
+    runtime = discord_runtime
+    scanner = link_watch(monkeypatch, [link_scan.Result(
+        "https://evil.example/x", "dangerous", ("found", "dangerous", {"malicious": 4}), ("dangerous", "phish"))])
+    staff = SimpleNamespace(send=AsyncMock())
+    runtime.client.get_channel = Mock(return_value=staff)
+    question = message(content="Pilote AMD ? https://evil.example/x")
+    question.id = 3
+    question.delete = AsyncMock()
+    question.jump_url = "https://discord.com/channels/1/2/3"
+    question.author.mention = "<@42>"
+    question.channel.send = AsyncMock()
+
+    async def start(token):
+        await runtime.client.on_message(question)
+        for _ in range(5):
+            await asyncio.sleep(0)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    scanner.check_message.assert_awaited_once_with("Pilote AMD ? https://evil.example/x")
+    question.delete.assert_awaited_once()
+    runtime.client.get_channel.assert_called_with(555)
+    assert "Dangerous link removed" in staff.send.await_args.args[0]
+    runtime.session.post.assert_called_once()          # the assistant answered as before
+
+
+def test_link_check_ignores_allowlisted_links_and_bots(discord_runtime, monkeypatch):
+    runtime = discord_runtime
+    scanner = link_watch(monkeypatch, [])
+    bot = message(content="https://evil.example/x")
+    bot.author.bot = True
+
+    async def start(token):
+        await runtime.client.on_message(message(content="Voir https://rayelinux.com/download"))
+        await runtime.client.on_message(bot)
+        await asyncio.sleep(0)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    scanner.check_message.assert_not_awaited()
+
+
+def test_edited_message_with_a_new_link_is_checked(discord_runtime, monkeypatch):
+    runtime = discord_runtime
+    scanner = link_watch(monkeypatch, [])
+    edited = message(content="now https://evil.example/x")
+    channel = SimpleNamespace(fetch_message=AsyncMock(return_value=edited))
+    runtime.client.get_channel = Mock(return_value=channel)
+    payload = SimpleNamespace(guild_id=ai.GUILD_ID, channel_id=5, message_id=7, data={
+        "content": "now https://evil.example/x", "edited_timestamp": "2026-12-11T10:00:00",
+        "author": {"id": "42"}})
+    preview = SimpleNamespace(guild_id=ai.GUILD_ID, channel_id=5, message_id=8, data={
+        "content": "https://evil.example/x", "edited_timestamp": None, "author": {"id": "42"}})
+
+    async def start(token):
+        await runtime.client.on_raw_message_edit(preview)
+        await runtime.client.on_raw_message_edit(payload)
+        await asyncio.sleep(0)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    channel.fetch_message.assert_awaited_once_with(7)
+    scanner.check_message.assert_awaited_once_with("now https://evil.example/x")
+
+
+def test_link_check_is_off_without_a_staff_channel(discord_runtime, monkeypatch):
+    runtime = discord_runtime
+    monkeypatch.delenv("RAYE_LINKSCAN_STAFF_CHANNEL", raising=False)
+    question = message(content="Pilote AMD ? https://evil.example/x")
+    question.delete = AsyncMock()
+
+    async def start(token):
+        await runtime.client.on_message(question)
+        await asyncio.sleep(0)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    question.delete.assert_not_awaited()
+    runtime.session.post.assert_called_once()
+
+
+def test_a_member_flooding_links_is_reported_once_not_scanned(discord_runtime, monkeypatch):
+    from raye_site import link_scan
+    runtime = discord_runtime
+    scanner = link_watch(monkeypatch, [link_scan.Result("https://a.example/", "clean")])
+    staff = SimpleNamespace(send=AsyncMock())
+    runtime.client.get_channel = Mock(return_value=staff)
+    posts = []
+    for i in range(link_scan.PER_MEMBER + 3):
+        m = message(content="spam https://h%d.example/" % i, channel=SimpleNamespace(
+            id=25, permissions_for=lambda _: SimpleNamespace(view_channel=True)))
+        m.id, m.jump_url, m.author.mention = i, "https://discord.com/channels/1/25/%d" % i, "<@42>"
+        posts.append(m)
+
+    async def start(token):
+        for m in posts:
+            await runtime.client.on_message(m)
+        for _ in range(10):
+            await asyncio.sleep(0)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    assert scanner.check_message.await_count == link_scan.PER_MEMBER
+    staff.send.assert_awaited_once()
+    assert "too many links" in staff.send.await_args.args[0]

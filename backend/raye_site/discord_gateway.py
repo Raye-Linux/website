@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import discord_ai as ai
+from . import link_scan
 from . import trust_board as tb
 from .config import DiscordAIConfig
 
@@ -169,6 +170,47 @@ async def run():
                 raise OSError("Ollama request failed") from exc
 
         assistant = ai.Assistant(request, config.model)
+        links = link_scan.from_env(os.environ, config)
+        link_jobs = set()
+
+        async def staff_channel():
+            try:
+                return (client.get_channel(links.staff_channel)
+                        or await client.fetch_channel(links.staff_channel))
+            except discord.HTTPException:
+                LOG.warning("Link check staff channel not found")
+                return None
+
+        async def scan_links(message, too_many):
+            try:
+                if too_many:
+                    results = [link_scan.throttled(message.content)]
+                else:
+                    results = await links.scanner.check_message(message.content)
+                flagged = [r.url for r in results if r.verdict != "clean"]
+                if not flagged or not links.fresh(message.id, flagged):
+                    return
+                await link_scan.act(message, results, await staff_channel(), no_mentions,
+                                    discord.HTTPException)
+            except Exception:   # a failed check never stops the assistant
+                LOG.exception("Link check failed")
+            finally:
+                links.throttle.finished()
+
+        def watch_links(message):
+            # after the message is shown: chat never waits for the check
+            if (links is None or message.guild is None or message.guild.id != ai.GUILD_ID
+                    or message.author.bot or message.webhook_id is not None
+                    or not link_scan.find_links(message.content)):
+                return
+            admitted = links.throttle.admit(message.author.id)
+            if admitted == "skip":
+                LOG.info("Link check skipped: member or checker already flagged as flooding")
+                return
+            links.throttle.started()
+            job = asyncio.create_task(scan_links(message, admitted == "report"))
+            link_jobs.add(job)
+            job.add_done_callback(link_jobs.discard)
 
         @client.event
         async def on_ready():
@@ -197,6 +239,7 @@ async def run():
         @client.event
         async def on_message(message):
             nonlocal outage_notified
+            watch_links(message)
             if (message.guild is None or message.author.bot or message.webhook_id is not None
                     or message.mention_everyone):
                 return
@@ -280,6 +323,22 @@ async def run():
                         conversations.popitem(last=False)
             finally:
                 pending.discard(member)
+
+        @client.event
+        async def on_raw_message_edit(payload):
+            data = payload.data or {}
+            # a real edit (not a link preview arriving) that adds a link to check
+            if (links is None or payload.guild_id != ai.GUILD_ID or not data.get("edited_timestamp")
+                    or (data.get("author") or {}).get("bot")
+                    or not link_scan.find_links(data.get("content") or "")):
+                return
+            channel = client.get_channel(payload.channel_id)
+            if channel is None:
+                return
+            try:
+                watch_links(await channel.fetch_message(payload.message_id))
+            except (discord.HTTPException, AttributeError):
+                LOG.warning("Edited message not fetched for the link check")
 
         # The Trust Score board's buttons: the grants worker posts the board with
         # this application's token, so its clicks come here. Every answer is
