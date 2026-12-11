@@ -28,6 +28,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 Discord
                 <span className="visually-hidden"> {t.discord.newTab}</span>
               </a>
+              <a href={externalLinks.youtube} target="_blank" rel="noopener noreferrer">
+                YouTube
+                <span className="visually-hidden"> {t.discord.newTab}</span>
+              </a>
+              <a href={externalLinks.tiktok} target="_blank" rel="noopener noreferrer">
+                TikTok
+                <span className="visually-hidden"> {t.discord.newTab}</span>
+              </a>
             </div>
           </div>
           {t.footer.groups.map((group) => (

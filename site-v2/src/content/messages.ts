@@ -83,6 +83,7 @@ export type Messages = {
     members: string;
     online: string;
     newTab: string;
+    videos: string;
   };
   start: {
     eyebrow: string;
@@ -217,6 +218,7 @@ const fr: Messages = {
     members: "membres",
     online: "en ligne",
     newTab: "(s'ouvre dans un nouvel onglet)",
+    videos: "Raye en vidéo :",
   },
   start: {
     eyebrow: "Passer à l'action",
@@ -388,6 +390,7 @@ const en: Messages = {
     members: "members",
     online: "online",
     newTab: "(opens in a new tab)",
+    videos: "Raye on video:",
   },
   start: {
     eyebrow: "Ready to try it",

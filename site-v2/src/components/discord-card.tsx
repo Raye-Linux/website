@@ -39,6 +39,16 @@ function Card({ counts, locale }: { counts: DiscordCounts | null; locale: Locale
         <ArrowUpRight size={16} aria-hidden="true" />
         <span className="visually-hidden"> {t.newTab}</span>
       </a>
+      <p className="discord-videos">
+        {t.videos}{" "}
+        <a href={externalLinks.youtube} target="_blank" rel="noopener noreferrer">
+          YouTube<span className="visually-hidden"> {t.newTab}</span>
+        </a>
+        {" · "}
+        <a href={externalLinks.tiktok} target="_blank" rel="noopener noreferrer">
+          TikTok<span className="visually-hidden"> {t.newTab}</span>
+        </a>
+      </p>
     </div>
   );
 }

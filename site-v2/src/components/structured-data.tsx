@@ -12,7 +12,7 @@ export function StructuredData({ locale }: { locale: Locale }) {
         name: "Raye Linux",
         url: siteOrigin,
         logo: `${siteOrigin}/assets/raye-mark.svg`,
-        sameAs: [externalLinks.github, externalLinks.discord],
+        sameAs: [externalLinks.github, externalLinks.discord, externalLinks.youtube, externalLinks.tiktok],
       },
       {
         "@type": "WebSite",
