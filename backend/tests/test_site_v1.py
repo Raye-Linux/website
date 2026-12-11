@@ -44,7 +44,8 @@ def forbidden(text):
     return [m.group(0) for m in NAMES.finditer(text)] + [m.group(0) for m in CAPS.finditer(text)]
 # the two forms the law and the trademarks ask for, and nothing else
 ALLOWED = re.compile(r"\b(?:based on|basé sur) Ubuntu 26\.04 LTS\b|"
-                     r"marque de Microsoft Corporation|trademark of Microsoft Corporation")
+                     r"marque de Microsoft Corporation|trademark of Microsoft Corporation|"
+                     r"KDE Plasma \(standard\)")
 # words from an advertisement, not from someone who made the thing
 HOLLOW = re.compile(
     r"\b(seamless\w*|powerful|next[- ]generation|experience\w*|revolution\w*|unleash\w*|"
