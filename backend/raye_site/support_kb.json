@@ -570,40 +570,54 @@
   {
    "id": "v1:fr:0.0",
    "lang": "fr",
+   "text": "Raye Linux 2.0 est sur le canal de mises à jour Stable depuis le 11 décembre 2026 : si vous utilisez déjà Raye, elle arrive comme une mise à jour normale. La nouvelle ISO, pour une installation neuve, arrive très bientôt.\n\nNoyau 7.3 : meilleure prise en charge du matériel récent et un réseau plus rapide (BBRv3). L'ancien noyau reste dans le menu de démarrage, sous Options avancées, au cas où un PC aurait un souci avec le nouveau.\n\nTrois bureaux : Raye, KDE Plasma (standard) et Hyprland, au choix sur l'écran de connexion.\n\nJeux : le mode jeu garde le processeur à pleine vitesse, le curseur ne grossit plus quand on donne un coup de souris, les mises à jour attendent la fin de la partie, et Steam utilise Raye Proton par défaut.\n\nProgrammes Windows : Raye WinLayer passe à OpenGL sur les anciennes cartes graphiques qui ne font pas DirectX 11.\n\nMenu de démarrage : un autre Linux installé sur le même PC y apparaît de nouveau, même en btrfs.\n\nBureau : la fenêtre du volume s'affiche juste au-dessus de la barre des tâches, les Paramètres et les applis de Raye s'ouvrent à la bonne taille, de nouvelles icônes de dossiers, un clavier à l'écran qui fonctionne (bouton dans la barre des tâches et sur l'écran de connexion), des enregistrements d'écran en MP4.\n\nPlus sûr : un point de restauration au premier démarrage, le Store refuse une suppression qui emporterait des paquets du système, la veille se rabat sur un autre mode quand la veille profonde échoue, et un message clair si la copie de l'ISO sur une clé Ventoy est abîmée.\n\nLangues : l'ukrainien, et les premières traductions en russe.",
+   "title": "Nouveau dans la version 2.0",
+   "url": "/nouveautes/#v2"
+  },
+  {
+   "id": "v1:fr:0.1",
+   "lang": "fr",
+   "text": "Pour l'avoir : Paramètres › Raye Update › Rechercher des mises à jour. Paramètres › À propos affiche ensuite Raye Linux 2.0. Le reste de cette page décrit ce que contient Raye depuis la version 1.0, et tout y est encore.",
+   "title": "Nouveau dans la version 2.0 (2)",
+   "url": "/nouveautes/#v2"
+  },
+  {
+   "id": "v1:fr:1.0",
+   "lang": "fr",
    "text": "La clé USB démarre sur l'essai de Raye, avec une icône Installer sur le bureau. L'installateur s'ouvre en plein écran. Détails sur la page Installer.\n\nLe menu de démarrage est en anglais seulement, et plusieurs défauts de l'installateur sont corrigés : le bouton Accessibilité décalé, le champ du Wi-Fi, la fenêtre de copie qui restait sur « Finishing writing ».\n\nUn noyau Raye, qui remplace celui du système de base : des correctifs de la communauté pour la réactivité, la mémoire et la veille, plus les réglages de Raye. Le passage de l'un à l'autre demande d'inscrire une clé une seule fois, sur un écran bleu au redémarrage (page Installer).",
    "title": "Installer et démarrer",
    "url": "/nouveautes/#install"
   },
   {
-   "id": "v1:fr:1.0",
+   "id": "v1:fr:2.0",
    "lang": "fr",
    "text": "Steam voit vos autres disques : ce qui est monté sous /media, /run/media et /mnt. Prouvé dans la machine de test, pour Steam installé par le Store.\n\nUn correctif pour les anciennes cartes AMD (RX 400 et 500), qui restaient en basse résolution ou sur un écran noir, et un pour le clignotement noir des cartes NVIDIA sur un écran à 144 Hz.\n\nRaye est prêt pour Easy Anti-Cheat v2 : la clé de son noyau a été demandée à Epic. Tout est sur la page Jeux.",
    "title": "Jeux et cartes graphiques",
    "url": "/nouveautes/#games"
   },
   {
-   "id": "v1:fr:2.0",
+   "id": "v1:fr:3.0",
    "lang": "fr",
    "text": "La même mémoire au repos sur tous les PC, environ 850 Mo, même avec beaucoup de RAM. Avant, le noyau en réservait d'autant plus que la machine en avait.\n\nPlus de gel quand la mémoire manque : le PC ralentit un peu.\n\nDes services inutiles retirés et des réglages de fond, pour un Raye plus léger et plus stable.\n\nLes applis Electron qui plantaient au lancement (Qoder, entre autres) démarrent.",
    "title": "Mémoire et stabilité",
    "url": "/nouveautes/#memory"
   },
   {
-   "id": "v1:fr:3.0",
+   "id": "v1:fr:4.0",
    "lang": "fr",
    "text": "L'Explorateur s'ouvre tout de suite, même quand un disque réseau ne répond pas.\n\nLa fenêtre de copie vers une clé USB montre la vraie vitesse, avec ses boutons Réduire et Fermer.\n\nLe champ du mot de passe Wi-Fi des paramètres rapides garde le curseur pendant que la liste des réseaux se rafraîchit.\n\nUn VPN WireGuard en un clic : importez un fichier, allumez-le depuis les paramètres rapides.\n\nLe Centre d'information ouvre le Gestionnaire des tâches de Raye et en prend l'allure.\n\nLa page Programmes Windows liste aussi ceux installés depuis le Store.\n\nLe Store prend les paquets APT d'abord, Flatpak seulement quand il n'y a pas d'APT, et accepte les AppImage. Les applis que vous avez en Flatpak passent en APT une seule fois, sans rien perdre.",
    "title": "Fichiers, réseau et applis",
    "url": "/nouveautes/#apps"
   },
   {
-   "id": "v1:fr:4.0",
+   "id": "v1:fr:5.0",
    "lang": "fr",
    "text": "Le nouveau logo de Raye, dans le système, l'installateur, le site et Discord, avec une nouvelle animation de démarrage.\n\nParamètres de la barre des tâches : à gauche ou au centre, taille des icônes, hauteur, masquage automatique.\n\nDes fenêtres qui ondulent quand on les déplace, avec un interrupteur dans les Paramètres.",
    "title": "Le bureau et son allure",
    "url": "/nouveautes/#look"
   },
   {
-   "id": "v1:fr:5.0",
+   "id": "v1:fr:6.0",
    "lang": "fr",
    "text": "Une session Hyprland plus souple, des Paramètres et des applis de Raye qui marchent dessus, et un guide complet. Tout est sur la page Deux bureaux.\n\nCe qui manque encore\n\nUne partie de la V1 est encore en cours et n'est pas listée plus haut : le compte Raye et Raye Community en bêta, Raye Proton, plus de matériel qui marche d'emblée, la page Imprimantes et scanners, l'écran de déverrouillage du disque chiffré, le pont complet avec Windows, la barre des tâches en haut ou sur le côté. Chaque ligne passe ici quand elle est faite ; la feuille de route dit où elles en sont.\n\nLes correctifs pour les anciennes cartes AMD et pour les cartes NVIDIA n'ont pas été essayés sur une vraie carte : la machine de test n'a pas de carte graphique.\n\nLes PC anciens (démarrage en mode BIOS, processeurs comme le Core 2 Duo, 2 à 4 Go de mémoire) sont encore en cours d'essai. Voir la page Vieux PC.\n\nLe noyau de Raye n'a pas encore été essayé sur un vrai PC avec Secure Boot, ni avec une vraie carte NVIDIA, et l'hibernation est bloquée quand Secure Boot est actif.\n\nJe repasse encore chaque écran en français, installateur compris.\n\nLe VPN WireGuard et les réglages de la barre ont été vus dans la machine de test ; je n'ai pas encore vu l'ondulation des fenêtres, que le rendu de la machine de test ne peut pas montrer.",
    "title": "Hyprland",
@@ -1172,40 +1186,47 @@
   {
    "id": "v1:en:0.0",
    "lang": "en",
+   "text": "Raye Linux 2.0 has been on the Stable update channel since December 11, 2026: if you already use Raye, it arrives as a normal update. The new ISO, for fresh installs, is coming very soon.\n\nKernel 7.3: better support for recent hardware and faster networking (BBRv3). The previous kernel stays in the boot menu under Advanced options, in case a PC has trouble with the new one.\n\nThree desktops: Raye, KDE Plasma (standard) and Hyprland. Pick one from the sign-in screen.\n\nGames: game mode keeps the processor at full speed, the cursor no longer grows when you flick the mouse, updates wait until you quit the game, and Steam uses Raye Proton by default.\n\nWindows programs: Raye WinLayer falls back to OpenGL on older graphics cards that can't run DirectX 11.\n\nBoot menu: another Linux installed on the same PC shows up again, even on btrfs.\n\nDesktop: the volume popup sits just above the taskbar, Settings and Raye's apps open at the right size, new folder icons, a working on-screen keyboard (taskbar button and sign-in screen), screen recordings in MP4.\n\nSafer: a restore point on first start, the Store refuses removals that would take system packages, sleep falls back when deep sleep fails, and a clear message if a Ventoy copy of the ISO is damaged.\n\nLanguages: Ukrainian, and the first Russian translations.\n\nTo get it: Settings › Raye Update › Check for updates. Settings › About then shows Raye Linux 2.0. The rest of this page covers what Raye has had since version 1.0, and all of it is still there.",
+   "title": "New in version 2.0",
+   "url": "/en/whats-new/#v2"
+  },
+  {
+   "id": "v1:en:1.0",
+   "lang": "en",
    "text": "The USB stick starts on the Raye trial, with an Install icon on the desktop. The installer opens full screen. Details are on the Install page.\n\nThe startup menu is in English only, and several installer flaws are fixed: the misplaced Accessibility button, the Wi-Fi field, the copy window that stayed on “Finishing writing”.\n\nA Raye kernel, which replaces the base system's: community patches for responsiveness, memory and sleep, plus Raye's own tuning. Switching from one to the other asks you to enroll a key once, on a blue screen at restart (Install page).",
    "title": "Installing and starting",
    "url": "/en/whats-new/#install"
   },
   {
-   "id": "v1:en:1.0",
+   "id": "v1:en:2.0",
    "lang": "en",
    "text": "Steam sees your other drives: whatever is mounted under /media, /run/media and /mnt. Proved in the test machine, for Steam installed from the Store.\n\nA fix for older AMD cards (RX 400 and 500), which stayed in low resolution or on a black screen, and one for the black flicker of NVIDIA cards on a 144 Hz screen.\n\nRaye is ready for Easy Anti-Cheat v2: its kernel's key was sent to Epic. It's all on the Games page.",
    "title": "Games and graphics cards",
    "url": "/en/whats-new/#games"
   },
   {
-   "id": "v1:en:2.0",
+   "id": "v1:en:3.0",
    "lang": "en",
    "text": "The same memory at idle on every PC, about 850 MB, even with a lot of RAM. Before, the kernel reserved more of it the more the machine had.\n\nNo more freezes when memory runs out: the PC slows down a little instead.\n\nUnneeded services removed and background tuning, for a lighter and more stable Raye.\n\nThe Electron apps that crashed on start (Qoder, among others) start.",
    "title": "Memory and stability",
    "url": "/en/whats-new/#memory"
   },
   {
-   "id": "v1:en:3.0",
+   "id": "v1:en:4.0",
    "lang": "en",
    "text": "File Explorer opens right away, even when a network drive doesn't answer.\n\nThe copy window to a USB stick shows the real speed, with its Minimize and Close buttons.\n\nThe Wi-Fi password field in quick settings keeps the cursor while the list of networks refreshes.\n\nA WireGuard VPN in one click: import a file, turn it on from quick settings.\n\nInfo Center opens Raye's Task Manager and takes its look.\n\nThe Windows programs page also lists the ones installed from the Store.\n\nThe Store takes APT packages first, Flatpak only when there is no APT one, and accepts AppImage. The apps you have as Flatpak move to APT once, with nothing lost.",
    "title": "Files, network and apps",
    "url": "/en/whats-new/#apps"
   },
   {
-   "id": "v1:en:4.0",
+   "id": "v1:en:5.0",
    "lang": "en",
    "text": "Raye's new logo, in the system, the installer, the website and Discord, with a new startup animation.\n\nTaskbar settings: left or center, icon size, height, auto-hide.\n\nWindows that wobble when you move them, with a switch in Settings.",
    "title": "The desktop and its look",
    "url": "/en/whats-new/#look"
   },
   {
-   "id": "v1:en:5.0",
+   "id": "v1:en:6.0",
    "lang": "en",
    "text": "A smoother Hyprland session, Settings and Raye apps that work on it, and a complete guide. It's all on the Two desktops page.\n\nWhat is still missing\n\nPart of V1 is still in progress and isn't listed above: the Raye account and the Raye Community beta, Raye Proton, more hardware that works out of the box, the Printers & scanners page, the encrypted-disk unlock screen, the complete Windows bridge, the taskbar on top or on the side. Each line moves here when it is done; the roadmap says where they stand.\n\nThe fixes for older AMD cards and for NVIDIA cards were not tried on a real card: the test machine has no graphics card.\n\nOlder PCs (BIOS-mode start, processors such as the Core 2 Duo, 2 to 4 GB of memory) are still being tried. See the Older PCs page.\n\nRaye's kernel hasn't yet been tried on a real PC with Secure Boot, or with a real NVIDIA card, and hibernation is blocked while Secure Boot is on.\n\nI'm still going through every screen in French, installer included.\n\nThe WireGuard VPN and the taskbar settings were seen in the test machine; I haven't seen the wobbling windows yet, which the test machine's rendering can't show.",
    "title": "Hyprland",
@@ -2362,7 +2383,7 @@
   "en/security/index.html": "ffca7151371d5aac",
   "en/two-desktops/index.html": "59da33a5cd91c739",
   "en/updates/index.html": "9c8eeb4e1877abcb",
-  "en/whats-new/index.html": "23ed0c2b3c117bc1",
+  "en/whats-new/index.html": "d9c5dfc058640323",
   "en/windows-programs/index.html": "a025bcb4f86d919c",
   "fr/01-installer.md": "a942f3790e35c51b",
   "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
@@ -2380,7 +2401,7 @@
   "jeux/index.html": "fccbfe4870b3a41d",
   "materiel/index.html": "690d074c69bc2f0f",
   "mises-a-jour/index.html": "49ebe84b695c13fe",
-  "nouveautes/index.html": "2ed7ea4e1d22d5eb",
+  "nouveautes/index.html": "c79fccbf1e3b4916",
   "programmes-windows/index.html": "d187bd7165c2ad27",
   "questions/index.html": "423d7051af2f0239",
   "securite/index.html": "ec793f05d6617459",
