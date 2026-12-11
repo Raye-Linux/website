@@ -1,6 +1,7 @@
 import { messages } from "@/content/messages";
 import { externalLinks, pageHref, type Locale } from "@/lib/locales";
-import { Brand, DiscordIcon } from "./ui";
+import { MessagesSquare } from "lucide-react";
+import { Brand, DiscordIcon, GithubIcon, TiktokIcon, YoutubeIcon } from "./ui";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -14,28 +15,27 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <p>{t.footer.tagline}</p>
             <a href="mailto:bonjour@rayelinux.com">{t.footer.contact}</a>
             <div className="footer-social">
-              <a href={externalLinks.github}>GitHub</a>
-              <a className="inline-flex items-center gap-1.5" href={externalLinks.community}>
-                Raye Community
-              </a>
-              <a
-                className="inline-flex items-center gap-1.5"
-                href={externalLinks.discord}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <DiscordIcon size={15} />
-                Discord
-                <span className="visually-hidden"> {t.discord.newTab}</span>
-              </a>
-              <a href={externalLinks.youtube} target="_blank" rel="noopener noreferrer">
-                YouTube
-                <span className="visually-hidden"> {t.discord.newTab}</span>
-              </a>
-              <a href={externalLinks.tiktok} target="_blank" rel="noopener noreferrer">
-                TikTok
-                <span className="visually-hidden"> {t.discord.newTab}</span>
-              </a>
+              {[
+                { href: externalLinks.github, label: "GitHub", icon: <GithubIcon size={19} /> },
+                { href: externalLinks.community, label: "Raye Community", icon: <MessagesSquare size={19} aria-hidden="true" />, sameTab: true },
+                { href: externalLinks.discord, label: "Discord", icon: <DiscordIcon size={19} /> },
+                { href: externalLinks.youtube, label: "YouTube", icon: <YoutubeIcon size={19} /> },
+                { href: externalLinks.tiktok, label: "TikTok", icon: <TiktokIcon size={18} /> },
+              ].map((link) => (
+                <a
+                  key={link.label}
+                  className="social-icon"
+                  href={link.href}
+                  title={link.label}
+                  {...(link.sameTab ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                >
+                  {link.icon}
+                  <span className="visually-hidden">
+                    {link.label}
+                    {link.sameTab ? "" : ` ${t.discord.newTab}`}
+                  </span>
+                </a>
+              ))}
             </div>
           </div>
           {t.footer.groups.map((group) => (
