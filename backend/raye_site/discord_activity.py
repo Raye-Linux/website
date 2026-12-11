@@ -2,7 +2,9 @@
 
 Each day the grants worker counts what every member wrote on the Raye server the
 day before (UTC), with Discord's message search, and adds a point per PER_POINT
-messages, DAY_MAX at most. A day counts once: the count is kept per member.
+messages, DAY_MAX a day and WEEK_MAX in seven days at most: talking a lot is
+worth little, helping is what counts (discord_good.py). A day counts once: the
+count is kept per member, and the inactivity rules read it.
 It also keeps one message in the team channel with every score, highest first."""
 
 import json
@@ -15,8 +17,9 @@ from contextlib import closing
 log = logging.getLogger(__name__)
 
 DAY = 86400
-PER_POINT = 50
+PER_POINT = 100
 DAY_MAX = 1
+WEEK_MAX = 2         # message volume gives 2 points a week at most (2026-12-11)
 DISCORD_EPOCH_MS = 1420070400000
 BOARD_EVERY = 3600
 BOARD_MIN_GAP = 300      # a changed score shows within minutes, the board is not edited more often
@@ -73,6 +76,13 @@ def score_yesterday(db_path, discord, clock=time.time):
             conn.execute("INSERT OR IGNORE INTO discord_activity VALUES (?, ?, ?)",
                          (row["discord_id"], day, count))
         points = min(DAY_MAX, count // PER_POINT)
+        if points:
+            with closing(_connect(db_path)) as conn:
+                week = conn.execute(
+                    "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
+                    " discord = ? AND by = 'discord' AND (points > 0 OR earned > 0) AND source LIKE 'discord:2%'"
+                    " AND at > ?", (row["discord"], clock() - WEEK)).fetchone()[0]
+            points = max(0, min(points, WEEK_MAX - week))
         if points and team.add_event(row["discord"], points,
                                      "Discord: %d messages on %s" % (count, day), "discord",
                                      source="discord:%s:%s" % (day, row["discord_id"])):
@@ -118,8 +128,8 @@ def board_message(rows, now=None):
         "content": "",
         "embeds": [{"title": "Raye Team Trust Score", "color": COLOR,
                     "description": first or "Nobody yet.",
-                    "footer": {"text": "Page 1/%d \u00b7 grows with merged pull requests, reviews and "
-                                       "Discord activity \u00b7 updated" % pages},
+                    "footer": {"text": "Page 1/%d \u00b7 grows with the value of merged pull requests, "
+                                       "reviews and help on Discord \u00b7 updated" % pages},
                     "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(
                         time.time() if now is None else now))}],
         "components": [{"type": 1, "components": [

@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, inactivity, sanctions, team_avatars
+from . import discord_activity, discord_good, inactivity, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -366,12 +366,18 @@ def after_grants(db_path, conf, make_discord):
         if given:
             log.info("Discord activity: %d points given", given)
 
+    def good():
+        discord = make_discord()
+        discord_good.scan(db_path, discord, conf)
+        discord_good.award(db_path, discord)
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
 
     for name, job in (("the Discord roster", roster), ("the Discord activity", activity),
                       ("the sanctions", lambda: sanctions.apply(db_path)),
+                      ("the good things on Discord", good),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
                       ("the Trust Score board", board)):
         try:

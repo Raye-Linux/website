@@ -590,9 +590,24 @@ JS = r"""
 
     var h = el('div', null, 'box');
     h.appendChild(el('h3', 'Score history'));
+    var kinds = Object.keys(m.by_kind || {}).filter(function (k) { return m.by_kind[k]; });
+    if (kinds.length) {
+      h.appendChild(el('p', 'Where the points come from / D’où viennent les points: ' + kinds.sort(function (a, b) {
+        return m.by_kind[b] - m.by_kind[a]; }).map(function (k) {
+        return k + ' ' + (m.by_kind[k] > 0 ? '+' : '') + m.by_kind[k]; }).join(', '), 'muted'));
+    }
     var ol = el('ol');
     (m.events || []).forEach(function (e) {
-      ol.appendChild(el('li', when(e.at) + ', ' + (e.points > 0 ? '+' : '') + e.points + ', ' + e.reason + ' (' + e.by + ')' + (e.red ? ', red flag' : '')));
+      var li = el('li');
+      li.appendChild(el('strong', (e.points > 0 ? '+' : '') + e.points + ' ' + (e.kind || e.by)));
+      li.appendChild(document.createTextNode(', ' + when(e.at) + ': ' + e.reason + ' (' + e.by + ')' + (e.red ? ', red flag' : '')));
+      if (e.link && /^https:\/\/(github\.com|discord\.com)\//.test(e.link)) {
+        var a = el('a', 'open');
+        a.href = e.link; a.rel = 'noopener noreferrer'; a.target = '_blank';
+        li.appendChild(document.createTextNode(' '));
+        li.appendChild(a);
+      }
+      ol.appendChild(li);
     });
     if (ol.childNodes.length) h.appendChild(ol); else h.appendChild(el('p', 'Nothing yet.', 'muted'));
     d.appendChild(h);

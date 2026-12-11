@@ -211,8 +211,40 @@ def ai_review(url, model, app, opener=None, timeout=25):
         return None
 
 
-GITHUB_POINT_MAX = 2     # a merged pull request at most
-GITHUB_DAY_MAX = 2       # GitHub points a member gets in 24 hours at most
+# What a pull request is worth is decided by raye-forge (github/value.py: value,
+# not count). The site caps it and pays it in tranches, GITHUB_DAY_MAX a day.
+GITHUB_POINT_MAX = 8     # a merged pull request at most
+GITHUB_DAY_MAX = 5       # GitHub points a member gets in 24 hours at most; the rest the next days
+GITHUB_WEEK_MAX = 20     # and in 7 days: splitting work into many PRs cannot run away
+GITHUB_SOURCE = re.compile(r"(gh-pr|gh-review|gh-revert|red):([\w.:#/-]{3,200})")
+REPO_PAGE = "https://github.com/Raye-Linux/%s/pull/%s"
+SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review"),
+                ("gh-revert:", "GitHub revert"), ("red:", "Red flag"),
+                ("discord:good:", "Discord: helpful"), ("discord:", "Discord activity"),
+                ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
+                ("task:", "Team task"))
+BY_KINDS = {"github": "GitHub", "discord": "Discord", "moderation": "Sanction",
+            "inactivity": "Inactivity", "rebalance": "Rebalance"}
+
+
+def source_kind(source, by):
+    """(what kind of thing gave the points, a link to it or None), for the panel."""
+    for prefix, kind in SOURCE_KINDS:
+        if source and source.startswith(prefix):
+            rest = source[len(prefix):]
+            m = re.match(r"([\w.-]+)#(\d+)", rest)
+            if prefix.startswith(("gh-", "red:")) and m:
+                return kind, REPO_PAGE % m.groups()
+            if prefix == "discord:good:" and re.fullmatch(r"\d+/\d+/\d+", rest):
+                return kind, "https://discord.com/channels/" + rest
+            return kind, None
+    return BY_KINDS.get(by, "Staff"), None
+
+
+def _github_ref(source):
+    """apps#5 for gh-pr:apps#5, gh-pr:apps#5~2 and gh-review:apps#5:login."""
+    m = re.match(r"[\w-]+:([\w.-]+#\d+)", source)
+    return m.group(1) if m else None
 
 
 class Team:
@@ -283,8 +315,15 @@ class Team:
                 return None
             m = dict(row)
             m["events"] = [dict(r) for r in conn.execute(
-                "SELECT at, points, reason, by, red FROM member_events WHERE discord = ?"
+                "SELECT at, points, reason, by, red, source FROM member_events WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 50", (discord,))]
+            for e in m["events"]:
+                e["kind"], e["link"] = source_kind(e.pop("source"), e["by"])
+            m["by_kind"] = {}
+            for source, by, points in conn.execute(
+                    "SELECT source, by, points FROM member_events WHERE discord = ?", (discord,)):
+                kind = source_kind(source, by)[0]
+                m["by_kind"][kind] = m["by_kind"].get(kind, 0) + points
             m["grants"] = [dict(r) for r in conn.execute(
                 "SELECT id, kind, value, op, state, error, at FROM grants WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 30", (discord,))]
@@ -547,26 +586,77 @@ class Team:
                 for m in self.members() if m.get("github")]
 
     def github_event(self, login, points, reason, source, red=False):
-        """Score from GitHub (merged PR, review, red flag), found by login.
-        The source must say it comes from GitHub; it never counts twice.
-        Slow on purpose: GITHUB_POINT_MAX a contribution, GITHUB_DAY_MAX a day;
-        what does not fit today is refused and counted on a later run."""
-        if not re.fullmatch(r"(?:gh-pr|gh-review|red):[\w.:#/-]{3,200}", source or ""):
+        """Score from GitHub (merged PR, review, revert, red flag), found by login.
+        The value comes from raye-forge, sent again on every run until it is all
+        paid: at most GITHUB_DAY_MAX a day, the rest in tranches (source~2, ~3)
+        on the next days. 0 is kept once in the history (a trivial or
+        self-merged PR), so the member sees why. A revert takes back the PR and
+        its reviews, and nothing more is paid for that PR."""
+        if not GITHUB_SOURCE.fullmatch(source or ""):
             raise ValueError("source")
+        if source.startswith("gh-revert:"):
+            return self.github_revert(_github_ref(source))
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT discord FROM members WHERE lower(github) = lower(?)"
                                " AND status = 'active'", (login,)).fetchone()
             if row is None:
                 return False
-            today = conn.execute(
-                "SELECT COALESCE(SUM(points), 0) FROM member_events WHERE discord = ? AND by ="
-                " 'github' AND points > 0 AND at > ?", (row["discord"], self.clock() - 86400)).fetchone()[0]
-        if not red:
-            points = min(int(points), GITHUB_POINT_MAX)
-            if points > 0 and today + points > GITHUB_DAY_MAX:
+            if red:
+                return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200],
+                                      "github", red=True, source=source)
+            ref = _github_ref(source)
+            if ref and self._reverted(conn, ref):
                 return False
-        return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200], "github",
-                              red=red, source=source)
+            n, paid = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events"
+                " WHERE source = ? OR substr(source, 1, ?) = ?",
+                (source, len(source) + 1, source + "~")).fetchone()
+            today, week = (conn.execute(
+                "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
+                " discord = ? AND by = 'github' AND (points > 0 OR earned > 0) AND at > ?",
+                (row["discord"], self.clock() - span)).fetchone()[0] for span in (86400, 7 * 86400))
+            room = min(GITHUB_DAY_MAX - today, GITHUB_WEEK_MAX - week)
+        target = max(0, min(int(points), GITHUB_POINT_MAX))
+        if target == 0:
+            give = 0 if n == 0 else None
+        elif paid >= target or room <= 0:
+            give = None
+        else:
+            give = min(target - paid, room)
+        if give is None:
+            return False
+        part = source if n == 0 else "%s~%d" % (source, n + 1)
+        return self.add_event(row["discord"], give, "GitHub: " + reason[:200], "github", source=part)
+
+    @staticmethod
+    def _reverted(conn, ref):
+        head = "gh-revert:" + ref
+        return conn.execute("SELECT 1 FROM member_events WHERE source = ? OR substr(source, 1, ?) = ?",
+                            (head, len(head) + 1, head + ":")).fetchone() is not None
+
+    def github_revert(self, ref):
+        """A merged PR was reverted: every point it gave (the PR, its tranches,
+        its reviews) is taken back, once."""
+        if not ref:
+            raise ValueError("source")
+        pr, review = "gh-pr:" + ref, "gh-review:%s:" % ref
+        with closing(self._connect()) as conn, conn:
+            if self._reverted(conn, ref):
+                return False
+            given = conn.execute(
+                "SELECT discord, SUM(points) FROM member_events WHERE source = ? OR"
+                " substr(source, 1, ?) = ? OR substr(source, 1, ?) = ? GROUP BY discord",
+                (pr, len(pr) + 1, pr + "~", len(review), review)).fetchall()
+            taken = 0
+            for discord, points in given:
+                if points <= 0:
+                    continue
+                conn.execute("UPDATE members SET score = MAX(0, score - CASE WHEN frozen THEN 0"
+                             " ELSE ? END) WHERE discord = ?", (points, discord))
+                self._event(conn, discord, -points, "GitHub: %s was reverted: -%d" % (ref, points),
+                            "github", source="gh-revert:%s:%s" % (ref, discord))
+                taken += 1
+        return taken > 0
 
     def set_flag(self, discord, field, value, by):
         """Unfreeze, end probation (gives the promoted roles) or open level 3."""

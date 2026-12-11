@@ -77,14 +77,14 @@ class DiscordActivityTests(unittest.TestCase):
 
     def test_an_index_not_ready_is_retried_later(self):
         before = self.score("talker")
-        da.score_yesterday(self.db, FakeDiscord({"11": 60}, status=202), self.clock)
+        da.score_yesterday(self.db, FakeDiscord({"11": da.PER_POINT + 10}, status=202), self.clock)
         self.assertEqual(self.score("talker"), before)
-        da.score_yesterday(self.db, FakeDiscord({"11": 60}), self.clock)
+        da.score_yesterday(self.db, FakeDiscord({"11": da.PER_POINT + 10}), self.clock)
         self.assertEqual(self.score("talker"), before + 1)
 
-    def test_under_fifty_messages_gives_nothing(self):
+    def test_under_the_threshold_gives_nothing(self):
         before = self.score("talker")
-        da.score_yesterday(self.db, FakeDiscord({"11": 49}), self.clock)
+        da.score_yesterday(self.db, FakeDiscord({"11": da.PER_POINT - 1}), self.clock)
         self.assertEqual(self.score("talker"), before)
 
     def test_the_search_asks_exactly_the_day_before(self):
