@@ -5,6 +5,8 @@ visitor address in X-Real-IP, which is trusted from loopback and nowhere
 else."""
 
 import base64
+import email.parser
+import email.policy
 import ipaddress
 import json
 import logging
@@ -19,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
-               staff, staff_auth, staff_routes, support, tasks, team, team_avatars, team_mail)
+               staff, staff_auth, staff_routes, support, task_proof, tasks, team, team_avatars, team_mail)
 from . import reviews
 from .config import Config
 from .mailer import Worker
@@ -168,6 +170,12 @@ class App:
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
+        self.proofs = task_proof.Proofs(self.tasks, ai=lambda task, text, ev: task_proof.ai_verdict(
+            config.support_ollama_url, config.support_model,
+            {"task": {"title": task["title"], "details": task["details"]}, "checked_link_data": ev,
+             "member_text": text}))
+        self.proofs.init()
+        self.proof_limit = RateLimiter(10, 3600, clock)
         self.team_mail = team_mail.Sender(self.team, join_store, config)
         self.internal_token = internal_routes.load_token(config.team_internal_token_paths)
         self.join.on_created = self._applied
@@ -511,6 +519,8 @@ class Handler(BaseHTTPRequestHandler):
                 return reviews.handle(self, "POST", path, query)
             if path.startswith("/api/team/internal/"):
                 return internal_routes.handle(self, "POST", path)
+            if path == "/api/team/task/proof":
+                return self._task_proof()
             if path == "/api/team/task":
                 kind, fields = self._read_body()
                 return self._task_answer(fields.get("t"), fields.get("answer"))
@@ -794,9 +804,63 @@ class Handler(BaseHTTPRequestHandler):
         if self._limited():
             return
         state, task, lang = self.app.tasks.check(token)
-        body = pages.render_task(state, task, lang, token if state == "offered" else None)
+        body = pages.render_task(state, task, lang, token if state == "offered" else None,
+                                 token if state == "accepted" and task["state"] == "taken" else None)
         self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
                    "text/html; charset=utf-8")
+
+    def _task_proof(self):
+        """A member's proof that a task is done (task_proof.py), as a form with an optional image."""
+        if self._limited():
+            return
+        try:
+            fields, shot = self._read_proof_form()
+        except BadRequest as exc:
+            return self._reject(exc)
+        token = fields.get("t")
+        if not self.app.proof_limit.hit(self._ip()):
+            return self._task_page(token)
+        try:
+            out = self.app.proofs.submit(token, fields.get("link"), fields.get("text"), shot)
+        except ValueError as exc:
+            state, task, lang = self.app.tasks.check(token)
+            key = str(exc) if str(exc) in pages.PROOF_RESULT else "state"
+            body = pages.render_task("proof_error" if state != "invalid" else "invalid", task, lang,
+                                     None, token if state == "accepted" and key not in ("state", "offer", "wait", "attempts") else None, key)
+            return self._send(404 if state == "invalid" else 400, body.encode("utf-8"),
+                              "text/html; charset=utf-8")
+        state, task, lang = self.app.tasks.check(token)
+        self.app.team_mail.soon()
+        body = pages.render_task("proof_" + {"approved": "approved", "penalized": "penalized"}.get(
+            out["outcome"], "review"), task, lang, None, None, out["outcome"] if out["outcome"] in (
+            "approved", "penalized") else "review")
+        self._send(200, body.encode("utf-8"), "text/html; charset=utf-8")
+
+    def _read_proof_form(self):
+        """(fields, (bytes, type) | None) from a multipart form, at most PROOF_BODY bytes."""
+        ctype = self.headers.get("Content-Type", "")
+        try:
+            size = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise BadRequest(HTTPStatus.LENGTH_REQUIRED)
+        if size < 0 or size > task_proof.SHOT_MAX + 8192:
+            raise BadRequest(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        if not ctype.lower().startswith("multipart/form-data"):
+            raise BadRequest(HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+        raw = self.rfile.read(size)
+        msg = email.parser.BytesParser(policy=email.policy.HTTP).parsebytes(
+            b"Content-Type: " + ctype.encode("latin-1", "replace") + b"\r\n\r\n" + raw)
+        fields, shot = {}, None
+        if not msg.is_multipart():
+            raise BadRequest(HTTPStatus.BAD_REQUEST)
+        for part in msg.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            data = part.get_payload(decode=True) or b""
+            if name == "shot":
+                shot = (data, part.get_content_type()) if data else None
+            elif name in ("t", "link", "text"):
+                fields[name] = data.decode("utf-8", "replace")
+        return fields, shot
 
     def _task_answer(self, token, answer):
         if self._limited():

@@ -10,7 +10,7 @@ words and not reviewed by a lawyer (the project's choice)."""
 
 from legal_text import (H, L, P, PRIVACY, PRIVACY_SUMMARY, S, T, TERMS, TERMS_SUMMARY)
 
-UPDATED = {"fr": "10 décembre 2026", "en": "December 10, 2026"}
+UPDATED = {"fr": "12 décembre 2026", "en": "December 12, 2026"}
 VERSION = "4.1"
 DRAFT = {
     "fr": "Version préparée pour la V1 du site. Elle s'appliquera à sa mise en ligne ; "
@@ -425,6 +425,24 @@ REVIEWS = S(
 )
 
 
+TASK_PROOFS = S(
+    "task-proofs", "Les preuves de tâches de l'équipe", "Team task proofs",
+    P("Quand un membre de la Raye Team dit qu'une tâche est faite, il envoie une preuve : un "
+      "lien ou une capture d'écran, plus un court texte. La preuve est gardée sur mon serveur "
+      "(au Québec) et lue par l'IA locale de Raye et par l'équipe ; elle n'est jamais envoyée à "
+      "un service extérieur. Pour un lien de pull request ou de commit GitHub, seule l'adresse "
+      "publique de ce lien est demandée à GitHub, pour vérifier son auteur. Une fausse preuve "
+      "vérifiée retire des points de Trust Score ; l'équipe peut annuler. La base : tenir "
+      "honnête le calcul du Trust Score (intérêt légitime).",
+      "When a Raye Team member says a task is done, they send a proof: a link or a screenshot, "
+      "plus a short text. The proof is kept on my server (in Québec) and read by Raye's local "
+      "AI and by the team; it is never sent to an outside service. For a GitHub pull request or "
+      "commit link, only that link's public address is looked up on GitHub, to check its "
+      "author. A verified fake proof removes Trust Score points; staff can undo it. The basis: "
+      "keeping the Trust Score fair (legitimate interest)."),
+)
+
+
 def _privacy():
     out = []
     for s in PRIVACY:
@@ -460,6 +478,11 @@ def _privacy():
                  ("mon serveur, au Québec ; l'adresse seule : VirusTotal (Google)",
                   "my server, in Québec; the address alone: VirusTotal (Google)"),
                  ("24 heures", "24 hours")],
+                [("Preuves de tâches de l'équipe (lien, capture, texte, verdict de l'IA)",
+                  "Team task proofs (link, screenshot, text, AI verdict)"),
+                 ("mon serveur, au Québec ; jamais envoyées à l'extérieur",
+                  "my server, in Québec; never sent outside"),
+                 ("tant que vous êtes dans l'équipe", "while you are on the team")],
                 [("Raye Community (profil, messages, amis, signalements, modération)",
                   "Raye Community (profile, messages, friends, reports, moderation)"),
                  ("mon serveur, au Québec", "my server, in Québec"),
@@ -479,6 +502,10 @@ def _privacy():
                  ("intérêt légitime", "legitimate interest")],
                 [("Vérification des liens sur Discord", "Link check on Discord"),
                  ("retirer les liens dangereux", "remove dangerous links"),
+                 ("intérêt légitime", "legitimate interest")],
+                [("Preuves de tâches", "Task proofs"),
+                 ("vérifier qu'une tâche est faite, tenir le Trust Score honnête",
+                  "check a task is done, keep the Trust Score fair"),
                  ("intérêt légitime", "legitimate interest")])
         elif s["id"] == "recipients":
             s = _with_rows(
@@ -488,7 +515,7 @@ def _privacy():
                   "check the address of links posted on the Discord server, nothing else"),
                  ("États-Unis", "United States")])
         out.append(s)
-    out = _insert(out, "discord", LINK_CHECK, APPLICATIONS, COMMUNITY_PAGE, BETA_CHANNELS)
+    out = _insert(out, "discord", LINK_CHECK, TASK_PROOFS, APPLICATIONS, COMMUNITY_PAGE, BETA_CHANNELS)
     out = _insert(out, "accounts", PROFILES)
     out = _insert(out, "profiles", RAYE_COMMUNITY)
     return _insert(out, "raye-community", REVIEWS)
@@ -507,6 +534,10 @@ PRIVACY_V1_SUMMARY = PRIVACY_SUMMARY[:4] + [
      "est retiré.",
      "On the Discord server, the address of posted links (nothing else) is checked with "
      "VirusTotal, then by an automated check on our servers; a dangerous link is removed."),
+    ("Les preuves de tâches de l'équipe (lien, capture, texte) sont gardées sur nos serveurs et "
+     "vérifiées par l'IA locale de Raye ; elles ne sont jamais envoyées à l'extérieur.",
+     "Team task proofs (link, screenshot, text) are kept on our servers and checked by Raye's "
+     "local AI; they are never sent outside."),
 ] + PRIVACY_SUMMARY[4:]
 
 # ------------------------------------------------------------- terms
@@ -529,6 +560,15 @@ TEAM = S(
        "libre du dépôt où il entre ; vous en restez l'auteur.",
        "What you create for Raye (code, translation, picture, sound) is published under the "
        "free license of the repository it goes into; you remain its author."),
+      ("Pour dire qu'une tâche est faite, il faut envoyer une <strong>preuve</strong> (un lien "
+       "ou une capture d'écran, plus un court texte). Une IA locale de Raye la vérifie avec les "
+       "données réelles du lien : sûre que c'est fait, les points sont ajoutés ; pas sûre, "
+       "l'équipe regarde ; fausse preuve vérifiée, des points sont retirés. Vous pouvez "
+       "contester : l'équipe annule la pénalité en un clic.",
+       "To say a task is done you must send a <strong>proof</strong> (a link or a screenshot, "
+       "plus a short text). Raye's local AI checks it against the real data of the link: sure "
+       "it is done, the points are added; not sure, staff look at it; a verified fake proof "
+       "removes points. You can contest: staff undo the penalty in one click."),
       ("Les tests suivent en plus les {betaterms}.",
        "Testing also follows the {betaterms}.")),
 )

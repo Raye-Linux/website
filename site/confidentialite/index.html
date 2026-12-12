@@ -77,7 +77,7 @@
 <h1>Politique de confidentialité</h1>
 </header>
 <div class="article prose-v1 legal-v1">
-<p class="updated">Dernière mise à jour : 10 décembre 2026 · version 4.1</p>
+<p class="updated">Dernière mise à jour : 12 décembre 2026 · version 4.1</p>
 
 <p class="legal-draft">Version préparée pour la V1 du site. Elle s'appliquera à sa mise en ligne ; d'ici là, la version 3.0 publiée sur rayelinux.com reste celle qui vaut. Ces pages sont rédigées par l'équipe Raye en mots simples ; elles n'ont pas été relues par un avocat.</p>
 
@@ -90,6 +90,7 @@
 <li>Les questions de la bulle d'aide ne sont pas gardées. Les rapports de bogue publiés vont sur notre serveur Discord ; le moyen de vous joindre n'y est jamais publié.</li>
 <li>Une candidature pour rejoindre l'équipe garde votre courriel, votre compte Discord (identifiant et nom) et votre texte, le temps de l'étudier ; elle passe d'abord par une vérification automatique sur nos serveurs ; votre courriel n'est jamais envoyé sur Discord.</li>
 <li>Sur le serveur Discord, l'adresse des liens publiés (rien d'autre) est vérifiée auprès de VirusTotal, puis par une vérification automatique sur nos serveurs ; un lien dangereux est retiré.</li>
+<li>Les preuves de tâches de l'équipe (lien, capture, texte) sont gardées sur nos serveurs et vérifiées par l'IA locale de Raye ; elles ne sont jamais envoyées à l'extérieur.</li>
 <li>Raye Linux n'envoie aucun rapport d'utilisation ni de plantage depuis votre PC.</li>
 <li>Vous pouvez tout consulter, corriger ou faire effacer : écrivez à bonjour@rayelinux.com, réponse sous 30 jours.</li>
 </ul>
@@ -110,6 +111,7 @@
 <li><a href="#browser">Témoins et stockage dans votre navigateur</a></li>
 <li><a href="#discord">Le serveur Discord</a></li>
 <li><a href="#link-check">La vérification des liens sur Discord</a></li>
+<li><a href="#task-proofs">Les preuves de tâches de l'équipe</a></li>
 <li><a href="#applications">Les candidatures pour rejoindre l'équipe</a></li>
 <li><a href="#community-page">La page Communauté</a></li>
 <li><a href="#beta-channels">Le programme bêta et les canaux de mises à jour</a></li>
@@ -173,6 +175,7 @@
 <tr><td>Compte Raye (courriel, nom, photo, réglages, bibliothèque, PC)</td><td>mon serveur, au Québec</td><td>jusqu'à la suppression du compte</td></tr>
 <tr><td>Avis sur le site (compte, nom, note, texte, état, raison, dates)</td><td>mon serveur, au Québec</td><td>jusqu'à ce que vous le supprimiez</td></tr>
 <tr><td>Liens publiés sur le serveur Discord (adresse du lien, verdict)</td><td>mon serveur, au Québec ; l'adresse seule : VirusTotal (Google)</td><td>24 heures</td></tr>
+<tr><td>Preuves de tâches de l'équipe (lien, capture, texte, verdict de l'IA)</td><td>mon serveur, au Québec ; jamais envoyées à l'extérieur</td><td>tant que vous êtes dans l'équipe</td></tr>
 <tr><td>Raye Community (profil, messages, amis, signalements, modération)</td><td>mon serveur, au Québec</td><td>jusqu'à leur suppression</td></tr>
 </tbody>
 </table></div>
@@ -258,6 +261,11 @@
 <li>une <strong>vérification automatique sur mes propres serveurs</strong> lit ensuite le lien, la réponse de VirusTotal et votre message ; rien de cette étape ne sort de mes serveurs.</li>
 </ul>
 <p>Un lien jugé dangereux est retiré avec son message et les modérateurs sont prévenus dans un salon privé ; un lien douteux, ou qu'on n'a pas pu vérifier, reste visible et les modérateurs le regardent. Le résultat de chaque lien (adresse et verdict, sans votre message ni votre nom) est gardé 24 heures sur mon serveur pour ne pas le vérifier deux fois. La base : garder le serveur sûr pour tous (intérêt légitime).</p>
+</section>
+
+<section id="task-proofs" tabindex="-1">
+<h2>Les preuves de tâches de l'équipe</h2>
+<p>Quand un membre de la Raye Team dit qu'une tâche est faite, il envoie une preuve : un lien ou une capture d'écran, plus un court texte. La preuve est gardée sur mon serveur (au Québec) et lue par l'IA locale de Raye et par l'équipe ; elle n'est jamais envoyée à un service extérieur. Pour un lien de pull request ou de commit GitHub, seule l'adresse publique de ce lien est demandée à GitHub, pour vérifier son auteur. Une fausse preuve vérifiée retire des points de Trust Score ; l'équipe peut annuler. La base : tenir honnête le calcul du Trust Score (intérêt légitime).</p>
 </section>
 
 <section id="applications" tabindex="-1">
@@ -350,7 +358,7 @@
 <h2>Les avis sur Raye Linux</h2>
 <p>Pour laisser un avis, il faut se connecter avec un compte Raye. Je garde l'identifiant du compte, son nom, la note, le texte, l'état de l'avis (en attente, publié, refusé), la raison de la modération et les dates ; jamais votre adresse courriel ni votre adresse IP. Le nom, la note, le texte et la date d'un avis publié sont visibles par tous.</p>
 <p>Le texte est d'abord lu par un modèle de langue qui tourne sur mon propre serveur, au Québec : il n'est envoyé à aucune autre entreprise. Le modèle propose de le publier, de le refuser ou de le garder pour une personne de l'équipe ; dans le doute, c'est une personne qui décide. Un avis avec un lien ou des coordonnées attend toujours une personne.</p>
-<p>Un avis par compte. Vous pouvez le modifier ou le supprimer vous-même sur la page Avis tant que vous êtes connecté ; supprimé, il disparaît tout de suite de mon serveur. Il est gardé tant que vous ne le supprimez pas, et un avis refusé peut être effacé par l'équipe à tout moment.</p>
+<p>Un avis par compte. Vous pouvez le modifier ou le supprimer vous-même dans la section <a href="/#avis">Avis de la page d'accueil</a> tant que vous êtes connecté ; supprimé, il disparaît tout de suite de mon serveur. Il est gardé tant que vous ne le supprimez pas, et un avis refusé peut être effacé par l'équipe à tout moment.</p>
 </section>
 
 <section id="software" tabindex="-1">
@@ -381,6 +389,7 @@
 <tr><td>Avis</td><td>publier votre avis, le modérer</td><td>consentement exprès</td></tr>
 <tr><td>Décision gardée pendant le rôle</td><td>savoir qui a quel accès</td><td>intérêt légitime</td></tr>
 <tr><td>Vérification des liens sur Discord</td><td>retirer les liens dangereux</td><td>intérêt légitime</td></tr>
+<tr><td>Preuves de tâches</td><td>vérifier qu'une tâche est faite, tenir le Trust Score honnête</td><td>intérêt légitime</td></tr>
 </tbody>
 </table></div>
 </section>

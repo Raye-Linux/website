@@ -24,6 +24,7 @@ Level 3 is for the owner only (the admin token or a "staff" Raye account).
 The credential goes in `Authorization: Bearer ...`; with the admin token the
 caller also gives `X-Staff-Name`."""
 
+import base64
 import logging
 import re
 from http import HTTPStatus
@@ -36,7 +37,7 @@ from .staff_panel import CSS, HTML, ICON, JS
 log = logging.getLogger(__name__)
 
 PANEL_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-             "img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+             "img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 NOINDEX = {"X-Robots-Tag": "noindex, nofollow, noarchive"}
 REVIEW_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 
@@ -102,7 +103,17 @@ def handle(h, method, path, query):
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
         if tail == "tasks" and tasks:
-            return ok({"tasks": tasks.list(), "skills": list(tasks_mod.SKILLS)})
+            proofs = getattr(app, "proofs", None)
+            rows = tasks.list()
+            for t in rows:
+                t["proofs"] = proofs.list(task_id=t["id"]) if proofs else []
+            return ok({"tasks": rows, "skills": list(tasks_mod.SKILLS)})
+        if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and parts[2] == "shot" \
+                and getattr(app, "proofs", None):
+            shot = app.proofs.shot(int(parts[1]))
+            if not shot:
+                return fail(404, "not_found")
+            return ok({"type": shot[1], "data": base64.b64encode(shot[0]).decode()})
         if tail == "reviews" and getattr(app, "reviews", None):
             try:
                 return ok({"reviews": app.reviews.list(query.get("state") or None)})
@@ -173,6 +184,17 @@ def handle(h, method, path, query):
             sf.on_change()
             return ok({"task": tasks.get(tid)})
         return fail(404, "not_found")
+    if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and getattr(app, "proofs", None):
+        pid, verb = int(parts[1]), parts[2]
+        action = {"approve": app.proofs.approve, "reject": app.proofs.reject,
+                  "undo": app.proofs.undo}.get(verb)
+        if action is None:
+            return fail(404, "not_found")
+        if not action(pid, who):
+            return fail(409, "cannot")
+        sf.record(who, "task proof " + verb, None, str(pid))
+        sf.on_change()
+        return ok({"proof": app.proofs.get(pid)})
     if tail == "members" and sf.team:
         role = fields.get("role")
         if role in st_staff_roles() and not _owner(who):

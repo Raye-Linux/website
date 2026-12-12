@@ -222,6 +222,7 @@ SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review
                 ("gh-revert:", "GitHub revert"), ("red:", "Red flag"),
                 ("discord:good:", "Discord: helpful"), ("discord:", "Discord activity"),
                 ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
+                ("task-fake-undo:", "Fake task claim undone"), ("task-fake:", "Fake task claim"),
                 ("task:", "Team task"))
 BY_KINDS = {"github": "GitHub", "discord": "Discord", "moderation": "Sanction",
             "inactivity": "Inactivity", "rebalance": "Rebalance"}

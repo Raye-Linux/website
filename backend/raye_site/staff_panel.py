@@ -624,7 +624,8 @@ JS = r"""
       fill(j.ok ? j.tasks : null, 'Cannot load the tasks.', 'No task yet.',
         function (t) {
           if (t.id === current) shown = t;
-          return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '')];
+          return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '') +
+            (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '')];
         },
         function (t) { return t.id; }, function (t) { showTask(t); });
       if (shown) showTask(shown, msg);
@@ -673,7 +674,42 @@ JS = r"""
       text: 'Withdraw this task? Open offers close.', body: function () { return { state: 'closed' }; } });
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
+    box.appendChild(el('h3', 'Proofs'));
+    box.appendChild(el('p', 'A member must send a proof (a link or a screenshot, plus a text) to claim a task. ' +
+      'Raye\'s local AI checks it and the real data of the link, and nothing is sent outside. Sure it is done: the points ' +
+      'are added by themselves. Not sure, or the AI is down: it waits here for you. A verified fake (someone else\'s work, ' +
+      'a page that does not exist) costs the member up to 10 points; you can undo it in one click. The AI alone never removes points.', 'meta'));
+    if (!t.proofs.length) box.appendChild(el('p', 'No proof yet.', 'meta'));
+    t.proofs.forEach(function (p) { box.appendChild(proofBox(p, t)); });
     d.appendChild(box);
+  }
+
+  function proofBox(p, t) {
+    var b = el('div', null, 'box');
+    var ev = p.evidence ? JSON.parse(p.evidence) : null;
+    b.appendChild(el('p', when(p.at) + ' by ' + p.discord + ': ' + p.outcome.toUpperCase() +
+      (p.penalty ? ' (' + p.penalty + ' points)' : '') + (p.auto ? ' (automatic)' : p.decided_by ? ' (by ' + p.decided_by + ')' : ''), 'meta'));
+    b.appendChild(facts([['Link', p.link || ''], ['Text', p.text],
+      ['AI', p.verdict ? p.verdict + ' ' + Math.round(p.confidence * 100) + '%' : 'did not answer'],
+      ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason]]));
+    var area = el('div', null, 'ask'), row = el('div', null, 'row');
+    function act(label, verb, text, danger) {
+      row.appendChild(button(label, danger ? 'plain' : '', function () {
+        ask(area, { path: 'proofs/' + p.id + '/' + verb, ok: label, danger: !!danger, text: text,
+          done: function () { loadTasks('Saved.'); } }); }));
+    }
+    if (p.has_shot) row.appendChild(button('Show screenshot', 'plain', function () {
+      api('GET', 'proofs/' + p.id + '/shot').then(function (j) {
+        if (!j.ok) return;
+        var img = document.createElement('img'); img.src = 'data:' + j.type + ';base64,' + j.data;
+        img.style.maxWidth = '100%'; area.textContent = ''; area.appendChild(img); }); }));
+    if (p.outcome === 'review') {
+      act('Approve', 'approve', 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
+      act('Reject', 'reject', 'Reject this proof? Nothing is removed, they can try again.', true);
+    }
+    if (p.outcome === 'penalized') act('Undo penalty', 'undo', 'Give the ' + p.penalty + ' points back to ' + p.discord + '?');
+    b.appendChild(row); b.appendChild(area);
+    return b;
   }
 
   // ---- reviews of the website (reviews.py): the AI's verdict, then people decide

@@ -176,13 +176,53 @@ TASK = {
     "taken": {"fr": "Quelqu'un l'a déjà prise", "en": "Someone already took it"},
     "closed": {"fr": "Cette tâche est fermée", "en": "This task is closed"},
     "invalid": {"fr": "Lien inconnu", "en": "Unknown link"},
+    "done": {"fr": "Tâche terminée", "en": "Task done"},
+    "proof_approved": {"fr": "Preuve validée", "en": "Proof accepted"},
+    "proof_review": {"fr": "Preuve reçue, l'équipe la regarde", "en": "Proof received, staff will look"},
+    "proof_penalized": {"fr": "Preuve refusée", "en": "Proof refused"},
+    "proof_error": {"fr": "Preuve incomplète", "en": "Proof not accepted"},
+}
+PROOF_RULES = {
+    "fr": "Pour dire qu'une tâche est faite, il faut une preuve : un lien (pull request ou commit "
+          "GitHub, message Discord, page de traduction…) ou une capture d'écran, plus un court "
+          "texte. Une IA locale de Raye la compare à la tâche, sans rien envoyer à l'extérieur. "
+          "Sûre que c'est fait : les points sont ajoutés. Pas sûre : l'équipe regarde. Fausse "
+          "preuve vérifiée (travail de quelqu'un d'autre, page qui n'existe pas…) : des points sont "
+          "retirés. Vous pouvez contester : l'équipe annule la pénalité en un clic.",
+    "en": "To say a task is done you need a proof: a link (GitHub pull request or commit, Discord "
+          "message, translation page…) or a screenshot, plus a short text. Raye's local AI compares "
+          "it to the task and nothing is sent outside. Sure it is done: the points are added. Not "
+          "sure: staff look at it. A verified fake (someone else's work, a page that does not "
+          "exist…): points are removed. You can contest: staff undo the penalty in one click.",
+}
+PROOF_LABELS = {
+    "link": {"fr": "Lien de la preuve (https://…)", "en": "Link to the proof (https://…)"},
+    "shot": {"fr": "ou une capture d'écran (PNG, JPEG ou WebP, 2 Mo)", "en": "or a screenshot (PNG, JPEG or WebP, 2 MB)"},
+    "text": {"fr": "Ce que vous avez fait (10 caractères au moins)", "en": "What you did (10 characters at least)"},
+    "send": {"fr": "Envoyer la preuve", "en": "Send the proof"},
+}
+PROOF_RESULT = {
+    "approved": {"fr": "L'IA a vérifié votre preuve : la tâche est terminée et ses points sont ajoutés.",
+                 "en": "The AI checked your proof: the task is done and its points are added."},
+    "review": {"fr": "L'IA n'est pas sûre (ou n'a pas pu vérifier) : l'équipe regarde votre preuve. Aucun point n'est retiré.",
+               "en": "The AI is not sure (or could not check): staff will look at your proof. No point is removed."},
+    "penalized": {"fr": "La preuve a été vérifiée et ne correspond pas à votre travail : des points ont été retirés. Si c'est une erreur, écrivez à l'équipe : elle peut annuler.",
+                  "en": "The proof was checked and is not your work: points were removed. If this is a mistake, write to the team: they can undo it."},
+    "no_proof": {"fr": "Il faut un lien ou une capture d'écran.", "en": "A link or a screenshot is needed."},
+    "text": {"fr": "Le texte doit faire entre 10 et 1000 caractères.", "en": "The text must be 10 to 1000 characters."},
+    "link": {"fr": "Le lien doit être une adresse https://.", "en": "The link must be an https:// address."},
+    "shot": {"fr": "La capture doit être une image PNG, JPEG ou WebP de 2 Mo au plus.", "en": "The screenshot must be a PNG, JPEG or WebP image of 2 MB at most."},
+    "wait": {"fr": "Une preuve attend déjà l'équipe.", "en": "A proof is already waiting for staff."},
+    "attempts": {"fr": "Trop d'essais pour cette tâche : écrivez à l'équipe.", "en": "Too many tries for this task: write to the team."},
+    "state": {"fr": "Cette tâche n'accepte plus de preuve.", "en": "This task no longer takes a proof."},
+    "offer": {"fr": "Ce lien ne peut pas envoyer de preuve.", "en": "This link cannot send a proof."},
 }
 TASK_TEXT = {
     "offered": {"fr": "La première personne qui accepte prend la tâche.",
                 "en": "The first person who accepts takes the task."},
-    "accepted": {"fr": "Merci ! Quand elle sera finie, dites-le dans les salons de l'équipe : "
+    "accepted": {"fr": "Merci ! Quand elle sera finie, envoyez votre preuve ci-dessous : "
                        "ses points s'ajouteront à votre Trust Score.",
-                 "en": "Thank you! When it is done, say so in the team channels: its points "
+                 "en": "Thank you! When it is done, send your proof below: its points "
                        "will be added to your Trust Score."},
     "declined": {"fr": "Pas de souci. D'autres tâches viendront.",
                  "en": "No problem. Other tasks will come."},
@@ -192,14 +232,19 @@ TASK_TEXT = {
                "en": "The team withdrew it. Nothing else to do."},
     "invalid": {"fr": "Ce lien ne correspond à aucune tâche.",
                 "en": "This link does not match any task."},
+    "done": {"fr": "Cette tâche est terminée. Merci !", "en": "This task is done. Thank you!"},
+    "proof_approved": {"fr": "", "en": ""}, "proof_review": {"fr": "", "en": ""},
+    "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
 }
 TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
                 "decline": {"fr": "Refuser", "en": "Decline"}}
 TASK_POINTS = {"fr": "%d points", "en": "%d points"}
 
 
-def render_task(state: str, task: dict | None, lang: str | None, token: str | None) -> str:
-    """The page behind a task link. The buttons only show while the offer is open."""
+def render_task(state: str, task: dict | None, lang: str | None, token: str | None,
+                proof_token: str | None = None, note: str | None = None) -> str:
+    """The page behind a task link. The buttons only show while the offer is open;
+    the proof form shows once the task is taken (proof_token), with the rules."""
     langs = [lang] if lang in OTHER else ["fr", "en"]
     blocks = []
     for l in langs:
@@ -209,7 +254,12 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
             parts.append(f"<p>{_t(TASK_POINTS[l] % task['points'])}</p>")
             if task.get("details"):
                 parts.append(f"<p>{_t(task['details'])}</p>")
-        parts.append(f"<p>{_t(TASK_TEXT[state][l])}</p>")
+        if TASK_TEXT[state][l]:
+            parts.append(f"<p>{_t(TASK_TEXT[state][l])}</p>")
+        if note:
+            parts.append(f"<p><strong>{_t(PROOF_RESULT[note][l])}</strong></p>")
+        if proof_token:
+            parts.append(f"<p>{_t(PROOF_RULES[l])}</p>" + _proof_form(proof_token, l))
         if token:
             for answer, cls in (("accept", "btn btn-accent"), ("decline", "btn")):
                 parts.append('<form method="post" action="/api/team/task">'
@@ -220,6 +270,17 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
         parts.append("</section>")
         blocks.append("".join(parts))
     return _shell(langs[0], TASK[state][langs[0]], "\n".join(blocks))
+
+
+def _proof_form(token: str, l: str) -> str:
+    return ('<form method="post" action="/api/team/task/proof" enctype="multipart/form-data">'
+            f'<input type="hidden" name="t" value="{html.escape(token)}">'
+            f'<label>{_t(PROOF_LABELS["link"][l])}<input type="url" name="link" maxlength="300"></label>'
+            f'<label>{_t(PROOF_LABELS["shot"][l])}<input type="file" name="shot" '
+            'accept="image/png,image/jpeg,image/webp"></label>'
+            f'<label>{_t(PROOF_LABELS["text"][l])}<textarea name="text" required minlength="10" '
+            'maxlength="1000" rows="4"></textarea></label>'
+            f'<button class="btn btn-accent" type="submit">{_t(PROOF_LABELS["send"][l])}</button></form>')
 
 
 def _shell(main_lang: str, title: str, blocks: str) -> str:

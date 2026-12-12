@@ -156,6 +156,8 @@ class Tasks:
             lang = conn.execute("SELECT lang FROM members WHERE discord = ?",
                                 (offer["discord"],)).fetchone()
         state = offer["state"]
+        if state == "accepted" and task["state"] == "done":
+            return "done", task, lang[0] if lang else None
         if state == "offered" and task["state"] != "open":
             state = "closed"
         return _shown(state, task), task, lang[0] if lang else None
