@@ -174,7 +174,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <ButtonLink href={pageHref("download", locale)}>
             <Download size={19} aria-hidden="true" />
             {t.download}
-            <span className="button-version">1.0</span>
+            <span className="button-version">2.0</span>
           </ButtonLink>
           <a className="text-link" href={installDocHref}>
             {t.start.guide}

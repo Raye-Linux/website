@@ -27,7 +27,7 @@ export function StructuredData({ locale }: { locale: Locale }) {
         description: messages[locale].description,
         applicationCategory: "OperatingSystem",
         operatingSystem: "Linux",
-        softwareVersion: "1.0",
+        softwareVersion: "2.0",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
         url: `${siteOrigin}${locales[locale].home}`,

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Télécharger Raye 1.0 · Raye Linux</title>
-<meta name="description" content="Télécharger Raye Linux 1.0 : l&#x27;image ISO, comment la vérifier, l&#x27;écrire sur une clé USB, et ce qu&#x27;il faut savoir avant.">
+<meta name="description" content="Télécharger Raye Linux 2.0 : l&#x27;image ISO, comment la vérifier, l&#x27;écrire sur une clé USB, et ce qu&#x27;il faut savoir avant.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/telecharger/">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Télécharger Raye 1.0 · Raye Linux">
-<meta property="og:description" content="Télécharger Raye Linux 1.0 : l&#x27;image ISO, comment la vérifier, l&#x27;écrire sur une clé USB, et ce qu&#x27;il faut savoir avant.">
+<meta property="og:description" content="Télécharger Raye Linux 2.0 : l&#x27;image ISO, comment la vérifier, l&#x27;écrire sur une clé USB, et ce qu&#x27;il faut savoir avant.">
 <meta property="og:url" content="https://www.rayelinux.com/telecharger/">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-fr-1600.jpg?v=1f60029020">
@@ -74,29 +74,29 @@
 <main id="main" class="download wrap">
 <header class="dl-head">
 <p class="status"><span class="dot" aria-hidden="true"></span>Version 1.0</p>
-<h1>Télécharger Raye Linux 1.0</h1>
+<h1>Télécharger Raye Linux 2.0</h1>
 <p class="lede">L'image de Raye Linux, à écrire sur une clé USB pour l'installer. Si quelque chose ne marche pas, écrivez-moi.</p>
 </header>
 
 <section class="dl-file card" aria-labelledby="file-title">
 <div class="dl-file-top">
 <div>
-<h2 id="file-title">raye-1.0-amd64.iso</h2>
-<p class="dl-meta">3,3 Go · ISO 64 bits, démarrage UEFI ou BIOS · 26 novembre 2026</p>
+<h2 id="file-title">raye-2.0-amd64.iso</h2>
+<p class="dl-meta">3,2 Go · ISO 64 bits, démarrage UEFI ou BIOS · 12 décembre 2026</p>
 </div>
 <div class="dl-actions">
 <a class="btn btn-accent" href="#accept" data-accept>Télécharger l'ISO</a>
 </div>
 </div>
 <dl class="dl-facts">
-<div><dt>SHA-256</dt><dd><code class="hash">a2532801ee84985cbbcf43270b2e33a66a2f3cd004a648bddce271ad81a13687</code></dd></div>
+<div><dt>SHA-256</dt><dd><code class="hash">ae07ca01f28aa90215b7d87a41d66ba24727d9e6a1f21455dd81406be5425860</code></dd></div>
 <div><dt>Empreinte de la clé</dt><dd><code>EA73 69D4 C3A3 10B2 DF3D  FC16 D3AA 2E62 5DDE 161E</code></dd></div>
 </dl>
 <ul class="dl-links">
-<li><a href="https://dl.rayelinux.com/iso/1.0/SHA256SUMS">SHA256SUMS</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/SHA256SUMS.asc">Signature</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/raye-archive.asc">Clé publique</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/release-notes-1.0.fr.md">Notes de version</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/SHA256SUMS">SHA256SUMS</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/SHA256SUMS.asc">Signature</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/raye-archive.asc">Clé publique</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/release-notes-1.0.fr.md">Notes de version</a></li>
 </ul>
 </section>
 
@@ -109,7 +109,7 @@
 <li>En téléchargeant, vous acceptez les <a href="/conditions/">conditions d'utilisation</a>.</li>
 </ul>
 <label class="dl-check"><input type="checkbox" id="accept-check"> <span>Je confirme avoir lu ces avertissements et avoir sauvegardé mes données.</span></label>
-<p class="dl-accept-actions"><a class="btn btn-accent dl-go" href="https://dl.rayelinux.com/iso/1.0/raye-1.0-amd64.iso">J'accepte, télécharger l'ISO</a>
+<p class="dl-accept-actions"><a class="btn btn-accent dl-go" href="https://dl.rayelinux.com/iso/2.0/raye-2.0-amd64.iso">J'accepte, télécharger l'ISO</a>
 <button type="button" class="btn btn-quiet dl-cancel" hidden>Annuler</button></p>
 </section>
 <div class="dl-grid">
@@ -131,7 +131,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <li><strong>balenaEtcher</strong> : choisissez l'ISO, puis la clé, puis Flash.</li>
 <li><strong>dd</strong> : remplacez <code>sdX</code> par votre clé et vérifiez deux fois avec <code>lsblk</code> : tout ce qu'elle contient sera effacé.</li>
 </ul>
-<pre class="code"><code>sudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
+<pre class="code"><code>sudo dd if=raye-2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
 <p>Démarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. <a href="/installer/">Installer</a>.</p>
 </section>
 

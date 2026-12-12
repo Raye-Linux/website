@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download Raye 1.0 · Raye Linux</title>
-<meta name="description" content="Download Raye Linux 1.0: the ISO image, how to check it, write it to a USB stick, and what to know first.">
+<meta name="description" content="Download Raye Linux 2.0: the ISO image, how to check it, write it to a USB stick, and what to know first.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/en/download/">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Download Raye 1.0 · Raye Linux">
-<meta property="og:description" content="Download Raye Linux 1.0: the ISO image, how to check it, write it to a USB stick, and what to know first.">
+<meta property="og:description" content="Download Raye Linux 2.0: the ISO image, how to check it, write it to a USB stick, and what to know first.">
 <meta property="og:url" content="https://www.rayelinux.com/en/download/">
 <meta property="og:locale" content="en_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-en-1600.jpg?v=76279b45e5">
@@ -74,29 +74,29 @@
 <main id="main" class="download wrap">
 <header class="dl-head">
 <p class="status"><span class="dot" aria-hidden="true"></span>Version 1.0</p>
-<h1>Download Raye Linux 1.0</h1>
+<h1>Download Raye Linux 2.0</h1>
 <p class="lede">The Raye Linux image, to write to a USB stick to install it. If something doesn't work, write to me.</p>
 </header>
 
 <section class="dl-file card" aria-labelledby="file-title">
 <div class="dl-file-top">
 <div>
-<h2 id="file-title">raye-1.0-amd64.iso</h2>
-<p class="dl-meta">3.3 GB · 64-bit ISO, UEFI or BIOS start · November 26, 2026</p>
+<h2 id="file-title">raye-2.0-amd64.iso</h2>
+<p class="dl-meta">3.2 GB · 64-bit ISO, UEFI or BIOS start · December 12, 2026</p>
 </div>
 <div class="dl-actions">
 <a class="btn btn-accent" href="#accept" data-accept>Download the ISO</a>
 </div>
 </div>
 <dl class="dl-facts">
-<div><dt>SHA-256</dt><dd><code class="hash">a2532801ee84985cbbcf43270b2e33a66a2f3cd004a648bddce271ad81a13687</code></dd></div>
+<div><dt>SHA-256</dt><dd><code class="hash">ae07ca01f28aa90215b7d87a41d66ba24727d9e6a1f21455dd81406be5425860</code></dd></div>
 <div><dt>Key fingerprint</dt><dd><code>EA73 69D4 C3A3 10B2 DF3D  FC16 D3AA 2E62 5DDE 161E</code></dd></div>
 </dl>
 <ul class="dl-links">
-<li><a href="https://dl.rayelinux.com/iso/1.0/SHA256SUMS">SHA256SUMS</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/SHA256SUMS.asc">Signature</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/raye-archive.asc">Public key</a></li>
-<li><a href="https://dl.rayelinux.com/iso/1.0/release-notes-1.0.md">Release notes</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/SHA256SUMS">SHA256SUMS</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/SHA256SUMS.asc">Signature</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/raye-archive.asc">Public key</a></li>
+<li><a href="https://dl.rayelinux.com/iso/2.0/release-notes-1.0.md">Release notes</a></li>
 </ul>
 </section>
 
@@ -109,7 +109,7 @@
 <li>By downloading, you accept the <a href="/en/terms/">terms of use</a>.</li>
 </ul>
 <label class="dl-check"><input type="checkbox" id="accept-check"> <span>I have read these warnings and backed up my data.</span></label>
-<p class="dl-accept-actions"><a class="btn btn-accent dl-go" href="https://dl.rayelinux.com/iso/1.0/raye-1.0-amd64.iso">I agree, download the ISO</a>
+<p class="dl-accept-actions"><a class="btn btn-accent dl-go" href="https://dl.rayelinux.com/iso/2.0/raye-2.0-amd64.iso">I agree, download the ISO</a>
 <button type="button" class="btn btn-quiet dl-cancel" hidden>Cancel</button></p>
 </section>
 <div class="dl-grid">
@@ -132,7 +132,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <li><strong>Ventoy</strong>: copy the ISO onto the stick, wait until the copy has finished, and eject the stick before unplugging it. If the stick stops on "invalid magic number" or "you need to load the kernel first", the copy is incomplete: choose <strong>File checksum</strong> in Ventoy's menu, compare it with the SHA-256 above, and copy the ISO again.</li>
 <li><strong>dd</strong>: replace <code>sdX</code> with your stick and check twice with <code>lsblk</code>: everything on it will be erased.</li>
 </ul>
-<pre class="code"><code>sudo dd if=raye-1.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
+<pre class="code"><code>sudo dd if=raye-2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
 <p>Then start the computer from the stick, often with F12, F11, F8 or Esc at power on. <a href="/en/install/">Install</a>.</p>
 </section>
 
