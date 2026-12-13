@@ -9,14 +9,17 @@ async function LiveStats({ locale }: { locale: Locale }) {
   const t = messages[locale].stats;
   const format = new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA").format;
   return (
-    <p className="hero-stats">
-      <span>
-        <strong>{format(stats.downloads)}</strong> {t.downloads}
-      </span>
-      <span>
-        <strong>{format(stats.pcs)}</strong> {t.pcs}
-      </span>
-    </p>
+    <>
+      <p className="hero-stats">
+        <span>
+          <strong>{format(stats.downloads)}</strong> {t.downloads}
+        </span>
+        <span>
+          <strong>{format(stats.pcs)}</strong> {t.pcs}
+        </span>
+      </p>
+      <p className="hero-stats-note">{t.note}</p>
+    </>
   );
 }
 

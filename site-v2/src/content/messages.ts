@@ -78,6 +78,7 @@ export type Messages = {
   stats: {
     downloads: string;
     pcs: string;
+    note: string;
   };
   discord: {
     name: string;
@@ -217,6 +218,7 @@ const fr: Messages = {
   stats: {
     downloads: "téléchargements",
     pcs: "PC sous Raye",
+    note: "Téléchargements : les copies complètes de l'ISO servies par dl.rayelinux.com depuis le 14 novembre 2026. PC : les adresses internet différentes qui ont cherché des mises à jour Raye depuis le 12 novembre 2026. Rien n'est collecté sur votre PC : on compte seulement les demandes que nos serveurs reçoivent déjà.",
   },
   discord: {
     name: "Discord",
@@ -393,6 +395,7 @@ const en: Messages = {
   stats: {
     downloads: "downloads",
     pcs: "PCs running Raye",
+    note: "Downloads: full copies of the ISO served by dl.rayelinux.com since November 14, 2026. PCs: different internet addresses that checked for Raye updates since November 12, 2026. Nothing is collected from your PC: we only count the requests our servers already receive.",
   },
   discord: {
     name: "Discord",
