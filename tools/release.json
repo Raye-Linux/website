@@ -1,10 +1,10 @@
 {
   "release": "2.0",
   "title": "Raye Linux 2.0",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "iso": "raye-2.0-amd64.iso",
   "size": 3208640512,
-  "sha256": "ae07ca01f28aa90215b7d87a41d66ba24727d9e6a1f21455dd81406be5425860",
+  "sha256": "1937717b3ae4cb704fc46309473274526ade88b0c1167e4a4f468e03dbc704a0",
   "urls": {
     "r2": "https://dl.rayelinux.com/iso/2.0/raye-2.0-amd64.iso",
     "r2_folder": "https://dl.rayelinux.com/iso/2.0/",
