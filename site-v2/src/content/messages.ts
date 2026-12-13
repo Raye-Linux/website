@@ -75,6 +75,10 @@ export type Messages = {
     team: string;
     source: string;
   };
+  stats: {
+    downloads: string;
+    pcs: string;
+  };
   discord: {
     name: string;
     title: string;
@@ -209,6 +213,10 @@ const fr: Messages = {
     contribute: "Rejoindre l'équipe",
     team: "Voir l'équipe",
     source: "Code source sur GitHub",
+  },
+  stats: {
+    downloads: "téléchargements",
+    pcs: "PC sous Raye",
   },
   discord: {
     name: "Discord",
@@ -381,6 +389,10 @@ const en: Messages = {
     contribute: "Join the team",
     team: "Meet the team",
     source: "Source code on GitHub",
+  },
+  stats: {
+    downloads: "downloads",
+    pcs: "PCs running Raye",
   },
   discord: {
     name: "Discord",

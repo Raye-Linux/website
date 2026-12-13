@@ -19,6 +19,7 @@ import { ButtonLink, Eyebrow } from "./ui";
 import { StructuredData } from "./structured-data";
 import { HomeReviews } from "./reviews/home-reviews";
 import { DiscordCard } from "./discord-card";
+import { SiteStats } from "./site-stats";
 
 const whyIcons = [LayoutGrid, AppWindow, RefreshCw, ShieldCheck];
 
@@ -49,6 +50,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             </a>
           </div>
           <p className="hero-note">{t.hero.note}</p>
+          <SiteStats locale={locale} />
         </div>
 
         <figure className="hero-shot">

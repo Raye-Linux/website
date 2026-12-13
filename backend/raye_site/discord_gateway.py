@@ -133,9 +133,9 @@ async def run():
                                        headers={"User-Agent": "RayeLinuxBot/1.0"}, allow_redirects=False) as r:
                     s = await r.json(content_type=None) if r.status == 200 else {}
                 stats_cache["text"] = (
-                    f"Live public Raye Linux statistics (same numbers as the rayelinux.com home page, {s['date']}): "
+                    "Live public Raye Linux statistics (same numbers as the rayelinux.com home page): "
                     f"{s['complete']} completed ISO downloads in total; {s['machines']} different PCs have run Raye Linux "
-                    f"(seen by Raye Update), {s['machines_14d']} of them in the last 14 days. Quote these when asked how "
+                    "(seen by Raye Update). Quote these when asked how "
                     "many downloads or users Raye has."
                 )
             except (aiohttp.ClientError, asyncio.TimeoutError, KeyError, ValueError, TypeError):
