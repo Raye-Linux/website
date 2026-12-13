@@ -23,7 +23,7 @@ def L(fr, en):
 
 # The version the site speaks for. The download page reads its own from
 # tools/release.json; this one is for the text.
-VERSION = "1.0"
+VERSION = "2.0"
 
 # Every figure the site prints. `version` is the Raye version measured;
 # at launch test_site_v1.py refuses anything that was not measured on 1.0.

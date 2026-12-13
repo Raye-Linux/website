@@ -16,12 +16,12 @@ PENDING_FILE = os.path.join(TOOLS, "release-v1.json")
 
 V1_TEXT = {
     "fr": {
-        "description": "Télécharger Raye Linux 1.0 : l'image ISO, comment la vérifier, l'écrire "
+        "description": "Télécharger Raye Linux 2.0 : l'image ISO, comment la vérifier, l'écrire "
                        "sur une clé USB, et ce qu'il faut savoir avant.",
         "known": "Ce qu'il faut savoir",
         "status_pending": "En préparation",
-        "status_live": "Version 1.0",
-        "lede_pending": "L'image de Raye Linux 1.0 sera ici à la sortie. La taille et la somme "
+        "status_live": "Version 2.0",
+        "lede_pending": "L'image de Raye Linux 2.0 sera ici à la sortie. La taille et la somme "
                         "de contrôle seront inscrites le jour de la publication, pas avant : "
                         "celles d'une autre image ne vérifieraient rien. En attendant, lisez ce "
                         "qui suit.",
@@ -66,12 +66,12 @@ V1_TEXT = {
         ],
     },
     "en": {
-        "description": "Download Raye Linux 1.0: the ISO image, how to check it, write it to a "
+        "description": "Download Raye Linux 2.0: the ISO image, how to check it, write it to a "
                        "USB stick, and what to know first.",
         "known": "What to know",
         "status_pending": "In preparation",
-        "status_live": "Version 1.0",
-        "lede_pending": "The Raye Linux 1.0 image will be here at release. Its size and checksum "
+        "status_live": "Version 2.0",
+        "lede_pending": "The Raye Linux 2.0 image will be here at release. Its size and checksum "
                         "will be filled in on the day it is published, not before: another "
                         "image's checksum would verify nothing. Meanwhile, read what follows.",
         "lede_live": "The Raye Linux image, to write to a USB stick to install it. If something "
