@@ -17,3 +17,11 @@ test("returns null when a count is missing or invalid", () => {
   assert.equal(parseSiteStats({ complete: 1.5, machines: 3630 }), null);
   assert.equal(parseSiteStats(null), null);
 });
+
+test("getSiteStats reads the live file on disk, so the numbers follow it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/lib/site-stats.ts", import.meta.url), "utf8");
+  const comp = readFileSync(new URL("../src/components/site-stats.tsx", import.meta.url), "utf8");
+  assert.match(comp, /await connection\(\)/, "the counters must be rendered per visit, not frozen at build");
+  assert.match(src, /readFile\(STATS_FILE/, "the counters must come from the local stats file first");
+});
