@@ -81,13 +81,18 @@ class Discord:
     def dm(self, user, text):
         return self.dm_open(user, text) is not None
 
-    def dm_open(self, user, text):
+    def dm_rich(self, user, text, extra):
+        """A DM with embeds/components (extra), the text as its content. True when sent."""
+        return self.dm_open(user, text, extra) is not None
+
+    def dm_open(self, user, text, extra=None):
         """(channel id, message id) of the message sent, or None."""
         status, chan = self.call("POST", "/users/@me/channels", {"recipient_id": user})
         if status != 200 or not chan:
             return None
-        status, msg = self.call("POST", "/channels/%s/messages" % chan["id"],
-                                {"content": text, "allowed_mentions": {"parse": []}})
+        body = {"content": text, "allowed_mentions": {"parse": []}}
+        body.update(extra or {})
+        status, msg = self.call("POST", "/channels/%s/messages" % chan["id"], body)
         return (chan["id"], msg["id"]) if status == 200 and msg else None
 
 
@@ -199,13 +204,14 @@ def _notice(conn, db_path, g, discord, clock):
         _mark(conn, g["id"], "done", None if ok else "messages closed or unknown notice", clock)
         return "done"
     if g["value"].startswith("task:"):
-        from .tasks import Tasks, notice_text
+        from .tasks import Tasks, notice_text, notice_message
         tasks = Tasks(Team(Store(db_path)))
         offer = tasks.offer_for_notice(g["value"])
         if offer is None:               # answered, withdrawn or taken meanwhile
             _mark(conn, g["id"], "done", "offer no longer open", clock)
             return "done"
-        ok = discord.dm(user, notice_text(offer))
+        rich = getattr(discord, "dm_rich", None)   # embed + button; plain text with an older client
+        ok = rich(user, "", notice_message(offer)) if rich else discord.dm(user, notice_text(offer))
         tasks.forget_secret(offer["id"])
         _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
         return "done"

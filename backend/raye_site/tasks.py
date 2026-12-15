@@ -235,6 +235,19 @@ def notice_text(offer):
     return "\n\n".join(lines)
 
 
+def notice_message(offer):
+    """The offer as a Discord embed with a link button (the DM the members get)."""
+    details = offer["details"].strip()
+    if len(details) > 600:
+        details = details[:600].rsplit(" ", 1)[0] + "…"
+    embed = {"title": offer["title"][:256], "color": 0x7B3CFF,
+             "description": ("New task for you in the Raye Team.\n\n" + details).strip(),
+             "fields": [{"name": "Points", "value": str(offer["points"]), "inline": True},
+                        {"name": "Skill", "value": str(offer.get("skill") or "-"), "inline": True}],
+             "footer": {"text": "The first person who accepts takes it. One task at a time."}}
+    button = {"type": 2, "style": 5, "label": "Open the task", "url": offer["link"]}
+    return {"embeds": [embed], "components": [{"type": 1, "components": [button]}]}
+
 def _shown(state, task):
     """What the member reads: an offer closed because someone else took the
     task says so; one closed because the staff withdrew the task says closed."""
