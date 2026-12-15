@@ -183,6 +183,10 @@ class Tasks:
                 return "declined", task, lang
             if task["state"] != "open":
                 return "taken", task, lang
+            # one task at a time: finish the one you have before taking another (the offer stays open)
+            if conn.execute("SELECT 1 FROM tasks WHERE state = 'taken' AND assignee = ? AND id <> ?",
+                            (offer["discord"], task["id"])).fetchone():
+                return "busy", task, lang
             conn.execute("UPDATE tasks SET state = 'taken', assignee = ?, taken_at = ?"
                          " WHERE id = ?", (offer["discord"], now, task["id"]))
             conn.execute("UPDATE task_offers SET state = 'accepted', answered_at = ? WHERE id = ?",
