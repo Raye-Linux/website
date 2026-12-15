@@ -45,7 +45,7 @@ class TaskTests(unittest.TestCase):
 
     def test_bad_tasks_are_refused(self):
         for over in ({"title": "x"}, {"skill": "pilot"}, {"points": 0}, {"points": 999},
-                     {"details": "y" * 3000}):
+                     {"details": "y" * 4001}):
             with self.subTest(over), self.assertRaises(ValueError):
                 self.task(**over)
 
