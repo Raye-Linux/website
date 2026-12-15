@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS task_offers (
 
 # the skills a task can ask for: the roles of the join form
 SKILLS = ("developer", "translator", "other", "moderator", "beta", "public-beta", "beta-dev")
-TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 1500
+TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 4000
 LINK = "https://www.rayelinux.com/api/team/task?t="
 
 

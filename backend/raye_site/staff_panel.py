@@ -641,7 +641,7 @@ JS = r"""
         { name: 'title', label: 'Title (4 to 120 characters)', input: input('text', '', { required: '', minlength: '4', maxlength: '120' }) },
         { name: 'skill', label: 'Skill it needs', input: choice(skills, 'developer') },
         { name: 'points', label: 'Points added to the score when done (1 to 25)', input: input('number', '5', { min: '1', max: '25', step: '1', required: '' }) },
-        { name: 'details', label: 'Details (optional)', input: input('textarea', '', { maxlength: '1500' }) }],
+        { name: 'details', label: 'Details (optional, up to 4000 characters)', input: input('textarea', '', { maxlength: '4000' }) }],
       path: 'tasks',
       body: function (v) { return { title: v.title, skill: v.skill, points: parseInt(v.points, 10), details: v.details }; },
       errors: { bad_request: 'Check the title, the skill and the points.' },
