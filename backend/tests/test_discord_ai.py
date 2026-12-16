@@ -23,8 +23,8 @@ def test_local_model_uses_public_facts_and_sanitized_context():
     assert body["think"] is False
     system, user = body["messages"]
     assert system["role"] == "system"
-    assert "ABOUT RAYE" in system["content"]
-    assert "WHAT COMES NEXT" in system["content"]
+    assert "Current release (live from the website)" in system["content"]
+    assert "Official Raye Linux website excerpts" in system["content"]
     assert "/root/" not in system["content"]
     assert user["role"] == "user"
     assert json.loads(user["content"]) == {
@@ -99,7 +99,7 @@ def test_follow_up_reads_assistant_embed_and_ignores_other_embeds():
 
 
 def test_support_replies_use_english():
-    assert "Always answer in English" in ai.POLICY
+    assert "language of the member" in ai.POLICY
     assert ai.REFUSAL == "I can help with Raye Linux. To reach the team, use #support."
     assert ai.UNAVAILABLE == (
         "The assistant is temporarily unavailable. You can still reach the team in #support."

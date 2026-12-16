@@ -41,6 +41,38 @@ def load_kb(path=KB_PATH):
     return data
 
 
+KB_TTL = 600  # seconds: the live site knowledge is re-read at most this often
+_KB_CACHE = {"at": None, "kb": None}
+
+
+def cached_kb():
+    """The knowledge base as rebuilt with the site, re-read every KB_TTL seconds.
+    On a read failure the last good copy is kept."""
+    now = time.monotonic()
+    if _KB_CACHE["kb"] is None or _KB_CACHE["at"] is None or now - _KB_CACHE["at"] >= KB_TTL:
+        try:
+            _KB_CACHE["kb"] = load_kb()
+        except (OSError, ValueError):
+            if _KB_CACHE["kb"] is None:
+                raise
+        _KB_CACHE["at"] = now
+    return _KB_CACHE["kb"]
+
+
+def knowledge(kb, question, lang, cap):
+    """The language and the pieces of the knowledge base that answer a question."""
+    lang = best_language(kb, question, lang)
+    return lang, select(kb, question, lang, cap)
+
+
+def documentation(kb, chunks):
+    docs = ""
+    for c in chunks:
+        link = f" ({kb['site']}{c['url']})" if c["url"] else ""
+        docs += f"### {c['title']}{link}\n{c['text']}\n\n"
+    return docs
+
+
 def normalise(text):
     """Lower case, no accents."""
     text = unicodedata.normalize("NFD", text)
@@ -125,10 +157,7 @@ FACTS = "\n".join(l for l in open(_FACTS_PATH, encoding="utf-8").read().splitlin
 
 
 def system_prompt(kb, lang, chunks):
-    docs = ""
-    for c in chunks:
-        link = f" ({kb['site']}{c['url']})" if c["url"] else ""
-        docs += f"### {c['title']}{link}\n{c['text']}\n\n"
+    docs = documentation(kb, chunks)
     language = "French" if lang == "fr" else "English"
     help_channel = "#help"
     return (
@@ -246,7 +275,7 @@ class Support:
     def prepare(self, lang, messages):
         query = " ".join(t for r, t in reversed(messages) if r == "user")
         query = " ".join(query.split()[:200])
-        chunks = select(self.kb, query, best_language(self.kb, query, lang), CONTEXT_MAX)
+        _, chunks = knowledge(self.kb, query, lang, CONTEXT_MAX)
         body = {
             "model": self.model,
             "messages": [{"role": "system", "content": system_prompt(self.kb, lang, chunks)}]
