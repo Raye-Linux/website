@@ -26,8 +26,11 @@ Hooks for the staff panel (next mission): list(), get(), decide(),
 role_given(), withdraw(), delete(), purge(), and DISCORD_ROLES, which
 maps each role of the site to a key of discord/state.json "roles"."""
 
+import hashlib
+import hmac
 import json
 import logging
+import os
 import re
 import secrets
 import sqlite3
@@ -138,7 +141,7 @@ FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
           "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
-          "moderation_reason", "verify_consent")
+          "moderation_reason", "verify_consent", "ip_hash", "raye_os")
 # the staff channel never hears of an application still being moderated, nor of a blocked one
 NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
@@ -259,6 +262,113 @@ def work_links(raw):
     return "\n".join(links)
 
 
+def load_ip_hmac_key(paths=(), db_path=None):
+    """32+ byte secret used to HMAC-SHA256 visitor IPs for 30-day ban-evasion checks.
+    Reads the first configured secret file (recommended in production so the key stays
+    outside SQLite); otherwise persists an auto-generated key in site_meta inside db_path
+    so hashes survive restarts without creating extra files next to the database."""
+    for path in paths or ():
+        if not path:
+            continue
+        try:
+            with open(path, "rb") as f:
+                raw = f.read().strip()
+        except OSError:
+            continue
+        if len(raw) >= 16:
+            return raw
+    if db_path and db_path != ":memory:":
+        try:
+            with closing(sqlite3.connect(db_path, timeout=15)) as conn, conn:
+                conn.execute("CREATE TABLE IF NOT EXISTS site_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+                row = conn.execute("SELECT v FROM site_meta WHERE k = 'ip_hmac_key'").fetchone()
+                if row and len(row[0]) >= 32:
+                    return row[0].encode("ascii")
+                raw = secrets.token_hex(32)
+                conn.execute("INSERT OR IGNORE INTO site_meta (k, v) VALUES ('ip_hmac_key', ?)", (raw,))
+                row = conn.execute("SELECT v FROM site_meta WHERE k = 'ip_hmac_key'").fetchone()
+                return (row[0] if row else raw).encode("ascii")
+        except sqlite3.Error:
+            pass
+    return secrets.token_bytes(32)
+
+
+def hash_ip(key, ip):
+    """HMAC-SHA256 hex digest of a normalized IP (IPv4 or IPv6 /64), or None."""
+    if not key or not ip or not isinstance(ip, str):
+        return None
+    raw_key = key.encode("utf-8") if isinstance(key, str) else key
+    return hmac.new(raw_key, ip.strip().encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+class InternalAccountClient:
+    """Server-to-server check against raye-account-server (/internal/*) over
+    the private lab network. Off when base_url or token is missing."""
+
+    def __init__(self, base_url, token, opener=None):
+        self.base_url = base_url.rstrip("/") if base_url else None
+        self.token = token
+        self.opener = opener or urllib.request.build_opener()
+
+    def ready(self):
+        return bool(self.base_url and self.token)
+
+    def check_email(self, email):
+        """{'exists': bool, 'suspended': bool}, or None when unreachable/unconfigured."""
+        if not self.ready():
+            return None
+        email = normalise_email(email)
+        if not email:
+            return {"exists": False, "suspended": False}
+        req = urllib.request.Request(
+            self.base_url + "/internal/account-check",
+            data=json.dumps({"email": email}).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": "Bearer " + self.token,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": AGENT,
+            },
+        )
+        try:
+            with self.opener.open(req, timeout=5) as r:
+                data = json.loads(r.read(4096))
+        except (urllib.error.HTTPError, OSError, ValueError) as exc:
+            log.warning("internal account-check failed (%s)", type(exc).__name__)
+            return None
+        if not isinstance(data, dict) or not isinstance(data.get("exists"), bool):
+            return None
+        return {"exists": data["exists"], "suspended": data.get("suspended") is True}
+
+    def check_status(self, account_id):
+        """{'exists': bool, 'email_verified': bool, 'suspended': bool}, or None."""
+        if not self.ready() or not account_id or not re.fullmatch(r"[0-9a-fA-F-]{8,64}", account_id):
+            return None
+        req = urllib.request.Request(
+            self.base_url + "/internal/account-status/" + account_id,
+            method="GET",
+            headers={
+                "Authorization": "Bearer " + self.token,
+                "Accept": "application/json",
+                "User-Agent": AGENT,
+            },
+        )
+        try:
+            with self.opener.open(req, timeout=5) as r:
+                data = json.loads(r.read(4096))
+        except (urllib.error.HTTPError, OSError, ValueError) as exc:
+            log.warning("internal account-status failed (%s)", type(exc).__name__)
+            return None
+        if not isinstance(data, dict) or not isinstance(data.get("exists"), bool):
+            return None
+        return {
+            "exists": data["exists"],
+            "email_verified": data.get("email_verified") is True,
+            "suspended": data.get("suspended") is True,
+        }
+
+
 class Store:
     """The applications table, in the backend's SQLite file."""
 
@@ -288,23 +398,27 @@ class Store:
                                   ("start_reasons", "TEXT"), ("github", "TEXT"),
                                   ("discord_id", "TEXT"), ("moderation", "TEXT"),
                                   ("moderation_reason", "TEXT"),
-                                  ("verify_consent", "INTEGER NOT NULL DEFAULT 0")):
+                                  ("verify_consent", "INTEGER NOT NULL DEFAULT 0"),
+                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
+                conn.execute("CREATE INDEX IF NOT EXISTS applications_ip_hash ON applications(ip_hash)")
+                conn.execute("CREATE INDEX IF NOT EXISTS applications_account ON applications(account_id)")
         finally:
             os.umask(old)
 
-    def add(self, app, account_id=None, moderation=None):
+    def add(self, app, account_id=None, moderation=None, ip_hash=None, raye_os=None):
         """(reference, created). An open application for the same role from
         the same person (address, account or Discord name) is not doubled:
         its reference comes back and created is False."""
         now = self.clock()
-        email = None if account_id else app["email"]
+        email = app.get("email")
+        raye_os_json = json.dumps(raye_os, separators=(",", ":")) if isinstance(raye_os, dict) else raye_os
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
                 "SELECT id FROM applications WHERE role = ? AND status = 'pending' AND"
-                " (discord = ? OR email = ? OR account_id = ?)",
+                " (discord = ? OR (email IS NOT NULL AND email = ?) OR (account_id IS NOT NULL AND account_id = ?))",
                 (app["role"], app["discord"], email, account_id)).fetchone()
             if row:
                 return row["id"], False
@@ -312,11 +426,12 @@ class Store:
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
                 " skills, why, links, github, consent_version, created_at, discord_id, moderation,"
-                " verify_consent) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " verify_consent, ip_hash, raye_os)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
                  app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
-                 moderation, int(truthy(app.get("verify_consent")))))
+                 moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json))
             return ref, True
 
     # automated moderation (app_moderation.py)
@@ -361,16 +476,42 @@ class Store:
                 " OR moderation = 'unchecked' OR (? AND moderation = 'checking' AND created_at < ?))"
                 " ORDER BY created_at", (int(include_checking), self.clock() - settle))]
 
-    def blocked_person(self, discord_id=None, discord=None, email=None):
-        """True when this Discord account was blocked and the blocked
-        application is still kept (30 days). Only the id Discord verified
-        counts: a typed address or name could lock someone else out."""
-        if not discord_id:
+    def blocked_person(self, discord_id=None, discord=None, email=None,
+                       account_id=None, ip_hash=None, email_verified=False):
+        """True when this person was blocked and the blocked application is
+        still kept (30 days). Only server-verified identifiers count (Discord
+        OAuth id, verified Raye account id, verified account email, and the
+        30-day HMAC hash of the visitor's IP): a typed address or name could
+        otherwise lock someone else out."""
+        clauses, args = [], []
+        if discord_id:
+            clauses.append("discord_id = ?")
+            args.append(discord_id)
+        if account_id:
+            clauses.append("account_id = ?")
+            args.append(account_id)
+        if email_verified and email:
+            clauses.append("(account_id IS NOT NULL AND lower(email) = lower(?))")
+            args.append(email)
+        if ip_hash:
+            clauses.append("(ip_hash = ? AND created_at >= ?)")
+            args.extend([ip_hash, self.clock() - KEEP_DECIDED])
+        if not clauses:
             return False
         with closing(self._connect()) as conn:
             return conn.execute(
-                "SELECT 1 FROM applications WHERE moderation = 'blocked' AND discord_id = ?"
-                " LIMIT 1", (discord_id,)).fetchone() is not None
+                "SELECT 1 FROM applications WHERE moderation = 'blocked' AND ("
+                + " OR ".join(clauses) + ") LIMIT 1", args).fetchone() is not None
+
+    def link_applications_by_email(self, email, account_id):
+        """Link any unlinked applications with this exact email to account_id."""
+        email = normalise_email(email)
+        if not email or not account_id:
+            return 0
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE applications SET account_id = ? WHERE lower(email) = lower(?)"
+                " AND account_id IS NULL", (account_id.lower(), email)).rowcount
 
     @staticmethod
     def _row(row):
@@ -460,6 +601,10 @@ class Store:
             stale = conn.execute(
                 "DELETE FROM applications WHERE status = 'pending' AND created_at < ?",
                 (now - KEEP_PENDING,)).rowcount
+            # ip_hash never outlives the 30-day retention window on any row
+            conn.execute(
+                "UPDATE applications SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND created_at < ?",
+                (now - KEEP_DECIDED,))
             conn.execute("DELETE FROM staff_notes WHERE app_id NOT IN (SELECT id FROM applications)")
             conn.execute("DELETE FROM staff_log WHERE at < ?", (now - KEEP_LOG,))
         return {"decided": decided, "stale_pending": stale}
@@ -595,21 +740,31 @@ class Applications:
         self.everyone = RateLimiter(ALL_HOUR, 3600, clock)
         self._sending = threading.Lock()
 
-    def submit(self, app):
+    def submit(self, app, account_id=None, ip_hash=None, raye_os=None, email_verified=False):
         """Store the application, then tell the staff. Returns the reference.
-        The account, when one signs in, replaces the email address."""
-        account_id = None
-        if app.get("account_token"):
+        The verified Raye account supplies both account_id and verified email."""
+        if app.get("account_token") and not account_id:
             if not self.accounts.ready():
                 raise ValueError("account_unavailable")
             found = self.accounts.check(app["account_token"])
             if found is None:
                 raise ValueError("account")
             account_id, app["email"] = found
-        if self.store.blocked_person(app.get("discord_id"), app["discord"], app["email"]):
+            email_verified = True
+        if self.store.blocked_person(
+            discord_id=app.get("discord_id"),
+            discord=app["discord"],
+            email=app.get("email"),
+            account_id=account_id,
+            ip_hash=ip_hash,
+            email_verified=email_verified,
+        ):
             raise ValueError("not_accepted")
         # held as "checking" until app_moderation clears it: no staff channel, no mail
-        ref, created = self.store.add(app, account_id=account_id, moderation="checking")
+        ref, created = self.store.add(
+            app, account_id=account_id, moderation="checking",
+            ip_hash=ip_hash, raye_os=raye_os,
+        )
         if created:
             log.info("application stored (%s)", app["role"])
             self.notify_soon()
