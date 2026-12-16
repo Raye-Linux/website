@@ -127,7 +127,8 @@ class StoreTests(unittest.TestCase):
     def test_no_ip_address_column(self):
         with sqlite3.connect(self.store.path) as conn:
             cols = [r[1] for r in conn.execute("PRAGMA table_info(applications)")]
-        self.assertFalse([c for c in cols if "ip" in c.split("_")])
+        # Only a keyed 30-day HMAC digest (ip_hash) is allowed; never a raw IP column
+        self.assertEqual([c for c in cols if "ip" in c.split("_")], ["ip_hash"])
         self.assertIn("consent_version", cols)
 
     def test_the_same_person_is_not_doubled(self):
@@ -283,7 +284,7 @@ class AccountTests(unittest.TestCase):
             j.submit(apps.validate(good(account_token="t" * 32, email=None)))
         self.assertEqual(str(ctx.exception), "account_unavailable")
 
-    def test_a_signed_in_account_replaces_the_email(self):
+    def test_a_signed_in_account_keeps_id_and_verified_email(self):
         me = json.dumps({"id": "0b7f6f9e-1c1d-4a52-9c8e-3d8e2c9b0a11", "email": "ana@example.org",
                          "email_verified": True}).encode()
         opener = FakeOpener(body=me)
@@ -292,7 +293,7 @@ class AccountTests(unittest.TestCase):
         ref = j.submit(apps.validate(good(account_token="t" * 32, email=None)))
         row = self.store.get(ref)
         self.assertEqual(row["account_id"], "0b7f6f9e-1c1d-4a52-9c8e-3d8e2c9b0a11")
-        self.assertIsNone(row["email"])
+        self.assertEqual(row["email"], "ana@example.org")
         self.assertEqual(opener.requests[0].get_header("Authorization"), "Bearer " + "t" * 32)
 
     def test_an_unconfirmed_account_is_refused(self):
