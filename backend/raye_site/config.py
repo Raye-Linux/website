@@ -40,6 +40,9 @@ class Config:
     # the help bubble: an Ollama server; unset, the bubble answers 503
     support_ollama_url: str | None = None
     support_model: str = "TechorayeAI:latest"
+    # optional second AI for task proofs (free Groq API); a secret, never logged, unset = off
+    groq_api_key: str | None = field(default=None, repr=False)
+    groq_model: str | None = None
     # the Discord webhook of the #bugs forum (a secret, never logged)
     bug_webhook_paths: tuple = ()
     bug_review_paths: tuple = ()
@@ -119,6 +122,8 @@ class Config:
             smtp_cafile=env.get("RAYE_SITE_SMTP_CAFILE") or None,
             support_ollama_url=support_url(env.get("RAYE_SUPPORT_OLLAMA_URL")),
             support_model=env.get("RAYE_SUPPORT_MODEL") or "TechorayeAI:latest",
+            groq_api_key=(env.get("RAYE_GROQ_API_KEY") or "").strip() or None,
+            groq_model=(env.get("RAYE_GROQ_MODEL") or "").strip() or None,
             bug_webhook_paths=tuple(bug_paths),
             bug_review_paths=tuple(review_paths),
             bugs_api_url=support_url(env.get("RAYE_BUGS_API_URL")),
@@ -199,7 +204,7 @@ class DiscordAIConfig:
 
         if not url or not model or min(channels) <= 0 or owner <= 0:
             raise ValueError("Invalid Discord AI settings")
-        team = frozenset(int(v) for v in env.get("RAYE_AI_TEAM_CHANNELS", "").split(",") if v.strip())
+        team = frozenset(int(v) for v in env.get("RAYE_AI_TEAM_CHANNELS", "1570839269507866664").split(",") if v.strip())
         if team and min(team) <= 0:
             raise ValueError("Invalid Discord AI settings")
         return cls(url, model, channels, owner, team)

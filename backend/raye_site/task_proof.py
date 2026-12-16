@@ -11,7 +11,10 @@ real data of the link check it:
 The AI alone never penalizes and never approves a claim whose link could not
 be checked. A proof is stored here and read only by Raye's local AI and by
 staff: it is never sent to an outside service (only the public address of a
-GitHub pull request or commit is looked up on GitHub)."""
+GitHub pull request or commit is looked up on GitHub). Only when a Groq key is
+set (RAYE_GROQ_API_KEY) is a second AI asked too: it gets the task text, the
+member's sentence and the public GitHub data, never a name or a screenshot,
+and "done" then needs both AIs to agree."""
 
 import json
 import logging
@@ -179,6 +182,47 @@ def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT):
     except Exception as exc:
         log.info("proof AI not reached (%s)", type(exc).__name__)
         return None
+
+
+SECOND_URL = "https://api.groq.com/openai/v1/chat/completions"
+SECOND_MODEL = "llama-3.3-70b-versatile"
+
+
+def second_verdict(key, model, shown, opener=None, timeout=AI_TIMEOUT):
+    """The same question to a free outside API (Groq), only when a key is set.
+    Only the task text, the member's sentence and public GitHub data are sent:
+    no name, no screenshot. None when it did not answer."""
+    if not key:
+        return None
+    body = json.dumps({"model": model or SECOND_MODEL, "temperature": 0, "max_tokens": 200,
+                       "response_format": {"type": "json_object"},
+                       "messages": [{"role": "user",
+                                     "content": AI_PROMPT + json.dumps(shown)}]}).encode()
+    req = urllib.request.Request(SECOND_URL, data=body, method="POST",
+                                 headers={"Content-Type": "application/json",
+                                          "Authorization": "Bearer " + key})
+    try:
+        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
+            return json.loads(json.loads(r.read(262144))["choices"][0]["message"]["content"])
+    except Exception as exc:
+        log.info("second proof AI not reached (%s)", type(exc).__name__)
+        return None
+
+
+def combine(local, second, second_required):
+    """One answer from the local AI and the second one. With a second AI set,
+    "done" needs both; any disagreement or silence is unsure (a human looks).
+    The second AI never turns a no or an unsure into a yes."""
+    if not second_required:
+        return local
+    if local is None or second is None:
+        return {"verdict": "unsure", "confidence": 0.0, "reason": "the two AIs could not both check"}
+    a, b = parse_verdict(local), parse_verdict(second)
+    if a[0] == b[0] == "done":
+        return {"verdict": "done", "confidence": min(a[1], b[1]), "reason": a[2]}
+    if a[0] == b[0] == "not_done":
+        return {"verdict": "not_done", "confidence": min(a[1], b[1]), "reason": a[2]}
+    return {"verdict": "unsure", "confidence": 0.0, "reason": "the two AIs disagree"}
 
 
 # ---- the proofs -------------------------------------------------------------------------

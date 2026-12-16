@@ -517,8 +517,9 @@ def test_images_never_go_to_claude(discord_runtime, tmp_path, monkeypatch):
     assert urls == ["http://127.0.0.1:11434/api/chat"]
 
 
-def test_team_channels_are_empty_by_default_and_parsed_from_env():
-    assert DiscordAIConfig.from_env({}).team_channels == frozenset()
+def test_team_channel_defaults_to_the_team_chat_and_is_parsed_from_env():
+    assert DiscordAIConfig.from_env({}).team_channels == {1570839269507866664}
+    assert DiscordAIConfig.from_env({"RAYE_AI_TEAM_CHANNELS": ""}).team_channels == frozenset()
     config = DiscordAIConfig.from_env({"RAYE_AI_TEAM_CHANNELS": "11, 22"})
     assert config.team_channels == {11, 22}
     with pytest.raises(ValueError):

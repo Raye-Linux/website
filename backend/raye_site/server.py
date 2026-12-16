@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
-               staff, staff_auth, staff_routes, support, task_proof, tasks, team, team_avatars, team_mail)
+               staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
 from . import kits, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
@@ -179,11 +179,10 @@ class App:
         self.proposals.init()
         self.verifier = verify.Verifier(join_store, clock)
         self.verifier.init()
-        self.proofs = task_proof.Proofs(self.tasks, ai=lambda task, text, ev: task_proof.ai_verdict(
-            config.support_ollama_url, config.support_model,
-            {"task": {"title": task["title"], "details": task["details"]}, "checked_link_data": ev,
-             "member_text": text}))
+        self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config))
         self.proofs.init()
+        self.task_rules = task_rules.Rules(self.tasks)
+        self.task_rules.init()
         self.proof_limit = RateLimiter(10, 3600, clock)
         self.team_mail = team_mail.Sender(self.team, join_store, config)
         self.internal_token = internal_routes.load_token(config.team_internal_token_paths)
@@ -325,6 +324,19 @@ class App:
             log.exception("start score failed")
         self.join.notify_soon()
         self.team_mail.process_once()
+
+
+def _proof_ai(config):
+    """The local AI, checked by a second one when a Groq key is set."""
+    def ask(task, text, ev):
+        shown = {"task": {"title": task["title"], "details": task["details"]},
+                 "checked_link_data": ev, "member_text": text}
+        local = task_proof.ai_verdict(config.support_ollama_url, config.support_model, shown)
+        if not config.groq_api_key:
+            return local
+        second = task_proof.second_verdict(config.groq_api_key, config.groq_model, shown)
+        return task_proof.combine(local, second, True)
+    return ask
 
 
 class BadRequest(Exception):

@@ -235,7 +235,8 @@ def notice_text(offer):
                                                                         offer["points"])]
     if details:
         lines.append(details)
-    lines.append("Accept or decline it here (the first person who accepts takes it): "
+    lines.append("Accept or decline it here (the first person who accepts takes it). You have "
+                 "7 days: after that the points are taken off and it goes to someone else: "
                  + offer["link"])
     return "\n\n".join(lines)
 
@@ -249,7 +250,7 @@ def notice_message(offer):
              "description": ("New task for you in the Raye Team.\n\n" + details).strip(),
              "fields": [{"name": "Points", "value": str(offer["points"]), "inline": True},
                         {"name": "Skill", "value": str(offer.get("skill") or "-"), "inline": True}],
-             "footer": {"text": "The first person who accepts takes it. One task at a time."}}
+             "footer": {"text": "First to accept takes it. One task at a time. 7 days, then the points go and it moves on."}}
     button = {"type": 2, "style": 5, "label": "Open the task", "url": offer["link"]}
     return {"embeds": [embed], "components": [{"type": 1, "components": [button]}]}
 

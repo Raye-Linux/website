@@ -215,6 +215,14 @@ def _notice(conn, db_path, g, discord, clock):
         tasks.forget_secret(offer["id"])
         _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
         return "done"
+    if g["value"].startswith(("task-late:", "task-rules:")):
+        from . import task_rules
+        from .tasks import Tasks
+        rules = task_rules.Rules(Tasks(Team(Store(db_path))))
+        text = task_rules.notice_text(g["value"], rules)
+        ok = bool(text) and discord.dm(user, text)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown task", clock)
+        return "done"
     if g["value"].startswith("kit:"):
         from .kits import Kits
         body = Kits(Team(Store(db_path))).notice(g["value"], g["discord"])
@@ -409,6 +417,18 @@ def after_grants(db_path, conf, make_discord):
         for ref in done["reminded"]:
             v.queue_challenge_mail(ref, reminder=True)
 
+    def task_rules_job():
+        from .applications import Store
+        from . import task_rules
+        from .tasks import Tasks
+        from .team import Team
+        rules = task_rules.Rules(Tasks(Team(Store(db_path))))
+        rules.init()
+        if rules.sweep():
+            log.info("tasks taken back after %d days", task_rules.TASK_DAYS)
+        rules.tell_holders()
+        rules.announce(make_discord(), conf.get("team_channel"))
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -419,6 +439,7 @@ def after_grants(db_path, conf, make_discord):
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
                       ("the onboarding kits", kits_job),
                       ("the ownership challenges", challenges),
+                      ("the task rules", task_rules_job),
                       ("the Trust Score board", board)):
         try:
             job()
