@@ -17,12 +17,14 @@ import logging
 import re
 import threading
 import time
+import urllib.parse
 import urllib.request
 from contextlib import closing
 
 from . import moderation
 from .ratelimit import RateLimiter
 from .staff_auth import StaffAuth, load_public_key  # noqa: F401  (load_public_key for server.py)
+from .validate import normalise_email
 
 log = logging.getLogger(__name__)
 
@@ -61,7 +63,59 @@ class SiteAuth(StaffAuth):
 
     def who(self, payload):
         name = re.sub(r"[^\w .'-]", "", str(payload.get("name") or ""), flags=re.UNICODE)
-        return "%s\n%s" % (payload["sub"], name.strip()[:40] or "Raye user")
+        clean_name = name.strip()[:40] or "Raye user"
+        email = normalise_email(payload.get("email"))
+        raye_os = _clean_raye_os(payload.get("raye_os"))
+        if email or raye_os is not None:
+            data = {"id": str(payload["sub"]), "name": clean_name}
+            if email:
+                data["email"] = email
+            if raye_os is not None:
+                data["raye_os"] = raye_os
+            return json.dumps(data, separators=(",", ":"))
+        return "%s\n%s" % (payload["sub"], clean_name)
+
+
+def _clean_raye_os(raw):
+    if not isinstance(raw, dict):
+        return None
+    devices = raw.get("devices")
+    if isinstance(devices, bool) or not isinstance(devices, int) or devices < 0:
+        devices = 0
+    last_seen = raw.get("last_seen")
+    if isinstance(last_seen, bool) or not isinstance(last_seen, (int, float)):
+        last_seen = None
+    else:
+        last_seen = int(last_seen)
+    ver = raw.get("version")
+    if not isinstance(ver, str) or not ver.strip() or len(ver.strip()) > 32:
+        ver = None
+    else:
+        ver = ver.strip()
+    return {"devices": devices, "last_seen": last_seen, "version": ver}
+
+
+def parse_who(raw):
+    """Parse a stored SiteAuth session value (JSON or legacy 'id\\nname') into a dict."""
+    if not raw:
+        return None
+    if raw.startswith("{"):
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            return None
+        if isinstance(data, dict) and isinstance(data.get("id"), str) and isinstance(data.get("name"), str):
+            return {
+                "id": data["id"],
+                "name": data["name"],
+                "email": normalise_email(data.get("email")),
+                "raye_os": _clean_raye_os(data.get("raye_os")),
+            }
+        return None
+    if "\n" in raw:
+        ident, name = raw.split("\n", 1)
+        return {"id": ident, "name": name, "email": None, "raye_os": None}
+    return None
 
 
 def ai_verdict(url, model, text, opener=None, timeout=AI_TIMEOUT):
@@ -233,10 +287,15 @@ def _cookie(name, value, path, age):
     return "%s=%s; Path=%s; Max-Age=%d; HttpOnly; Secure; SameSite=Lax" % (name, value, path, age)
 
 
+def site_account(h):
+    """Signed-in Raye account dict {'id', 'name', 'email', 'raye_os'}, or None."""
+    return parse_who(h.app.site_auth.session(_cookies(h).get(SESSION_COOKIE)))
+
+
 def _account(h):
     """(account id, name) of the signed-in visitor, or None."""
-    who = h.app.site_auth.session(_cookies(h).get(SESSION_COOKIE))
-    return tuple(who.split("\n", 1)) if who and "\n" in who else None
+    info = site_account(h)
+    return (info["id"], info["name"]) if info else None
 
 
 def handle(h, method, path, query):
@@ -252,20 +311,32 @@ def handle(h, method, path, query):
             return h._json(200, dict(app.reviews.public(), ok=True),
                            {"Cache-Control": "public, max-age=60"})
         if path == "/api/site/me":
-            me = _account(h)
-            return h._json(200, {"ok": True, "signed_in": bool(me), "name": me[1] if me else None,
-                                 "review": app.reviews.mine(me[0]) if me else None,
-                                 "signin": "/api/site/auth/start", "signup": SIGNUP}, NOSTORE)
+            info = site_account(h)
+            return h._json(200, {"ok": True, "signed_in": bool(info),
+                                 "account_id": info["id"] if info else None,
+                                 "name": info["name"] if info else None,
+                                 "email": info["email"] if info else None,
+                                 "raye_os": info["raye_os"] if info else None,
+                                 "review": app.reviews.mine(info["id"]) if info else None,
+                                 "signin": "/api/site/auth/start", "signup": SIGNUP,
+                                 "require_account": app.require_account(),
+                                 "require_discord": app.require_discord()}, NOSTORE)
         if path == "/api/site/auth/start":
             if not auth.enabled():
                 return fail(503, "signin_off")
             back = query.get("return") or "/"
             back = back if RETURN_RE.match(back) else "/"
             state = auth.new_state()
+            loc = ACCOUNT_SITE + "?state=" + state
+            if query.get("screen") == "signup":
+                loc += "&screen=signup"
+            prefill = normalise_email(query.get("email"))
+            if prefill:
+                loc += "&email=" + urllib.parse.quote(prefill, safe="")
             h.send_response(302)
-            h.send_header("Location", ACCOUNT_SITE + "?state=" + state)
-            h.send_header("Set-Cookie", _cookie(STATE_COOKIE, state, "/api/site/", 600))
-            h.send_header("Set-Cookie", _cookie(RETURN_COOKIE, back.replace("/", "%2F"), "/api/site/", 600))
+            h.send_header("Location", loc)
+            h.send_header("Set-Cookie", _cookie(STATE_COOKIE, state, "/api/site/", 1800))
+            h.send_header("Set-Cookie", _cookie(RETURN_COOKIE, back.replace("/", "%2F"), "/api/site/", 1800))
             h.send_header("Referrer-Policy", "no-referrer")
             for k, v in NOSTORE.items():
                 h.send_header(k, v)

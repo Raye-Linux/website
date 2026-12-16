@@ -107,6 +107,10 @@ JOIN_ANSWERS = {
                            "Discord ».",
                      "en": "Connect your Discord account first, with the \u201cConnect Discord\u201d "
                            "button."},
+    "account_link": {"fr": "Un compte Raye est obligatoire pour postuler. Connectez votre compte "
+                           "Raye existant ou créez-en un avant d'envoyer votre candidature.",
+                     "en": "A Raye Account is required to apply. Connect your existing Raye "
+                           "Account or create one before sending your application."},
     "not_accepted": {"fr": "Votre candidature n'a pas pu être acceptée.",
                      "en": "Your application could not be accepted."},
     "rate": ANSWERS["rate"],
@@ -161,7 +165,8 @@ class App:
             join_store, config.join_webhook_paths, clock,
             accounts=applications.Accounts(config.account_api_url))
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
-            config.support_ollama_url, config.support_model, a))
+            config.support_ollama_url, config.support_model, a),
+            latest_raye_version=config.latest_raye_version)
         self.team.init()
         self.team.give_probation_roles()
         # every application is moderated before staff sees it (app_moderation.py)
@@ -182,6 +187,11 @@ class App:
         self.proof_limit = RateLimiter(10, 3600, clock)
         self.team_mail = team_mail.Sender(self.team, join_store, config)
         self.internal_token = internal_routes.load_token(config.team_internal_token_paths)
+        self.ip_hmac_key = applications.load_ip_hmac_key(config.ip_hmac_key_paths, config.db_path)
+        self.account_internal = applications.InternalAccountClient(
+            config.account_internal_url, self.internal_token)
+        self.account_check_ip = RateLimiter(12, 3600, clock)
+        self.account_check_discord = RateLimiter(10, 3600, clock)
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
@@ -286,6 +296,13 @@ class App:
         switch = getattr(self.config, "join_require_discord", "auto")
         if switch == "auto":
             return self.join_oauth.available()["discord"]
+        return switch in ("1", "true", "yes", "on")
+
+    def require_account(self):
+        """A linked Raye Account is needed to apply (config.join_require_account)."""
+        switch = getattr(self.config, "join_require_account", "auto")
+        if switch == "auto":
+            return self.site_auth.enabled()
         return switch in ("1", "true", "yes", "on")
 
     def _applied(self, ref):
@@ -472,6 +489,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._oauth_callback(path.split("/")[3], query)
         if path == "/api/team/task":
             return self._task_page(query.get("t"))
+        if path == "/api/team/link-account":
+            return self._link_account_page(query.get("t"))
         if path == "/api/team/public":
             return self._json(200, self.app.public_team(),
                               extra={"Cache-Control": "public, max-age=300"})
@@ -515,8 +534,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._bug()
             if path == "/api/join":
                 return self._join()
+            if path == "/api/join/account-check":
+                return self._join_account_check()
             if path == "/api/oauth/disconnect":
                 return self._oauth_disconnect()
+            if path == "/api/team/link-account":
+                kind, fields = self._read_body()
+                return self._link_account_post(fields)
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/site/") or path in ("/api/reviews", "/api/reviews/delete"):
@@ -651,6 +675,23 @@ class Handler(BaseHTTPRequestHandler):
         if connected["github"]:
             fields = dict(fields)
             fields["github"] = connected["github"]["username"]
+        site_acct = reviews.site_account(self)
+        if self.app.require_account() and not site_acct and not fields.get("account_token"):
+            return answer(400, "account_link")
+        account_id = None
+        raye_os = None
+        email_verified = False
+        if site_acct:
+            if self.app.account_internal and self.app.account_internal.ready():
+                st = self.app.account_internal.check_status(site_acct["id"])
+                if st is not None and (not st["exists"] or not st["email_verified"] or st["suspended"]):
+                    return answer(400, "not_accepted")
+            account_id = site_acct["id"]
+            raye_os = site_acct.get("raye_os")
+            if site_acct.get("email"):
+                fields = dict(fields)
+                fields["email"] = site_acct["email"]
+                email_verified = True
         try:
             app = applications.validate(fields)
         except ValueError as exc:
@@ -662,13 +703,15 @@ class Handler(BaseHTTPRequestHandler):
             app["github_verified"] = True
         # only well-formed applications count: a typo must not lock anyone out
         ip = self._ip()
+        ip_hash = applications.hash_ip(self.app.ip_hmac_key, ip)
         if not j.limiter.hit(ip):
             return answer(429, "rate", {"Retry-After": str(j.limiter.retry_after(ip))})
         if not j.everyone.hit("all"):
             log.warning("global application cap reached")
             return answer(429, "rate", {"Retry-After": "600"})
         try:
-            ref = j.submit(app)
+            ref = j.submit(app, account_id=account_id, ip_hash=ip_hash,
+                           raye_os=raye_os, email_verified=email_verified)
         except ValueError as exc:
             if str(exc) == "not_accepted":
                 self.app.join_oauth.clear(sid)
@@ -677,6 +720,116 @@ class Handler(BaseHTTPRequestHandler):
         if (j.store.get(ref) or {}).get("moderation") == "blocked":
             return answer(400, "not_accepted")
         return answer(200, "ok", ref=ref)
+
+    def _join_account_check(self):
+        """POST /api/join/account-check: after Discord OAuth + strict rate limit,
+        detect whether the typed email already has a Raye Account and return
+        the direct sign-in or sign-up link back to this application form."""
+        try:
+            kind, fields = self._read_body(1024)
+        except BadRequest as exc:
+            return self._reject(exc)
+        if kind != "json":
+            return self._json(415, {"ok": False, "error": "bad_request"})
+        lang = "en" if fields.get("lang") == "en" else "fr"
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        connected = self.app.join_oauth.connected(sid)
+        if self.app.require_discord() and not connected["discord"]:
+            return self._json(400, {"ok": False, "error": "discord_link",
+                                    "message": JOIN_ANSWERS["discord_link"][lang]})
+        ip = self._ip()
+        if not self.app.account_check_ip.hit(ip):
+            return self._json(429, {"ok": False, "error": "rate", "message": JOIN_ANSWERS["rate"][lang]},
+                              {"Retry-After": str(self.app.account_check_ip.retry_after(ip))})
+        if connected["discord"] and not self.app.account_check_discord.hit(connected["discord"]["id"]):
+            return self._json(429, {"ok": False, "error": "rate", "message": JOIN_ANSWERS["rate"][lang]},
+                              {"Retry-After": str(self.app.account_check_discord.retry_after(connected["discord"]["id"]))})
+        email = normalise_email(fields.get("email"))
+        if email is None:
+            return self._json(400, {"ok": False, "error": "email", "message": JOIN_ANSWERS["email"][lang]})
+        ret = join_oauth.safe_return_path(fields.get("return"))
+        enc_ret = urllib.parse.quote(ret, safe="/")
+        enc_email = urllib.parse.quote(email, safe="")
+        signin_url = f"/api/site/auth/start?return={enc_ret}&email={enc_email}"
+        signup_url = f"/api/site/auth/start?return={enc_ret}&screen=signup&email={enc_email}"
+        site_acct = reviews.site_account(self)
+        if site_acct and site_acct.get("email") == email:
+            return self._json(200, {
+                "ok": True, "linked": True, "matches": True, "exists": True,
+                "name": site_acct["name"], "email": site_acct["email"],
+                "signin_url": signin_url, "signup_url": signup_url,
+            })
+        res = self.app.account_internal.check_email(email) if self.app.account_internal else None
+        if res is not None and res.get("suspended"):
+            return self._json(400, {"ok": False, "error": "not_accepted",
+                                    "message": JOIN_ANSWERS["not_accepted"][lang]})
+        return self._json(200, {
+            "ok": True,
+            "linked": bool(site_acct),
+            "matches": False,
+            "exists": None if res is None else bool(res["exists"]),
+            "name": site_acct["name"] if site_acct else None,
+            "email": site_acct["email"] if site_acct else None,
+            "signin_url": signin_url,
+            "signup_url": signup_url,
+        })
+
+    # self-service Raye Account linking for already-accepted team members
+
+    LINK_COOKIE = "raye_link_token"
+
+    def _link_cookie_get(self):
+        return reviews._cookies(self).get(self.LINK_COOKIE)
+
+    def _link_account_page(self, query_token):
+        if self._limited():
+            return
+        token = query_token or self._link_cookie_get()
+        member = self.app.team.check_link_token(token)
+        if member is None:
+            body = pages.render_link_account("invalid", None, None, None, None)
+            return self._send(404, body.encode("utf-8"), "text/html; charset=utf-8")
+        extra = {}
+        if query_token:
+            extra["Set-Cookie"] = (f"{self.LINK_COOKIE}={query_token}; Path=/api/team/link-account; "
+                                   f"Max-Age=1800; HttpOnly; Secure; SameSite=Lax")
+        acct = reviews.site_account(self)
+        state = "confirm" if (acct and acct.get("email")) else "ask"
+        body = pages.render_link_account(state, member, acct, member.get("lang"), token)
+        return self._send(200, body.encode("utf-8"), "text/html; charset=utf-8", extra)
+
+    def _link_account_post(self, fields):
+        if self._limited():
+            return
+        token = fields.get("t") or self._link_cookie_get()
+        action = fields.get("action") or "confirm"
+        member = self.app.team.check_link_token(token)
+        if member is None:
+            body = pages.render_link_account("invalid", None, None, None, None)
+            return self._send(404, body.encode("utf-8"), "text/html; charset=utf-8")
+        if action == "switch":
+            self.app.site_auth.close(reviews._cookies(self).get(reviews.SESSION_COOKIE))
+            return self._send(302, b"", "text/plain; charset=utf-8", {
+                "Location": "/api/site/auth/start?return=/api/team/link-account",
+                "Set-Cookie": reviews._cookie(reviews.SESSION_COOKIE, "", "/api/", 0),
+            })
+        acct = reviews.site_account(self)
+        if not acct or not acct.get("email"):
+            body = pages.render_link_account("ask", member, None, member.get("lang"), token)
+            return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8")
+        try:
+            _, changed = self.app.team.complete_self_link(
+                token, acct["id"], acct["email"], raye_os=acct.get("raye_os"))
+        except ValueError as exc:
+            body = pages.render_link_account("error", member, acct, member.get("lang"), token,
+                                             error=str(exc))
+            return self._send(409, body.encode("utf-8"), "text/html; charset=utf-8")
+        updated = self.app.team.member(member["discord"]) or member
+        body = pages.render_link_account("done", updated, acct, updated.get("lang"), None,
+                                         email_changed=changed)
+        return self._send(200, body.encode("utf-8"), "text/html; charset=utf-8", {
+            "Set-Cookie": f"{self.LINK_COOKIE}=; Path=/api/team/link-account; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+        })
 
     # OAuth connect for "Join the team" (Discord / GitHub)
 
