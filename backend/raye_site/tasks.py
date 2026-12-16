@@ -176,6 +176,10 @@ class Tasks:
             lang = row[0] if row else None
             if offer["state"] != "offered":
                 return _shown(offer["state"], task), task, lang
+            # removed from the team after the offer went out: the link no longer works
+            if not conn.execute("SELECT 1 FROM members WHERE discord = ? AND status = 'active'",
+                                (offer["discord"],)).fetchone():
+                return "closed", task, lang
             now = self.clock()
             if not accept:
                 conn.execute("UPDATE task_offers SET state = 'declined', answered_at = ?"
