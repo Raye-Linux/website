@@ -1730,6 +1730,342 @@
    "url": null
   },
   {
+   "id": "handbook:fr:20-regles-equipe:0",
+   "lang": "fr",
+   "text": "Ces règles s'appliquent à tout le monde sur le Discord Raye Linux, dans les\ndépôts et sur le site : membres, équipe et propriétaire. Les modérateurs les\nappliquent ; ils ne les inventent pas au fil de l'eau.\n\n1. **Soyez respectueux.** Pas d'insultes, de harcèlement, de haine, de menaces\n ni de « blagues » sur le corps, l'origine, le genre, la religion ou la santé\n de quelqu'un.\n2. **Restez dans le sujet, au bon endroit.** Les questions d'aide vont dans le\n forum d'aide, les bugs dans le forum des bugs, les idées dans le forum des\n idées.\n3. **Pas de spam, de publicité ni d'invitations** vers d'autres serveurs, pas\n de mentions de masse.\n4. **Pas de contenu illégal** : pas de piratage, pas de crack, pas de données\n volées, pas de logiciel malveillant, pas d'instructions pour attaquer\n l'ordinateur ou le compte de quelqu'un.\n5. **Ne partagez jamais de données privées**, les vôtres ou celles d'autrui\n (adresses, numéros de téléphone, mots de passe, jetons, captures d'écran\n contenant des informations privées).\n6. **Pas de contenu NSFW ni de contenu violent** sur le serveur.\n7. **Ne vous faites pas passer** pour l'équipe, le propriétaire ou un autre\n membre.\n8. **Travail honnête uniquement.** Le travail que vous envoyez doit être le\n vôtre. Ne copiez jamais de code ou de réglages d'une autre distribution\n (règle clean-room), ne truquez jamais une preuve pour une tâche, ne gagnez\n jamais des points de façon artificielle.\n9. **Respectez les décisions** : si un modérateur vous avertit, arrêtez. Si\n vous pensez que c'est une erreur, dites-le calmement dans un ticket, pas\n dans le salon.\n10. **Utilisez vos propres mots avec le Raye Assistant** : n'essayez pas de le\n piéger.",
+   "title": "Règles de la communauté",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:20-regles-equipe:1",
+   "lang": "fr",
+   "text": "| Étape | Quand | Quoi |\n|---|---|---|\n| Rappel | premier petit écart | un mot aimable, sans trace |\n| Avertissement | infraction claire, ou vous avez ignoré un rappel | `/warn`, avec la raison |\n| Timeout | discussion animée, spam, infractions répétées | `/timeout`, de quelques minutes à quelques jours |\n| Expulsion | infraction grave, ou vous ignorez les timeouts | `/kick` : vous pouvez revenir |\n| Bannissement | comportement très grave ou dangereux | `/ban`, ou `/temp-ban` pour une durée donnée |\n\nLes modérateurs peuvent sauter des étapes dans les cas graves (menaces, fuite\nde données privées, logiciel malveillant, haine). Chaque sanction a une raison\nécrite et peut être réexaminée.",
+   "title": "Règles de la communauté › Ce qui se passe quand une règle est enfreinte",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:20-regles-equipe:2",
+   "lang": "fr",
+   "text": "Si vous faites partie de l'équipe Raye, une sanction donnée par un modérateur\nhumain coûte aussi des points de Trust Score (voir **Rôles et niveaux**). Ces\nretraits sont volontairement petits : un avertissement coûte 2 points, un\ntimeout 4, une expulsion 8, un bannissement 15, et jamais plus de 10 points\npar jour. Les sanctions des filtres automatiques du bot ne comptent pas.\n\nPour contester une sanction, ouvrez un ticket et décrivez ce qui s'est passé.\nUn deuxième modérateur le lit.",
+   "title": "Règles de la communauté › Membres de l'équipe",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:0",
+   "lang": "fr",
+   "text": "Vous gardez le serveur sûr et convivial. Vous n'avez pas besoin d'être strict,\nvous devez être juste, calme et cohérent. Lisez d'abord **Règles de la\ncommunauté**.",
+   "title": "Guide du modérateur",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:1",
+   "lang": "fr",
+   "text": "Les nouveaux modérateurs commencent en probation (le rôle *Modérateur\n(probation)*). Vous voyez tout et vous apprenez, et le propriétaire met fin à\nla probation quand vous êtes prêt. Jusque-là, si vous avez un doute, demandez\ndans le salon de l'équipe avant d'agir.",
+   "title": "Guide du modérateur › Probation",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:2",
+   "lang": "fr",
+   "text": "Toutes sont des commandes slash de RivenBot. Donnez une raison à chaque fois.\n\n| Commande | Usage |\n|---|---|\n| `/warn user reason` | un avertissement officiel ; la raison est obligatoire |\n| `/warnings user` | voir les avertissements d'un membre |\n| `/unwarn` | retirer un avertissement qui était faux |\n| `/clear-warns user` | retirer tous les avertissements (rare, expliquez pourquoi dans le salon de l'équipe) |\n| `/timeout user duration [reason]` | rendre muet pendant un moment : `10m`, `1h`, `1d` |\n| `/untimeout user` | mettre fin à un timeout plus tôt |\n| `/kick user [reason]` | retirer du serveur ; la personne peut revenir |\n| `/ban user [reason] [days]` | bannissement permanent ; `days` (0 à 7) supprime les messages récents |\n| `/temp-ban give user duration [reason]` | bannir pendant un nombre de **minutes** |\n| `/temp-ban remove user`, `/temp-ban list` | lever un bannissement temporaire, lister ceux en cours |\n| `/unban id-or-tag` | lever un bannissement |\n| `/sanctions-history user` | tout ce que la personne a déjà reçu |\n| `/slowmode` | ralentir un salon pendant une discussion animée |",
+   "title": "Guide du modérateur › Les commandes",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:3",
+   "lang": "fr",
+   "text": "- **Rien, ou un mot aimable** : premier petit écart, un nouveau venu qui n'a\n pas lu les règles, une blague qui a un peu dépassé les bornes. Expliquez,\n ne punissez pas.\n- **Avertir** : une infraction claire, ou quelqu'un qui a ignoré votre rappel.\n- **Timeout** : une discussion animée (donnez 10 minutes pour se calmer),\n du spam, ou le troisième avertissement. Commencez court : 10 minutes, 1 heure,\n 1 jour.\n- **Expulser** : infraction grave, ou quelqu'un qui revient sans cesse après\n des timeouts.\n- **Bannir ou bannissement temporaire** : menaces, harcèlement, haine, fuite\n de données privées, logiciel malveillant, raids. Pour un bannissement dont\n vous n'êtes pas sûr, utilisez d'abord `/temp-ban` et demandez l'avis de\n l'équipe.\n\nVérifiez toujours `/sanctions-history` avant de choisir : la réponse pour une\npremière faute n'est pas la réponse pour la cinquième.",
+   "title": "Guide du modérateur › Quand utiliser quoi",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:4",
+   "lang": "fr",
+   "text": "1. Vous n'êtes pas sûr, ou la personne fait partie de l'équipe : demandez dans\n le salon de l'équipe.\n2. Un modérateur senior ou un admin donne un second avis.\n3. Le propriétaire décide des cas qui changent le rôle de quelqu'un, du\n bannissement d'un membre de l'équipe, et de tout ce qui touche à la loi.\n\nVous ne modérez jamais une discussion dans laquelle vous êtes impliqué :\nappelez un autre modérateur.",
+   "title": "Guide du modérateur › Escalade",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:5",
+   "lang": "fr",
+   "text": "Seules les sanctions données par une **personne** comptent, jamais les filtres\nautomatiques du bot. Quand la personne sanctionnée est un **membre de\nl'équipe**, le site retire des points une fois par sanction : avertissement 2,\ntimeout 4, expulsion 8, bannissement 15, et 10 points au maximum par jour (une\ngrosse sanction est répartie sur plusieurs jours). Un bannissement temporaire\nest écrit dans le journal mais ne coûte pas de points pour l'instant. Les\nmodérateurs sont donc prudents avec les membres de l'équipe : une sanction est\nune décision, pas une réaction.",
+   "title": "Guide du modérateur › Comment les sanctions affectent le Trust Score",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:21-guide-moderateur:6",
+   "lang": "fr",
+   "text": "- Écrivez la raison comme si la personne (et le propriétaire) allait la lire.\n Ils peuvent la lire.\n- Ne discutez jamais d'une sanction dans le salon public.\n- N'utilisez jamais vos pouvoirs sur vous-même, vos amis ou quelqu'un avec qui\n vous vous êtes disputé.\n- Faites la même chose dans la même situation, pour tout le monde.\n- Fatigué ou en colère ? Attendez. Une sanction peut être donnée demain, mais\n elle ne peut pas être reprise.\n\nBien faire ce travail rapporte aussi des points : une modération propre et bien\nexpliquée, des réponses utiles et des bugs confirmés comptent.",
+   "title": "Guide du modérateur › Bonnes habitudes",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:0",
+   "lang": "fr",
+   "text": "Les développeurs écrivent du code pour Raye Linux. Cette page est la version\ncourte de notre façon de travailler.",
+   "title": "Guide du développeur",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:1",
+   "lang": "fr",
+   "text": "- Lisez **Règles de la communauté** et **Rôles et niveaux**.\n- **Donnez votre nom d'utilisateur GitHub** au bot quand il le demande (dans les\n 48 heures), sinon le rôle est retiré et vous devrez postuler à nouveau.\n- **Règle clean-room, sans exception.** Ne copiez et ne portez jamais de code,\n de réglages ni de correctifs venant de CachyOS, Bazzite, Nobara ou de toute\n autre distribution. Étudiez ce qui ne marche pas, puis écrivez votre propre\n solution.",
+   "title": "Guide du développeur › Avant de commencer",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:2",
+   "lang": "fr",
+   "text": "Tous les dépôts sont dans l'organisation Raye-Linux sur GitHub\n(https://github.com/Raye-Linux) : iso, kernel, settings, theme, store, files,\nupdate, website, handbook et les autres. Les mêmes dépôts sont copiés sur\nCodeberg, GitLab et le Forgejo de Raye.",
+   "title": "Guide du développeur › Où se trouve le code",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:3",
+   "lang": "fr",
+   "text": "1. **Une tâche à la fois.** Prenez une tâche dans la liste des tâches (le bot\n vous envoie une proposition avec un lien). Terminez-la, ou rendez-la, avant\n de prendre la suivante.\n2. **Branche `dev`.** Chaque modification va dans `dev`, jamais dans `main`. Le\n propriétaire fait passer `dev` dans `main` quand c'est prêt.\n3. **Les tests d'abord.** Écrivez le test qui échoue sans votre modification,\n puis la modification. Pas de changement sans test, sauf s'il ne s'agit que de\n texte.\n4. **Pull request.** Ouvrez une pull request vers `dev`. Le titre est une phrase\n courte en anglais. Pas de signature générée ni de mention d'IA dans les\n commits.\n5. **Chaque PR est vérifiée automatiquement**, toutes les quelques minutes, et un\n humain peut la relire. Une PR fusionnée rapporte des points, un build rouge ou\n une PR annulée en fait perdre.\n6. **Vérifiez avant de commencer.** Cherchez dans les PR ouvertes et les commits\n récents du dépôt : si quelqu'un s'en occupe, prenez autre chose.\n7. **La stabilité d'abord.** Chaque modification doit être mesurable et\n réversible, et ne doit jamais risquer le démarrage, les mises à jour ni les\n données des utilisateurs.",
+   "title": "Guide du développeur › Comment vous travaillez",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:4",
+   "lang": "fr",
+   "text": "Quand vous terminez une tâche, envoyez la preuve sur la page de la tâche : un\nlien (pull request ou commit) ou une capture d'écran, plus un court texte. Les\nfausses preuves coûtent des points.",
+   "title": "Guide du développeur › Preuve pour une tâche",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:5",
+   "lang": "fr",
+   "text": "L'accès au serveur de laboratoire est le niveau 3. C'est une décision du\npropriétaire, une personne à la fois, jamais automatique. Sans cet accès, vous\ntravaillez à partir des dépôts seulement.",
+   "title": "Guide du développeur › Serveur de laboratoire",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:22-guide-developpeur:6",
+   "lang": "fr",
+   "text": "Votre Trust Score monte avec les pull requests fusionnées et les builds verts.\nÀ 70 points et après 3 jours, vous devenez **développeur senior**.",
+   "title": "Guide du développeur › Aller plus loin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:23-guide-traducteur:0",
+   "lang": "fr",
+   "text": "Les traducteurs font parler Raye Linux dans votre langue : le bureau, les\napplications, le site et ce manuel.",
+   "title": "Guide du traducteur",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:23-guide-traducteur:1",
+   "lang": "fr",
+   "text": "- Lisez **Règles de la communauté** et **Rôles et niveaux**.\n- Donnez votre **nom d'utilisateur GitHub** quand le bot le demande (dans les\n 48 heures).",
+   "title": "Guide du traducteur › Avant de commencer",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:23-guide-traducteur:2",
+   "lang": "fr",
+   "text": "1. Prenez **une tâche à la fois** dans la liste des tâches (une langue, une\n application, une page).\n2. Travaillez dans les fichiers de traduction du dépôt, sur la branche `dev`,\n et envoyez une pull request vers `dev`.\n3. Gardez les **mêmes termes** que le reste de Raye : regardez ce que disent\n déjà les autres pages et applications avant d'inventer un mot.\n4. Gardez le **même ton** : des mots courts et simples, pour des personnes\n venant de Windows. Pas de jargon quand un mot simple suffit.\n5. **Vérifiez votre texte dans l'interface réelle** : un mot long peut casser un\n bouton. Ne traduisez jamais une commande, un nom de fichier ni une variable.\n6. Ne traduisez pas automatiquement pour envoyer directement. Vous pouvez utiliser\n un outil pour vous aider, mais vous lisez et corrigez chaque ligne.",
+   "title": "Guide du traducteur › Comment vous travaillez",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:23-guide-traducteur:3",
+   "lang": "fr",
+   "text": "L'anglais est la source. Le français est maintenu par l'équipe. Pour une autre\nlangue, prévenez-en dans le salon des traducteurs avant de commencer, pour que\ndeux personnes ne fassent pas le même travail.",
+   "title": "Guide du traducteur › Langues",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:23-guide-traducteur:4",
+   "lang": "fr",
+   "text": "Les traductions fusionnées rapportent des points. À 70 points et après 3 jours,\nvous devenez **traducteur senior**, qui peut relire les traductions des autres.",
+   "title": "Guide du traducteur › Aller plus loin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:0",
+   "lang": "fr",
+   "text": "Les testeurs (et les contributeurs qui aident en testant) essaient Raye Linux\navant tout le monde et nous disent ce qui casse. Un bon rapport vaut autant\nqu'un correctif.",
+   "title": "Guide du testeur",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:1",
+   "lang": "fr",
+   "text": "- Les canaux **bêta privée** et **bêta publique** : ce qui est sur le point\n d'être livré.\n- Le canal **Dev** (réservé aux testeurs des développeurs) : ce qui vient\n d'être écrit.\n\nLisez **Signaler un problème** dans ce manuel avant d'en avoir besoin.",
+   "title": "Guide du testeur › Ce que vous testez",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:2",
+   "lang": "fr",
+   "text": "Écrivez le rapport dans le forum des bugs, un problème par message :\n\n1. **Ce que vous avez fait**, étape par étape.\n2. **Ce que vous attendiez.**\n3. **Ce qui s'est passé**, avec une capture d'écran ou une courte vidéo si\n possible.\n4. **Votre PC** : modèle, GPU, version de Raye et canal.\n5. **Journaux** quand le guide les demande (`journalctl -b` ou le journal de\n l'application).\n\nCherchez d'abord dans le forum : si quelqu'un a le même problème, ajoutez votre\nPC et ce que vous avez vu dans son message, au lieu d'en créer un nouveau.\nConfirmer un bug sur un autre PC est utile et rapporte des points.",
+   "title": "Guide du testeur › Un bon rapport",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:3",
+   "lang": "fr",
+   "text": "- Ne testez pas sur un PC contenant des données que vous ne pouvez pas perdre\n sans sauvegarde.\n- Ne partagez pas de données privées dans un rapport : retirez les noms, les\n adresses et les jetons des captures d'écran.\n- Ne signalez pas un problème déjà listé dans **Ce que cette bêta fait encore\n mal**.",
+   "title": "Guide du testeur › Ce qu'il ne faut pas faire",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:4",
+   "lang": "fr",
+   "text": "Répondez aux questions dans le forum d'aide quand vous connaissez la réponse,\navec gentillesse et avec les étapes. Aider les nouveaux venus compte autant que\ntester.",
+   "title": "Guide du testeur › Aider les nouveaux venus",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:24-guide-testeur:5",
+   "lang": "fr",
+   "text": "Les rapports utiles et les bugs confirmés font monter votre Trust Score. À 70\npoints et après 3 jours, vous devenez **testeur senior**.",
+   "title": "Guide du testeur › Aller plus loin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:25-guide-designer:0",
+   "lang": "fr",
+   "text": "Cette page est pour les membres dont le rôle est **Autre** : designers,\nanimateurs et réalisateurs de vidéos, rédacteurs, et personnes qui organisent\ndes événements. Le propriétaire choisit votre spécialité, et la ligne de votre\ncarte indique ce que vous faites.",
+   "title": "Design, vidéo, rédaction et événements",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:25-guide-designer:1",
+   "lang": "fr",
+   "text": "1. **Travaillez par tâches**, une à la fois, comme tout le monde. Demandez dans\n le salon de l'équipe si rien ne correspond à votre compétence : le\n propriétaire peut en écrire une pour vous.\n2. **Partagez vos fichiers dans des formats ouverts** chaque fois que vous le\n pouvez : SVG pour les icônes et les logos, PNG pour les captures d'écran,\n texte brut ou Markdown pour les textes, un lien pour les vidéos. Gardez le\n fichier source.\n3. **Respectez le style de Raye** : les icônes suivent le thème de couleurs,\n l'accent violet (#7B3CFF) est la signature, et les petites icônes restent\n lisibles en 16 px. Regardez les applications existantes avant de commencer.\n4. **Travail honnête uniquement** : rien repris des illustrations d'une autre\n distribution, rien que vous n'avez le droit de partager. Indiquez d'où vient\n chaque police, image ou son.",
+   "title": "Design, vidéo, rédaction et événements › Comment vous travaillez",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:25-guide-designer:2",
+   "lang": "fr",
+   "text": "- **Designer** : icônes, fonds d'écran, logos, maquettes d'interface. Envoyez le\n SVG et un aperçu.\n- **Animateur / vidéo** : courts clips pour les annonces et le site. Gardez-les\n légers (petits fichiers), sous-titrez-les en anglais et envoyez le fichier de\n projet.\n- **Rédacteur** : pages du manuel, notes de version, annonces. Des mots simples,\n des phrases courtes, l'anglais d'abord, puis le français si vous le pouvez.\n- **Événements** : concours, soirées de jeu, week-ends de test. Écrivez le plan\n dans le salon de l'équipe d'abord ; le propriétaire ou un admin approuve tout\n ce qui touche aux lots ou à l'argent.\n\nPour le **Support**, lisez le guide du support.",
+   "title": "Design, vidéo, rédaction et événements › Par spécialité",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:25-guide-designer:3",
+   "lang": "fr",
+   "text": "Les tâches livrées font monter votre Trust Score. À 70 points et après 3 jours,\nvous devenez **contributeur senior**.",
+   "title": "Design, vidéo, rédaction et événements › Aller plus loin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:26-guide-support:0",
+   "lang": "fr",
+   "text": "Le support consiste à aider les personnes qui ont un problème, surtout dans le\nforum d'aide sur Discord. Pour beaucoup de gens, vous êtes le premier visage de\nRaye.",
+   "title": "Guide du support",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:26-guide-support:1",
+   "lang": "fr",
+   "text": "1. **Soyez gentil et patient.** Beaucoup de personnes arrivent de Windows et\n sont inquiètes.\n2. **Posez une seule question claire à la fois** : quelle version et quel canal\n de Raye, quel PC, ce qui s'est passé exactement.\n3. **Donnez des étapes, pas un cours** : numérotées, sans terminal sauf s'il n'y\n a pas d'autre moyen. Renvoyez vers la bonne page du manuel.\n4. **Ne demandez jamais un mot de passe ou un jeton.** Ne demandez jamais à\n quelqu'un de lancer une commande que vous ne comprenez pas vous-même.\n5. **Ne devinez pas.** Si vous n'êtes pas sûr, dites-le et mentionnez un membre\n plus expérimenté. Une mauvaise réponse coûte plus cher qu'une réponse tardive.\n6. Dites quand c'est un **bug**, remerciez la personne, et assurez-vous qu'il\n est signalé dans le forum des bugs avec les détails.",
+   "title": "Guide du support › Comment répondre",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:26-guide-support:2",
+   "lang": "fr",
+   "text": "- **Signaler un problème** et **Ce que cette bêta fait encore mal** : la réponse\n est peut-être déjà écrite.\n- **Mises à jour**, **Installer**, **Programmes Windows** : les trois sujets sur\n lesquels les gens posent le plus de questions.\n- Le Raye Assistant, dans le salon d'aide, répond aux questions courantes : vous\n pouvez le corriger quand il se trompe.",
+   "title": "Guide du support › Où chercher en premier",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:26-guide-support:3",
+   "lang": "fr",
+   "text": "- Vous ne modérez pas. Si un message enfreint les règles, appelez un modérateur.\n- Vous ne promettez pas une date ni une fonctionnalité au nom de l'équipe.\n- Vous ne partagez pas les données privées que vous avez vues dans un ticket.",
+   "title": "Guide du support › Ce que vous ne faites pas",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:26-guide-support:4",
+   "lang": "fr",
+   "text": "Les bonnes réponses et les problèmes confirmés résolus font monter votre Trust\nScore. À 70 points et après 3 jours, vous devenez **contributeur senior**.",
+   "title": "Guide du support › Aller plus loin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:27-guide-senior-admin:0",
+   "lang": "fr",
+   "text": "Vous êtes devenu **senior** (Trust Score de 70 ou plus, au moins 3 jours dans\nl'équipe, compte non gelé) ou **admin**. L'équipe fait désormais confiance à\nvotre travail et à votre jugement.",
+   "title": "Guide senior et admin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:27-guide-senior-admin:1",
+   "lang": "fr",
+   "text": "- Vous pouvez **relire le travail des autres** : pull requests, traductions,\n preuves de tâches, premiers rapports des nouveaux membres. Une relecture est\n bienveillante et précise : dites ce qui est bien, ce qui doit changer et\n pourquoi.\n- Vous pouvez **aider les nouveaux membres** pendant leurs premiers jours :\n répondez dans les salons de l'équipe, indiquez-leur leur guide.\n- Les développeurs seniors ont un **accès en écriture aux dépôts par pull\n requests**. Tout passe toujours par `dev` et chaque PR est vérifiée.\n- Vous gardez les mêmes règles : une tâche à la fois, clean-room, tests d'abord.",
+   "title": "Guide senior et admin › Ce qui change au niveau senior",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:27-guide-senior-admin:2",
+   "lang": "fr",
+   "text": "- Le **niveau 3** (le serveur de laboratoire, WireGuard, le compte Bastion) est\n toujours un clic du propriétaire, jamais automatique, et il est retiré en cas\n d'inactivité ou de sanction.\n- Donner ou retirer les rôles **Modérateur, Équipe et Admin**.\n- Mettre fin à la probation d'un modérateur, et les bannissements de membres de\n l'équipe.",
+   "title": "Guide senior et admin › Ce qui reste du ressort du propriétaire",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:27-guide-senior-admin:3",
+   "lang": "fr",
+   "text": "Les admins aident à faire tourner l'équipe : ils lisent le panneau du staff,\ntraitent les candidatures, les tâches et les preuves, et parlent aux membres\nqui ont besoin d'aide.\n\n- **Candidatures** : lisez la candidature en entier, ouvrez les liens, vérifiez\n que le travail est bien celui de la personne. En cas de doute, demandez un\n second avis ; un doute revient à un humain, jamais à un refus rapide.\n- **Tâches et preuves** : vérifiez que la preuve est réelle avant de\n l'approuver ; une preuve rejetée coûte des points au membre, soyez donc sûr de\n vous.\n- **Points** : ajoutez ou retirez des points seulement avec une raison que le\n membre peut lire. Un drapeau rouge gèle un score : ne l'utilisez que pour de\n vraies atteintes à la confiance.\n- **Tâches proposées** : l'IA propose, vous décidez. Lisez les détails, modifiez\n les points, vérifiez la personne assignée, puis acceptez ou rejetez.\n- **Vie privée** : les candidatures et les données personnelles restent dans le\n panneau. Ne les copiez jamais dans un chat.",
+   "title": "Guide senior et admin › Admin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:27-guide-senior-admin:4",
+   "lang": "fr",
+   "text": "Le propriétaire décide de ce qui n'est pas écrit ici. Pour tout le reste,\ndemandez d'abord aux autres admins.",
+   "title": "Guide senior et admin › À qui demander",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:0",
+   "lang": "fr",
+   "text": "**Développeur.** Les développeurs écrivent du code pour Raye Linux : le bureau,\nles applications, le site et les outils. Vous travaillez sur la branche dev des\ndépôts, envoyez des pull requests, lancez les tests avant de demander une\nrelecture, et prenez une tâche à la fois. Tout est clean-room : vous ne copiez\njamais de code ni de réglages d'une autre distribution.\n\n**Contributeur.** Les contributeurs aident sans écrire de code : améliorer la\ndocumentation, tester, partager des idées et aider les nouveaux venus sur\nDiscord. C'est la porte d'entrée la plus facile, et rien de technique n'est\nrequis. Votre score monte avec les rapports utiles, les bonnes réponses aux\nnouveaux venus et les pages que vous corrigez.\n\n**Modérateur.** Les modérateurs gardent le serveur Discord sûr et convivial.\nVous répondez aux signalements, et vous avertissez, mettez en timeout, expulsez\nou bannissez avec les commandes RivenBot, en donnant toujours une raison. Vous\ncommencez en probation : vous pouvez voir et apprendre, et le propriétaire y\nmet fin quand vous êtes prêt.\n\n**Traducteur.** Les traducteurs font parler Raye Linux, ses applications et son\nsite dans votre langue. Vous travaillez sur les fichiers de traduction des\ndépôts, gardez le même ton et les mêmes termes que le reste de Raye, et\nvérifiez votre texte dans l'interface réelle avant de l'envoyer. Un compte\nGitHub est nécessaire.\n\n**Testeur.** Les testeurs essaient Raye Linux avant tout le monde, sur la bêta\nprivée, la bêta publique ou le canal Dev, et signalent ce qui casse avec une\ndescription claire, les étapes et les journaux.",
+   "title": "Rôles et niveaux › Les rôles",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:1",
+   "lang": "fr",
+   "text": "**Autre.** Autre désigne les compétences dont l'équipe a besoin et qui ne sont\npas du code : design, animation et vidéo, rédaction, événements et support de\nla communauté. Le propriétaire choisit votre spécialité (Designer, Animateur /\nvidéo, Rédacteur, Événements, Support, ou un texte libre), et la ligne de votre\ncarte indique ce que vous faites.",
+   "title": "Rôles et niveaux › Les rôles (2)",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:2",
+   "lang": "fr",
+   "text": "| Niveau | Comment | Ce que cela signifie |\n|---|---|---|\n| **Probation** | les modérateurs commencent ici | vous apprenez et observez ; le propriétaire y met fin |\n| **Membre** | accepté | l'accès de votre rôle ; vous construisez votre score |\n| **Senior** | score de 70 ou plus, 3 jours, compte non gelé | vous relisez, aidez et gagnez plus de confiance |\n| **Admin** | le propriétaire l'accorde | vous aidez à faire tourner l'équipe |\n\nLe niveau 3 (accès au serveur de laboratoire) est une décision personnelle et\ndistincte du propriétaire.",
+   "title": "Rôles et niveaux › Les niveaux",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:3",
+   "lang": "fr",
+   "text": "Chaque membre a un score de 0 à 100. Il part de votre candidature et augmente\navec les pull requests fusionnées, les builds verts, les traductions acceptées,\nles rapports utiles et les tâches que vous terminez. Le staff peut ajouter ou\nretirer des points avec une raison écrite. Il baisse avec les sanctions données\npar une personne, avec une modification annulée ou en échec, ou avec une longue\ninactivité (après une semaine, il baisse lentement, et un rôle peut être retiré\nsi votre score est sous son seuil après deux semaines sans activité). Prévenez\nl'équipe si vous allez être absent : vous pouvez être marqué absent pendant 90\njours au maximum.\n\nUn drapeau rouge du staff gèle le score jusqu'à ce que quelqu'un l'examine.",
+   "title": "Rôles et niveaux › Trust Score",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:4",
+   "lang": "fr",
+   "text": "L'équipe propose des tâches selon les compétences. Vous en acceptez une via le\nlien du message, **une à la fois**. Quand vous terminez, vous envoyez une preuve\n(un lien ou une capture d'écran, et un court texte), et les points sont ajoutés\nune fois la preuve approuvée.",
+   "title": "Rôles et niveaux › Tâches",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:5",
+   "lang": "fr",
+   "text": "Demandez dans les salons de l'équipe sur Discord. Pour tout ce qui concerne\nvotre rôle, un admin répond ; pour une décision, c'est le propriétaire.",
+   "title": "Rôles et niveaux › À qui demander",
+   "url": null
+  },
+  {
    "id": "handbook:en:01-installing:0",
    "lang": "en",
    "text": "- A 64-bit PC (Intel or AMD, dual-core from 2008 or newer, such as a Core 2\n Duo) that starts in UEFI mode or the older BIOS mode, 3 GB of memory (8 GB\n recommended) and 25 GB of free disk space (a hard disk works, an SSD is\n recommended). Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of\n memory, hard disk).\n- A USB stick of 8 GB or more. Everything on it will be erased.\n- About 20 minutes, and a backup of your important files: installing can\n erase the disk you pick.",
@@ -2227,6 +2563,335 @@
    "url": null
   },
   {
+   "id": "handbook:en:20-team-rules:0",
+   "lang": "en",
+   "text": "These rules apply to everyone on the Raye Linux Discord, the repositories and\nthe website: members, the team and the owner. Moderators apply them; they do\nnot make them up as they go.\n\n1. **Be kind.** No insults, harassment, hate, threats or \"jokes\" about\n someone's body, origin, gender, religion or health.\n2. **Stay on topic, in the right channel.** Help questions in the help forum,\n bugs in the bugs forum, ideas in the ideas forum.\n3. **No spam, no advertising, no invites** to other servers, no mass pings.\n4. **No illegal content**: no piracy, no cracks, no leaked data, no malware,\n no instructions to attack someone's computer or account.\n5. **Never share private data**: yours or anyone else's (addresses, phone\n numbers, passwords, tokens, screenshots with private information).\n6. **No NSFW or gore** anywhere on the server.\n7. **Do not impersonate** the team, the owner or another member.\n8. **Honest work only.** Work you send must be yours. Never copy code or\n settings from another distribution (clean-room rule), never fake a proof\n for a task, never farm points.\n9. **Respect the decisions**: if a moderator warns you, stop. If you think it\n is a mistake, say so calmly in a ticket, not in the channel.\n10. **Use your own words with the Raye Assistant**: do not try to trick it.",
+   "title": "Community rules",
+   "url": null
+  },
+  {
+   "id": "handbook:en:20-team-rules:1",
+   "lang": "en",
+   "text": "| Step | When | What |\n|---|---|---|\n| Reminder | first small slip | a friendly word, no record |\n| Warning | clear break, or you ignored a reminder | `/warn`, with the reason |\n| Timeout | heated argument, spam, repeated breaks | `/timeout`, from minutes to a few days |\n| Kick | serious break, or you ignore timeouts | `/kick`: you can come back |\n| Ban | very serious or dangerous behaviour | `/ban`, or `/temp-ban` for a set time |\n\nModerators may skip steps for serious cases (threats, leaked private data,\nmalware, hate). Every sanction has a written reason and can be reviewed.",
+   "title": "Community rules › What happens when a rule is broken",
+   "url": null
+  },
+  {
+   "id": "handbook:en:20-team-rules:2",
+   "lang": "en",
+   "text": "If you are in the Raye Team, a sanction given by a human moderator also costs\nTrust Score points (see **Roles and levels**). It is meant to be small: a\nwarning is 2 points, a timeout 4, a kick 8, a ban 15, and never more than 10\npoints a day. Sanctions from the bot's own automatic filters do not count.\n\nTo contest a sanction, open a ticket and write what happened. A second\nmoderator reads it.",
+   "title": "Community rules › Team members",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:0",
+   "lang": "en",
+   "text": "You keep the server safe and friendly. You do not have to be strict, you have\nto be fair, calm and consistent. Read **Community rules** first.",
+   "title": "Moderator guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:1",
+   "lang": "en",
+   "text": "New moderators start in probation (the *Moderator (probation)* role). You can\nsee everything and learn, and the owner ends the probation when you are ready.\nUntil then, when you are unsure, ask in the staff channel before you act.",
+   "title": "Moderator guide › Probation",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:2",
+   "lang": "en",
+   "text": "All of them are RivenBot slash commands. Give a reason every time.\n\n| Command | Use |\n|---|---|\n| `/warn user reason` | an official warning; the reason is required |\n| `/warnings user` | see a member's warnings |\n| `/unwarn` | remove one warning that was wrong |\n| `/clear-warns user` | remove all warnings (rare, say why in the staff channel) |\n| `/timeout user duration [reason]` | mute for a while: `10m`, `1h`, `1d` |\n| `/untimeout user` | end a timeout early |\n| `/kick user [reason]` | remove from the server; the person can rejoin |\n| `/ban user [reason] [days]` | permanent ban; `days` (0 to 7) deletes recent messages |\n| `/temp-ban give user duration [reason]` | ban for a number of **minutes** |\n| `/temp-ban remove user`, `/temp-ban list` | lift a temporary ban, list active ones |\n| `/unban id-or-tag` | lift a ban |\n| `/sanctions-history user` | everything a person already received |\n| `/slowmode` | slow a channel down during an argument |",
+   "title": "Moderator guide › The commands",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:3",
+   "lang": "en",
+   "text": "- **Nothing, or a friendly word**: first small slip, a newcomer who did not\n read the rules, a joke that went a bit far. Explain, do not punish.\n- **Warn**: a clear rule break, or someone who ignored your reminder.\n- **Timeout**: a heated argument (give 10 minutes to cool down), spam, or the\n third warning. Start short: 10 minutes, 1 hour, 1 day.\n- **Kick**: serious break, or someone who keeps coming back from timeouts.\n- **Ban or temp-ban**: threats, harassment, hate, leaked private data,\n malware, raids. For a ban that you are not sure about, use `/temp-ban`\n first and ask staff.\n\nAlways check `/sanctions-history` before you choose: the answer for a first\noffence is not the answer for the fifth.",
+   "title": "Moderator guide › When to use what",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:4",
+   "lang": "en",
+   "text": "1. You are not sure, or the person is a team member: ask in the staff channel.\n2. A senior moderator or an admin gives a second opinion.\n3. The owner decides the cases that change someone's role, a ban of a team\n member, and anything that involves the law.\n\nYou never moderate an argument you are part of: call another moderator.",
+   "title": "Moderator guide › Escalation",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:5",
+   "lang": "en",
+   "text": "Only sanctions given by a **person** count, never the bot's own automatic\nfilters. When the person sanctioned is a **team member**, the site takes\npoints once per sanction: warning 2, timeout 4, kick 8, ban 15, at most 10\npoints in a day (a big one is taken over several days). A temporary ban is\nwritten in the log but costs no points for now. Moderators are therefore\ncareful with team members: a sanction is a decision, not a reaction.",
+   "title": "Moderator guide › How sanctions affect the Trust Score",
+   "url": null
+  },
+  {
+   "id": "handbook:en:21-moderator-guide:6",
+   "lang": "en",
+   "text": "- Write the reason as if the person (and the owner) will read it. They may.\n- Never discuss a sanction in the public channel.\n- Never use your powers on yourself, your friends or someone you argued with.\n- Do the same thing in the same situation, for everyone.\n- Tired or angry? Wait. A sanction can be given tomorrow, not taken back.\n\nDoing this well also earns points: a clean, well-explained moderation,\nhelpful answers and confirmed bug reports all count.",
+   "title": "Moderator guide › Good habits",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:0",
+   "lang": "en",
+   "text": "Developers write code for Raye Linux. This page is the short version of how\nwe work.",
+   "title": "Developer guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:1",
+   "lang": "en",
+   "text": "- Read **Community rules** and **Roles and levels**.\n- **Give your GitHub username** to the bot when it asks (within 48 hours),\n otherwise the role is removed and you will have to apply again.\n- **Clean-room rule, no exceptions.** Never copy or port code, settings or\n patches from CachyOS, Bazzite, Nobara or any other distribution. Study what\n goes wrong, then write your own solution.",
+   "title": "Developer guide › Before you start",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:2",
+   "lang": "en",
+   "text": "All the repositories are in the Raye-Linux organisation on GitHub\n(https://github.com/Raye-Linux): iso, kernel, settings, theme, store, files,\nupdate, website, handbook and the others. The same repositories are mirrored\non Codeberg, GitLab and the Raye Forgejo.",
+   "title": "Developer guide › Where the code is",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:3",
+   "lang": "en",
+   "text": "1. **One task at a time.** Take a task from the Tasks list (the bot sends you\n an offer with a link). Finish it, or give it back, before you take the\n next one.\n2. **Branch `dev`.** Every change goes to `dev`, never to `main`. The owner\n moves `dev` to `main` when it is ready.\n3. **Tests first.** Write the test that fails without your change, then the\n change. No change without a test unless it is only text.\n4. **Pull request.** Open a PR against `dev`. The title is one short English\n sentence. No generated signatures or AI attributions in the commits.\n5. **Every PR is checked automatically**, every few minutes, and a human can\n review it. A merged PR earns points, a red build or a reverted PR costs\n some.\n6. **Check before you start.** Search the open PRs and the recent commits of\n the repository: if someone is on it, take something else.\n7. **Stability first.** Every change must be measurable and reversible, and\n must never risk boot, updates or user data.",
+   "title": "Developer guide › How you work",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:4",
+   "lang": "en",
+   "text": "When you finish a task, send the proof on the task page: a link (pull request\nor commit) or a screenshot, plus a short text. Fake proofs cost points.",
+   "title": "Developer guide › Proof for a task",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:5",
+   "lang": "en",
+   "text": "Access to the lab server is level 3. It is the owner's decision, one person\nat a time, never automatic. Without it, you work from the repositories only.",
+   "title": "Developer guide › Lab server",
+   "url": null
+  },
+  {
+   "id": "handbook:en:22-developer-guide:6",
+   "lang": "en",
+   "text": "Your Trust Score goes up with merged pull requests and green builds. At 70\npoints and after 3 days you become a **senior developer**.",
+   "title": "Developer guide › Getting further",
+   "url": null
+  },
+  {
+   "id": "handbook:en:23-translator-guide:0",
+   "lang": "en",
+   "text": "Translators make Raye Linux speak your language: the desktop, the apps, the\nwebsite and this handbook.",
+   "title": "Translator guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:23-translator-guide:1",
+   "lang": "en",
+   "text": "- Read **Community rules** and **Roles and levels**.\n- Give your **GitHub username** when the bot asks (within 48 hours).",
+   "title": "Translator guide › Before you start",
+   "url": null
+  },
+  {
+   "id": "handbook:en:23-translator-guide:2",
+   "lang": "en",
+   "text": "1. Take **one task at a time** from the Tasks list (a language, an app, a\n page).\n2. Work in the translation files of the repository, on the `dev` branch, and\n send a pull request against `dev`.\n3. Keep the **same terms** as the rest of Raye: look at what the other pages\n and apps already say before you invent a word.\n4. Keep the **same tone**: short, plain words, for people coming from\n Windows. No jargon where a plain word works.\n5. **Check your text in the real interface**: a long word can break a\n button. Never translate a command, a file name or a variable.\n6. Do not machine-translate and send. You may use a tool to help, but you\n read and fix every line.",
+   "title": "Translator guide › How you work",
+   "url": null
+  },
+  {
+   "id": "handbook:en:23-translator-guide:3",
+   "lang": "en",
+   "text": "English is the source. French is maintained by the team. For another\nlanguage, say so in the translators channel before you start, so two people\ndo not do the same work.",
+   "title": "Translator guide › Languages",
+   "url": null
+  },
+  {
+   "id": "handbook:en:23-translator-guide:4",
+   "lang": "en",
+   "text": "Merged translations earn points. At 70 points and after 3 days you become a\n**senior translator**, who can review other people's translations.",
+   "title": "Translator guide › Getting further",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:0",
+   "lang": "en",
+   "text": "Testers (and contributors who help by testing) try Raye Linux before\neveryone else and tell us what breaks. A good report is worth as much as a\nfix.",
+   "title": "Tester guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:1",
+   "lang": "en",
+   "text": "- **Private beta** and **Public beta** channels: what is about to ship.\n- **Dev** channel (developers' testers only): what was just written.\n\nRead **Reporting a problem** in this handbook before you need it.",
+   "title": "Tester guide › What you test",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:2",
+   "lang": "en",
+   "text": "Write the report in the bugs forum, one problem per post:\n\n1. **What you did**, step by step.\n2. **What you expected.**\n3. **What happened**, with a screenshot or a short video if you can.\n4. **Your PC**: model, GPU, Raye version and channel.\n5. **Logs** when the guide asks for them (`journalctl -b` or the app's log).\n\nSearch the forum first: if someone has the same problem, add your PC and what\nyou saw to their post instead of making a new one. Confirming a bug on\nanother PC is useful and earns points.",
+   "title": "Tester guide › A good report",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:3",
+   "lang": "en",
+   "text": "- Do not test on a PC with data you cannot lose without a backup.\n- Do not share private data in a report: remove names, addresses and\n tokens from screenshots.\n- Do not report a problem that is already listed in **What this beta still\n gets wrong**.",
+   "title": "Tester guide › What not to do",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:4",
+   "lang": "en",
+   "text": "Answer questions in the help forum when you know the answer, kindly and with\nthe steps. Helping newcomers counts as much as testing.",
+   "title": "Tester guide › Helping newcomers",
+   "url": null
+  },
+  {
+   "id": "handbook:en:24-tester-guide:5",
+   "lang": "en",
+   "text": "Useful reports and confirmed bugs raise your Trust Score. At 70 points and\nafter 3 days you become a **senior tester**.",
+   "title": "Tester guide › Getting further",
+   "url": null
+  },
+  {
+   "id": "handbook:en:25-designer-guide:0",
+   "lang": "en",
+   "text": "This page is for the members whose role is **Other**: designers,\nanimators and video makers, writers, and people who organise events. The\nowner picks your specialty and the line on your card says what you do.",
+   "title": "Design, video, writing and events",
+   "url": null
+  },
+  {
+   "id": "handbook:en:25-designer-guide:1",
+   "lang": "en",
+   "text": "1. **Work through tasks**, one at a time, like everyone else. Ask in the team\n channel if nothing fits your skill: the owner can write one for you.\n2. **Share files in the open formats** whenever you can: SVG for icons and\n logos, PNG for screenshots, plain text or Markdown for writing, a link for\n video. Keep the source file.\n3. **Respect Raye's look**: the icons follow the colour scheme, the purple\n accent (#7B3CFF) is the signature, and small icons stay readable at 16 px.\n Look at the existing apps before you start.\n4. **Honest work only**: nothing taken from another distribution's artwork,\n nothing you do not have the right to share. Say where every font, picture\n or sound comes from.",
+   "title": "Design, video, writing and events › How you work",
+   "url": null
+  },
+  {
+   "id": "handbook:en:25-designer-guide:2",
+   "lang": "en",
+   "text": "- **Designer**: icons, wallpapers, logos, interface mock-ups. Send the SVG and\n a preview.\n- **Animator / video**: short clips for announcements and the site. Keep them\n light (small files), subtitle them in English, and send the project file.\n- **Writer**: handbook pages, release notes, announcements. Plain words, short\n sentences, English first, then French if you can.\n- **Events**: giveaways, game nights, test weekends. Write the plan in the\n team channel first; the owner or an admin approves anything that involves\n prizes or money.\n\nFor **Support**, read the support guide.",
+   "title": "Design, video, writing and events › By specialty",
+   "url": null
+  },
+  {
+   "id": "handbook:en:25-designer-guide:3",
+   "lang": "en",
+   "text": "Delivered tasks raise your Trust Score. At 70 points and after 3 days you\nbecome a **senior contributor**.",
+   "title": "Design, video, writing and events › Getting further",
+   "url": null
+  },
+  {
+   "id": "handbook:en:26-support-guide:0",
+   "lang": "en",
+   "text": "Support is helping people who have a problem, mostly in the help forum on\nDiscord. You are the first face of Raye for many people.",
+   "title": "Support guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:26-support-guide:1",
+   "lang": "en",
+   "text": "1. **Be kind and patient.** Many people are coming from Windows and are\n nervous.\n2. **Ask one clear question at a time**: which Raye version and channel,\n which PC, what exactly happened.\n3. **Give steps, not a lecture**: numbered, no terminal unless there is no\n other way. Point to the right handbook page.\n4. **Never ask for a password or a token.** Never ask someone to run a command\n you do not understand yourself.\n5. **Do not guess.** If you are not sure, say so and tag a more experienced\n member. A wrong answer costs more than a late one.\n6. Say when it is a **bug**, thank the person, and make sure it is reported\n in the bugs forum with the details.",
+   "title": "Support guide › How to answer",
+   "url": null
+  },
+  {
+   "id": "handbook:en:26-support-guide:2",
+   "lang": "en",
+   "text": "- **Reporting a problem** and **What this beta still gets wrong**: the answer\n may be written down already.\n- **Updates**, **Installing**, **Windows programs**: the three subjects most\n people ask about.\n- The Raye Assistant in the help channel answers the common questions: you can\n correct it when it is wrong.",
+   "title": "Support guide › Where to look first",
+   "url": null
+  },
+  {
+   "id": "handbook:en:26-support-guide:3",
+   "lang": "en",
+   "text": "- You do not moderate. If a post breaks the rules, call a moderator.\n- You do not promise a date or a feature for the team.\n- You do not share private data you saw in a ticket.",
+   "title": "Support guide › What you do not do",
+   "url": null
+  },
+  {
+   "id": "handbook:en:26-support-guide:4",
+   "lang": "en",
+   "text": "Good answers and confirmed solved problems raise your Trust Score. At 70\npoints and after 3 days you become a **senior contributor**.",
+   "title": "Support guide › Getting further",
+   "url": null
+  },
+  {
+   "id": "handbook:en:27-senior-admin-guide:0",
+   "lang": "en",
+   "text": "You reached **senior** (Trust Score of 70 or more, at least 3 days in the\nteam, not frozen) or **admin**. The team now trusts your work and your\njudgement.",
+   "title": "Senior and admin guide",
+   "url": null
+  },
+  {
+   "id": "handbook:en:27-senior-admin-guide:1",
+   "lang": "en",
+   "text": "- You may **review other people's work**: pull requests, translations, tasks\n proofs, new members' first reports. A review is kind and precise: say what\n is good, what must change and why.\n- You may **help new members** in their first days: answer in the team\n channels, point them to their guide.\n- Senior developers get **write access to the repositories through pull\n requests**. Everything still goes to `dev` and every PR is checked.\n- You keep the same rules: one task at a time, clean-room, tests first.",
+   "title": "Senior and admin guide › What changes at senior",
+   "url": null
+  },
+  {
+   "id": "handbook:en:27-senior-admin-guide:2",
+   "lang": "en",
+   "text": "- **Level 3** (the lab server, WireGuard, Bastion account) is always one\n click of the owner, never automatic, and is revoked on inactivity or a\n sanction.\n- Giving or taking the **Moderator, Team and Admin** roles.\n- Ending a moderator's probation, and bans of team members.",
+   "title": "Senior and admin guide › What stays the owner's",
+   "url": null
+  },
+  {
+   "id": "handbook:en:27-senior-admin-guide:3",
+   "lang": "en",
+   "text": "Admins help run the team: they read the staff panel, act on applications,\ntasks and proofs, and talk to members who need help.\n\n- **Applications**: read the whole application, open the links, check the work\n is the person's own. When you are unsure, ask for a second opinion; a doubt\n goes to a human, never to a quick decline.\n- **Tasks and proofs**: check the proof is real before you approve it; a\n rejected proof costs the member points, so be sure.\n- **Points**: add or remove points only with a reason that the member could\n read. A red flag freezes a score: use it only for real breaks of trust.\n- **Proposed tasks**: the AI proposes, you decide. Read the details, edit the\n points, check the assignee, and accept or reject.\n- **Privacy**: applications and personal data stay in the panel. Never copy\n them to a chat.",
+   "title": "Senior and admin guide › Admin",
+   "url": null
+  },
+  {
+   "id": "handbook:en:27-senior-admin-guide:4",
+   "lang": "en",
+   "text": "The owner decides what is not written here. For everything else, ask the\nother admins first.",
+   "title": "Senior and admin guide › Who to ask",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:0",
+   "lang": "en",
+   "text": "**Developer.** Developers write code for Raye Linux: the desktop, the apps,\nthe website and the tools. You work on the dev branch of the repositories,\nsend pull requests, run the tests before you ask for a review, and take one\ntask at a time. Everything is clean-room: you never copy code or settings\nfrom another distribution.\n\n**Contributor.** Contributors help without writing code: improving the docs,\ntesting, sharing ideas and helping newcomers on Discord. It is the easiest\nway in and nothing technical is required. Your score grows with useful\nreports, good answers to newcomers and pages you fix.\n\n**Moderator.** Moderators keep the Discord server safe and friendly. You\nanswer reports, warn, time out, kick or ban with the RivenBot commands, and\nalways give a reason. You start in probation: you can see and learn, and the\nowner ends it when you are ready.\n\n**Translator.** Translators make Raye Linux, its apps and its site speak your\nlanguage. You work on translation files in the repositories, keep the same\ntone and the same terms as the rest of Raye, and check your text in the real\ninterface before you send it. A GitHub account is needed.\n\n**Tester.** Testers try Raye Linux before everyone else, on the private beta,\nthe public beta or the Dev channel, and report what breaks with a clear\ndescription, the steps and the logs.\n\n**Other.** Other is for the skills the team needs that are not code: design,\nanimation and video, writing, events and community support. The owner picks\nyour specialty (Designer, Animator / video, Writer, Events, Support, or a\nfree text), and the line on your card says what you do.",
+   "title": "Roles and levels › The roles",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:1",
+   "lang": "en",
+   "text": "| Level | How | What it means |\n|---|---|---|\n| **Probation** | moderators start here | you learn and observe; the owner ends it |\n| **Member** | accepted | your role's access; you build your score |\n| **Senior** | score of 70 or more, 3 days, not frozen | you review, help and get more trust |\n| **Admin** | the owner gives it | you help run the team |\n\nLevel 3 (lab server access) is a separate, personal decision of the owner.",
+   "title": "Roles and levels › The levels",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:2",
+   "lang": "en",
+   "text": "Every member has a score from 0 to 100. It starts from your application and\ngrows with merged pull requests, green builds, accepted translations, useful\nreports and the tasks you finish. Staff can add or remove points with a\nwritten reason. It goes down with sanctions given by a person, with a\nreverted or red change, or with long inactivity (after a week it slowly\ngoes down, and a role can be taken back when your score is under its floor\nafter two weeks without activity). Tell the team if you will be away: you\ncan be marked away for up to 90 days.\n\nA red flag from staff freezes the score until someone looks at it.",
+   "title": "Roles and levels › Trust Score",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:3",
+   "lang": "en",
+   "text": "The team offers tasks by skill. You accept one from the link in the message,\n**one at a time**. When you finish, you send a proof (a link or a screenshot,\nand a short text) and the points are added once it is approved.",
+   "title": "Roles and levels › Tasks",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:4",
+   "lang": "en",
+   "text": "Ask in the team channels on Discord. For anything about your role, an admin\nanswers; for a decision, the owner.",
+   "title": "Roles and levels › Who to ask",
+   "url": null
+  },
+  {
    "id": "notes:en:0",
    "lang": "en",
    "text": "Raye Linux 2.0 is out, December 11, 2026. It brings a newer Raye kernel,\nKDE Plasma as a third desktop, smoother games, Windows games on older\ngraphics chips, a volume display that stays out of the way, an on-screen\nkeyboard that works, and many fixes.\n\nFrançais : https://dl.rayelinux.com/iso/2.0/release-notes-2.0.fr.md",
@@ -2472,6 +3137,15 @@
   "en/11-chromebooks.md": "e81ac2b17e547dce",
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/13-go-live-on-tiktok.md": "bd3bd642c2b57370",
+  "en/20-team-rules.md": "2319865ba48c40d9",
+  "en/21-moderator-guide.md": "851e5f258f914a99",
+  "en/22-developer-guide.md": "0efdf5f8adb1f2eb",
+  "en/23-translator-guide.md": "6922527a48036155",
+  "en/24-tester-guide.md": "42e5ce6d3c478748",
+  "en/25-designer-guide.md": "cf2b457e23f5bfa8",
+  "en/26-support-guide.md": "98d866161fdb1851",
+  "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
+  "en/28-team-roles.md": "a3eb35e7c9f29665",
   "en/desktop/index.html": "87c73439943e8391",
   "en/download/index.html": "6815c26bb42c6826",
   "en/games/index.html": "719e1840777461dc",
@@ -2497,6 +3171,15 @@
   "fr/11-chromebooks.md": "cf307a9235fe2810",
   "fr/12-hyprland.md": "50124c843b13d09d",
   "fr/13-direct-tiktok.md": "adc528ff4a2705a0",
+  "fr/20-regles-equipe.md": "be76260a70b9dfb4",
+  "fr/21-guide-moderateur.md": "fc12f8c9a1bd51c1",
+  "fr/22-guide-developpeur.md": "c6789875b22c3227",
+  "fr/23-guide-traducteur.md": "128250ce0eb71096",
+  "fr/24-guide-testeur.md": "90a010f63a5676f2",
+  "fr/25-guide-designer.md": "2e8d127ae48aee33",
+  "fr/26-guide-support.md": "3ca7b463d512c79f",
+  "fr/27-guide-senior-admin.md": "3c647b9a03368e8b",
+  "fr/28-roles-equipe.md": "5d496057a0f6e140",
   "installer/index.html": "0b26a1e4dc83e6e5",
   "jeux/index.html": "fccbfe4870b3a41d",
   "materiel/index.html": "690d074c69bc2f0f",
