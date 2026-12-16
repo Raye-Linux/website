@@ -286,6 +286,113 @@ def _proof_form(token: str, l: str) -> str:
             f'<button class="btn btn-accent" type="submit">{_t(PROOF_LABELS["send"][l])}</button></form>')
 
 
+LINK_ACCOUNT_COPY = {
+    "invalid": {
+        "fr": ("Ce lien n'est plus valable",
+               "Ce lien de liaison a expiré ou a déjà été utilisé. Demandez un nouveau lien à la Raye Team sur Discord ou par courriel."),
+        "en": ("This link is no longer valid",
+               "This account linking link has expired or was already used. Ask the Raye Team on Discord or by email for a new one."),
+    },
+    "ask": {
+        "fr": ("Lier votre compte Raye à la Raye Team",
+               "Un compte Raye est désormais obligatoire pour tous les membres de la Raye Team."),
+        "en": ("Link your Raye Account to the Raye Team",
+               "A Raye Account is now required for all Raye Team members."),
+    },
+    "confirm": {
+        "fr": ("Confirmer la liaison de votre compte Raye",
+               "Vérifiez que c'est bien votre compte Raye, puis confirmez pour le lier à votre profil Raye Team."),
+        "en": ("Confirm linking your Raye Account",
+               "Check that this is your Raye Account, then confirm to link it to your Raye Team profile."),
+    },
+    "done": {
+        "fr": ("Compte Raye lié !",
+               "Votre compte Raye est maintenant lié à votre profil Raye Team. Vos badges et votre statut Raye Linux se synchroniseront automatiquement."),
+        "en": ("Raye Account linked!",
+               "Your Raye Account is now linked to your Raye Team profile. Your badges and Raye Linux status will sync automatically."),
+    },
+    "error": {
+        "fr": ("Impossible de lier ce compte",
+               "Ce compte Raye n'a pas pu être lié (il est peut-être déjà associé à un autre membre de l'équipe, ou votre session n'a pas d'adresse courriel vérifiée)."),
+        "en": ("Could not link this account",
+               "This Raye Account could not be linked (it may already be attached to another team member, or your session has no verified email address)."),
+    },
+}
+
+
+def render_link_account(state: str, member: dict | None, account: dict | None,
+                        lang: str | None, token: str | None,
+                        email_changed: bool = False, error: str | None = None) -> str:
+    """Self-service page (/api/team/link-account) for existing Raye Team members
+    to connect an existing Raye Account (same or different email) or create one."""
+    import urllib.parse
+    l = lang if lang in OTHER else "en"
+    title, lead = LINK_ACCOUNT_COPY[state][l]
+    parts = [f'<section class="result-block" lang="{l}">', f"<h1>{_t(title)}</h1>", f"<p>{_t(lead)}</p>"]
+    if member and state in ("ask", "confirm", "done", "error"):
+        who_lbl = "Membre Raye Team" if l == "fr" else "Raye Team member"
+        cur_email = member.get("email") or ("aucune adresse enregistrée" if l == "fr" else "no email on file")
+        email_lbl = "Courriel au dossier" if l == "fr" else "Email on file"
+        parts.append(f"<p><strong>{_t(who_lbl)} :</strong> @{_t(member['discord'])}<br>"
+                     f"<strong>{_t(email_lbl)} :</strong> {_t(cur_email)}</p>")
+    if state == "ask" and member:
+        signin_url = "/api/site/auth/start?return=/api/team/link-account"
+        signup_url = "/api/site/auth/start?return=/api/team/link-account&screen=signup"
+        if member.get("email"):
+            signup_url += "&email=" + urllib.parse.quote(member["email"], safe="")
+        diff_note = (
+            "Vous avez déjà créé un compte Raye (même avec une adresse courriel différente) ? "
+            "Connectez-vous avec : votre courriel d'équipe sera automatiquement mis à jour."
+            if l == "fr" else
+            "Already created a Raye Account (even with a different email address)? "
+            "Sign in with it: your team email will be updated automatically."
+        )
+        btn_existing = ("J'ai déjà un compte Raye — Connecter et choisir ce courriel"
+                        if l == "fr" else "I already have a Raye Account — Connect & use its email")
+        btn_new = ("Je n'ai pas encore de compte Raye — Créer mon compte"
+                   if l == "fr" else "I don't have a Raye Account yet — Create one")
+        parts.append(f"<p>{_t(diff_note)}</p>")
+        parts.append(f'<p><a class="btn btn-accent" href="{html.escape(signin_url)}">{_t(btn_existing)}</a></p>')
+        parts.append(f'<p><a class="btn" href="{html.escape(signup_url)}">{_t(btn_new)}</a></p>')
+    elif state == "confirm" and member and account and token:
+        acct_lbl = "Compte Raye connecté" if l == "fr" else "Signed-in Raye Account"
+        acct_email = account.get("email") or ""
+        parts.append(f"<p><strong>{_t(acct_lbl)} :</strong> {_t(account['name'])}"
+                     + (f" ({_t(acct_email)})" if acct_email else "") + "</p>")
+        if acct_email and member.get("email") and acct_email.lower() != member["email"].lower():
+            upd = (f"Votre adresse courriel d'équipe sera mise à jour de {member['email']} vers {acct_email}."
+                   if l == "fr" else
+                   f"Your team email address will be updated from {member['email']} to {acct_email}.")
+            parts.append(f"<p><strong>{_t(upd)}</strong></p>")
+        elif acct_email and not member.get("email"):
+            upd = (f"Votre adresse courriel d'équipe sera définie à {acct_email}."
+                   if l == "fr" else
+                   f"Your team email address will be set to {acct_email}.")
+            parts.append(f"<p><strong>{_t(upd)}</strong></p>")
+        confirm_lbl = "Confirmer et lier ce compte Raye" if l == "fr" else "Confirm and link this Raye Account"
+        switch_lbl = "Utiliser un autre compte Raye" if l == "fr" else "Use a different Raye Account"
+        parts.append('<form method="post" action="/api/team/link-account">'
+                     f'<input type="hidden" name="t" value="{html.escape(token)}">'
+                     '<input type="hidden" name="action" value="confirm">'
+                     f'<button class="btn btn-accent" type="submit">{_t(confirm_lbl)}</button></form>')
+        parts.append('<form method="post" action="/api/team/link-account">'
+                     f'<input type="hidden" name="t" value="{html.escape(token)}">'
+                     '<input type="hidden" name="action" value="switch">'
+                     f'<button class="btn" type="submit">{_t(switch_lbl)}</button></form>')
+    elif state == "done" and email_changed:
+        note = ("Votre nouvelle adresse courriel a bien été enregistrée pour votre profil d'équipe."
+                if l == "fr" else "Your new email address has been saved to your team profile.")
+        parts.append(f"<p><strong>{_t(note)}</strong></p>")
+    elif state == "error" and error == "account_in_use":
+        note = ("Ce compte Raye est déjà lié à un autre membre actif de la Raye Team."
+                if l == "fr" else "This Raye Account is already linked to another active Raye Team member.")
+        parts.append(f"<p><strong>{_t(note)}</strong></p>")
+    href, label = HOME[l]
+    parts.append(f'<p class="result-home"><a href="{href}">{_t(label)}</a></p>')
+    parts.append("</section>")
+    return _shell(l, title, "".join(parts))
+
+
 def _shell(main_lang: str, title: str, blocks: str) -> str:
     home, _ = HOME[main_lang]
     return f"""<!DOCTYPE html>

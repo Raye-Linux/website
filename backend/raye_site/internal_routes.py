@@ -56,7 +56,10 @@ def handle(h, method, path):
     if method == "GET" and tail == "badges":
         return h._json(200, {"ok": True, "badges": app.team.badges_due()})
     if method == "GET" and tail == "unlinked":
-        return h._json(200, {"ok": True, "members": app.team.unlinked()})
+        return h._json(200, {"ok": True, "members": app.team.unlinked(),
+                             "applications": app.team.unlinked_applications()})
+    if method == "GET" and tail == "linked":
+        return h._json(200, {"ok": True, "members": app.team.linked_accounts()})
     if method == "POST" and tail == "link":
         try:
             _, fields = h._read_body(2048)
@@ -64,6 +67,38 @@ def handle(h, method, path):
         except Exception:
             return h._json(400, {"ok": False, "error": "bad_request"})
         return h._json(200 if done else 404, {"ok": done})
+    if method == "POST" and tail == "link-application":
+        try:
+            _, fields = h._read_body(2048)
+            acct = str(fields.get("account_id") or "")
+            if not re.fullmatch(r"[0-9a-fA-F-]{32,40}", acct):
+                raise ValueError("account")
+            n = app.join.store.link_applications_by_email(str(fields.get("email") or ""), acct)
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, {"ok": True, "linked": n})
+    if method == "POST" and tail == "raye-os":
+        try:
+            _, fields = h._read_body(65536)
+            items = fields.get("items")
+            latest = fields.get("latest_version")
+            if not isinstance(items, list):
+                raise ValueError("items")
+            updated = 0
+            for item in items[:500]:
+                if not isinstance(item, dict):
+                    continue
+                if app.team.record_raye_os(
+                    str(item.get("discord") or ""),
+                    item.get("devices", 0),
+                    item.get("last_seen"),
+                    item.get("version"),
+                    latest_version=latest if isinstance(latest, str) and latest.strip() else None,
+                ):
+                    updated += 1
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, {"ok": True, "updated": updated})
     parts = tail.split("/")
     if method == "POST" and len(parts) == 2 and parts[0] == "badges" and ID.match(parts[1]):
         try:
