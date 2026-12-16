@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
                staff, staff_auth, staff_routes, support, task_proof, tasks, team, team_avatars, team_mail)
-from . import reviews
+from . import kits, proposals, reviews
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -170,6 +170,10 @@ class App:
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
+        self.kits = kits.Kits(self.team)
+        self.kits.init()
+        self.proposals = proposals.Proposals(self.team, self.tasks)
+        self.proposals.init()
         self.proofs = task_proof.Proofs(self.tasks, ai=lambda task, text, ev: task_proof.ai_verdict(
             config.support_ollama_url, config.support_model,
             {"task": {"title": task["title"], "details": task["details"]}, "checked_link_data": ev,

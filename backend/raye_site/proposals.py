@@ -1,0 +1,386 @@
+"""Tasks the local AI proposes from the Discord bugs and ideas backlog.
+
+The AI (the same Ollama as task_proof) reads the backlog and answers with
+tasks: title, details, skill, points, size, the access needed (none, repo,
+lab server) and how sure it is. The assignee is NOT the AI's choice: plain
+rules pick it.
+
+    * only active members with the right role, away members left out;
+    * one task at a time: not someone who holds a task or already has a
+      proposal waiting;
+    * repo work needs the member's GitHub account;
+    * lab server work goes to the owner, or to a level 3 member who fits;
+    * the owner also gets a weekly minimum of maintenance, website and server
+      tasks.
+
+Staff accepts (the task is created and the offer goes out as a Discord
+embed), edits or rejects. The default is approval required. Staff can turn on
+auto-accept for small, or small and medium, tasks: only when the AI is sure,
+the assignee is a member (never the owner), and no lab access is needed.
+Every automatic decision is marked and can be undone.
+
+Never proposed again: something already proposed (even rejected), already a
+task, done, or in an open pull request; and the ideas the owner gave to
+developers until RESERVED_UNTIL."""
+
+import calendar
+import json
+import logging
+import re
+import urllib.request
+from contextlib import closing
+
+from . import team as tm
+from . import tasks as tk
+
+log = logging.getLogger(__name__)
+
+OWNER = "owner"
+OWNER_WEEKLY_MIN = 3
+OWNER_KINDS = ("maintenance", "website", "server")
+RESERVED_UNTIL = calendar.timegm((2026, 12, 19, 0, 0, 0))
+# the ideas given to developers as team tasks #2 to #4: every word must be in the title
+RESERVED = (("volume", "slider"), ("equalizer",), ("file", "types", "new"),
+            ("file", "types", "right-click"))
+SIZES, ACCESS = ("S", "M", "L"), ("none", "repo", "lab")
+AUTO_MODES = ("off", "small", "medium")
+AUTO_MIN_CONFIDENCE = 0.8
+SIMILAR = 0.6
+STOP = {"the", "a", "an", "to", "in", "of", "on", "for", "and", "or", "with", "is", "are", "add",
+        "fix"}
+FIELDS = ("title", "details", "skill", "points", "size", "access", "assignee")
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS proposals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, details TEXT NOT NULL DEFAULT '',
+    skill TEXT NOT NULL, points INTEGER NOT NULL, size TEXT NOT NULL, access TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'other', source TEXT NOT NULL, confidence REAL NOT NULL,
+    assignee TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'proposed'
+        CHECK (state IN ('proposed', 'accepted', 'rejected')),
+    task_id INTEGER, decided_by TEXT, decided_at REAL, created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+"""
+
+PROMPT = (
+    "You help the Raye Linux team split its Discord bugs and ideas backlog into small tasks "
+    "for volunteers. Reply with JSON only: {\"tasks\": [ ... ]}. Each task has: title (4 to "
+    "120 characters), details (what to do and how to check it, plain words), skill (one of "
+    "%s), points (1 to %d: 3 small, 5 medium, 8 or more big), size (S under a day, M one "
+    "session, L several), access (none, repo when it needs a code repository, lab when it "
+    "needs the lab server), kind (maintenance, website, server or other), source (the backlog "
+    "title it comes from) and confidence (0 to 1: how sure you are the task is clear and "
+    "doable). Never invent a bug that is not in the text. Skip anything already listed under "
+    "ALREADY. At most %d tasks.\n\nALREADY:\n%s\n\nBACKLOG:\n%s")
+MAX_TASKS = 8
+
+
+def parse_backlog(text):
+    """[{'title', 'area', 'size', 'details'}] from the rows of the backlog tables."""
+    items = []
+    for line in (text or "").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.lstrip().startswith("|") or len(cells) < 3 or set(cells[0]) <= set("-: ") \
+                or cells[0].lower() == "title":
+            continue
+        items.append({"title": cells[0], "area": cells[-2], "size": cells[-1],
+                      "details": " | ".join(cells[1:-2])})
+    return items
+
+
+def words(text):
+    return {w for w in re.findall(r"[a-z0-9_-]+", (text or "").lower()) if w not in STOP}
+
+
+def similar(a, b):
+    wa, wb = words(a), words(b)
+    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= SIMILAR
+
+
+def reserved(title):
+    got = words(title)
+    return any(set(keys) <= got for keys in RESERVED)
+
+
+def ollama_ai(url, model, timeout=120, opener=None):
+    """A callable(prompt) -> text for generate(), or None when no server is set."""
+    if not url:
+        return None
+
+    def ask(prompt):
+        body = json.dumps({"model": model, "stream": False, "format": "json", "think": False,
+                           "options": {"num_predict": 1800, "temperature": 0.2},
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
+            return json.loads(r.read(1 << 20))["message"]["content"]
+    return ask
+
+
+def _items(raw):
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        raw = raw or ""
+        a, b = raw.find("["), raw.rfind("]")
+        try:
+            data = json.loads(raw[a:b + 1]) if 0 <= a < b else []
+        except ValueError:
+            return []
+    if isinstance(data, dict):
+        data = data.get("tasks")
+    return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
+
+
+def _clean(d):
+    """A proposal from the AI's item, or None when it is not valid."""
+    try:
+        title, details = str(d["title"]).strip(), str(d.get("details") or "").strip()
+        points, skill = int(d["points"]), d["skill"]
+        if not (tk.TITLE_MIN <= len(title) <= tk.TITLE_MAX) or skill not in tk.SKILLS \
+                or not 1 <= points <= tm.EVENT_MAX or len(details) > tk.DETAILS_MAX:
+            return None
+        size = d.get("size") if d.get("size") in SIZES else "M"
+        access = d.get("access") if d.get("access") in ACCESS else "repo"
+        kind = d.get("kind") if d.get("kind") in OWNER_KINDS else "other"
+        conf = max(0.0, min(1.0, float(d.get("confidence", 0.5))))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return {"title": title, "details": details, "skill": skill, "points": points, "size": size,
+            "access": access, "kind": kind, "confidence": conf,
+            "source": str(d.get("source") or title)[:80]}
+
+
+class Proposals:
+    def __init__(self, team, tasks):
+        self.team, self.tasks = team, tasks
+        self.clock = team.clock
+
+    def _connect(self):
+        return self.team._connect()
+
+    def init(self):
+        with closing(self._connect()) as conn:
+            conn.executescript(SCHEMA)
+
+    # settings
+
+    def auto_mode(self):
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT value FROM team_settings WHERE key = 'auto_accept'"
+                               ).fetchone()
+        return row[0] if row and row[0] in AUTO_MODES else "off"
+
+    def set_auto(self, mode, by):
+        if mode not in AUTO_MODES:
+            raise ValueError("mode")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("INSERT OR REPLACE INTO team_settings VALUES ('auto_accept', ?)", (mode,))
+        log.info("auto-accept of proposed tasks set to %s by %s", mode, by)
+
+    # reading
+
+    def get(self, pid):
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT * FROM proposals WHERE id = ?", (pid,)).fetchone()
+        return dict(row) if row else None
+
+    def list(self, state=None):
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT * FROM proposals" + (" WHERE state = ?" if state else "")
+                + " ORDER BY id DESC LIMIT 200", (state,) if state else ()).fetchall()
+        return [dict(r) for r in rows]
+
+    # making proposals
+
+    def _known_titles(self):
+        with closing(self._connect()) as conn:
+            return ([r[0] for r in conn.execute("SELECT title FROM tasks")]
+                    + [r[0] for r in conn.execute("SELECT title FROM proposals")])
+
+    def _known_sources(self):
+        with closing(self._connect()) as conn:
+            return {r[0] for r in conn.execute("SELECT source FROM proposals")}
+
+    def generate(self, backlog, ai, open_prs=()):
+        """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
+        known = self._known_titles()
+        already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
+        prompt = PROMPT % (", ".join(tk.SKILLS), tm.EVENT_MAX, MAX_TASKS, already, backlog[:30000])
+        try:
+            raw = ai(prompt)
+        except Exception as exc:
+            log.info("task AI not reached (%s)", type(exc).__name__)
+            return []
+        ids = []
+        for d in _items(raw)[:MAX_TASKS]:
+            item = _clean(d)
+            if item is None:
+                continue
+            if self.clock() < RESERVED_UNTIL and reserved(item["title"]):
+                continue
+            titles = self._known_titles() + list(open_prs)
+            if item["source"] in self._known_sources() \
+                    or any(similar(item["title"], t) for t in titles):
+                continue
+            ids.append(self._insert(item))
+        return ids
+
+    def _insert(self, item):
+        assignee = self.assign(item)
+        with closing(self._connect()) as conn, conn:
+            cur = conn.execute(
+                "INSERT INTO proposals (title, details, skill, points, size, access, kind, source,"
+                " confidence, assignee, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (item["title"], item["details"], item["skill"], item["points"], item["size"],
+                 item["access"], item["kind"], item["source"], item["confidence"], assignee,
+                 self.clock()))
+        pid = cur.lastrowid
+        if self._auto_ok(item, assignee):
+            self.accept(pid, "auto")
+        return pid
+
+    def _auto_ok(self, item, assignee):
+        sizes = {"small": ("S",), "medium": ("S", "M")}.get(self.auto_mode(), ())
+        return (item["size"] in sizes and item["confidence"] >= AUTO_MIN_CONFIDENCE
+                and assignee != OWNER and item["access"] != "lab")
+
+    # the assignee
+
+    def _busy(self, conn):
+        """Members who hold a task or already have a proposal waiting for them."""
+        busy = {r[0] for r in conn.execute(
+            "SELECT assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL")}
+        busy |= {r[0] for r in conn.execute(
+            "SELECT assignee FROM proposals WHERE state = 'proposed'")}
+        return busy
+
+    def _owner_load(self, conn):
+        since = self.clock() - 7 * 86400
+        return (conn.execute("SELECT COUNT(*) FROM tasks WHERE assignee = ? AND created_at > ?",
+                             (OWNER, since)).fetchone()[0]
+                + conn.execute("SELECT COUNT(*) FROM proposals WHERE assignee = ? AND state ="
+                               " 'proposed' AND created_at > ?", (OWNER, since)).fetchone()[0])
+
+    def assign(self, item):
+        with closing(self._connect()) as conn:
+            if item["kind"] in OWNER_KINDS and self._owner_load(conn) < OWNER_WEEKLY_MIN:
+                return OWNER
+            busy, now = self._busy(conn), self.clock()
+            rows = conn.execute(
+                "SELECT discord, roles, github, level3, away_until FROM members"
+                " WHERE status = 'active' ORDER BY score DESC, joined_at").fetchall()
+        for m in rows:
+            if m["discord"] in busy or "site:" + item["skill"] not in json.loads(m["roles"]):
+                continue
+            if m["away_until"] and m["away_until"] > now:
+                continue
+            if item["access"] == "lab" and not m["level3"]:
+                continue        # lab work never goes to someone without server access
+            if item["access"] in ("repo", "lab") and not m["github"]:
+                continue
+            return m["discord"]
+        return OWNER
+
+    # staff decisions
+
+    def accept(self, pid, by):
+        """Create the task and offer it to the assignee. Returns the task id, or
+        None when the proposal is not waiting any more."""
+        p = self.get(pid)
+        if not p or p["state"] != "proposed":
+            return None
+        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by)
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE proposals SET state = 'accepted', task_id = ?, decided_by = ?,"
+                             " decided_at = ? WHERE id = ? AND state = 'proposed'",
+                             (tid, by[:80], self.clock(), pid)).rowcount
+            if n and p["assignee"] == OWNER:
+                conn.execute("UPDATE tasks SET state = 'taken', assignee = ?, taken_at = ?"
+                             " WHERE id = ?", (OWNER, self.clock(), tid))
+        if not n:
+            self.tasks.set_state(tid, "closed", by)
+            return None
+        if p["assignee"] != OWNER:
+            self.tasks.offer(tid, by, only=[p["assignee"]])
+        return tid
+
+    def reject(self, pid, by):
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE proposals SET state = 'rejected', decided_by = ?, decided_at = ?"
+                " WHERE id = ? AND state = 'proposed'", (by[:80], self.clock(), pid)).rowcount > 0
+
+    def edit(self, pid, fields, by):
+        p = self.get(pid)
+        if not p or p["state"] != "proposed":
+            return False
+        new = dict(p)
+        new.update({k: fields[k] for k in FIELDS if k in fields})
+        item = _clean(dict(new, source=p["source"], confidence=p["confidence"], kind=p["kind"]))
+        if item is None or new["size"] not in SIZES or new["access"] not in ACCESS:
+            raise ValueError("proposal")
+        who = str(new["assignee"])
+        if who != OWNER:
+            with closing(self._connect()) as conn:
+                if not conn.execute("SELECT 1 FROM members WHERE discord = ? AND status ="
+                                    " 'active'", (who,)).fetchone():
+                    raise ValueError("assignee")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE proposals SET title = ?, details = ?, skill = ?, points = ?,"
+                         " size = ?, access = ?, assignee = ? WHERE id = ?",
+                         (item["title"], item["details"], item["skill"], item["points"],
+                          new["size"], new["access"], who, pid))
+        return True
+
+    def undo(self, pid, by):
+        """Take back an accepted proposal (above all an automatic one): the task is
+        closed, the open offer too, and the proposal is not proposed again."""
+        p = self.get(pid)
+        if not p or p["state"] != "accepted" or not p["task_id"]:
+            return False
+        task = self.tasks.get(p["task_id"])
+        if task and task["state"] == "done":
+            return False
+        if task and task["state"] != "closed":
+            if task["state"] == "taken" and task["assignee"] == OWNER:
+                with closing(self._connect()) as conn, conn:
+                    conn.execute("UPDATE tasks SET state = 'open', assignee = NULL WHERE id = ?",
+                                 (task["id"],))
+            self.tasks.set_state(task["id"], "closed", by)
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE proposals SET state = 'rejected', decided_by = ?, decided_at = ?"
+                         " WHERE id = ?", ("undone by " + by[:60], self.clock(), pid))
+        return True
+
+
+def main(argv=None):
+    import argparse
+    from .applications import Store
+    p = argparse.ArgumentParser(description="Propose team tasks from the Discord backlog.")
+    p.add_argument("--db", default="/var/lib/raye-site/site.db")
+    p.add_argument("--backlog", default="/root/raye-final/v1.1/discord-backlog-20261216.md")
+    p.add_argument("--ollama", default="http://127.0.0.1:11434")
+    p.add_argument("--model", default="")
+    p.add_argument("--prs", help="a text file, one open pull request title per line")
+    args = p.parse_args(argv)
+    team = tm.Team(Store(args.db))
+    team.init()
+    tasks = tk.Tasks(team)
+    tasks.init()
+    prop = Proposals(team, tasks)
+    prop.init()
+    ai = ollama_ai(args.ollama, args.model)
+    if ai is None:
+        raise SystemExit("no Ollama address")
+    prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs else []
+    with open(args.backlog, encoding="utf-8") as f:
+        ids = prop.generate(f.read(), ai, prs)
+    print("%d tasks proposed" % len(ids))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

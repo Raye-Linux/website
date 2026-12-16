@@ -31,6 +31,7 @@ from http import HTTPStatus
 
 from . import applications as apps
 from . import staff as st
+from . import kits as _kits
 from . import tasks as tasks_mod
 from .staff_panel import CSS, HTML, ICON, JS
 
@@ -102,6 +103,8 @@ def handle(h, method, path, query):
             return ok({"log": sf.log_rows()})
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
+        if tail == "proposals" and getattr(app, "proposals", None):
+            return ok({"proposals": app.proposals.list(), "auto": app.proposals.auto_mode()})
         if tail == "tasks" and tasks:
             proofs = getattr(app, "proofs", None)
             rows = tasks.list()
@@ -123,7 +126,7 @@ def handle(h, method, path, query):
             m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
             if m:
                 sf.record(who, "view member", None, m["discord"])
-                return ok({"member": m})
+                return ok({"member": _view(m)})
             return fail(404, "not_found")
         return fail(404, "not_found")
 
@@ -162,6 +165,38 @@ def handle(h, method, path, query):
             return fail(404, "not_found")
         sf.record(who, "review " + parts[2], None, parts[1])
         return ok({})
+    props = getattr(app, "proposals", None)
+    if props and parts[0] == "proposals":
+        if tail == "proposals/auto":
+            if not _owner(who):
+                return fail(403, "owner_only")
+            try:
+                props.set_auto(fields.get("mode"), who)
+            except ValueError:
+                return fail(400, "bad_request")
+            sf.record(who, "auto-accept " + fields["mode"], None, "")
+            return ok({"auto": props.auto_mode()})
+        if len(parts) == 3 and parts[1].isdigit():
+            pid, verb = int(parts[1]), parts[2]
+            try:
+                if verb == "accept":
+                    done = props.accept(pid, who)
+                elif verb == "reject":
+                    done = props.reject(pid, who)
+                elif verb == "undo":
+                    done = props.undo(pid, who)
+                elif verb == "edit":
+                    done = props.edit(pid, fields, who)
+                else:
+                    return fail(404, "not_found")
+            except (ValueError, TypeError):
+                return fail(400, "bad_request")
+            if not done:
+                return fail(409, "cannot")
+            sf.record(who, "proposal " + verb, None, str(pid))
+            sf.on_change()
+            return ok({"proposal": props.get(pid)})
+        return fail(404, "not_found")
     if tail == "tasks" and tasks:
         try:
             tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),
@@ -206,7 +241,7 @@ def handle(h, method, path, query):
             return fail(409, "cannot")
         sf.record(who, "member added", None, added)
         sf.on_change()
-        return ok({"member": sf.team.member(added)})
+        return ok({"member": _view(sf.team.member(added))})
     if len(parts) == 3 and parts[0] == "members" and sf.team and apps.discord_name(parts[1]):
         return _member_action(sf, who, apps.discord_name(parts[1]), parts[2], fields, ok, fail)
     return fail(404, "not_found")
@@ -263,6 +298,10 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             done = team.set_away(name, int(days), str(fields.get("reason") or ""), who)
         elif action == "email":
             done = team.set_email(name, fields.get("email"), who)
+        elif action == "profile":
+            if not _owner(who):
+                return fail(403, "owner_only")
+            done = _kits.Kits(team).set_profile(name, fields.get("specialty"), fields.get("about"), who)
         elif action == "github":
             done = team.set_github(name, (fields.get("login") or "").strip(), who)
         else:
@@ -273,7 +312,13 @@ def _member_action(sf, who, name, action, fields, ok, fail):
         return fail(409, "cannot")
     sf.record(who, "member " + action, None, name)
     sf.on_change()
-    return ok({"member": team.member(name)})
+    return ok({"member": _view(team.member(name))})
+
+
+def _view(m):
+    """A member for the panel, with the names of the catalog roles."""
+    from . import kits
+    return dict(m, catalog=[kits.role_name(r, "en", m.get("specialty")) for r in kits.catalog_roles(m)])
 
 
 def _auth(h, method, step, sf, fail):

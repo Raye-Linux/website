@@ -96,9 +96,9 @@ class Tasks:
             t["offers"] = self.offers(t["id"])
         return rows
 
-    def offer(self, task_id, by):
-        """Offer an open task to every fitting member not asked yet.
-        Returns the names it was offered to."""
+    def offer(self, task_id, by, only=None):
+        """Offer an open task to every fitting member not asked yet (only: just
+        these members). Returns the names it was offered to."""
         task = self.get(task_id)
         if not task or task["state"] != "open":
             return []
@@ -109,7 +109,8 @@ class Tasks:
                 "SELECT discord FROM task_offers WHERE task_id = ?", (task_id,))}
             for m in conn.execute("SELECT discord, roles FROM members WHERE status = 'active'"
                                   " ORDER BY score DESC, joined_at"):
-                if m["discord"] in asked or role not in tm.json.loads(m["roles"]):
+                if m["discord"] in asked or role not in tm.json.loads(m["roles"]) \
+                        or (only is not None and m["discord"] not in only):
                     continue
                 raw = tokens.new_token()
                 cur = conn.execute(

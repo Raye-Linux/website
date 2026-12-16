@@ -294,6 +294,9 @@ class Sender:
         self.team, self.store, self.config = team, store, config
         self.sender = getattr(config, "team_sender", None) or TEAM_SENDER
         self._lock = threading.Lock()
+        from .kits import Kits          # late: kits.py reads this module
+        self.kits = Kits(team)
+        self.kits.init()
 
     def process_once(self):
         out = {"sent": 0, "retry": 0, "dropped": 0}
@@ -328,9 +331,39 @@ class Sender:
                     self.team.mail_result(job["id"], True)
                     log.info("team mail #%d sent (%s)", job["id"], job["kind"])
                     out["sent"] += 1
+            self._process_kits(out)
         finally:
             self._lock.release()
         return out
+
+    def _process_kits(self, out):
+        """The onboarding kit mails (kits.py), from no-reply."""
+        jobs = self.kits.mail_due()
+        settings = load_smtp_settings(self.config.smtp_env_paths) if jobs else None
+        from .kits import SENDER
+        sender = getattr(self.config, "kit_sender", None) or SENDER
+        for job in jobs:
+            msg = self.kits.build(job, sender)
+            if msg is None:
+                self.kits.mail_result(job["id"], False, "no address or member gone", final=True)
+                out["dropped"] += 1
+            elif settings is None:
+                self.kits.mail_result(job["id"], False, "no credentials")
+                out["retry"] += 1
+            else:
+                try:
+                    send(settings, msg, msg["To"], self.config.smtp_tls_name,
+                         self.config.smtp_cafile)
+                except smtplib.SMTPRecipientsRefused as exc:
+                    hard = all(c >= 500 for c, _ in exc.recipients.values())
+                    self.kits.mail_result(job["id"], False, "refused", final=hard)
+                    out["dropped" if hard else "retry"] += 1
+                except (smtplib.SMTPException, OSError, ValueError) as exc:
+                    self.kits.mail_result(job["id"], False, type(exc).__name__)
+                    out["retry"] += 1
+                else:
+                    self.kits.mail_result(job["id"], True)
+                    out["sent"] += 1
 
     def soon(self):
         threading.Thread(target=self.process_once, daemon=True).start()

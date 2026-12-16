@@ -215,6 +215,13 @@ def _notice(conn, db_path, g, discord, clock):
         tasks.forget_secret(offer["id"])
         _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
         return "done"
+    if g["value"].startswith("kit:"):
+        from .kits import Kits
+        body = Kits(Team(Store(db_path))).notice(g["value"], g["discord"])
+        rich = getattr(discord, "dm_rich", None)
+        ok = bool(body) and bool(rich) and rich(user, "", body)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or no kit", clock)
+        return "done"
     if g["value"] == "github":
         from .team_mail import github_ask_text
         sent = discord.dm_open(user, github_ask_text(member))
@@ -377,6 +384,17 @@ def after_grants(db_path, conf, make_discord):
         discord_good.scan(db_path, discord, conf)
         discord_good.award(db_path, discord)
 
+    def kits_job():
+        from .applications import Store
+        from .kits import Kits
+        from .team import Team
+        team = Team(Store(db_path))
+        k = Kits(team)
+        k.init()
+        queued = k.sync("promotion")
+        if queued:
+            log.info("onboarding kits queued: %d", queued)
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -385,6 +403,7 @@ def after_grants(db_path, conf, make_discord):
                       ("the sanctions", lambda: sanctions.apply(db_path)),
                       ("the good things on Discord", good),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
+                      ("the onboarding kits", kits_job),
                       ("the Trust Score board", board)):
         try:
             job()

@@ -31,7 +31,7 @@ HTML = """<!doctype html>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
 <div id="cols" class="cols">
-<div id="side"><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
+<div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
 </div>
 </section>
@@ -122,7 +122,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
   var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
@@ -279,6 +279,7 @@ JS = r"""
     if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
+    if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
     if (section === 'reviews') { loadReviews(); blank('Pick a review.'); }
     if (section === 'log') loadLog();
   }
@@ -487,6 +488,7 @@ JS = r"""
     box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
     box.appendChild(facts([
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
+      ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
       ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
       ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
@@ -541,6 +543,12 @@ JS = r"""
         text: 'They get a link to create their Raye account, already signed in.',
         fields: [{ name: 'email', label: 'Email', input: input('email', '', { required: '' }) }],
         body: function (v) { return { email: v.email }; } });
+      if (owner) act('Edit role card', { title: 'Role card', ok: 'Save', path: 'profile',
+        text: 'The specialty only applies to the Other role (designer, animator, writer, events, support, or your own words).',
+        fields: [{ name: 'specialty', label: 'Specialty (Other role only)', input: input('text', m.specialty || '', { maxlength: '60', list: 'specialties' }) },
+                 { name: 'about', label: 'What they do (one line, 300 characters)', input: input('text', m.about || '', { maxlength: '300' }) }],
+        body: function (v) { return { specialty: v.specialty, about: v.about }; },
+        errors: { bad_request: 'Specialty only for the Other role; no < > & characters; 300 characters at most.' } });
       act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
         fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
         body: function (v) { return { login: v.login }; } });
@@ -611,6 +619,66 @@ JS = r"""
     });
     if (ol.childNodes.length) h.appendChild(ol); else h.appendChild(el('p', 'Nothing yet.', 'muted'));
     d.appendChild(h);
+  }
+
+  // ---- proposed tasks (the local AI proposes, staff decides)
+
+  function loadProposals(msg) {
+    api('GET', 'proposals').then(function (j) {
+      if (section !== 'proposals') return;
+      var tools = $('tools'); tools.textContent = '';
+      if (j.ok && owner) tools.appendChild(button('Auto-accept: ' + j.auto, 'plain', function () { autoMode(j.auto); }));
+      var shown = null;
+      fill(j.ok ? j.proposals : null, 'Cannot load the proposals.', 'Nothing proposed yet.',
+        function (p) {
+          if (p.id === current) shown = p;
+          return [p.title, p.state + ', ' + p.skill + ', ' + p.points + ' points, size ' + p.size + ', access ' + p.access +
+            ' -> ' + p.assignee + (p.decided_by === 'auto' ? ' (AUTOMATIC)' : '')];
+        },
+        function (p) { return p.id; }, function (p) { showProposal(p); });
+      if (shown) showProposal(shown, msg);
+    });
+  }
+
+  function autoMode(now) {
+    unselect();
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'); d.appendChild(box);
+    ask(box, { title: 'Auto-accept', ok: 'Save', path: 'proposals/auto',
+      text: 'off: every proposal waits for you. small: the AI is sure, the task is small, the assignee is a member with the right role and no lab access. medium: small and medium. Every automatic task is marked and can be undone here.',
+      fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium'], now) }],
+      body: function (v) { return { mode: v.mode }; }, done: function () { loadProposals('Saved.'); } });
+  }
+
+  function showProposal(p, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', p.title));
+    box.appendChild(el('p', p.state + ', ' + p.skill + ', ' + p.points + ' points, size ' + p.size, 'meta'));
+    box.appendChild(facts([['Details', p.details || ''], ['Access needed', p.access], ['Proposed for', p.assignee],
+      ['AI confidence', Math.round(p.confidence * 100) + '%'], ['From', p.source], ['Proposed', when(p.created_at)],
+      ['Decision', p.decided_by ? p.decided_by + ', ' + when(p.decided_at) : ''], ['Task', p.task_id ? '#' + p.task_id : '']]));
+    var row = el('div', null, 'row');
+    function act(label, opts, cls) {
+      opts.path = 'proposals/' + p.id + '/' + opts.path; opts.done = opts.done || function () { loadProposals('Saved.'); };
+      row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
+    }
+    if (p.state === 'proposed') {
+      act('Accept', { path: 'accept', ok: 'Accept', text: p.assignee === 'owner' ? 'Create the task and keep it for the owner?' :
+        'Create the task and send the offer to ' + p.assignee + ' as a Discord message?' }, '');
+      act('Edit', { title: 'Edit', ok: 'Save', path: 'edit',
+        fields: [{ name: 'title', label: 'Title', input: input('text', p.title, { required: '', minlength: '4', maxlength: '120' }) },
+                 { name: 'points', label: 'Points (1 to 25)', input: input('number', String(p.points), { min: '1', max: '25', step: '1', required: '' }) },
+                 { name: 'assignee', label: 'Assignee (a member name, or owner)', input: input('text', p.assignee, { required: '' }) },
+                 { name: 'details', label: 'Details', input: input('textarea', p.details || '', { maxlength: '4000' }) }],
+        body: function (v) { return { title: v.title, points: parseInt(v.points, 10), assignee: v.assignee, details: v.details }; },
+        errors: { bad_request: 'Check the title, the points and that the assignee is an active member.' } }, '');
+      act('Reject', { path: 'reject', ok: 'Reject', danger: true, text: 'Reject it? It will not be proposed again.' });
+    }
+    if (p.state === 'accepted') act('Undo', { path: 'undo', ok: 'Undo', danger: true,
+      text: 'Close the task and its open offer? It will not be proposed again.' });
+    box.appendChild(row); box.appendChild(area); d.appendChild(box);
   }
 
   // ---- tasks
