@@ -529,3 +529,33 @@ class VerificationRouteTests(PanelRouteTests):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TaskReadingTests(unittest.TestCase):
+    LONG = "Step one of the job. " * 80
+
+    def offer(self):
+        return {"title": "A long task", "details": self.LONG, "points": 5, "skill": "developer",
+                "link": "https://www.rayelinux.com/api/team/task?t=x"}
+
+    def test_the_dm_carries_the_whole_description(self):
+        from raye_site import tasks as tk
+        text = tk.notice_message(self.offer())["embeds"][0]["description"]
+        self.assertIn(self.LONG.strip(), text)
+        self.assertNotIn("…", text)
+
+    def test_a_huge_description_says_the_rest_is_on_the_page(self):
+        from raye_site import tasks as tk
+        offer = dict(self.offer(), details="word " * 1500)
+        embed = tk.notice_message(offer)["embeds"][0]
+        self.assertLessEqual(len(embed["description"]), 4096)
+        self.assertIn("task page", embed["description"])
+
+    def test_the_page_shows_everything_and_locks_accept_until_read(self):
+        from raye_site import pages
+        html = pages.render_task("offered", {"title": "A long task", "details": self.LONG + "\nLast line.",
+                                             "points": 5}, "en", "tok")
+        self.assertIn("Last line.", html)
+        self.assertIn('id="task-end"', html)
+        self.assertEqual(html.count("task-read.js"), 1)
+        self.assertIn('data-read-seconds="30"', html)

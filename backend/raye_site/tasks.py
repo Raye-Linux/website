@@ -226,33 +226,40 @@ class Tasks:
             conn.execute("UPDATE task_offers SET secret = NULL WHERE id = ?", (offer_id,))
 
 
+EMBED_MAX = 4000          # a Discord embed holds 4096 characters
+TEXT_MAX = 1700          # a plain message holds 2000
+
+
+def _cut(text, limit):
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + "… (the whole description is on the task page)"
+
+
 def notice_text(offer):
     """The Discord message of an offer, in English like the other notices."""
-    details = offer["details"].strip()
-    if len(details) > 600:
-        details = details[:600].rsplit(" ", 1)[0] + "…"
+    details = _cut(offer["details"].strip(), TEXT_MAX)
     lines = ["New task for you in the Raye Team: **%s** (%d points)." % (offer["title"],
                                                                         offer["points"])]
     if details:
         lines.append(details)
-    lines.append("Accept or decline it here (the first person who accepts takes it). You have "
-                 "7 days: after that the points are taken off and it goes to someone else: "
-                 + offer["link"])
+    lines.append("Read the whole task on its page, then accept or decline (the first person who "
+                 "accepts takes it). You have 7 days: after that the points are taken off and it "
+                 "goes to someone else: " + offer["link"])
     return "\n\n".join(lines)
 
 
 def notice_message(offer):
     """The offer as a Discord embed with a link button (the DM the members get)."""
-    details = offer["details"].strip()
-    if len(details) > 600:
-        details = details[:600].rsplit(" ", 1)[0] + "…"
+    details = _cut(offer["details"].strip(), EMBED_MAX - 100)
     embed = {"title": offer["title"][:256], "color": 0x7B3CFF,
              "description": ("New task for you in the Raye Team.\n\n" + details).strip(),
              "fields": [{"name": "Points", "value": str(offer["points"]), "inline": True},
                         {"name": "Skill", "value": str(offer.get("skill") or "-"), "inline": True}],
-             "footer": {"text": "First to accept takes it. One task at a time. 7 days, then the points go and it moves on."}}
+             "footer": {"text": "Read it all on the page to accept. First to accept takes it. 7 days, then the points go and it moves on."}}
     button = {"type": 2, "style": 5, "label": "Open the task", "url": offer["link"]}
     return {"embeds": [embed], "components": [{"type": 1, "components": [button]}]}
+
 
 def _shown(state, task):
     """What the member reads: an offer closed because someone else took the

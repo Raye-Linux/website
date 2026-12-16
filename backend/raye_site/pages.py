@@ -244,6 +244,10 @@ TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
 TASK_POINTS = {"fr": "%d points", "en": "%d points"}
 
 
+READ_FIRST = {"fr": "Lisez toute la description jusqu'en bas : le bouton Accepter s'active ensuite.",
+              "en": "Read the whole description down to here: the Accept button unlocks afterwards."}
+
+
 def render_task(state: str, task: dict | None, lang: str | None, token: str | None,
                 proof_token: str | None = None, note: str | None = None) -> str:
     """The page behind a task link. The buttons only show while the offer is open;
@@ -256,7 +260,9 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
             parts.append(f"<h2>{_t(task['title'])}</h2>")
             parts.append(f"<p>{_t(TASK_POINTS[l] % task['points'])}</p>")
             if task.get("details"):
-                parts.append(f"<p>{_t(task['details'])}</p>")
+                paras = [x.strip() for x in task["details"].split("\n") if x.strip()]
+                parts.append('<div class="task-details">'
+                             + "".join(f"<p>{_t(x)}</p>" for x in paras) + "</div>")
         if TASK_TEXT[state][l]:
             parts.append(f"<p>{_t(TASK_TEXT[state][l])}</p>")
         if note:
@@ -264,6 +270,10 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
         if proof_token:
             parts.append(f"<p>{_t(PROOF_RULES[l])}</p>" + _proof_form(proof_token, l))
         if token:
+            words = len((task or {}).get("details", "").split())
+            secs = min(30, max(5, words // 4))
+            parts.append(f'<p class="task-read-hint" data-read-seconds="{secs}">'
+                         f"{_t(READ_FIRST[l])}</p><span id=\"task-end\"></span>")
             for answer, cls in (("accept", "btn btn-accent"), ("decline", "btn")):
                 parts.append('<form method="post" action="/api/team/task">'
                              f'<input type="hidden" name="t" value="{html.escape(token)}">'
@@ -272,6 +282,8 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
                              f"{_t(TASK_BUTTONS[answer][l])}</button></form>")
         parts.append("</section>")
         blocks.append("".join(parts))
+    if token:
+        blocks.append('<script src="/assets/task-read.js" defer></script>')
     return _shell(langs[0], TASK[state][langs[0]], "\n".join(blocks))
 
 
