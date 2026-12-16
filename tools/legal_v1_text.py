@@ -102,8 +102,12 @@ APPLICATIONS = S(
       "The \"Join the team\" pages have a form. When you send it, I keep, on my server in "
       "Québec:"),
     L(("le rôle demandé et la langue de la page ;", "the role asked for and the page language;"),
-      ("votre <strong>adresse courriel</strong>, pour vous répondre ;",
-       "your <strong>email address</strong>, to answer you;"),
+      ("votre <strong>compte Raye vérifié</strong> : son identifiant et votre "
+       "<strong>adresse courriel</strong> vérifiée, pour vous répondre, activer vos badges "
+       "d'équipe et empêcher le contournement des refus ;",
+       "your <strong>verified Raye account</strong>: its id and your verified "
+       "<strong>email address</strong>, to answer you, activate your team badges and stop "
+       "ban evasion;"),
       ("votre <strong>compte Discord</strong>, que vous connectez par Discord : son identifiant "
        "et votre nom d'utilisateur, pour vous donner le rôle (Discord ne nous donne rien "
        "d'autre) ;",
@@ -117,10 +121,15 @@ APPLICATIONS = S(
        "given;"),
       ("la décision et qui, dans l'équipe, l'a prise.",
        "the decision and who on the team made it.")),
-    P("Je ne garde <strong>pas</strong> votre adresse IP : elle sert seulement, en mémoire et "
-      "pendant une heure, à limiter le nombre de candidatures par visiteur.",
-      "I do <strong>not</strong> keep your IP address: it is only used, in memory and for one "
-      "hour, to limit the number of applications per visitor."),
+    P("Je ne garde <strong>pas</strong> votre adresse IP en clair : seule une empreinte "
+      "chiffrée par clé secrète (HMAC-SHA256) est conservée <strong>30 jours au plus</strong> "
+      "sur la candidature pour empêcher le contournement d'un blocage, puis effacée "
+      "automatiquement. En mémoire, l'adresse IP sert aussi une heure à limiter le nombre "
+      "de candidatures par visiteur.",
+      "I do <strong>not</strong> keep your raw IP address: only a keyed cryptographic hash "
+      "(HMAC-SHA256) is kept for <strong>30 days at most</strong> on the application to "
+      "prevent ban evasion, then erased automatically. In memory, the IP address is also "
+      "used for one hour to limit the number of applications per visitor."),
     H("Vérification automatique", "Automated check"),
     P("Avant que quiconque dans l'équipe la voie, chaque candidature passe par une "
       "<strong>vérification automatique</strong> qui tourne entièrement sur mes propres "
@@ -172,16 +181,21 @@ APPLICATIONS = S(
       "and no text, and is deleted after one year. Notes are deleted with the application."),
     H("Une fois dans l'équipe : le Trust Score", "Once on the team: the Trust Score"),
     P("Si vous êtes accepté, votre fiche d'équipe garde votre nom et votre identifiant Discord, "
-      "votre nom GitHub si vous le donnez, vos rôles et un <strong>Trust Score</strong> avec son "
-      "historique (points, raison, date). Le score monte avec vos contributions : pull requests "
-      "fusionnées et revues sur GitHub, tâches terminées, et votre activité sur notre serveur "
-      "Discord, dont mon serveur compte chaque jour le <strong>nombre de messages</strong> de la "
-      "veille, jamais leur contenu. Les sanctions données par un modérateur le font baisser.",
-      "If you are accepted, your team record keeps your Discord name and ID, your GitHub name "
-      "if you give it, your roles and a <strong>Trust Score</strong> with its history (points, "
-      "reason, date). The score grows with your contributions: merged pull requests and reviews "
-      "on GitHub, tasks done, and your activity on our Discord server, where my server counts "
-      "each day the <strong>number of messages</strong> of the day before, never their content. "
+      "votre identifiant de compte Raye, votre nom GitHub si vous le donnez, vos rôles et un "
+      "<strong>Trust Score</strong> avec son historique (points, raison, date). Le score monte "
+      "avec vos contributions : pull requests fusionnées et revues sur GitHub, tâches terminées, "
+      "votre activité sur notre serveur Discord (dont mon serveur compte chaque jour le "
+      "<strong>nombre de messages</strong> de la veille, jamais leur contenu) ainsi que l'usage "
+      "d'un PC sous Raye Linux à jour, lu uniquement depuis la ligne d'appareil déjà présente "
+      "dans votre compte Raye (version de Raye et dernière synchronisation, sans aucun traceur). "
+      "Les sanctions données par un modérateur le font baisser.",
+      "If you are accepted, your team record keeps your Discord name and ID, your Raye account "
+      "ID, your GitHub name if you give it, your roles and a <strong>Trust Score</strong> with "
+      "its history (points, reason, date). The score grows with your contributions: merged pull "
+      "requests and reviews on GitHub, tasks done, your activity on our Discord server (where "
+      "my server counts each day the <strong>number of messages</strong> of the day before, "
+      "never their content), and using an up-to-date Raye Linux PC, read only from the device "
+      "row already stored in your Raye account (Raye version and last sync, with no trackers). "
       "Sanctions given by a moderator lower it."),
     P("Sans aucune activité pendant plus de 7 jours, le score baisse doucement ; un message "
       "Discord vous prévient avant, et encore avant qu'un rôle soit retiré parce que le score est "
@@ -752,15 +766,18 @@ COOKIES = [
         "or fonts, and does not measure its audience, unless you sign in with your Raye account "
         "to leave a review (see below). There is nothing to accept or refuse: no consent banner "
         "is needed.")),
-    S("reviews-cookie", "Si vous vous connectez pour laisser un avis",
-      "If you sign in to leave a review",
-      P("Se connecter pose un témoin de session, qui vous garde connecté 30 jours au plus "
+    S("reviews-cookie", "Si vous vous connectez avec votre compte Raye ou Discord",
+      "If you sign in with your Raye or Discord account",
+      P("Se connecter avec votre compte Raye (pour laisser un avis ou envoyer une candidature "
+        "d'équipe) pose un témoin de session, qui vous garde connecté 30 jours au plus "
         "(ou jusqu'à « Se déconnecter »), et, le temps de la connexion, deux témoins de "
-        "vérification de 10 minutes. Ils ne servent qu'à savoir quel compte écrit l'avis ; "
-        "ils sont strictement nécessaires et ne suivent rien d'autre.",
-        "Signing in sets one session cookie, which keeps you signed in for 30 days at most "
-        "(or until \"Sign out\"), and, while you sign in, two check cookies that last 10 "
-        "minutes. They only tell which account writes the review; they are strictly "
+        "vérification de 30 minutes. Pour une candidature, connecter Discord pose aussi un "
+        "témoin de session de 30 minutes. Ils sont strictement nécessaires et ne suivent rien "
+        "d'autre.",
+        "Signing in with your Raye account (to leave a review or send a team application) sets "
+        "one session cookie, which keeps you signed in for 30 days at most (or until \"Sign "
+        "out\"), and, while you sign in, two check cookies that last 30 minutes. For a team "
+        "application, connecting Discord also sets a 30-minute session cookie. They are strictly "
         "necessary and track nothing else.")),
     S("storage", "Ce qui reste dans votre navigateur", "What stays in your browser",
       T([("Quoi", "What"), ("Où", "Where"), ("Pourquoi", "Why"), ("Combien de temps", "How long")],
@@ -772,8 +789,16 @@ COOKIES = [
           "open the right language; never sent to the server"),
          ("jusqu'à ce que vous videz les données du site",
           "until you clear the site's data")],
-        [("La bulle d'aide, la case de la page de téléchargement, le formulaire de candidature",
-          "The help bubble, the download page's tick box, the application form"),
+        [("Brouillon du formulaire de candidature (« raye-join-draft:* »)",
+          "Application form draft (\"raye-join-draft:*\")"),
+         ("stockage local, votre appareil seulement",
+          "local storage, your device only"),
+         ("ne rien perdre pendant que vous connectez Discord ou votre compte Raye",
+          "keep your answers while you connect Discord or your Raye account"),
+         ("30 minutes au plus, ou effacé dès l'envoi du formulaire",
+          "30 minutes at most, or erased as soon as the form is sent")],
+        [("La bulle d'aide, la case de la page de téléchargement",
+          "The help bubble, the download page's tick box"),
          ("la page ouverte seulement", "the open page only"),
          ("fonctionner pendant que vous êtes sur la page",
           "work while you are on the page"),

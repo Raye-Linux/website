@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/confidentialite/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Politique de confidentialité · Raye Linux">
@@ -273,13 +273,13 @@
 <p>Les pages « Rejoindre l'équipe » ont un formulaire. Quand vous l'envoyez, je garde, sur mon serveur au Québec :</p>
 <ul>
 <li>le rôle demandé et la langue de la page ;</li>
-<li>votre <strong>adresse courriel</strong>, pour vous répondre ;</li>
+<li>votre <strong>compte Raye vérifié</strong> : son identifiant et votre <strong>adresse courriel</strong> vérifiée, pour vous répondre, activer vos badges d'équipe et empêcher le contournement des refus ;</li>
 <li>votre <strong>compte Discord</strong>, que vous connectez par Discord : son identifiant et votre nom d'utilisateur, pour vous donner le rôle (Discord ne nous donne rien d'autre) ;</li>
 <li>ce que vous écrivez : langues, ce que vous savez faire, pourquoi vous voulez aider ;</li>
 <li>la version du texte d'accord que vous avez coché, et les dates : envoi, décision, rôle donné ;</li>
 <li>la décision et qui, dans l'équipe, l'a prise.</li>
 </ul>
-<p>Je ne garde <strong>pas</strong> votre adresse IP : elle sert seulement, en mémoire et pendant une heure, à limiter le nombre de candidatures par visiteur.</p>
+<p>Je ne garde <strong>pas</strong> votre adresse IP en clair : seule une empreinte chiffrée par clé secrète (HMAC-SHA256) est conservée <strong>30 jours au plus</strong> sur la candidature pour empêcher le contournement d'un blocage, puis effacée automatiquement. En mémoire, l'adresse IP sert aussi une heure à limiter le nombre de candidatures par visiteur.</p>
 <h3>Vérification automatique</h3>
 <p>Avant que quiconque dans l'équipe la voie, chaque candidature passe par une <strong>vérification automatique</strong> qui tourne entièrement sur mes propres serveurs : rien n'est envoyé à un service extérieur. Elle cherche la haine, les insultes, le harcèlement, les menaces, le contenu sexuel et le pourriel, dans votre texte et dans vos noms Discord et GitHub. Une candidature qu'elle arrête est refusée : elle n'est pas montrée aux personnes qui étudient les candidatures et ne part pas dans le salon privé, et on vous dit seulement qu'elle n'a pas pu être acceptée. L'équipe peut encore la lire dans son panneau, avec la raison, pour corriger une erreur ; elle est effacée 30 jours après, comme toute candidature refusée. Cette vérification n'accepte jamais personne : chaque candidature acceptée l'est par une personne.</p>
 <h3>Qui la lit</h3>
@@ -287,7 +287,7 @@
 <h3>Le panneau de l'équipe</h3>
 <p>Les personnes de la Raye Team qui étudient les candidatures les lisent dans un panneau réservé, protégé par un jeton ou par un compte Raye ayant le rôle équipe ; il n'a aucune adresse publique dans le site et n'est pas indexé. Elles y voient votre texte et votre courriel, y marquent la candidature (nouvelle, en revue, acceptée, refusée) et peuvent y écrire des <strong>notes internes</strong>, que vous ne voyez pas. Chaque ouverture d'une candidature et chaque action y est inscrite dans un journal : qui, quoi, quelle référence, quand. Ce journal ne contient ni courriel ni texte, et il est effacé au bout d'un an. Les notes sont effacées avec la candidature.</p>
 <h3>Une fois dans l'équipe : le Trust Score</h3>
-<p>Si vous êtes accepté, votre fiche d'équipe garde votre nom et votre identifiant Discord, votre nom GitHub si vous le donnez, vos rôles et un <strong>Trust Score</strong> avec son historique (points, raison, date). Le score monte avec vos contributions : pull requests fusionnées et revues sur GitHub, tâches terminées, et votre activité sur notre serveur Discord, dont mon serveur compte chaque jour le <strong>nombre de messages</strong> de la veille, jamais leur contenu. Les sanctions données par un modérateur le font baisser.</p>
+<p>Si vous êtes accepté, votre fiche d'équipe garde votre nom et votre identifiant Discord, votre identifiant de compte Raye, votre nom GitHub si vous le donnez, vos rôles et un <strong>Trust Score</strong> avec son historique (points, raison, date). Le score monte avec vos contributions : pull requests fusionnées et revues sur GitHub, tâches terminées, votre activité sur notre serveur Discord (dont mon serveur compte chaque jour le <strong>nombre de messages</strong> de la veille, jamais leur contenu) ainsi que l'usage d'un PC sous Raye Linux à jour, lu uniquement depuis la ligne d'appareil déjà présente dans votre compte Raye (version de Raye et dernière synchronisation, sans aucun traceur). Les sanctions données par un modérateur le font baisser.</p>
 <p>Sans aucune activité pendant plus de 7 jours, le score baisse doucement ; un message Discord vous prévient avant, et encore avant qu'un rôle soit retiré parce que le score est passé sous le minimum de ce rôle. Une absence posée par l'équipe arrête tout. Après un retrait, la fiche garde le nombre de retraits et le score au moment du retrait, pour qu'un retour reparte plus bas et monte plus lentement, sauf si le retrait venait d'une erreur de notre part. Les noms Discord, scores et niveaux sont affichés aux membres de l'équipe dans un salon Discord réservé.</p>
 <h3>La vérification de votre candidature</h3>
 <p>Avec votre accord (une case distincte du formulaire), la Raye Team vérifie ce que vous avez indiqué, et seulement cela. Un ordinateur de la Raye Team lit les liens que vous avez donnés et la partie publique de votre compte GitHub, compare votre candidature aux autres candidatures, et regarde votre historique dans les espaces de Raye. Le résultat est une courte liste de signaux, avec la source de chacun, lue par l'équipe. Ce n'est pas un score caché, et personne n'est refusé automatiquement : en cas de doute, une personne décide.</p>

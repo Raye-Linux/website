@@ -5,8 +5,8 @@ PAGES below into its own.
 
 The role keys ("beta", "public-beta", ...) are the ones the backend
 accepts (backend/raye_site/applications.py, DISCORD_ROLES); a test checks
-that both lists agree. Nothing here promises what is not built: the beta
-application forms ask for an email address (not a Raye account), the testing
+that both lists agree. Nothing here promises what is not built: applications
+require both a linked Discord account and a verified Raye account, the testing
 roles' update channels unlock from the badge the team adds to the Raye
 account, and every application is read by a person of the Raye Team."""
 
@@ -88,9 +88,9 @@ JOIN = {
     "how_title": L("Comment ça se passe", "How it works"),
     "how": [
         (L("Vous envoyez le formulaire", "You send the form"),
-         L("Deux minutes : votre nom Discord, une adresse pour vous répondre, et quelques "
-           "phrases sur ce que vous voulez faire.",
-           "Two minutes: your Discord name, an address to answer you, and a few sentences on "
+         L("Deux minutes : votre compte Discord, votre compte Raye, et quelques phrases "
+           "sur ce que vous voulez faire.",
+           "Two minutes: your Discord account, your Raye account, and a few sentences on "
            "what you want to do.")),
         (L("La Raye Team la lit", "The Raye Team reads it"),
          L("Une personne de l'équipe lit chaque candidature. Rien n'est accepté automatiquement. "
@@ -376,21 +376,61 @@ ROLE_UI = {
 FORM = {
     "title": L("Votre candidature", "Your application"),
     "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
-               "Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la "
-               "même adresse et le même compte Discord. Chaque candidature passe d'abord par une "
-               "vérification automatique.",
+               "Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec le "
+               "même compte Raye et le même compte Discord. Vos réponses déjà remplies sont "
+               "conservées pendant que vous connectez ou créez vos comptes. Chaque candidature "
+               "passe d'abord par une vérification automatique.",
                "Fields with an asterisk are required. It takes two minutes. You can apply for "
-               "several roles: send one form per role, with the same email and Discord account. "
-               "Every application first goes through an automated check."),
-    "email": L("Adresse courriel", "Email address"),
-    "email_hint": L("Pour vous répondre. Elle n'est jamais publiée, ni envoyée sur Discord.",
-                    "To answer you. It is never published, nor sent to Discord."),
-    "accounts": L("Le formulaire demande une adresse courriel, pas votre compte Raye. Pour "
-                  "les rôles de test, c'est ensuite votre compte Raye qui débloque le canal "
-                  "dans Raye Insider.",
-                  "The form asks for an email address, not your Raye account. For the testing "
-                  "roles, your Raye account is then what unlocks the channel in Raye "
-                  "Insider."),
+               "several roles: send one form per role, with the same Raye account and Discord "
+               "account. What you have already filled in is kept while you connect or create "
+               "your accounts. Every application first goes through an automated check."),
+    "email": L("Adresse courriel (compte Raye)", "Email address (Raye account)"),
+    "email_hint": L("Entrez votre adresse pour vérifier automatiquement si vous avez déjà un "
+                    "compte Raye, ou créez-en un. Elle n'est jamais publiée, ni envoyée sur "
+                    "Discord.",
+                    "Enter your email to automatically check whether you already have a Raye "
+                    "account, or create one. It is never published, nor sent to Discord."),
+    "accounts": L("Un compte Raye vérifié est obligatoire pour postuler : il protège les "
+                  "candidatures contre les abus, active vos badges d'équipe et compte dans "
+                  "votre Trust Score.",
+                  "A verified Raye account is required to apply: it protects applications "
+                  "against abuse, activates your team badges and counts in your Trust Score."),
+    "account_none": L("Compte Raye pas encore lié.", "Raye account not linked yet."),
+    "account_linked": L("Compte Raye bien lié : {name} ({email})",
+                        "Raye account linked: {name} ({email})"),
+    "account_linked_short": L("Compte Raye bien lié : {name}",
+                              "Raye account linked: {name}"),
+    "account_checking": L("Vérification de votre adresse courriel…",
+                          "Checking your email address…"),
+    "account_exists": L("Un compte Raye existe déjà pour cette adresse. Connectez-le pour le "
+                        "lier à votre candidature : vos réponses déjà remplies restent intactes.",
+                        "A Raye account already exists for this address. Sign in to link it to "
+                        "your application: everything you have filled in stays intact."),
+    "account_missing": L("Aucun compte Raye n'existe encore pour cette adresse. Un compte Raye "
+                         "est obligatoire pour postuler : créez-le maintenant, puis vous "
+                         "reviendrez automatiquement sur ce formulaire avec vos réponses "
+                         "conservées.",
+                         "No Raye account exists for this address yet. A Raye account is required "
+                         "to apply: create one now, and you will come straight back to this form "
+                         "with your answers kept."),
+    "account_unknown": L("Connectez votre compte Raye existant, ou créez-en un nouveau. Vos "
+                         "réponses déjà remplies sont conservées.",
+                         "Sign in with your existing Raye account, or create a new one. "
+                         "Everything you have filled in is kept."),
+    "account_need_discord": L("Connectez d'abord votre compte Discord ci-dessus pour détecter "
+                              "automatiquement votre compte Raye, ou utilisez les boutons "
+                              "ci-dessous.",
+                              "Connect your Discord account above first to automatically detect "
+                              "your Raye account, or use the buttons below."),
+    "account_check_failed": L("Impossible de vérifier cette adresse pour le moment. Vous pouvez "
+                              "tout de même vous connecter ou créer un compte ci-dessous.",
+                              "Could not check this address right now. You can still sign in or "
+                              "create an account below."),
+    "account_connect": L("Connecter et lier mon compte Raye",
+                         "Sign in and link my Raye account"),
+    "account_create": L("Créer mon compte Raye", "Create my Raye account"),
+    "account_check": L("Vérifier", "Check"),
+    "account_change": L("Utiliser un autre compte Raye", "Use another Raye account"),
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
     # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
     "discord_account": L("Compte Discord", "Discord account"),

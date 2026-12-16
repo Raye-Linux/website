@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/temoins/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Témoins (cookies) et stockage local · Raye Linux">
@@ -77,7 +77,7 @@
 <h1>Témoins (cookies) et stockage local</h1>
 </header>
 <div class="article prose-v1 legal-v1">
-<p class="updated">Dernière mise à jour : 10 décembre 2026 · version 4.1</p>
+<p class="updated">Dernière mise à jour : 12 décembre 2026 · version 4.1</p>
 
 <p class="legal-draft">Version préparée pour la V1 du site. Elle s'appliquera à sa mise en ligne ; d'ici là, la version 3.0 publiée sur rayelinux.com reste celle qui vaut. Ces pages sont rédigées par l'équipe Raye en mots simples ; elles n'ont pas été relues par un avocat.</p>
 
@@ -94,7 +94,7 @@
 <p class="toc-title" id="toc-title">Sommaire</p>
 <ol>
 <li><a href="#none">Ce que le site pose aujourd'hui</a></li>
-<li><a href="#reviews-cookie">Si vous vous connectez pour laisser un avis</a></li>
+<li><a href="#reviews-cookie">Si vous vous connectez avec votre compte Raye ou Discord</a></li>
 <li><a href="#storage">Ce qui reste dans votre navigateur</a></li>
 <li><a href="#third">Les autres services</a></li>
 <li><a href="#accounts">Le site des comptes et Raye Community</a></li>
@@ -108,8 +108,8 @@
 </section>
 
 <section id="reviews-cookie" tabindex="-1">
-<h2>Si vous vous connectez pour laisser un avis</h2>
-<p>Se connecter pose un témoin de session, qui vous garde connecté 30 jours au plus (ou jusqu'à « Se déconnecter »), et, le temps de la connexion, deux témoins de vérification de 10 minutes. Ils ne servent qu'à savoir quel compte écrit l'avis ; ils sont strictement nécessaires et ne suivent rien d'autre.</p>
+<h2>Si vous vous connectez avec votre compte Raye ou Discord</h2>
+<p>Se connecter avec votre compte Raye (pour laisser un avis ou envoyer une candidature d'équipe) pose un témoin de session, qui vous garde connecté 30 jours au plus (ou jusqu'à « Se déconnecter »), et, le temps de la connexion, deux témoins de vérification de 30 minutes. Pour une candidature, connecter Discord pose aussi un témoin de session de 30 minutes. Ils sont strictement nécessaires et ne suivent rien d'autre.</p>
 </section>
 
 <section id="storage" tabindex="-1">
@@ -118,7 +118,8 @@
 <thead><tr><th scope="col">Quoi</th><th scope="col">Où</th><th scope="col">Pourquoi</th><th scope="col">Combien de temps</th></tr></thead>
 <tbody>
 <tr><td>Votre langue (« raye-lang », « fr » ou « en »)</td><td>stockage local, votre appareil seulement</td><td>ouvrir la bonne langue ; jamais envoyé au serveur</td><td>jusqu'à ce que vous videz les données du site</td></tr>
-<tr><td>La bulle d'aide, la case de la page de téléchargement, le formulaire de candidature</td><td>la page ouverte seulement</td><td>fonctionner pendant que vous êtes sur la page</td><td>jusqu'à la fermeture de la page</td></tr>
+<tr><td>Brouillon du formulaire de candidature (« raye-join-draft:* »)</td><td>stockage local, votre appareil seulement</td><td>ne rien perdre pendant que vous connectez Discord ou votre compte Raye</td><td>30 minutes au plus, ou effacé dès l'envoi du formulaire</td></tr>
+<tr><td>La bulle d'aide, la case de la page de téléchargement</td><td>la page ouverte seulement</td><td>fonctionner pendant que vous êtes sur la page</td><td>jusqu'à la fermeture de la page</td></tr>
 </tbody>
 </table></div>
 <p>Pour effacer votre langue, videz les données du site dans votre navigateur.</p>
