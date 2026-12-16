@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
                staff, staff_auth, staff_routes, support, task_proof, tasks, team, team_avatars, team_mail)
-from . import kits, proposals, reviews
+from . import kits, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -96,6 +96,9 @@ JOIN_ANSWERS = {
     "missing": {"fr": "Un champ obligatoire est vide.", "en": "A required field is empty."},
     "consent": {"fr": "Cochez la case pour accepter que nous gardions votre candidature.",
                 "en": "Tick the box to agree that we keep your application."},
+    "verify_consent": {
+        "fr": "Cochez la case pour accepter que nous vérifiions ce que vous avez indiqué.",
+        "en": "Tick the box to agree that we check what you gave us."},
     "account": {"fr": "La connexion au compte Raye a échoué. Réessayez, ou utilisez une adresse "
                       "courriel.",
                 "en": "Signing in with the Raye account failed. Try again, or use an email "
@@ -174,6 +177,8 @@ class App:
         self.kits.init()
         self.proposals = proposals.Proposals(self.team, self.tasks)
         self.proposals.init()
+        self.verifier = verify.Verifier(join_store, clock)
+        self.verifier.init()
         self.proofs = task_proof.Proofs(self.tasks, ai=lambda task, text, ev: task_proof.ai_verdict(
             config.support_ollama_url, config.support_model,
             {"task": {"title": task["title"], "details": task["details"]}, "checked_link_data": ev,

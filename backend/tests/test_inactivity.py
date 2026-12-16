@@ -211,7 +211,7 @@ class RoleFloorTests(InactivityBase):
         self.run_days(ia.FAST_AFTER_DAYS + 10)
         low = self.score()
         ref, _ = self.store.add(dict(role="beta", lang="en", email="idle@example.org", discord="idle",
-                                  languages="", skills="", why="back", links="", consent=True))
+                                  languages="", skills="", why="back", links="", consent=True, verify_consent=True))
         self.team.accept(self.store.get(ref), "owner")
         self.assertEqual(self.m()["score"], low)
         self.assertEqual(self.m()["suspended"], [])

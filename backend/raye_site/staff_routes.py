@@ -32,6 +32,7 @@ from http import HTTPStatus
 from . import applications as apps
 from . import staff as st
 from . import kits as _kits
+from . import verify as verify_mod
 from . import tasks as tasks_mod
 from .staff_panel import CSS, HTML, ICON, JS
 
@@ -101,6 +102,9 @@ def handle(h, method, path, query):
             return ok({"application": data}) if data else fail(404, "not_found")
         if tail == "log":
             return ok({"log": sf.log_rows()})
+        if len(parts) == 3 and parts[0] == "applications" and parts[2] == "verification" \
+                and st.REF_RE.match(parts[1]) and getattr(app, "verifier", None):
+            return ok({"verification": _verification(app.verifier, parts[1])})
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
         if tail == "proposals" and getattr(app, "proposals", None):
@@ -155,6 +159,23 @@ def handle(h, method, path, query):
             except ValueError:
                 return fail(400, "note")
             return ok({"notes": sf.notes(ref)}) if found else fail(404, "not_found")
+    if len(parts) == 3 and parts[0] == "applications" and st.REF_RE.match(parts[1]) \
+            and parts[2] in ("verify", "challenge", "challenge-check") \
+            and getattr(app, "verifier", None):
+        v = app.verifier
+        if not v.store.get(parts[1]):
+            return fail(404, "not_found")
+        if parts[2] == "verify":
+            v.run(parts[1])
+        elif parts[2] == "challenge":
+            v.challenge(parts[1])
+            v.queue_challenge_mail(parts[1])
+            app.team_mail.soon()
+        else:
+            fetcher = verify_mod.Fetcher()
+            v.check_challenge(parts[1], fetcher.get, verify_mod.github_api(fetcher), verify_mod.dns_txt)
+        sf.record(who, "verification " + parts[2], parts[1])
+        return ok({"verification": _verification(v, parts[1])})
     if (len(parts) == 3 and parts[0] == "reviews" and REVIEW_ACCOUNT_RE.match(parts[1])
             and getattr(app, "reviews", None)):
         try:
@@ -313,6 +334,12 @@ def _member_action(sf, who, name, action, fields, ok, fail):
     sf.record(who, "member " + action, None, name)
     sf.on_change()
     return ok({"member": _view(team.member(name))})
+
+
+def _verification(v, ref):
+    checks = v.checks(ref)
+    return {"checks": checks, "summary": verify_mod.summarize(checks),
+            "challenge": v.challenge_row(ref)}
 
 
 def _view(m):

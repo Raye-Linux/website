@@ -462,5 +462,25 @@ class PanelRouteTests(unittest.TestCase):
         self.assertEqual(self.call("POST", "proposals/auto", {"mode": "huge"})[0], 400)
 
 
+class VerificationRouteTests(PanelRouteTests):
+    def test_the_verification_section_runs_and_never_declines(self):
+        from raye_site import applications as apps
+        store = self.app.verifier.store
+        ref, _ = store.add({"role": "developer", "lang": "en", "email": "z@mailinator.com",
+                            "discord": "zed.dev", "languages": "", "skills": "",
+                            "why": "I like code and want to help out here.", "github": "zed",
+                            "links": "", "verify_consent": True})
+        status, j = self.call("GET", "applications/%s/verification" % ref)
+        self.assertEqual((status, j["verification"]["checks"]), (200, []))
+        self.app.verifier.run(ref, fetch=lambda u: (404, ""), api=lambda p: None)
+        status, j = self.call("GET", "applications/%s/verification" % ref)
+        self.assertEqual(j["verification"]["summary"]["verdict"], "review")
+        self.assertEqual(store.get(ref)["status"], "pending")
+        status, j = self.call("POST", "applications/%s/challenge" % ref, {})
+        self.assertEqual(status, 200)
+        self.assertEqual(j["verification"]["challenge"]["state"], "pending")
+        self.assertEqual(self.call("POST", "applications/%s/verify" % ("0" * 16), {})[0], 404)
+
+
 if __name__ == "__main__":
     unittest.main()

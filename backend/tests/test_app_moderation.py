@@ -242,7 +242,7 @@ class JoinFormTests(unittest.TestCase):
     def form(self, **over):
         body = {"role": "moderator", "lang": "en", "email": "alice@example.com",
                 "discord": "typed_name", "languages": "English", "skills": GOOD_SKILLS,
-                "why": GOOD_WHY, "consent": True}
+                "why": GOOD_WHY, "consent": True, "verify_consent": True}
         body.update(over)
         return body
 

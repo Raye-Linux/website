@@ -522,7 +522,7 @@ class PeopleAndLegalTests(unittest.TestCase):
                           if t == "input" and a.get("type") == "hidden"}
                 self.assertEqual(hidden, {"role": role, "lang": lang})
                 names = {a.get("name") for t, a in tags if t in ("input", "textarea")}
-                self.assertTrue({"email", "discord", "languages", "skills", "why", "consent",
+                self.assertTrue({"email", "discord", "languages", "skills", "why", "consent", "verify_consent",
                                  "website"} <= names, names)
                 # every visible control has its label
                 ids = {a.get("id") for t, a in tags if t in ("input", "textarea")
@@ -544,7 +544,7 @@ class PeopleAndLegalTests(unittest.TestCase):
                           skills="A ThinkPad T480 and two years on Discord servers.",
                           why="I would like to help with this part of Raye.",
                           github="ana-tests", links="https://github.com/ana/tests",
-                          consent="on", website="")
+                          consent="on", verify_consent="on", website="")
             # only what the page asks for: a field it does not show is not sent
             fields.update({k: v for k, v in filled.items() if k in shown})
             with self.subTest(page=rel):

@@ -465,6 +465,15 @@ FORM = {
                  "I agree that the Raye Team keeps this application to review it, as the "
                  "{privacy} says. If I'm accepted, my Discord name and picture may appear on "
                  "the Team page."),
+    "verify_consent": L(
+        "J'accepte que la Raye Team vérifie ce que j'ai indiqué : mes liens, mon compte GitHub, "
+        "mon historique dans les espaces de Raye (Discord, candidatures, Trust Score) et des "
+        "signaux d'abus. Rien n'est cherché sur moi ailleurs, et aucune décision n'est prise "
+        "automatiquement contre moi : la liste exacte est dans la {privacy}.",
+        "I agree that the Raye Team checks what I gave: my links, my GitHub account, my history "
+        "inside Raye's spaces (Discord, applications, Trust Score) and abuse signals. Nothing "
+        "else is looked up about me, and nothing is decided against me automatically: the exact "
+        "list is in the {privacy}."),
     "privacy_link": L("politique de confidentialité", "privacy policy"),
     "required": L("(obligatoire)", "(required)"),
     "hp": L("Ne remplissez pas ce champ", "Leave this field empty"),

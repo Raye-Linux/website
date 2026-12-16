@@ -25,7 +25,8 @@ def good(**over):
     fields = {"role": "beta", "lang": "en", "email": "Ana@Example.org", "discord": "@ana.tests",
               "languages": "English, French", "skills": "I test software on two laptops.",
               "why": "I have used Raye since the first beta and I want to help find bugs.",
-              "github": "ana-tests", "links": "https://github.com/ana/tests", "consent": True}
+              "github": "ana-tests", "links": "https://github.com/ana/tests", "consent": True,
+              "verify_consent": True}
     fields.update(over)
     return fields
 

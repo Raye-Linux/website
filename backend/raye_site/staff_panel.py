@@ -362,6 +362,36 @@ JS = r"""
     });
   }
 
+  // verification: what the applicant agreed to be checked, with the source of every signal
+  function drawVerification(box, a) {
+    box.textContent = '';
+    box.appendChild(el('h3', 'Verification'));
+    box.appendChild(el('p', 'Only what the applicant gave, their history inside Raye, and abuse signals. Never a search of their name. ' +
+      'It never declines anyone: a doubt means a person reads it.', 'meta'));
+    api('GET', 'applications/' + a.ref + '/verification').then(function (j) {
+      if (!j.ok) { box.appendChild(el('p', 'Cannot load the verification.', 'error')); return; }
+      var v = j.verification;
+      box.appendChild(el('p', (v.summary.verdict === 'clear' ? 'Clear: nothing needs a human beyond the usual read.' : 'A person should read this one.') +
+        (v.summary.needs_proof ? ' Ownership of a link is not confirmed.' : ''), v.summary.verdict === 'clear' ? 'done' : 'error'));
+      if (!v.checks.length) box.appendChild(el('p', 'Not run yet.', 'muted'));
+      v.checks.forEach(function (c) {
+        var mark = c.level === 'ok' ? 'OK' : c.level === 'warn' ? 'WARNING' : 'Note';
+        box.appendChild(el('p', mark + ': ' + c.text + ' (' + c.source + ')', c.level === 'warn' ? 'error' : 'text'));
+      });
+      if (v.challenge) box.appendChild(el('p', 'Ownership code: ' + v.challenge.state + ', expires ' + when(v.challenge.expires_at), 'meta'));
+      var row = el('div', null, 'row'), area = el('div', null, 'ask');
+      function act(label, path, text) {
+        row.appendChild(button(label, 'plain', function () {
+          ask(area, { text: text, ok: label, path: 'applications/' + a.ref + '/' + path, done: function () { drawVerification(box, a); } });
+        }));
+      }
+      act('Run the checks', 'verify', 'Fetch the links and the public GitHub profile the applicant gave and store the result?');
+      if (a.email) act('Ask for proof of ownership', 'challenge', 'Email the applicant a one-time code and a few questions, from no-reply? The code expires in 7 days.');
+      if (v.challenge && v.challenge.state === 'pending') act('Check the code now', 'challenge-check', 'Look for the code where the applicant was asked to put it?');
+      box.appendChild(row); box.appendChild(area);
+    });
+  }
+
   function showApp(a, msg) {
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'), area = el('div', null, 'ask');
@@ -410,6 +440,8 @@ JS = r"""
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
     d.appendChild(box);
+
+    var ver = el('div', null, 'box'); d.appendChild(ver); drawVerification(ver, a);
 
     var notes = el('div', null, 'box');
     notes.appendChild(el('h3', 'Internal notes'));

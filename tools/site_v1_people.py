@@ -160,7 +160,12 @@ def apply_form(site, lang, role):
         f'<div class="checks">\n<label class="check"><input type="checkbox" name="consent" '
         f'value="on" required aria-describedby="consent-err">\n<span><span class="req">'
         f'{f["consent"][lang].format(privacy=privacy)}</span> {f["required"][lang]}</span>'
-        f'</label>\n<p class="field-err" id="consent-err" data-err-for="consent"></p>\n</div>',
+        f'</label>\n<p class="field-err" id="consent-err" data-err-for="consent"></p>\n'
+        f'<label class="check"><input type="checkbox" name="verify_consent" value="on" required '
+        f'aria-describedby="verify-consent-err">\n<span><span class="req">'
+        f'{f["verify_consent"][lang].format(privacy=privacy)}</span> {f["required"][lang]}</span>'
+        f'</label>\n<p class="field-err" id="verify-consent-err" '
+        f'data-err-for="verify_consent"></p>\n</div>',
         f'<div class="hp" aria-hidden="true"><label for="website">{f["hp"][lang]}</label>\n'
         f'<input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>',
         f'<div class="form-actions">\n<button class="btn btn-accent" type="submit" '

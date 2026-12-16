@@ -150,7 +150,7 @@ class JoinOAuthTests(unittest.TestCase):
             "github": "spoofed-gh",
             "why": "I have been writing C++ and QML desktop code for years and want to help.",
             "links": "https://github.com/alice-octocat/plasma-widget",
-            "consent": True,
+            "consent": True, "verify_consent": True,
         }, headers={"Cookie": cookie})
         self.assertEqual(j_status, 200)
         ref = json.loads(j_body)["reference"]

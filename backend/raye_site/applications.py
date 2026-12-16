@@ -43,7 +43,7 @@ from .validate import normalise_email, truthy
 
 log = logging.getLogger(__name__)
 
-CONSENT_VERSION = "2026-12-02"
+CONSENT_VERSION = "2026-12-16"
 MAX_BODY = 8192
 
 # the roles of the site, in the order of the pages, and the key of the
@@ -138,7 +138,7 @@ FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
           "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
-          "moderation_reason")
+          "moderation_reason", "verify_consent")
 # the staff channel never hears of an application still being moderated, nor of a blocked one
 NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
@@ -212,6 +212,10 @@ def validate(fields):
         raise ValueError("links")
     if not truthy(fields.get("consent")):
         raise ValueError("consent")
+    # a second, separate box: the checks on what the applicant gave (verify.py)
+    if not truthy(fields.get("verify_consent")):
+        raise ValueError("verify_consent")
+    app["verify_consent"] = True
     return app
 
 
@@ -283,7 +287,8 @@ class Store:
                 for col, kind in (("links", "TEXT NOT NULL DEFAULT ''"), ("start_score", "INTEGER"),
                                   ("start_reasons", "TEXT"), ("github", "TEXT"),
                                   ("discord_id", "TEXT"), ("moderation", "TEXT"),
-                                  ("moderation_reason", "TEXT")):
+                                  ("moderation_reason", "TEXT"),
+                                  ("verify_consent", "INTEGER NOT NULL DEFAULT 0")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
         finally:
@@ -306,12 +311,12 @@ class Store:
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
-                " skills, why, links, github, consent_version, created_at, discord_id, moderation)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " skills, why, links, github, consent_version, created_at, discord_id, moderation,"
+                " verify_consent) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
                  app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
-                 moderation))
+                 moderation, int(truthy(app.get("verify_consent")))))
             return ref, True
 
     # automated moderation (app_moderation.py)

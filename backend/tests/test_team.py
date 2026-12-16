@@ -16,7 +16,7 @@ def application(**over):
     a = {"role": "developer", "lang": "en", "email": "dev@example.org", "discord": "dev.one",
          "languages": "", "skills": "C, Rust, packaging Debian software for five years, and more.",
          "why": "I want to help. " * 20, "links": "https://github.com/someone/project",
-         "github": "dev-one", "consent": True}
+         "github": "dev-one", "consent": True, "verify_consent": True}
     a.update(over)
     return a
 

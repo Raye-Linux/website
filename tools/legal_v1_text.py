@@ -196,6 +196,51 @@ APPLICATIONS = S(
       "keeps the number of removals and the score at the time, so a return starts lower and "
       "grows slower, unless the removal came from a mistake on our side. Discord names, scores "
       "and levels are shown to team members in a restricted Discord channel."),
+    H("La vérification de votre candidature", "Checking your application"),
+    P("Avec votre accord (une case distincte du formulaire), la Raye Team vérifie ce que vous "
+      "avez indiqué, et seulement cela. Un ordinateur de la Raye Team lit les liens que vous "
+      "avez donnés et la partie publique de votre compte GitHub, compare votre candidature aux "
+      "autres candidatures, et regarde votre historique dans les espaces de Raye. Le résultat "
+      "est une courte liste de signaux, avec la source de chacun, lue par l'équipe. Ce n'est "
+      "pas un score caché, et personne n'est refusé automatiquement : en cas de doute, une "
+      "personne décide.",
+      "With your agreement (a separate box on the form), the Raye Team checks what you gave, "
+      "and only that. A Raye Team computer reads the links you gave and the public part of "
+      "your GitHub account, compares your application with the other applications, and looks "
+      "at your history inside Raye's spaces. The result is a short list of signals, each with "
+      "its source, read by the team. It is not a hidden score, and nobody is declined "
+      "automatically: when in doubt, a person decides."),
+    T([("Ce qui est vérifié", "What is checked"), ("D'où ça vient", "Where it comes from")],
+      [("Que vos liens existent et montrent votre travail", "That your links exist and show your work"),
+       ("les adresses que vous avez données", "the addresses you gave")],
+      [("Votre compte GitHub : âge, dépôts à vous (pas seulement des forks), activité récente",
+        "Your GitHub account: age, repositories of your own (not only forks), recent activity"),
+       ("le profil public GitHub que vous avez indiqué", "the public GitHub profile you gave")],
+      [("L'âge de votre compte Discord, vos candidatures précédentes, votre historique de "
+        "sanctions et de Trust Score",
+        "The age of your Discord account, your earlier applications, your sanctions and Trust "
+        "Score history"),
+       ("les espaces de Raye (Discord, ce site)", "Raye's spaces (Discord, this site)")],
+      [("Signaux d'abus : adresse courriel jetable, compte GitHub créé la veille, même "
+        "courriel, même compte GitHub ou même texte dans plusieurs candidatures",
+        "Abuse signals: a throwaway email address, a GitHub account created yesterday, the same "
+        "email, GitHub account or text in several applications"),
+       ("votre candidature et les autres reçues", "your application and the others received")]),
+    P("Ce qui n'est jamais fait : chercher votre nom sur le web ou les réseaux sociaux, "
+      "consulter un site de recherche de personnes ou un courtier en données, ou regarder quoi "
+      "que ce soit de votre vie privée. Si un lien ne montre pas votre nom, nous pouvons vous "
+      "écrire (depuis no-reply@rayelinux.com) pour vous demander de placer un code à usage "
+      "unique sur ce site, dans un enregistrement DNS ou dans votre profil GitHub : il est "
+      "valable sept jours. Les résultats sont gardés avec la candidature et effacés avec elle. "
+      "Vous pouvez retirer votre accord à tout moment en écrivant à {contact}, comme la loi "
+      "québécoise 25 et la LPRPDE le prévoient.",
+      "What is never done: searching your name on the web or social networks, using a "
+      "people-search site or a data broker, or looking at anything about your private life. If "
+      "a link does not show your name, we may write to you (from no-reply@rayelinux.com) and "
+      "ask you to put a one-time code on that site, in a DNS record or in your GitHub profile: "
+      "it is valid for seven days. The results are kept with the application and deleted with "
+      "it. You can withdraw your consent at any time by writing to {contact}, as Quebec's Law "
+      "25 and PIPEDA provide."),
     H("Combien de temps", "How long"),
     T([("Situation", "Situation"), ("Durée", "How long")],
       [("En attente de réponse", "Waiting for an answer"),

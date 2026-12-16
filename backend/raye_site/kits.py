@@ -427,6 +427,11 @@ class Kits:
 
     def build(self, job, sender=SENDER):
         """The EmailMessage of a queued kit mail, or None when the member is gone."""
+        if job["key"].startswith("challenge"):      # an applicant's ownership challenge (verify.py)
+            from .verify import Verifier
+            kind, _, ref = job["key"].partition(":")
+            return Verifier(self.team.store, self.clock).challenge_email(
+                ref, reminder=kind == "challenge-reminder")
         m = self.team.member(job["discord"])
         if not m or m["status"] != "active" or not m.get("email"):
             return None
