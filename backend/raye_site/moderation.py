@@ -19,7 +19,7 @@ log = logging.getLogger(__name__)
 MIN_REAL_WORDS = 4
 DUPLICATE_WINDOW = 24 * 3600
 DUPLICATES_MAX = 5000           # fingerprints kept in memory at most
-CLASSIFY_TIMEOUT = 20
+CLASSIFY_TIMEOUT = 45          # a model swapped out of memory needs 20 s and more to load
 LABELS = ("bug", "question", "spam", "abuse", "off_topic")
 
 # Matched on whole words after folding (lower case, no accents, common

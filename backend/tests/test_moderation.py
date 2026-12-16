@@ -155,6 +155,11 @@ class Classifier(unittest.TestCase):
                           .label(report("Files freezes")))
         self.assertIsNone(mod.Classifier(None, "m").label(report("Files freezes")))
 
+    def test_the_wait_covers_a_model_that_has_to_load_first(self):
+        # 2026-12-14: the model had been swapped out, loading it took longer
+        # than 20 s, the answer was dropped and the report waited for staff
+        self.assertGreaterEqual(mod.CLASSIFY_TIMEOUT, 45)
+
 
 class Decide(unittest.TestCase):
     class AI:
