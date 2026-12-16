@@ -79,6 +79,12 @@ SKIBIDI = (
     "stay correct, and every rule above still applies."
 )
 
+TEAM_GUIDE = re.compile(r"^handbook:[a-z]{2}:2[0-8]-")
+
+
+def is_team_guide(chunk):
+    return bool(TEAM_GUIDE.match(chunk["id"]))
+
 
 class Assistant:
     def __init__(self, request, model):
@@ -89,7 +95,7 @@ class Assistant:
         if PRIVATE.search(self.system):
             raise ValueError("Sensitive pattern in Discord support prompt")
         self.policy_phrases = policy_phrases(POLICY)
-    async def answer(self, question, recent, images=(), replied=""):
+    async def answer(self, question, recent, images=(), replied="", team=False):
         question = clean(question)
         if not question or INJECTION.search(question):
             return REFUSAL
@@ -108,6 +114,18 @@ class Assistant:
                     "[redacted]", support.documentation(kb, chunks))
         except (OSError, ValueError, KeyError):
             LOG.warning("Official website knowledge unavailable")
+        if team:
+            try:
+                kb = support.cached_kb()
+                pool = {**kb, "chunks": [c for c in kb["chunks"] if is_team_guide(c)]}
+                if pool["chunks"]:
+                    chosen = support.select(pool, question, support.best_language(pool, question, "en"), 4000)
+                    if chosen:
+                        guides = "\n\n".join(f"{c['title']}\n{c['text']}" for c in chosen)
+                        system += ("\n\nTeam guides (staff-only channel, answer from these):\n"
+                                   + PRIVATE.sub("[redacted]", guides))
+            except (OSError, ValueError, KeyError):
+                LOG.warning("Team guides unavailable")
         payload = {"question": question, "recent": context}
         if replied:
             payload["replied_message"] = replied

@@ -294,8 +294,14 @@ async def run():
                 and not (thread and channel.is_private())
                 and channel.permissions_for(message.guild.default_role).view_channel
             )
+            team_channel = (
+                message.guild.id == ai.GUILD_ID
+                and (channel.id in config.team_channels
+                     or (thread and channel.parent_id in config.team_channels))
+                and not channel.permissions_for(message.guild.default_role).view_channel
+            )
             is_reply = message.type == discord.MessageType.reply
-            if not (help_channel or mentioned or is_reply):
+            if not (help_channel or team_channel or mentioned or is_reply):
                 return
 
             async def reply(text):
@@ -303,7 +309,7 @@ async def run():
 
             parent = await reply_parent(message) if is_reply else None
             replies_to_bot = parent is not None and parent.author.id == bot_id
-            if not (help_channel or mentioned or replies_to_bot):
+            if not (help_channel or team_channel or mentioned or replies_to_bot):
                 return
 
             replied = reply_context(parent, bot_id) if parent is not None else ""
@@ -346,7 +352,8 @@ async def run():
                     async with channel.typing():
                         answer = await assistant.answer(
                             question, recent, images=images,
-                            replied="" if replies_to_bot else replied)
+                            replied="" if replies_to_bot else replied,
+                            team=team_channel)
                         if seeable and not images and answer not in (ai.UNAVAILABLE, ai.REFUSAL):
                             answer = ai.NO_IMAGE + "\n\n" + answer
                     if answer == ai.UNAVAILABLE and not outage_notified:

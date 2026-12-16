@@ -515,3 +515,11 @@ def test_images_never_go_to_claude(discord_runtime, tmp_path, monkeypatch):
     asyncio.run(gateway.run())
     urls = [call.args[0] for call in runtime.session.post.call_args_list]
     assert urls == ["http://127.0.0.1:11434/api/chat"]
+
+
+def test_team_channels_are_empty_by_default_and_parsed_from_env():
+    assert DiscordAIConfig.from_env({}).team_channels == frozenset()
+    config = DiscordAIConfig.from_env({"RAYE_AI_TEAM_CHANNELS": "11, 22"})
+    assert config.team_channels == {11, 22}
+    with pytest.raises(ValueError):
+        DiscordAIConfig.from_env({"RAYE_AI_TEAM_CHANNELS": "0"})

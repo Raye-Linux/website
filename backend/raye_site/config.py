@@ -183,6 +183,7 @@ class DiscordAIConfig:
     model: str
     help_channels: frozenset[int]
     owner_id: int
+    team_channels: frozenset[int] = frozenset()
 
     @classmethod
     def from_env(cls, env=None):
@@ -198,4 +199,7 @@ class DiscordAIConfig:
 
         if not url or not model or min(channels) <= 0 or owner <= 0:
             raise ValueError("Invalid Discord AI settings")
-        return cls(url, model, channels, owner)
+        team = frozenset(int(v) for v in env.get("RAYE_AI_TEAM_CHANNELS", "").split(",") if v.strip())
+        if team and min(team) <= 0:
+            raise ValueError("Invalid Discord AI settings")
+        return cls(url, model, channels, owner, team)

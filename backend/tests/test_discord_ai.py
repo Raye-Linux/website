@@ -140,3 +140,28 @@ def test_skibidi_style_goes_into_the_system_prompt():
     asyncio.run(a.answer("how do I update raye", []))
     assert ai.SKIBIDI in seen["system"]
     assert a.system in seen["system"]
+
+
+def system_of(request):
+    return request.await_args.args[0]["messages"][0]["content"]
+
+
+def test_team_guides_are_offered_only_in_team_channels():
+    request = AsyncMock(return_value=ollama_answer("ok"))
+    assistant = ai.Assistant(request, "TechorayeAI:latest")
+    question = "How do I warn and timeout a member as a moderator?"
+    asyncio.run(assistant.answer(question, []))
+    assert "Team guides" not in system_of(request)
+    request.reset_mock()
+    asyncio.run(assistant.answer(question, [], team=True))
+    system = system_of(request)
+    assert "Team guides" in system
+    assert "timeout" in system.lower()
+
+
+def test_team_excerpts_come_from_team_pages_only():
+    from raye_site import support
+    team = [c for c in support.cached_kb()["chunks"] if ai.is_team_guide(c)]
+    assert team
+    assert all(c["id"].split(":")[2][:2] in ("20", "21", "22", "23", "24", "25", "26", "27", "28")
+               for c in team)
