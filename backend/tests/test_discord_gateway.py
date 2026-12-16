@@ -1,4 +1,6 @@
 import asyncio
+import base64
+import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,6 +42,9 @@ def discord_runtime(tmp_path, monkeypatch):
     class ClientError(Exception):
         pass
 
+    class Message:
+        pass
+
     client = MagicMock(user=SimpleNamespace(id=99))
     client.event.side_effect = lambda fn: setattr(client, fn.__name__, fn)
     client.fetch_user = AsyncMock(return_value=SimpleNamespace(send=AsyncMock()))
@@ -56,13 +61,13 @@ def discord_runtime(tmp_path, monkeypatch):
         Intents=SimpleNamespace(none=SimpleNamespace),
         AllowedMentions=SimpleNamespace(none=lambda: "none"),
         Client=lambda **kwargs: client, Thread=Thread, HTTPException=ClientError,
-        Embed=Embed,
+        Embed=Embed, Message=Message,
         MessageType=SimpleNamespace(reply="reply"),
     ))
     monkeypatch.setitem(sys.modules, "aiohttp", SimpleNamespace(
         ClientSession=session_factory, ClientTimeout=SimpleNamespace, ClientError=ClientError,
     ))
-    return SimpleNamespace(client=client, session=session, response=response, thread=Thread)
+    return SimpleNamespace(client=client, session=session, response=response, thread=Thread, Message=Message)
 
 
 def message(member=42, *, channel=None, content="Pilote AMD ?", guild_id=ai.GUILD_ID):
@@ -77,7 +82,8 @@ def message(member=42, *, channel=None, content="Pilote AMD ?", guild_id=ai.GUIL
         author=SimpleNamespace(id=member, bot=False, created_at=now - timedelta(days=30)),
         channel=channel, guild=SimpleNamespace(id=guild_id, default_role=object()),
         webhook_id=None, content=content, created_at=now, reply=AsyncMock(),
-        mention_everyone=False, type="default", reference=None,
+        mention_everyone=False, type="default", reference=None, attachments=[],
+        embeds=[], id=1,
     )
 
 
@@ -370,3 +376,142 @@ def test_a_member_flooding_links_is_reported_once_not_scanned(discord_runtime, m
     assert scanner.check_message.await_count == link_scan.PER_MEMBER
     staff.send.assert_awaited_once()
     assert "too many links" in staff.send.await_args.args[0]
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"fake-image-bytes"
+BOT_MENTION = "<@99>"
+
+
+def attachment(url="https://cdn.discordapp.com/attachments/1/2/shot.png", name="shot.png",
+               content_type="image/png", size=len(PNG)):
+    return SimpleNamespace(url=url, filename=name, content_type=content_type, size=size)
+
+
+def reply_to(runtime, text, attachments=(), content=BOT_MENTION, member=42):
+    parent = runtime.Message()
+    parent.author = SimpleNamespace(id=7, bot=False)
+    parent.content = text
+    parent.attachments = list(attachments)
+    parent.embeds = []
+    parent.id = 5
+    question = message(member, content=content)
+    question.type = "reply"
+    question.reference = SimpleNamespace(channel_id=question.channel.id, message_id=5, resolved=parent)
+    return question
+
+
+def serve_files(runtime, files):
+    """session.get answers the stats call with 503 and attachment URLs from files."""
+    requested = []
+
+    def get(url, **kwargs):
+        requested.append(url)
+        context = MagicMock()
+        body = files.get(url)
+        response = context.__aenter__.return_value
+        response.status = 200 if body is not None else 503
+        chunks = [body] if body is not None else []
+
+        async def iterate(size):
+            for chunk in chunks:
+                yield chunk
+        response.content.iter_chunked = iterate
+        return context
+
+    runtime.session.get.side_effect = get
+    return requested
+
+
+def sent_to_model(runtime):
+    return runtime.session.post.call_args.kwargs["json"]["messages"]
+
+
+def test_mention_alone_on_a_reply_answers_about_the_replied_message(discord_runtime):
+    runtime = discord_runtime
+    question = reply_to(runtime, "My ISO will not boot on my laptop")
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    runtime.session.post.assert_called_once()
+    user = json.loads(sent_to_model(runtime)[1]["content"])
+    assert user["replied_message"] == "My ISO will not boot on my laptop"
+    assert user["question"]
+    assert question.reply.await_args.kwargs["embed"].description == "Ouvre Raye Update."
+
+
+def test_text_with_the_reply_keeps_the_replied_message_as_context(discord_runtime):
+    runtime = discord_runtime
+    question = reply_to(runtime, "Black screen after install", content=BOT_MENTION + " how do I fix this?")
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    user = json.loads(sent_to_model(runtime)[1]["content"])
+    assert user["question"] == "how do I fix this?"
+    assert user["replied_message"] == "Black screen after install"
+
+
+def test_bare_mention_without_reply_asks_what_is_needed(discord_runtime):
+    runtime = discord_runtime
+    question = message(content=BOT_MENTION)
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    runtime.session.post.assert_not_called()
+    assert question.reply.await_args.kwargs["embed"].description == ai.ASK_WHAT
+
+
+def test_screenshot_on_the_replied_message_reaches_the_model(discord_runtime):
+    runtime = discord_runtime
+    shot = attachment()
+    requested = serve_files(runtime, {shot.url: PNG})
+    question = reply_to(runtime, "", attachments=[shot])
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    assert shot.url in requested
+    assert sent_to_model(runtime)[1]["images"] == [base64.b64encode(PNG).decode()]
+
+
+def test_non_discord_url_is_never_downloaded(discord_runtime):
+    runtime = discord_runtime
+    evil = attachment(url="https://evil.example/cdn.discordapp.com/shot.png")
+    lookalike = attachment(url="https://cdn.discordapp.com.evil.example/shot.png")
+    requested = serve_files(runtime, {evil.url: PNG, lookalike.url: PNG})
+    question = reply_to(runtime, "look", attachments=[evil, lookalike])
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    assert evil.url not in requested and lookalike.url not in requested
+    assert "images" not in sent_to_model(runtime)[1]
+    assert ai.NO_IMAGE in question.reply.await_args.kwargs["embed"].description
+
+
+def test_images_never_go_to_claude(discord_runtime, tmp_path, monkeypatch):
+    runtime = discord_runtime
+    (tmp_path / "credentials" / "anthropic-api-key").write_text("sk-test")
+    shot = attachment()
+    serve_files(runtime, {shot.url: PNG})
+    question = reply_to(runtime, "", attachments=[shot])
+
+    async def start(token):
+        await runtime.client.on_message(question)
+
+    runtime.client.start = start
+    asyncio.run(gateway.run())
+    urls = [call.args[0] for call in runtime.session.post.call_args_list]
+    assert urls == ["http://127.0.0.1:11434/api/chat"]

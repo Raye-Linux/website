@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import discord_ai as ai
+from . import discord_media as media
 from . import link_scan
 from . import trust_board as tb
 from .config import DiscordAIConfig
@@ -147,12 +148,27 @@ async def run():
             if extra:
                 body = dict(body, messages=[dict(body["messages"][0])] + body["messages"][1:])
                 body["stats"] = extra
-            if claude_key:
+            sees_images = any(m.get("images") for m in body["messages"])
+            if claude_key and not sees_images:
                 try:
                     return await ask_claude(body)
                 except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as exc:
                     LOG.warning("Claude unavailable (%s), falling back to Ollama", exc.__class__.__name__ if not isinstance(exc, ValueError) else exc)
             return await ask_ollama(body)
+
+        async def fetch_attachment(url, limit):
+            if not media.is_discord_url(url):
+                raise ValueError("Not a Discord attachment URL")
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=20),
+                                   allow_redirects=False) as response:
+                if response.status != 200:
+                    raise ValueError("Attachment not available")
+                data = bytearray()
+                async for chunk in response.content.iter_chunked(65536):
+                    data += chunk
+                    if len(data) > limit:
+                        raise ValueError("Attachment too large")
+            return bytes(data)
 
         async def ask_ollama(body):
             if body.get("stats"):
@@ -244,7 +260,9 @@ async def run():
                     or message.mention_everyone):
                 return
             question = ai.clean(message.content)
-            if not question:
+            bot_id = client.user.id
+            mentioned = f"<@{bot_id}>" in message.content or f"<@!{bot_id}>" in message.content
+            if not question and not mentioned:
                 return
             channel = message.channel
             thread = isinstance(channel, discord.Thread)
@@ -255,8 +273,6 @@ async def run():
                 and not (thread and channel.is_private())
                 and channel.permissions_for(message.guild.default_role).view_channel
             )
-            bot_id = client.user.id
-            mentioned = f"<@{bot_id}>" in message.content or f"<@!{bot_id}>" in message.content
             is_reply = message.type == discord.MessageType.reply
             if not (help_channel or mentioned or is_reply):
                 return
@@ -268,6 +284,15 @@ async def run():
             replies_to_bot = parent is not None and parent.author.id == bot_id
             if not (help_channel or mentioned or replies_to_bot):
                 return
+
+            replied = reply_context(parent, bot_id) if parent is not None else ""
+            sources = list(message.attachments) + (list(parent.attachments) if parent is not None else [])
+            seeable = [a for a in sources if media.kind(a)]
+            if not question:
+                if not replied.strip() and not seeable:
+                    await reply(ai.ASK_WHAT)
+                    return
+                question = ai.IMAGE_ONLY if seeable else ai.REPLY_ONLY
 
             member = message.author.id
             if member in pending or len(pending) >= 4:
@@ -295,9 +320,14 @@ async def run():
                     except (discord.HTTPException, TimeoutError):
                         LOG.warning("Discord thread history unavailable")
 
+                images = await media.collect(sources, fetch_attachment) if seeable else []
                 async with model_slot:
                     async with channel.typing():
-                        answer = await assistant.answer(question, recent)
+                        answer = await assistant.answer(
+                            question, recent, images=images,
+                            replied="" if replies_to_bot else replied)
+                        if seeable and not images and answer not in (ai.UNAVAILABLE, ai.REFUSAL):
+                            answer = ai.NO_IMAGE + "\n\n" + answer
                     if answer == ai.UNAVAILABLE and not outage_notified:
                         try:
                             async with asyncio.timeout(5):
@@ -310,12 +340,12 @@ async def run():
                             LOG.warning("Discord owner DM failed")
                         else:
                             outage_notified = True
-                    elif answer not in (ai.UNAVAILABLE, ai.REFUSAL):
+                    elif answer not in (ai.UNAVAILABLE, ai.REFUSAL, ai.NO_VISION):
                         outage_notified = False
                 if token in answer:
                     answer = ai.REFUSAL
                 await reply(answer)
-                if answer not in (ai.UNAVAILABLE, ai.REFUSAL):
+                if answer not in (ai.UNAVAILABLE, ai.REFUSAL, ai.NO_VISION):
                     history = conversations.get(key, (None, []))[1]
                     conversations[key] = (datetime.now(timezone.utc), history[-2:] + [question, ai.clean(answer)])
                     conversations.move_to_end(key)
