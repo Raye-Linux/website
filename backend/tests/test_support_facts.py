@@ -101,6 +101,13 @@ class FactsTests(unittest.TestCase):
     def test_no_forbidden_word(self):
         self.assertIsNone(FORBIDDEN.search(facts()))
 
+    def test_no_current_release_claim(self):
+        import re
+        text = facts()
+        claim = re.compile(r"(current release (is|:)|still \d+\.\d+|newest version is|latest release is)[^.\n]{0,40}\d+\.\d+", re.I)
+        self.assertIsNone(claim.search(text))
+        self.assertIn("never state a version from memory", text)
+
     def test_no_stale_sentence(self):
         text = facts()
         for sentence in STALE:

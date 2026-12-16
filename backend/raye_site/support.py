@@ -191,7 +191,8 @@ def system_prompt(kb, lang, chunks):
         "at most about 120 words. Don't open with an apology or a greeting formula, no "
         "\"Great question\", no emoji, no "
         "dashes as punctuation. You may use **bold**, short lists and `code`.\n\n"
-        "Facts about Raye (always true, use them too):\n" + FACTS + "\n"
+        f"Current release (live from the website): {kb['release']}\n"
+        "Facts about Raye (use them too; they hold no version, the line above is the only current one):\n" + FACTS + "\n"
         "Documentation:\n" + (docs or "(nothing relevant found)\n")
     )
 
