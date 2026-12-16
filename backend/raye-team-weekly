@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+"""The owner's weekly summary DM (run by raye-team-weekly.timer)."""
+import sys
+
+from raye_site.weekly import main
+
+sys.exit(main(sys.argv[1:] + ["--send", "--quiet-if-empty"]))

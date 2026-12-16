@@ -1,0 +1,18 @@
+[Unit]
+Description=Raye Team: tasks proposed by the local AI
+After=network-online.target raye-site.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/raye-site/proposals.env
+# root: it reads the bot token, which the site never sees
+WorkingDirectory=/opt/raye/site/backend
+ExecStart=/usr/bin/python3 -E -s -B /opt/raye/site/backend/raye-team-proposals
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/private/raye-site
+# the Trust Score board, read by RivenBot for its buttons
+StateDirectory=raye-team-board
+StateDirectoryMode=0755
+ProtectHome=read-only
+PrivateTmp=yes

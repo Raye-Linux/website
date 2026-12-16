@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+"""Proposes team tasks from the backlog (run by raye-team-proposals.timer)."""
+import sys
+
+from raye_site.proposals import main
+
+sys.exit(main())

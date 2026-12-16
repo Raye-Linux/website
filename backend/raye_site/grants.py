@@ -395,6 +395,20 @@ def after_grants(db_path, conf, make_discord):
         if queued:
             log.info("onboarding kits queued: %d", queued)
 
+    def challenges():
+        from .applications import Store
+        from . import verify
+        store = Store(db_path)
+        v = verify.Verifier(store, time.time)
+        v.init()
+        fetcher = verify.Fetcher()
+        api = verify.github_api(fetcher)
+        for row in v.pending_challenges(older_than=3600):       # each looked at once an hour
+            v.check_challenge(row["app_id"], fetcher.get, api, verify.dns_txt)
+        done = v.tick()
+        for ref in done["reminded"]:
+            v.queue_challenge_mail(ref, reminder=True)
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -404,6 +418,7 @@ def after_grants(db_path, conf, make_discord):
                       ("the good things on Discord", good),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
                       ("the onboarding kits", kits_job),
+                      ("the ownership challenges", challenges),
                       ("the Trust Score board", board)):
         try:
             job()

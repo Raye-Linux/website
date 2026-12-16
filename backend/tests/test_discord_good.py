@@ -14,7 +14,8 @@ from helpers import Clock, TempDir, make_config
 
 DAY = 86400
 EPOCH = 1420070400000
-CONF = {"good_channels": {"500": "bugs", "600": "help", "700": "translations"}}
+CONF = {"good_channels": {"500": "bugs", "600": "help", "700": "translations",
+                          "800": "moderation", "900": "dev"}}
 
 
 def sid(ts):
@@ -96,6 +97,27 @@ class GoodTests(unittest.TestCase):
         self.assertEqual(e["link"], "https://discord.com/channels/1/500/" + mid)
         self.assertIn("bug report confirmed by staff", e["reason"])
         self.assertIn("mod", e["reason"])
+
+    def test_moderation_done_well_is_confirmed_by_another_staff_member(self):
+        start = self.score("mod")
+        self.discord.post("800", "90", self.old, ok_by=["91"])         # the owner's team approves a mod's note
+        self.assertEqual(self.run_once(), dg.POINTS["moderation"])
+        self.assertEqual(self.score("mod"), start + dg.POINTS["moderation"])
+        self.assertIn("moderation done well", self.team.member("mod")["events"][0]["reason"])
+
+    def test_dev_help_counts_like_the_other_kinds_with_the_same_caps(self):
+        self.team.add_member("dev", "dev@example.org", "developer", "owner")
+        with self.store._connect() as conn:
+            conn.execute("UPDATE members SET discord_id = '33', probation = 0 WHERE discord = 'dev'")
+        self.discord.post("900", "33", self.old, ok_by=["90"])
+        self.discord.post("900", "33", self.old, ok_by=["90"])
+        self.discord.post("900", "33", self.old, ok_by=["90"])
+        self.assertEqual(self.run_once(), dg.DAY_MAX)                  # the daily cap still applies
+        self.assertIn("developer help approved by staff", self.team.member("dev")["events"][0]["reason"])
+
+    def test_a_moderator_cannot_confirm_their_own_note(self):
+        self.discord.post("800", "90", self.old, ok_by=["90"])
+        self.assertEqual(self.run_once(), 0)
 
     def test_not_from_a_member_of_the_public_or_a_non_staff_reaction(self):
         self.discord.post("500", "11", self.old, ok_by=["22"])      # a translator is not staff

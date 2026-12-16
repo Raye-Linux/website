@@ -278,6 +278,15 @@ class ChallengeTests(Base):
         self.assertEqual(self.v.challenge_row(ref)["state"], "expired")
         self.assertTrue(any("human" in s["text"] for s in self.v.checks(ref)))
 
+    def test_pending_challenges_are_looked_at_once_an_hour(self):
+        ref = self.make()
+        self.v.challenge(ref)
+        self.assertEqual([r["app_id"] for r in self.v.pending_challenges(3600)], [ref])
+        self.v.check_challenge(ref, fetch=lambda u: (404, ""), api=lambda p: None)
+        self.assertEqual(self.v.pending_challenges(3600), [])
+        self.clock.advance(3601)
+        self.assertEqual(len(self.v.pending_challenges(3600)), 1)
+
     def test_the_email_has_the_code_the_questions_and_comes_from_no_reply(self):
         ref = self.make(lang="fr")
         c = self.v.challenge(ref)

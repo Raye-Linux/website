@@ -95,6 +95,51 @@ class CatalogTests(Base):
         self.assertTrue(self.kits.set_profile("dev.one", "", "Fixes the updater", "owner"))
 
 
+class SpecialtyByAiTests(Base):
+    def ai(self, **answer):
+        return lambda prompt: json.dumps(answer)
+
+    def setUp(self):
+        super().setUp()
+        self.add("art.one", "other")
+
+    def test_a_sure_ai_sets_the_specialty_and_keeps_its_reason(self):
+        out = self.kits.suggest_specialty("art.one", self.ai(
+            specialty="designer", confidence=0.9, reason="Links to an icon portfolio."))
+        self.assertEqual(out, "designer")
+        m = self.team.member("art.one")
+        self.assertEqual((m["specialty"], m["specialty_by"]), ("designer", "ai"))
+        self.assertIn("icon portfolio", m["specialty_reason"])
+
+    def test_an_unsure_ai_asks_a_human_and_changes_nothing(self):
+        out = self.kits.suggest_specialty("art.one", self.ai(
+            specialty="writer", confidence=0.4, reason="Maybe."))
+        self.assertIsNone(out)
+        self.assertIsNone(self.team.member("art.one")["specialty"])
+        self.assertEqual(self.kits.needs_specialty(), ["art.one"])
+
+    def test_nonsense_and_unknown_values_are_ignored(self):
+        for answer in ({"specialty": "<b>x</b>", "confidence": 0.99, "reason": "r"},
+                       {"specialty": "designer", "confidence": "high", "reason": "r"}, {}):
+            self.assertIsNone(self.kits.suggest_specialty("art.one", self.ai(**answer)))
+        self.assertIsNone(self.kits.suggest_specialty("art.one", lambda p: "not json"))
+
+    def test_the_owner_can_change_it_and_the_ai_does_not_override_him(self):
+        self.kits.suggest_specialty("art.one", self.ai(specialty="designer", confidence=0.9,
+                                                      reason="icons"))
+        self.kits.set_profile("art.one", "animator", "Makes clips", "owner")
+        self.assertEqual(self.team.member("art.one")["specialty_by"], "owner")
+        self.assertIsNone(self.kits.suggest_specialty("art.one", self.ai(
+            specialty="writer", confidence=0.99, reason="x")))
+        self.assertEqual(self.team.member("art.one")["specialty"], "animator")
+
+    def test_only_members_with_the_other_role_are_asked(self):
+        self.add("dev.one", "developer")
+        self.assertIsNone(self.kits.suggest_specialty("dev.one", self.ai(
+            specialty="designer", confidence=0.99, reason="x")))
+        self.assertNotIn("dev.one", self.kits.needs_specialty())
+
+
 class LevelAndKitTests(Base):
     def test_levels_follow_probation_senior_admin(self):
         self.add("mod.one", "moderator")

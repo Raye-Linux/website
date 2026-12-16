@@ -261,7 +261,15 @@ CREATE TABLE IF NOT EXISTS kit_mail (
 );
 CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
-PROFILE_COLUMNS = (("specialty", "TEXT"), ("about", "TEXT"))
+PROFILE_COLUMNS = (("specialty", "TEXT"), ("about", "TEXT"), ("specialty_by", "TEXT"),
+                   ("specialty_reason", "TEXT"))
+AI_MIN_CONFIDENCE = 0.75
+SPECIALTY_PROMPT = (
+    "Pick the specialty of a Raye Linux team member whose role is Other (not code). One of: "
+    "designer, animator, writer, events, support. Use only the text below: their application "
+    "and what they did. Reply with JSON only: {\"specialty\": ..., \"confidence\": 0 to 1, "
+    "\"reason\": one short sentence naming the evidence}. If the text does not show it, give a "
+    "low confidence.\n\n")
 _SAFE = re.compile(r"^[^<>&\x00-\x1f]*$")
 
 
@@ -301,11 +309,50 @@ class Kits:
                 return False
             if specialty and "site:other" not in json.loads(row["roles"]):
                 raise ValueError("specialty")
-            conn.execute("UPDATE members SET specialty = ?, about = ? WHERE discord = ?",
-                         (specialty or None, about or None, discord))
+            conn.execute("UPDATE members SET specialty = ?, about = ?, specialty_by = ?,"
+                         " specialty_reason = NULL WHERE discord = ?",
+                         (specialty or None, about or None, "owner" if specialty else None,
+                          discord))
             self.team._event(conn, discord, 0, "profile edited: %s / %s" % (
                 specialty or "-", about[:60] or "-"), by)
         return True
+
+    # the specialty, chosen by the AI from the application and the member's activity
+
+    def needs_specialty(self):
+        """Members with the Other role and no specialty yet: a human is needed."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT discord, roles FROM members WHERE status = 'active' AND"
+                                " specialty IS NULL").fetchall()
+        return [r["discord"] for r in rows if "site:other" in json.loads(r["roles"])]
+
+    def suggest_specialty(self, discord, ai):
+        """Ask the AI for the specialty of a member. It is set (with its reason, marked as
+        the AI's) only when the AI is sure, the answer is one of the known specialties, and the
+        owner has not chosen one. Otherwise nothing changes and the member stays in
+        needs_specialty() for a human. Returns the specialty set, or None."""
+        m = self.team.member(discord)
+        if not m or m["status"] != "active" or "site:other" not in m["roles"] \
+                or m.get("specialty_by") == "owner":
+            return None
+        app = self.team.store.get(self.team.last_application(discord)) or {}
+        facts = ["Application: " + " ".join(str(app.get(k) or "") for k in ("skills", "why", "links"))[:1500]]
+        facts += ["Activity: " + e["reason"] for e in m["events"][:15]]
+        try:
+            answer = json.loads(ai(SPECIALTY_PROMPT + "\n".join(facts)))
+            specialty, conf = answer["specialty"], float(answer["confidence"])
+            reason = str(answer.get("reason") or "")[:200]
+        except (TypeError, ValueError, KeyError):
+            return None
+        if specialty not in SPECIALTIES or conf < AI_MIN_CONFIDENCE or not _SAFE.match(reason):
+            return None
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE members SET specialty = ?, specialty_by = 'ai', specialty_reason = ?"
+                         " WHERE discord = ? AND specialty_by IS NOT 'owner'",
+                         (specialty, reason, discord))
+            self.team._event(conn, discord, 0, "specialty %s chosen by the AI: %s" % (specialty, reason),
+                             "kits")
+        return specialty
 
     # levels and kits
 

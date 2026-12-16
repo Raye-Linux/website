@@ -398,6 +398,13 @@ class Verifier:
                                                now + CHALLENGE_DAYS * DAY))
         return self.challenge_row(ref)
 
+    def pending_challenges(self, older_than=0):
+        """Pending challenges not looked at in the last older_than seconds."""
+        with closing(self._connect()) as conn:
+            return [dict(r) for r in conn.execute(
+                "SELECT * FROM app_challenges WHERE state = 'pending' AND"
+                " COALESCE(checked_at, 0) <= ?", (self.clock() - older_than,))]
+
     def _places(self, app, api):
         places = []
         for url in links_of(app):

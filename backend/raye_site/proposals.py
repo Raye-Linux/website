@@ -26,6 +26,7 @@ developers until RESERVED_UNTIL."""
 import calendar
 import json
 import logging
+import os
 import re
 import urllib.request
 from contextlib import closing
@@ -361,9 +362,10 @@ def main(argv=None):
     from .applications import Store
     p = argparse.ArgumentParser(description="Propose team tasks from the Discord backlog.")
     p.add_argument("--db", default="/var/lib/raye-site/site.db")
-    p.add_argument("--backlog", default="/root/raye-final/v1.1/discord-backlog-20261216.md")
-    p.add_argument("--ollama", default="http://127.0.0.1:11434")
-    p.add_argument("--model", default="")
+    p.add_argument("--backlog", default=os.environ.get("RAYE_PROPOSALS_BACKLOG",
+                                                       "/var/lib/raye-site/backlog.md"))
+    p.add_argument("--ollama", default=os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434"))
+    p.add_argument("--model", default=os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest"))
     p.add_argument("--prs", help="a text file, one open pull request title per line")
     args = p.parse_args(argv)
     team = tm.Team(Store(args.db))

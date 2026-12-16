@@ -3,7 +3,8 @@
 Signals a person gives on purpose, read by the grants worker with the bot's
 REST access, in the channels listed in team-discord.json:
 
-    "good_channels": {"<channel id>": "bugs" | "help" | "tests" | "translations" | "newcomers"}
+    "good_channels": {"<channel id>": "bugs" | "help" | "tests" | "translations" | "newcomers"
+                                      | "moderation" | "dev"}
 
   - staff confirmed: a moderator, admin or Raye Team member (not in probation)
     puts a check mark on a team member's message: a bug report confirmed, an
@@ -33,9 +34,11 @@ log = logging.getLogger(__name__)
 DAY = 86400
 WEEK = 7 * DAY
 DISCORD_EPOCH_MS = 1420070400000
-POINTS = {"bugs": 3, "help": 2, "tests": 2, "translations": 1, "newcomers": 1}
+POINTS = {"bugs": 3, "help": 2, "tests": 2, "translations": 1, "newcomers": 1,
+          "moderation": 2, "dev": 2}
 SOLVED_POINTS = 2
-TEXTS = {"bugs": "bug report confirmed by staff", "help": "help answer approved by staff",
+TEXTS = {"moderation": "moderation done well, approved by staff",
+         "dev": "developer help approved by staff", "bugs": "bug report confirmed by staff", "help": "help answer approved by staff",
          "tests": "test report approved by staff", "translations": "translation work approved by staff",
          "newcomers": "helped a newcomer, approved by staff",
          "solved": "answer marked solved by the person who asked"}

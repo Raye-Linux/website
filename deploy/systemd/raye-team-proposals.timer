@@ -1,0 +1,10 @@
+[Unit]
+Description=Raye Team proposed tasks, weekly
+
+[Timer]
+OnCalendar=Mon *-*-* 07:20:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
