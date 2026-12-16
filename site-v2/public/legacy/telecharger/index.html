@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/telecharger/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Télécharger Raye 2.0 · Raye Linux">
@@ -129,7 +129,6 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <ul class="plain">
 <li><strong>Rufus</strong> : choisissez l'ISO et, quand il le demande, écrivez-la en <strong>mode image DD</strong>. Le mode ISO donne une clé qui ne démarre pas.</li>
 <li><strong>balenaEtcher</strong> : choisissez l'ISO, puis la clé, puis Flash.</li>
-<li><strong>Ventoy</strong> : copiez l'ISO sur la clé, attendez la fin de la copie et éjectez la clé avant de la débrancher. Si la clé s'arrête sur « invalid magic number » ou « you need to load the kernel first », la copie est incomplète : choisissez <strong>File checksum</strong> dans le menu de Ventoy, comparez avec le SHA-256 ci-dessus, et copiez l'ISO à nouveau.</li>
 <li><strong>dd</strong> : remplacez <code>sdX</code> par votre clé et vérifiez deux fois avec <code>lsblk</code> : tout ce qu'elle contient sera effacé.</li>
 </ul>
 <pre class="code"><code>sudo dd if=raye-2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
@@ -139,14 +138,12 @@ gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre></li>
 <section class="card dl-card" aria-labelledby="needs-title">
 <h2 id="needs-title">Configuration minimale</h2>
 <ul class="plain">
-<li>Un processeur Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (un Core 2 Duo suffit), et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)</li>
-<li>3 Go de mémoire au minimum, 8 Go conseillés</li>
-<li>25 Go d'espace disque libre : un disque dur suffit, un SSD est conseillé</li>
-<li>Une carte graphique prise en charge par Mesa (Intel, AMD ou NVIDIA)</li>
+<li>Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)</li>
+<li>8 Go de mémoire conseillés</li>
+<li>25 Go d'espace disque libre</li>
 <li>Une clé USB de 8 Go ou plus</li>
 <li>Secure Boot et puce TPM pris en charge, sans être obligatoires</li>
 </ul>
-<p>Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur). <a href="/vieux-pc/">Vieux PC</a>.</p>
 </section>
 
 <section class="card dl-card" aria-labelledby="known-title">
