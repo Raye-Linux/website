@@ -301,7 +301,7 @@ async def run():
                 and not channel.permissions_for(message.guild.default_role).view_channel
             )
             is_reply = message.type == discord.MessageType.reply
-            if not (help_channel or team_channel or mentioned or is_reply):
+            if not (help_channel or mentioned or is_reply):
                 return
 
             async def reply(text):
@@ -309,7 +309,7 @@ async def run():
 
             parent = await reply_parent(message) if is_reply else None
             replies_to_bot = parent is not None and parent.author.id == bot_id
-            if not (help_channel or team_channel or mentioned or replies_to_bot):
+            if not (help_channel or mentioned or replies_to_bot):
                 return
 
             replied = reply_context(parent, bot_id) if parent is not None else ""
