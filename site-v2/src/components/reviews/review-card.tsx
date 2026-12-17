@@ -6,7 +6,8 @@ import { reviewMessages } from "@/content/reviews";
 import type { Locale } from "@/lib/locales";
 import { Stars } from "./stars";
 
-export type Review = { name: string; stars: number; text: string; date: string };
+export type Reply = { text: string; date: string };
+export type Review = { name: string; stars: number; text: string; date: string; reply?: Reply | null };
 
 export const intlLocale = (locale: Locale) => (locale === "fr" ? "fr-CA" : "en-GB");
 
@@ -40,6 +41,23 @@ function Author({ review, locale }: { review: Review; locale: Locale }) {
   );
 }
 
+function ReplyBlock({ reply, locale, full, refEl }: {
+  reply: Reply; locale: Locale; full?: boolean; refEl?: React.Ref<HTMLParagraphElement>;
+}) {
+  const t = reviewMessages[locale];
+  return (
+    <div className="review-reply">
+      <p className="review-reply-head">
+        <strong>{t.replyFrom}</strong>
+        <time dateTime={reply.date}>{formatDate(reply.date, locale)}</time>
+      </p>
+      <p ref={refEl} className={full ? "review-text review-text-full" : "review-text review-reply-text"}>
+        {full ? reply.text : preview(reply.text)}
+      </p>
+    </div>
+  );
+}
+
 /** Blank lines between paragraphs only waste the few clamped lines; the dialog shows the text exactly as written. */
 const preview = (text: string) => text.replace(/\n\s*\n+/g, "\n");
 
@@ -49,22 +67,24 @@ export function ReviewCard({ review, locale, onOpen }: {
 }) {
   const t = reviewMessages[locale];
   const textRef = useRef<HTMLParagraphElement>(null);
+  const replyRef = useRef<HTMLParagraphElement>(null);
   const [clamped, setClamped] = useState(false);
 
   useEffect(() => {
-    const el = textRef.current;
-    if (!el) return;
-    const check = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    const els = [textRef.current, replyRef.current].filter((e): e is HTMLParagraphElement => !!e);
+    if (!els.length) return;
+    const check = () => setClamped(els.some((el) => el.scrollHeight > el.clientHeight + 1));
     check();
     const observer = new ResizeObserver(check);
-    observer.observe(el);
+    els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [review.text]);
+  }, [review.text, review.reply?.text]);
 
   return (
     <li className={clamped ? "review-card is-clamped" : "review-card"}>
       <Stars n={review.stars} label={t.outOf(review.stars)} />
       <p ref={textRef} className="review-text">{preview(review.text)}</p>
+      {review.reply && <ReplyBlock reply={review.reply} locale={locale} refEl={replyRef} />}
       {clamped && (
         <button type="button" className="review-show-more" onClick={(e) => onOpen(review, e.currentTarget)}>
           {t.showMore}
@@ -111,6 +131,7 @@ export function ReviewDialog({ review, locale, onClose }: {
           </div>
           <Stars n={review.stars} label={t.outOf(review.stars)} />
           <p className="review-text review-text-full">{review.text}</p>
+          {review.reply && <ReplyBlock reply={review.reply} locale={locale} full />}
           <Author review={review} locale={locale} />
         </div>
       )}

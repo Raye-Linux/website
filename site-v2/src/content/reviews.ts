@@ -5,7 +5,7 @@ export const reviewMessages: Record<Locale, {
   outOf: (n: number) => string; count: (n: number) => string;
   none: string; noneHint: string; loading: string; failed: string;
   showAll: (n: number) => string; showLess: string;
-  showMore: string; readReview: (name: string) => string; reviewBy: (name: string) => string;
+  showMore: string; replyFrom: string; readReview: (name: string) => string; reviewBy: (name: string) => string;
   writeCta: string; editCta: string; createAccount: string; accountNote: string; close: string;
   yours: string; write: string; edit: string; stars: string; text: string; textHelp: string;
   send: string; sending: string; sent: string; delete: string;
@@ -24,6 +24,7 @@ export const reviewMessages: Record<Locale, {
     showAll: (n) => `Voir les ${n} avis`,
     showLess: "Afficher moins",
     showMore: "Afficher plus",
+    replyFrom: "Réponse de la Raye Team",
     readReview: (name) => `Lire tout l'avis de ${name}`,
     reviewBy: (name) => `Avis de ${name}`,
     writeCta: "Laisser un avis",
@@ -67,6 +68,7 @@ export const reviewMessages: Record<Locale, {
     showAll: (n) => `See all ${n} reviews`,
     showLess: "Show less",
     showMore: "Show more",
+    replyFrom: "Reply from the Raye team",
     readReview: (name) => `Read the full review by ${name}`,
     reviewBy: (name) => `Review by ${name}`,
     writeCta: "Write a review",

@@ -341,6 +341,36 @@ class InternalAccountClient:
             return None
         return {"exists": data["exists"], "suspended": data.get("suspended") is True}
 
+    def notify_review_reply(self, account_id, reviewer_name, reply_text, link, link_fr=None, lang=None):
+        """Ask the account server to email the review's author. True when it took the request.
+        The site never sees the address: only the account server knows it."""
+        if not self.ready() or not account_id or not re.fullmatch(r"[0-9a-fA-F-]{8,64}", account_id):
+            return False
+        body = {"account_id": account_id, "reviewer_name": reviewer_name, "reply_text": reply_text,
+                "link": link}
+        if link_fr:
+            body["link_fr"] = link_fr
+        if lang in ("en", "fr"):
+            body["lang"] = lang
+        req = urllib.request.Request(
+            self.base_url + "/internal/notify-review-reply",
+            data=json.dumps(body).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": "Bearer " + self.token,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": AGENT,
+            },
+        )
+        try:
+            with self.opener.open(req, timeout=8) as r:
+                data = json.loads(r.read(4096))
+        except (urllib.error.HTTPError, OSError, ValueError) as exc:
+            log.warning("internal notify-review-reply failed (%s)", type(exc).__name__)
+            return False
+        return isinstance(data, dict) and data.get("sent") is True
+
     def check_status(self, account_id):
         """{'exists': bool, 'email_verified': bool, 'suspended': bool}, or None."""
         if not self.ready() or not account_id or not re.fullmatch(r"[0-9a-fA-F-]{8,64}", account_id):

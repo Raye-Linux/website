@@ -903,13 +903,29 @@ JS = r"""
     if (msg) box.appendChild(el('p', msg, 'done'));
     box.appendChild(el('h2', r.name + '  ' + stars(r.stars)));
     box.appendChild(el('p', r.state + ', ' + when(r.updated), 'meta'));
-    box.appendChild(facts([['Review', r.text], ['Why', r.reason || ''], ['Decided by', r.by || '']]));
+    box.appendChild(facts([['Review', r.text], ['Why', r.reason || ''], ['Decided by', r.by || ''],
+      ['Team reply', r.reply ? r.reply + '  (' + (r.reply_by || '') + ', ' + when(r.reply_updated) + ')' : 'none']]));
     var row = el('div', null, 'row');
     function act(label, action, opts, cls) {
       opts.path = 'reviews/' + r.account + '/' + action;
-      opts.done = function () { loadReviews(label + ': done.'); };
+      opts.done = opts.done || function () { loadReviews(label + ': done.'); };
       row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
     }
+    var again = input('checkbox', null);
+    var replyFields = [{ name: 'text', label: 'Reply, shown under the review (up to 1000 characters)',
+      input: input('textarea', r.reply || '', { maxlength: '1000' }) }];
+    if (r.reply) replyFields.push({ name: 'notify', label: 'Notify the author again by email', input: again });
+    act(r.reply ? 'Edit reply' : 'Reply', 'reply', { ok: r.reply ? 'Save reply' : 'Send reply',
+      title: r.reply ? 'Edit the reply' : 'Reply to this review',
+      text: r.reply ? 'The author is emailed again only if the box is ticked.'
+        : 'It shows on rayelinux.com as "Reply from the Raye team", and the author gets an email.',
+      fields: replyFields, body: function (v) { return { text: v.text, notify: !!v.notify }; },
+      errors: { bad_request: 'The reply is empty or longer than 1000 characters.' },
+      done: function (j) {
+        loadReviews(!j.notified ? (j.mail_failed ? 'Reply saved, but the email did not go out.' : 'Reply saved.')
+          : 'Reply saved and the author was emailed.'); } });
+    if (r.reply) act('Delete reply', 'unreply', { ok: 'Delete reply', danger: true,
+      text: 'Remove the reply from the site? Nothing is emailed.' });
     if (r.state !== 'published') act('Publish', 'publish', { ok: 'Publish',
       text: 'Show this review on rayelinux.com?' }, '');
     if (r.state !== 'rejected') act('Refuse', 'reject', { ok: 'Refuse',
