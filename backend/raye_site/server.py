@@ -860,8 +860,12 @@ class Handler(BaseHTTPRequestHandler):
     # OAuth connect for "Join the team" (Discord / GitHub)
 
     def _oauth_cookie(self, sid: str) -> str:
+        # the form lives on www, the provider returns to the bare domain (its registered
+        # callback): the cookie must be valid on both, or the callback never finds it
+        host = urllib.parse.urlparse(self.app.join_oauth.base_url).hostname or ""
+        domain = "; Domain=rayelinux.com" if host == "rayelinux.com" or host.endswith(".rayelinux.com") else ""
         return (f"{join_oauth.COOKIE_NAME}={sid}; HttpOnly; Secure; SameSite=Lax; "
-                f"Path=/api/; Max-Age={join_oauth.SESSION_TTL}")
+                f"Path=/api/; Max-Age={join_oauth.SESSION_TTL}{domain}")
 
     def _oauth_status(self):
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))

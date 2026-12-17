@@ -94,6 +94,8 @@ class JoinOAuthTests(unittest.TestCase):
         cookie = headers["Set-Cookie"].split(";", 1)[0]
         self.assertIn("HttpOnly", headers["Set-Cookie"])
         self.assertIn("SameSite=Lax", headers["Set-Cookie"])
+        # the form is on www and the callback on the bare domain: one cookie for both
+        self.assertIn("Domain=rayelinux.com", headers["Set-Cookie"])
         loc = urllib.parse.urlsplit(headers["Location"])
         qs = urllib.parse.parse_qs(loc.query)
         self.assertEqual(loc.hostname, "discord.com")
