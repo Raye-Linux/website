@@ -137,6 +137,10 @@ class AbuseAndHistoryTests(unittest.TestCase):
         self.assertEqual(vf.check_abuse(app(), [app(id="c" * 16, email="z@z.org", github="z",
                                                     why="Totally different words here.")]), [])
 
+    def test_the_same_person_sending_their_text_again_is_not_a_warning(self):
+        again = app(id="b" * 16)
+        self.assertNotIn("warn", levels(vf.check_abuse(app(), [again])))
+
     def test_text_is_compared_without_case_or_punctuation(self):
         other = app(id="b" * 16, email="q@q.org", github="q", why="I FIX bugs, in my free time!!")
         self.assertIn("same text", " ".join(x["text"] for x in vf.check_abuse(app(), [other])))

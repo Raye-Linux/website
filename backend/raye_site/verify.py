@@ -262,7 +262,12 @@ def check_abuse(app, others):
         if app.get("github") and (o.get("github") or "").lower() == app["github"].lower():
             out.append(_sig("abuse", "info", "same GitHub account in another application", ref))
         if len(mine) >= 20 and normal(o.get("why")) == mine:
-            out.append(_sig("abuse", "warn", "same text as another application", ref))
+            same_person = ((app.get("email") and (o.get("email") or "").lower() == app["email"].lower())
+                           or (app.get("github") and (o.get("github") or "").lower() == app["github"].lower()))
+            if same_person:
+                out.append(_sig("abuse", "info", "same text sent again by the same person", ref))
+            else:
+                out.append(_sig("abuse", "warn", "same text as another application", ref))
     return out
 
 
