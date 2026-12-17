@@ -54,6 +54,20 @@ class RulesTests(Base):
         self.assertEqual((task["state"], task["assignee"]), ("open", None))
         self.assertEqual(self.score("dev.one"), 35)
 
+    def test_one_reminder_a_day_while_the_task_is_held(self):
+        tid = self.take("dev.one")
+        self.assertEqual(self.rules.remind_daily(), 0)          # not on the day it was taken
+        self.clock.now += DAY
+        self.assertEqual(self.rules.remind_daily(), 1)
+        self.assertEqual(self.rules.remind_daily(), 0)          # once a day
+        self.clock.now += DAY
+        self.assertEqual(self.rules.remind_daily(), 1)
+        values = [n["value"] for n in self.notices("task-reminder")]
+        self.assertEqual(values, ["task-reminder:%d" % tid] * 2)
+        text = tr.notice_text(values[0], self.rules)
+        self.assertIn("Reminder", text)
+        self.assertIn("5 days", text)
+
     def test_a_task_inside_the_week_is_left_alone(self):
         tid = self.take("dev.one")
         self.clock.now += 6 * DAY

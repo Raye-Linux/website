@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS task_flow (
     loss     INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (task_id, discord, kind)
 );
+CREATE TABLE IF NOT EXISTS task_reminders (
+    task_id  INTEGER NOT NULL,
+    discord  TEXT NOT NULL,
+    day      TEXT NOT NULL,
+    PRIMARY KEY (task_id, discord, day)
+);
 CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -86,6 +92,27 @@ class Rules:
                     told += n
         return told
 
+    def remind_daily(self):
+        """One reminder a day to each member who still holds a task, old ones included.
+        Not on the day it was taken. Returns how many were queued."""
+        import time
+        now = self.clock()
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        with closing(self._connect()) as conn:
+            held = [dict(r) for r in conn.execute(
+                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
+                " AND taken_at IS NOT NULL AND taken_at < ?", (now - 20 * 3600,))]
+        queued = 0
+        for task in held:
+            with closing(self._connect()) as conn, conn:
+                n = conn.execute("INSERT OR IGNORE INTO task_reminders VALUES (?,?,?)",
+                                 (task["id"], task["assignee"], day)).rowcount
+                if n:
+                    self.team._queue(conn, task["assignee"], "notice",
+                                     "task-reminder:%d" % task["id"], "add")
+                    queued += 1
+        return queued
+
     def announce(self, discord, channel):
         """Post each task finished since the first run in the team chat, once."""
         if not channel:
@@ -123,11 +150,20 @@ class Rules:
 def notice_text(value, rules):
     """The Discord message for a 'task-late:<id>' or 'task-rules:<id>' notice, or None."""
     kind, _, raw = value.partition(":")
-    if not raw.isdigit() or kind not in ("task-late", "task-rules"):
+    if not raw.isdigit() or kind not in ("task-late", "task-rules", "task-reminder"):
         return None
     task = rules.task(int(raw))
     if task is None:
         return None
+    if kind == "task-reminder":
+        if task.get("state") != "taken" or not task.get("taken_at"):
+            return None
+        left = max(0, TASK_DAYS - int((rules.clock() - task["taken_at"]) // DAY))
+        return ("Reminder: your task **%s** is not done yet. You have %s left to finish it; after "
+                "that the points are taken off and the task goes to someone else. When you are "
+                "done, send your proof from the link of the task." % (
+                    task["title"], "less than a day" if left == 0 else
+                    ("1 day" if left == 1 else "%d days" % left)))
     if kind == "task-rules":
         return ("A change in the Raye Team about your task **%s**: a task must be done within "
                 "%d days. After that the points of the task are taken off, the task goes to "

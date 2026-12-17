@@ -216,7 +216,7 @@ def _notice(conn, db_path, g, discord, clock):
         tasks.forget_secret(offer["id"])
         _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
         return "done"
-    if g["value"].startswith(("task-late:", "task-rules:")):
+    if g["value"].startswith(("task-late:", "task-rules:", "task-reminder:")):
         from . import task_rules
         from .tasks import Tasks
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
@@ -428,6 +428,8 @@ def after_grants(db_path, conf, make_discord):
         if rules.sweep():
             log.info("tasks taken back after %d days", task_rules.TASK_DAYS)
         rules.tell_holders()
+        if rules.remind_daily():
+            log.info("daily task reminders queued")
         rules.announce(make_discord(), conf.get("team_channel"))
 
     def review_retries():
