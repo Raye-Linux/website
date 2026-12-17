@@ -1788,7 +1788,7 @@
   {
    "id": "handbook:fr:21-guide-moderateur:5",
    "lang": "fr",
-   "text": "Seules les sanctions données par une **personne** comptent, jamais les filtres\nautomatiques du bot. Quand la personne sanctionnée est un **membre de\nl'équipe**, le site retire des points une fois par sanction : avertissement 2,\ntimeout 4, expulsion 8, bannissement 15, et 10 points au maximum par jour (une\ngrosse sanction est répartie sur plusieurs jours). Un bannissement temporaire\nest écrit dans le journal mais ne coûte pas de points pour l'instant. Les\nmodérateurs sont donc prudents avec les membres de l'équipe : une sanction est\nune décision, pas une réaction.",
+   "text": "Seules les sanctions données par une **personne** comptent, jamais les filtres\nautomatiques du bot. Quand la personne sanctionnée est un **membre de\nl'équipe**, le site retire des points une fois par sanction : avertissement 2,\ntimeout 4, expulsion 8, bannissement temporaire 8 (comme une expulsion),\nbannissement 15, et 10 points au maximum par jour (une grosse sanction est\nrépartie sur plusieurs jours). Les\nmodérateurs sont donc prudents avec les membres de l'équipe : une sanction est\nune décision, pas une réaction.",
    "title": "Guide du modérateur › Comment les sanctions affectent le Trust Score",
    "url": null
   },
@@ -2621,7 +2621,7 @@
   {
    "id": "handbook:en:21-moderator-guide:5",
    "lang": "en",
-   "text": "Only sanctions given by a **person** count, never the bot's own automatic\nfilters. When the person sanctioned is a **team member**, the site takes\npoints once per sanction: warning 2, timeout 4, kick 8, ban 15, at most 10\npoints in a day (a big one is taken over several days). A temporary ban is\nwritten in the log but costs no points for now. Moderators are therefore\ncareful with team members: a sanction is a decision, not a reaction.",
+   "text": "Only sanctions given by a **person** count, never the bot's own automatic\nfilters. When the person sanctioned is a **team member**, the site takes\npoints once per sanction: warning 2, timeout 4, kick 8, temporary ban 8 (like a kick), ban 15, at most 10\npoints in a day (a big one is taken over several days). Moderators are therefore\ncareful with team members: a sanction is a decision, not a reaction.",
    "title": "Moderator guide › How sanctions affect the Trust Score",
    "url": null
   },
@@ -3138,7 +3138,7 @@
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/13-go-live-on-tiktok.md": "bd3bd642c2b57370",
   "en/20-team-rules.md": "2319865ba48c40d9",
-  "en/21-moderator-guide.md": "851e5f258f914a99",
+  "en/21-moderator-guide.md": "254a79a67e87c8ff",
   "en/22-developer-guide.md": "0efdf5f8adb1f2eb",
   "en/23-translator-guide.md": "6922527a48036155",
   "en/24-tester-guide.md": "42e5ce6d3c478748",
@@ -3172,7 +3172,7 @@
   "fr/12-hyprland.md": "50124c843b13d09d",
   "fr/13-direct-tiktok.md": "adc528ff4a2705a0",
   "fr/20-regles-equipe.md": "be76260a70b9dfb4",
-  "fr/21-guide-moderateur.md": "fc12f8c9a1bd51c1",
+  "fr/21-guide-moderateur.md": "a1985340b2483080",
   "fr/22-guide-developpeur.md": "c6789875b22c3227",
   "fr/23-guide-traducteur.md": "128250ce0eb71096",
   "fr/24-guide-testeur.md": "90a010f63a5676f2",
