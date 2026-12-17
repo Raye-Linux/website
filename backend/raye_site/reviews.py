@@ -154,6 +154,16 @@ class Reviews:
             conn.execute("UPDATE reviews SET state = ?, reason = ?, by = 'ai' WHERE account = ?"
                          " AND updated = ?", (state, reason, account, at))
 
+    def retry_unanswered(self, limit=5):
+        """Ask the AI again about reviews it did not answer (a cold model, a busy GPU)."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT account, text, updated FROM reviews WHERE state = 'pending'"
+                                " AND reason = 'the AI did not answer' ORDER BY updated LIMIT ?",
+                                (limit,)).fetchall()
+        for row in rows:
+            self._ask_ai(row["account"], row["text"], row["updated"])
+        return len(rows)
+
     def mine(self, account):
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT stars, text, state, updated FROM reviews WHERE account = ?",

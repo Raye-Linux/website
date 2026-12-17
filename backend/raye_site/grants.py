@@ -12,6 +12,7 @@ With "dm": true, a member who just got their first role gets a short
 welcome message (the mail holds the details)."""
 
 import json
+import os
 import re
 import logging
 import sqlite3
@@ -21,7 +22,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, discord_good, inactivity, sanctions, team_avatars
+from . import discord_activity, discord_good, inactivity, reviews, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -429,6 +430,16 @@ def after_grants(db_path, conf, make_discord):
         rules.tell_holders()
         rules.announce(make_discord(), conf.get("team_channel"))
 
+    def review_retries():
+        from .applications import Store
+        url = os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434")
+        model = os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest")
+        r = reviews.Reviews(Store(db_path), time.time,
+                            ai=lambda text: reviews.ai_verdict(url, model, text, timeout=180))
+        r.init()
+        if r.retry_unanswered():
+            log.info("reviews sent to the AI again")
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -440,6 +451,7 @@ def after_grants(db_path, conf, make_discord):
                       ("the onboarding kits", kits_job),
                       ("the ownership challenges", challenges),
                       ("the task rules", task_rules_job),
+                      ("the review retries", review_retries),
                       ("the Trust Score board", board)):
         try:
             job()

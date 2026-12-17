@@ -211,3 +211,19 @@ class ReviewHttpTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_unanswered_reviews_are_asked_again(tmp_path):
+    from raye_site import applications, reviews
+    store = applications.Store(str(tmp_path / "site.db"))
+    store.init()
+    calls = []
+    r = reviews.Reviews(store, ai=lambda text: None)
+    r.background = False
+    r.init()
+    r.submit("acc1", "Ann", 5, "A good distro for people new to Linux, it works well.")
+    assert r.mine("acc1")["state"] == "pending"
+    r.ai = lambda text: calls.append(text) or ("approve", "fine")
+    assert r.retry_unanswered() == 1
+    assert r.mine("acc1")["state"] == "published"
+    assert r.retry_unanswered() == 0

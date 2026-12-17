@@ -1,8 +1,8 @@
 [Unit]
-Description=Raye Team proposed tasks, weekly
+Description=Raye Team proposed tasks, daily
 
 [Timer]
-OnCalendar=Mon *-*-* 07:20:00
+OnCalendar=*-*-* 07:20:00
 Persistent=true
 RandomizedDelaySec=300
 
