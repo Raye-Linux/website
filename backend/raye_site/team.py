@@ -17,8 +17,10 @@ adjustment from the local AI when it answers), then events: merged pull
 requests, green builds, staff notes. One red flag freezes it. Level 2 needs
 70 and three days as a member; level 3 is always one click of the owner."""
 
+import hashlib
 import json
 import logging
+import os
 import re
 import secrets
 import time
@@ -121,7 +123,7 @@ CREATE TABLE IF NOT EXISTS app_mail (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     app_id    TEXT NOT NULL,
     kind      TEXT NOT NULL CHECK (kind IN ('received', 'accepted', 'declined', 'key',
-                                            'system')),
+                                            'system', 'account_required')),
     state     TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'sent', 'dropped')),
     tries     INTEGER NOT NULL DEFAULT 0,
     next_at   REAL NOT NULL DEFAULT 0,
@@ -131,7 +133,93 @@ CREATE TABLE IF NOT EXISTS app_mail (
     sent_at   REAL,
     UNIQUE (app_id, kind)
 );
+CREATE TABLE IF NOT EXISTS account_link_tokens (
+    token_hash  TEXT PRIMARY KEY,
+    discord     TEXT NOT NULL,
+    expires_at  REAL NOT NULL,
+    used_at     REAL,
+    created_at  REAL NOT NULL,
+    secret      TEXT
+);
+CREATE INDEX IF NOT EXISTS account_link_discord ON account_link_tokens(discord);
 """
+
+RAYE_OS_ACTIVE_DAYS = 30
+RAYE_OS_UPDATE_CAP = 3        # at most 3 upgrade bonuses (+2 pts each = +6 max)
+RAYE_OS_VER_RE = re.compile(r"^([0-9]+(?:\.[0-9]+){0,3})(?:~([A-Za-z0-9._-]+))?")
+
+
+def parse_raye_version(raw):
+    """Comparable tuple ((major, minor, ...), prerelease_flag, prerelease_str), or None."""
+    if not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    if not s or s == "0":
+        return None
+    m = RAYE_OS_VER_RE.match(s)
+    if not m:
+        return None
+    nums = tuple(int(p) for p in m.group(1).split("."))
+    if all(n == 0 for n in nums):
+        return None
+    # pad to 4 components so 1.0 == 1.0.0.0 and 1.0.14 > 1.0
+    padded = nums + (0,) * (4 - len(nums))
+    pre = m.group(2)
+    return (padded, 0 if pre else 1, pre or "")
+
+
+def parse_raye_os(raw):
+    """Normalize a raye_os dict or JSON string, or None."""
+    if isinstance(raw, str) and raw.strip():
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return None
+    if not isinstance(raw, dict):
+        return None
+    devices = raw.get("devices")
+    if isinstance(devices, bool) or not isinstance(devices, int) or devices < 0:
+        devices = 0
+    last_seen = raw.get("last_seen")
+    if last_seen is None:
+        last_seen = raw.get("seen_at")
+    if isinstance(last_seen, bool) or not isinstance(last_seen, (int, float)):
+        last_seen = None
+    else:
+        last_seen = float(last_seen)
+    version = raw.get("version")
+    if not isinstance(version, str) or not version.strip() or len(version.strip()) > 32:
+        version = None
+    else:
+        version = version.strip()
+    return {"devices": devices, "last_seen": last_seen, "version": version}
+
+
+def is_raye_os_active(raye_os, now):
+    os_info = parse_raye_os(raye_os)
+    if not os_info or os_info["devices"] <= 0 or os_info["last_seen"] is None:
+        return False
+    return (now - os_info["last_seen"]) <= RAYE_OS_ACTIVE_DAYS * 86400
+
+
+def is_raye_os_uptodate(version, latest):
+    a, b = parse_raye_version(version), parse_raye_version(latest)
+    return a is not None and b is not None and a >= b
+
+
+def default_latest_raye_version():
+    """Read release.json if present next to the repo, or None."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for rel in ("../../tools/release.json", "../../../tools/release.json"):
+        path = os.path.normpath(os.path.join(here, rel))
+        try:
+            with open(path, encoding="utf-8") as f:
+                val = json.load(f).get("release")
+            if isinstance(val, str) and parse_raye_version(val):
+                return val.strip()
+        except (OSError, ValueError, AttributeError):
+            continue
+    return None
 
 
 def links_of(text):
@@ -154,9 +242,10 @@ def role_key(granted):
     return kind + ":" + value
 
 
-def start_score(app, ai=None):
+def start_score(app, ai=None, latest_version=None, clock=None):
     """(score, reasons) from an application. ai is an optional
     (adjustment, reason) from the local model, clamped to +-15."""
+    now = clock() if callable(clock) else (float(clock) if clock is not None else time.time())
     score, reasons = 20, ["base 20"]
     links = list(dict.fromkeys(links_of(app.get("links", ""))))
     work = [u for u in links if _host(u) in WORK_HOSTS
@@ -171,6 +260,14 @@ def start_score(app, ai=None):
     if app.get("account_id"):
         score += 10
         reasons.append("+10 Raye account linked")
+    os_info = parse_raye_os(app.get("raye_os"))
+    if os_info and is_raye_os_active(os_info, now):
+        score += 5
+        ver_note = " (%s)" % os_info["version"] if os_info.get("version") else ""
+        reasons.append("+5 Active Raye Linux PC%s" % ver_note)
+        if latest_version and is_raye_os_uptodate(os_info.get("version"), latest_version):
+            score += 5
+            reasons.append("+5 Raye Linux up to date")
     if len(app.get("why") or "") >= 200:
         score += 5
         reasons.append("+5 detailed motivation")
@@ -221,11 +318,12 @@ REPO_PAGE = "https://github.com/Raye-Linux/%s/pull/%s"
 SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review"),
                 ("gh-revert:", "GitHub revert"), ("red:", "Red flag"),
                 ("discord:good:", "Discord: helpful"), ("discord:", "Discord activity"),
+                ("raye-os:", "Raye Linux"),
                 ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
                 ("task-fake-undo:", "Fake task claim undone"), ("task-fake:", "Fake task claim"),
                 ("task:", "Team task"))
 BY_KINDS = {"github": "GitHub", "discord": "Discord", "moderation": "Sanction",
-            "inactivity": "Inactivity", "rebalance": "Rebalance"}
+            "inactivity": "Inactivity", "rebalance": "Rebalance", "raye-os": "Raye Linux"}
 
 
 def source_kind(source, by):
@@ -249,10 +347,11 @@ def _github_ref(source):
 
 
 class Team:
-    def __init__(self, store, clock=time.time, ai=None):
+    def __init__(self, store, clock=time.time, ai=None, latest_raye_version=None):
         self.store = store          # applications.Store: the same SQLite file
         self.clock = clock
         self.ai = ai                # callable(app) -> (adjust, reason) | None
+        self.latest_raye_version = latest_raye_version
 
     def _connect(self):
         return self.store._connect()
@@ -268,6 +367,24 @@ class Team:
                         ("CREATE TABLE grants", ";"))
                     + "INSERT INTO grants SELECT * FROM grants_old; DROP TABLE grants_old;"
                     " CREATE INDEX grants_pending ON grants(state, kind); COMMIT;")
+            old_mail = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'app_mail'").fetchone()[0]
+            if "'account_required'" not in old_mail:
+                conn.executescript(
+                    "BEGIN; ALTER TABLE app_mail RENAME TO app_mail_old;"
+                    + SCHEMA.split("CREATE TABLE IF NOT EXISTS app_mail")[1].split(";")[0].join(
+                        ("CREATE TABLE app_mail", ";"))
+                    + "INSERT INTO app_mail SELECT * FROM app_mail_old; DROP TABLE app_mail_old; COMMIT;")
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(members)")}
+            for col, kind in (
+                ("account_due_at", "REAL"),
+                ("raye_os_devices", "INTEGER NOT NULL DEFAULT 0"),
+                ("raye_os_version", "TEXT"),
+                ("raye_os_seen_at", "REAL"),
+                ("raye_os_highest", "TEXT"),
+                ("raye_os_updated_at", "REAL"),
+            ):
+                if col not in cols:
+                    conn.execute("ALTER TABLE members ADD COLUMN %s %s" % (col, kind))
             ia.ensure_columns(conn)
 
     def give_probation_roles(self):
@@ -309,6 +426,33 @@ class Team:
             return 2
         return 1 if {"site:developer", "site:translator"} & set(m["roles"]) else 0
 
+    def _enrich_member(self, m):
+        now = self.clock()
+        due = m.get("account_due_at")
+        if m.get("account_id"):
+            m["account_status"] = "linked"
+            m["account_overdue_days"] = 0
+        elif due and now > due:
+            m["account_status"] = "overdue"
+            m["account_overdue_days"] = max(1, int((now - due) // 86400) + 1)
+        elif due:
+            m["account_status"] = "pending"
+            m["account_overdue_days"] = 0
+        else:
+            m["account_status"] = "missing"
+            m["account_overdue_days"] = 0
+        latest = self.latest_raye_version or default_latest_raye_version()
+        os_info = {
+            "devices": int(m.get("raye_os_devices") or 0),
+            "version": m.get("raye_os_version"),
+            "seen_at": m.get("raye_os_seen_at"),
+            "highest": m.get("raye_os_highest"),
+        }
+        os_info["active"] = is_raye_os_active(os_info, now)
+        os_info["uptodate"] = bool(os_info["active"] and latest and is_raye_os_uptodate(os_info["version"], latest))
+        m["raye_os"] = os_info
+        return m
+
     def member(self, discord):
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT * FROM members WHERE discord = ?", (discord,)).fetchone()
@@ -337,7 +481,7 @@ class Team:
         m.pop("key_hash", None)
         m.pop("key_at", None)
         m["level"] = self.level(m)
-        return m
+        return self._enrich_member(m)
 
     def members(self):
         with closing(self._connect()) as conn:
@@ -348,6 +492,7 @@ class Team:
             m.pop("key_hash", None)
             m.pop("key_at", None)
             m["level"] = self.level(m)
+            self._enrich_member(m)
             for k in ("start_reasons", "email", "account_id"):
                 m.pop(k, None)
         return rows
@@ -421,22 +566,28 @@ class Team:
             row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
             roles = json.loads(row["roles"]) if row else []
             if row is None:
+                os_info = parse_raye_os(app.get("raye_os")) or {}
                 conn.execute(
                     "INSERT INTO members (discord, account_id, email, lang, probation, score,"
-                    " start_reasons, joined_at, github, discord_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    " start_reasons, joined_at, github, discord_id, raye_os_devices,"
+                    " raye_os_version, raye_os_seen_at, raye_os_highest, raye_os_updated_at)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (name, app.get("account_id"), app.get("email"), app["lang"], staff_role,
                      score, json.dumps(reasons), self.clock(), app.get("github"),
-                     app.get("discord_id")))
+                     app.get("discord_id"), int(os_info.get("devices") or 0),
+                     os_info.get("version"), os_info.get("last_seen"), os_info.get("version"),
+                     self.clock() if os_info else None))
             else:
                 score = self._return_score(conn, row, score, role)
                 conn.execute(
                     "UPDATE members SET status = 'active', revoked_at = NULL,"
                     " score = ?, probation = MAX(probation, ?), returned_at = ?,"
                     " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
+                    " account_due_at = CASE WHEN COALESCE(account_id, ?) IS NOT NULL THEN NULL ELSE account_due_at END,"
                     " github = COALESCE(github, ?), discord_id = COALESCE(discord_id, ?)"
                     " WHERE discord = ?",
                     (score, staff_role, self.clock(), app.get("email"), app.get("account_id"),
-                     app.get("github"), app.get("discord_id"), name))
+                     app.get("account_id"), app.get("github"), app.get("discord_id"), name))
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
                     roles.append("discord:" + key)
@@ -544,7 +695,9 @@ class Team:
         app = self.store.get(ref)
         if app is None:
             return None
-        score, reasons = start_score(app, self.ai(app) if self.ai else None)
+        latest = self.latest_raye_version or default_latest_raye_version()
+        score, reasons = start_score(app, self.ai(app) if self.ai else None,
+                                     latest_version=latest, clock=self.clock)
         with closing(self._connect()) as conn, conn:
             conn.execute("UPDATE applications SET start_score = ?, start_reasons = ? WHERE id = ?",
                          (score, json.dumps(reasons), ref))
@@ -830,16 +983,216 @@ class Team:
                 "SELECT discord, email FROM members WHERE status = 'active' AND account_id IS NULL"
                 " AND email IS NOT NULL")]
 
-    def link_account(self, discord, account_id):
+    def unlinked_applications(self):
+        """Distinct emails of applications with no Raye account linked yet."""
+        with closing(self._connect()) as conn:
+            return [r[0] for r in conn.execute(
+                "SELECT DISTINCT email FROM applications WHERE account_id IS NULL"
+                " AND email IS NOT NULL AND status IN ('pending', 'approved')")]
+
+    def linked_accounts(self):
+        """Active members with a Raye account, for zero-tracker Raye Linux OS sync."""
+        with closing(self._connect()) as conn:
+            return [dict(r) for r in conn.execute(
+                "SELECT discord, account_id FROM members WHERE status = 'active'"
+                " AND account_id IS NOT NULL")]
+
+    def link_account(self, discord, account_id, email=None, by="data-01"):
         if not isinstance(account_id, str) or not re.fullmatch(r"[0-9a-fA-F-]{32,40}", account_id):
             raise ValueError("account")
+        acct = account_id.lower()
+        from .validate import normalise_email
+        new_email = normalise_email(email) if email else None
         with closing(self._connect()) as conn, conn:
-            n = conn.execute("UPDATE members SET account_id = ? WHERE discord = ? AND account_id"
-                             " IS NULL", (account_id.lower(), discord)).rowcount
+            conn.execute("BEGIN IMMEDIATE")
+            other = conn.execute(
+                "SELECT discord FROM members WHERE account_id = ? AND status = 'active'"
+                " AND discord != ?", (acct, discord)).fetchone()
+            if other is not None:
+                raise ValueError("account_in_use")
+            row = conn.execute(
+                "SELECT email, account_id FROM members WHERE discord = ?", (discord,)).fetchone()
+            if row is None:
+                return False
+            if row["account_id"] is not None and not new_email:
+                return False
+            old_email = row["email"]
+            final_email = new_email or old_email
+            n = conn.execute(
+                "UPDATE members SET account_id = ?, email = ?, account_due_at = NULL"
+                " WHERE discord = ?", (acct, final_email, discord)).rowcount
             if n:
-                self._event(conn, discord, 0, "Raye account linked", "data-01")
+                detail = "Raye account linked"
+                if new_email and old_email and new_email.lower() != old_email.lower():
+                    detail = "Raye account linked (email updated)"
+                elif new_email and not old_email:
+                    detail = "Raye account linked (email added)"
+                self._event(conn, discord, 0, detail, by)
                 self._resync_badges(conn, discord)
+                for addr in {a for a in (old_email, final_email) if a}:
+                    conn.execute(
+                        "UPDATE applications SET account_id = ? WHERE lower(email) = lower(?)"
+                        " AND account_id IS NULL", (acct, addr))
         return n > 0
+
+    def record_raye_os(self, discord, devices, last_seen, version, latest_version=None):
+        """Record zero-tracker Raye Linux device summary synced from data-01's
+        existing devices table and award idempotent Trust Score milestones."""
+        os_info = parse_raye_os({"devices": devices, "last_seen": last_seen, "version": version})
+        if os_info is None:
+            return False
+        now = self.clock()
+        latest = latest_version or self.latest_raye_version or default_latest_raye_version()
+        with closing(self._connect()) as conn, conn:
+            row = conn.execute(
+                "SELECT status, start_reasons, raye_os_highest FROM members WHERE discord = ?",
+                (discord,)).fetchone()
+            if row is None or row["status"] != "active":
+                return False
+            prev_highest = row["raye_os_highest"]
+            new_ver = os_info["version"]
+            new_highest = prev_highest
+            upgraded = False
+            if new_ver and parse_raye_version(new_ver):
+                if not prev_highest or not parse_raye_version(prev_highest):
+                    new_highest = new_ver
+                elif parse_raye_version(new_ver) > parse_raye_version(prev_highest):
+                    new_highest = new_ver
+                    upgraded = True
+            conn.execute(
+                "UPDATE members SET raye_os_devices = ?, raye_os_version = ?, raye_os_seen_at = ?,"
+                " raye_os_highest = ?, raye_os_updated_at = ? WHERE discord = ?",
+                (os_info["devices"], new_ver, os_info["last_seen"], new_highest, now, discord))
+            reasons = json.loads(row["start_reasons"] or "[]")
+            had_active_start = any("Active Raye Linux PC" in r for r in reasons)
+            had_uptodate_start = any("Raye Linux up to date" in r for r in reasons)
+            update_count = conn.execute(
+                "SELECT count(*) FROM member_events WHERE discord = ? AND source LIKE 'raye-os:update:%'",
+                (discord,)).fetchone()[0]
+        active = is_raye_os_active(os_info, now)
+        if active and not had_active_start:
+            self.add_event(discord, 5, "Uses Raye Linux (synced PC)", "raye-os",
+                           source="raye-os:active:" + discord)
+        if active and latest and is_raye_os_uptodate(new_ver, latest) and not had_uptodate_start:
+            self.add_event(discord, 5, "Raye Linux up to date (%s)" % new_ver, "raye-os",
+                           source="raye-os:uptodate:" + discord)
+        if active and upgraded and new_ver and update_count < RAYE_OS_UPDATE_CAP:
+            self.add_event(discord, 2, "Updated Raye Linux to %s" % new_ver, "raye-os",
+                           source="raye-os:update:%s:%s" % (discord, new_ver))
+        return True
+
+    # self-service account linking (same or different email) & mandatory notice
+
+    @staticmethod
+    def _token_hash(token):
+        return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+    def issue_link_token(self, discord, days=14, keep_secret=False):
+        """Create a single-use self-service link token for an active member."""
+        token = secrets.token_urlsafe(32)
+        now = self.clock()
+        with closing(self._connect()) as conn, conn:
+            conn.execute("DELETE FROM account_link_tokens WHERE expires_at < ?", (now,))
+            conn.execute("DELETE FROM account_link_tokens WHERE discord = ? AND used_at IS NULL",
+                         (discord,))
+            conn.execute(
+                "INSERT INTO account_link_tokens (token_hash, discord, expires_at, created_at, secret)"
+                " VALUES (?,?,?,?,?)",
+                (self._token_hash(token), discord, now + days * 86400, now,
+                 token if keep_secret else None))
+        return token
+
+    def link_token_secret(self, discord):
+        """Read the pending raw link token for a Discord DM notice, or None."""
+        now = self.clock()
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT secret FROM account_link_tokens WHERE discord = ? AND used_at IS NULL"
+                " AND expires_at > ? AND secret IS NOT NULL ORDER BY created_at DESC LIMIT 1",
+                (discord, now)).fetchone()
+        return row[0] if row else None
+
+    def forget_link_secret(self, discord):
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE account_link_tokens SET secret = NULL WHERE discord = ?", (discord,))
+
+    def check_link_token(self, token):
+        """Return active member dict for a valid unused link token, or None. GET never spends it."""
+        if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{24,96}", token):
+            return None
+        now = self.clock()
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT discord, expires_at, used_at FROM account_link_tokens WHERE token_hash = ?",
+                (self._token_hash(token),)).fetchone()
+        if row is None or row["used_at"] is not None or row["expires_at"] < now:
+            return None
+        m = self.member(row["discord"])
+        return m if m and m["status"] == "active" else None
+
+    def complete_self_link(self, token, account_id, verified_email, raye_os=None):
+        """Spend the self-service token, link the verified Raye account (updating
+        the member's email if they used a different address), and re-sync badges.
+        Returns (member_discord, email_changed) or raises ValueError."""
+        member = self.check_link_token(token)
+        if member is None:
+            raise ValueError("invalid_token")
+        from .validate import normalise_email
+        email = normalise_email(verified_email)
+        if not email:
+            raise ValueError("email")
+        old_email = member.get("email")
+        changed = bool(old_email and old_email.lower() != email.lower())
+        ok = self.link_account(member["discord"], account_id, email=email, by="self-link")
+        if not ok:
+            raise ValueError("cannot_link")
+        with closing(self._connect()) as conn, conn:
+            conn.execute(
+                "UPDATE account_link_tokens SET used_at = ?, secret = NULL WHERE token_hash = ?",
+                (self.clock(), self._token_hash(token)))
+        if raye_os:
+            self.record_raye_os(
+                member["discord"], raye_os.get("devices", 0),
+                raye_os.get("last_seen"), raye_os.get("version"),
+            )
+        return member["discord"], changed
+
+    def require_accounts(self, days=7, send=False, by="owner"):
+        """Queue the mandatory Raye Account email (plus /invite + self-service link)
+        for every active member who has no Raye account linked yet, once each.
+        Members without an email receive a Discord DM with their self-service link."""
+        now = self.clock()
+        due_at = now + int(days) * 86400
+        with closing(self._connect()) as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT discord, email, lang FROM members WHERE status = 'active'"
+                " AND account_id IS NULL ORDER BY joined_at")]
+        out = []
+        for m in rows:
+            source = "require:account:" + m["discord"]
+            with closing(self._connect()) as conn:
+                if conn.execute("SELECT 1 FROM member_events WHERE source = ?", (source,)).fetchone():
+                    continue
+            has_email = bool(m.get("email"))
+            out.append({"discord": m["discord"], "has_email": has_email, "lang": m.get("lang") or "en"})
+            if not send:
+                continue
+            token = self.issue_link_token(m["discord"], days=max(14, int(days) + 7),
+                                          keep_secret=not has_email)
+            with closing(self._connect()) as conn, conn:
+                conn.execute("UPDATE members SET account_due_at = ? WHERE discord = ? AND account_id IS NULL",
+                             (due_at, m["discord"]))
+                self._event(conn, m["discord"], 0,
+                            "mandatory Raye account notice sent (%d-day deadline)" % int(days),
+                            by, source=source)
+                if has_email:
+                    self._invite(conn, m["discord"], by)
+                else:
+                    self._queue(conn, m["discord"], "notice", "account_required", "add")
+            if has_email:
+                ref = self.last_application(m["discord"]) or ("member:" + m["discord"])
+                self.queue_mail(ref, "account_required", secret=token)
+        return out
 
     def resync_badges(self, send=False):
         """[(discord, [badges])] owed to linked members and not queued (members

@@ -129,21 +129,63 @@ def discord_link(lang, return_path):
             f'<p class="field-err" id="discord-err" data-err-for="discord"></p>\n</div>')
 
 
+def account_link(lang, return_path):
+    """The Raye account, detected by email and linked via account.rayelinux.com.
+    Keeps the standard #email input + label so validation and fallback work cleanly."""
+    f = J.FORM
+    signin = "/api/site/auth/start?return=" + return_path
+    signup = signin + "&amp;screen=signup"
+    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
+           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
+    return (f'<div class="field account-link" data-account-link data-return="{return_path}" '
+            f'data-lang="{lang}">\n'
+            f'<label class="field-label" for="email">{f["email"][lang]}{req}</label>\n'
+            f'<p class="field-hint" id="email-hint">{f["email_hint"][lang]}</p>\n'
+            f'<div class="account-email-row">\n'
+            f'<input class="input" id="email" name="email" required '
+            f'aria-describedby="email-hint email-err" type="email" inputmode="email" '
+            f'autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">\n'
+            f'<button class="btn btn-quiet btn-small" type="button" id="account-check">'
+            f'{f["account_check"][lang]}</button>\n'
+            f'</div>\n'
+            f'<p class="form-note account-note">{f["accounts"][lang]}</p>\n'
+            f'<p class="account-status" id="account-status" role="status" aria-live="polite" '
+            f'data-none="{f["account_none"][lang]}" '
+            f'data-linked="{f["account_linked"][lang]}" '
+            f'data-linked-short="{f["account_linked_short"][lang]}" '
+            f'data-checking="{f["account_checking"][lang]}" '
+            f'data-need-discord="{f["account_need_discord"][lang]}" '
+            f'data-failed="{f["account_check_failed"][lang]}">{f["account_none"][lang]}</p>\n'
+            f'<div class="account-prompt" id="account-prompt" '
+            f'data-exists="{f["account_exists"][lang]}" '
+            f'data-missing="{f["account_missing"][lang]}" '
+            f'data-unknown="{f["account_unknown"][lang]}">\n'
+            f'<p class="account-prompt-msg" id="account-prompt-msg">{f["account_unknown"][lang]}</p>\n'
+            f'<div class="account-actions">\n'
+            f'<a class="btn btn-quiet btn-small" id="account-connect" href="{signin}" '
+            f'data-base="{signin}">{f["account_connect"][lang]}</a>\n'
+            f'<a class="btn btn-quiet btn-small" id="account-create" href="{signup}" '
+            f'data-base="{signup}">{f["account_create"][lang]}</a>\n'
+            f'<button class="btn btn-quiet btn-small" type="button" id="account-change" hidden>'
+            f'{f["account_change"][lang]}</button>\n'
+            f'</div>\n'
+            f'</div>\n'
+            f'<p class="field-err" id="email-err" data-err-for="email"></p>\n</div>')
+
+
 def apply_form(site, lang, role):
     f = J.FORM
     privacy = (f'<a href="{site.path("privacy", lang)}#applications">'
                f'{f["privacy_link"][lang]}</a>')
+    return_path = site.path(J.ROLES[role]["page"], lang)
     langs_label = f["languages_tr"][lang] if role == "translator" else f["languages"][lang]
     skills_label, skills_hint = f["role_skills"].get(role) or f["role_skills"]["tester"]
     github_hint = f["github_tr"] if role == "translator" else f["github_hint"]
     parts = [
         f'<input type="hidden" name="role" value="{role}">',
         f'<input type="hidden" name="lang" value="{lang}">',
-        field("email", f["email"][lang], f["email_hint"][lang], lang, required=True,
-              attrs='type="email" inputmode="email" autocomplete="email" maxlength="254" '
-                    'spellcheck="false" autocapitalize="off"'),
-        f'<p class="form-note">{f["accounts"][lang]}</p>',
-        discord_link(lang, site.path(J.ROLES[role]["page"], lang)),
+        discord_link(lang, return_path),
+        account_link(lang, return_path),
         field("languages", langs_label, f["languages_hint"][lang], lang,
               required=role == "translator", attrs='type="text" maxlength="120"'),
         field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",

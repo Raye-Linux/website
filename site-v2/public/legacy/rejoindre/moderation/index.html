@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/moderation/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Modérateur Discord · Raye Linux">
@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=a282291ad0" defer></script>
+<script src="/assets/v1.js?v=37dc86517f" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -111,17 +111,10 @@
 <p class="approval">Chaque candidature est lue par la Raye Team. Rien n'est accepté automatiquement.</p>
 <section class="apply card" id="apply" aria-labelledby="apply-title" tabindex="-1">
 <h2 id="apply-title">Votre candidature</h2>
-<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec la même adresse et le même compte Discord. Chaque candidature passe d'abord par une vérification automatique.</p>
+<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec le même compte Raye et le même compte Discord. Vos réponses déjà remplies sont conservées pendant que vous connectez ou créez vos comptes. Chaque candidature passe d'abord par une vérification automatique.</p>
 <form class="join-form" id="join-form" method="post" action="/api/join" novalidate data-done="Candidature envoyée">
 <input type="hidden" name="role" value="moderator">
 <input type="hidden" name="lang" value="fr">
-<div class="field">
-<label class="field-label" for="email">Adresse courriel <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
-<p class="field-hint" id="email-hint">Pour vous répondre. Elle n'est jamais publiée, ni envoyée sur Discord.</p>
-<input class="input" id="email" name="email" required aria-describedby="email-hint email-err" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">
-<p class="field-err" id="email-err" data-err-for="email"></p>
-</div>
-<p class="form-note">Le formulaire demande une adresse courriel, pas votre compte Raye. Pour les rôles de test, c'est ensuite votre compte Raye qui débloque le canal dans Raye Insider.</p>
 <div class="field discord-link" data-discord-link>
 <p class="field-label" id="discord-label">Compte Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></p>
 <p class="field-hint" id="discord-link-hint">Connectez votre compte Discord : le rôle est donné à ce compte. Discord nous donne seulement son identifiant et votre nom d'utilisateur, rien d'autre.</p>
@@ -133,6 +126,25 @@
 <p class="field-hint" id="discord-hint">Le rôle est donné à ce compte. Vous le trouvez dans Discord, sur votre profil, sous votre nom.</p>
 </div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
+</div>
+<div class="field account-link" data-account-link data-return="/rejoindre/moderation/" data-lang="fr">
+<label class="field-label" for="email">Adresse courriel (compte Raye) <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+<p class="field-hint" id="email-hint">Entrez votre adresse pour vérifier automatiquement si vous avez déjà un compte Raye, ou créez-en un. Elle n'est jamais publiée, ni envoyée sur Discord.</p>
+<div class="account-email-row">
+<input class="input" id="email" name="email" required aria-describedby="email-hint email-err" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">
+<button class="btn btn-quiet btn-small" type="button" id="account-check">Vérifier</button>
+</div>
+<p class="form-note account-note">Un compte Raye vérifié est obligatoire pour postuler : il protège les candidatures contre les abus, active vos badges d'équipe et compte dans votre Trust Score.</p>
+<p class="account-status" id="account-status" role="status" aria-live="polite" data-none="Compte Raye pas encore lié." data-linked="Compte Raye bien lié : {name} ({email})" data-linked-short="Compte Raye bien lié : {name}" data-checking="Vérification de votre adresse courriel…" data-need-discord="Connectez d'abord votre compte Discord ci-dessus pour détecter automatiquement votre compte Raye, ou utilisez les boutons ci-dessous." data-failed="Impossible de vérifier cette adresse pour le moment. Vous pouvez tout de même vous connecter ou créer un compte ci-dessous.">Compte Raye pas encore lié.</p>
+<div class="account-prompt" id="account-prompt" data-exists="Un compte Raye existe déjà pour cette adresse. Connectez-le pour le lier à votre candidature : vos réponses déjà remplies restent intactes." data-missing="Aucun compte Raye n'existe encore pour cette adresse. Un compte Raye est obligatoire pour postuler : créez-le maintenant, puis vous reviendrez automatiquement sur ce formulaire avec vos réponses conservées." data-unknown="Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.">
+<p class="account-prompt-msg" id="account-prompt-msg">Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.</p>
+<div class="account-actions">
+<a class="btn btn-quiet btn-small" id="account-connect" href="/api/site/auth/start?return=/rejoindre/moderation/" data-base="/api/site/auth/start?return=/rejoindre/moderation/">Connecter et lier mon compte Raye</a>
+<a class="btn btn-quiet btn-small" id="account-create" href="/api/site/auth/start?return=/rejoindre/moderation/&amp;screen=signup" data-base="/api/site/auth/start?return=/rejoindre/moderation/&amp;screen=signup">Créer mon compte Raye</a>
+<button class="btn btn-quiet btn-small" type="button" id="account-change" hidden>Utiliser un autre compte Raye</button>
+</div>
+</div>
+<p class="field-err" id="email-err" data-err-for="email"></p>
 </div>
 <div class="field">
 <label class="field-label" for="languages">Langues</label>

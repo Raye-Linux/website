@@ -520,6 +520,54 @@ html { scroll-padding-top: 5rem; }
   color: var(--text-tertiary);
   font-size: 0.88rem;
 }
+.account-note { margin: 0.45rem 0 0.65rem; }
+.account-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.account-email-row .input { flex: 1 1 14rem; width: auto; }
+.account-email-row .input[readonly] { opacity: 0.85; cursor: default; }
+.account-status {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+.account-status.is-linked {
+  color: var(--success, #68d391);
+  font-weight: 600;
+}
+.account-status.is-warn { color: var(--amber); }
+.account-prompt {
+  margin: 0.5rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--stroke-surface);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.025);
+}
+.account-prompt[data-state="exists"],
+.account-prompt[data-state="missing"] {
+  border-color: var(--accent-text);
+  background: rgba(123, 60, 255, 0.08);
+}
+.account-prompt[data-state="linked"] {
+  border-color: rgba(104, 211, 145, 0.45);
+  background: rgba(104, 211, 145, 0.08);
+}
+.account-prompt-msg {
+  margin: 0 0 0.7rem;
+  font-size: 0.92rem;
+  color: var(--text-body);
+}
+.account-prompt-msg:empty { display: none; }
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.account-link [hidden] { display: none !important; }
 .apply .checks { margin: 0.5rem 0 1.25rem; }
 .apply .check { font-size: 0.95rem; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }

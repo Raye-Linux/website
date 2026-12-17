@@ -22,6 +22,9 @@ Environment=RAYE_SUPPORT_MODEL=TechorayeAI:latest
 # /api/public/raye/bugs; then uncomment and add its address below.
 #Environment=RAYE_BUGS_API_URL=http://@BUGS_API_IP@:3000
 #Environment=RAYE_BUGS_GUILD=1570836408745074770
+# internal account-check / account-status on the account server (also add
+# @ACCOUNT_IP@ to IPAddressAllow below when enabling).
+#Environment=RAYE_ACCOUNT_INTERNAL_URL=http://@ACCOUNT_IP@:8787
 ExecStart=/usr/bin/python3 -E -s -B /opt/raye-site/backend/raye-site-server
 Restart=on-failure
 RestartSec=5

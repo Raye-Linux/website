@@ -15,6 +15,7 @@ DEFAULT_JOIN_WEBHOOK = "/etc/raye-site/join-webhook"
 DEFAULT_STAFF_TOKEN = "/etc/raye-site/staff-token"
 DEFAULT_DISCORD_OAUTH_ENV = "/etc/raye-site/discord-oauth.env"
 DEFAULT_GITHUB_OAUTH_ENV = "/etc/raye-site/github-oauth.env"
+DEFAULT_IP_HMAC_KEY = "/etc/raye-site/ip-hmac-key"
 DEFAULT_DISCORD_INVITE = "rayelinux"
 
 
@@ -59,6 +60,13 @@ class Config:
     # the Raye account server, to sign an application with an account;
     # unset while accounts are not online, and the form asks for an email
     account_api_url: str | None = None
+    # internal lab-only address of raye-account-server (e.g. http://192.168.8.219:8787)
+    # used for /internal/account-check (behind Discord OAuth + strict rate limit)
+    account_internal_url: str | None = None
+    # local secret key for HMAC-SHA256 hashing of visitor IPs on applications (30-day ban check)
+    ip_hmac_key_paths: tuple = ()
+    # optional override for the latest Raye Linux OS version (for Trust Score up-to-date check)
+    latest_raye_version: str | None = None
     # the invite code whose public numbers the Community page shows
     discord_invite: str | None = None
     # Raye Community (Matrix) stats URL; replaces Discord invite counts once live
@@ -70,6 +78,9 @@ class Config:
     # "Join the team" needs a linked Discord account: "auto" = when the Discord
     # OAuth client is configured, "1" = always, "0" = never (the typed name is kept)
     join_require_discord: str = "auto"
+    # "Join the team" needs a linked Raye account: "auto" = when SiteAuth is
+    # configured (site-ticket.pub present), "1" = always, "0" = never
+    join_require_account: str = "auto"
 
     @classmethod
     def from_env(cls, env=None) -> "Config":
@@ -105,6 +116,8 @@ class Config:
         discord_oauth_paths.append(env.get("RAYE_DISCORD_OAUTH_ENV", DEFAULT_DISCORD_OAUTH_ENV))
         github_oauth_paths = [os.path.join(creds, "smtp_github-oauth.env")] if creds else []
         github_oauth_paths.append(env.get("RAYE_GITHUB_OAUTH_ENV", DEFAULT_GITHUB_OAUTH_ENV))
+        ip_hmac_paths = [os.path.join(creds, "smtp_ip-hmac-key")] if creds else []
+        ip_hmac_paths.append(env.get("RAYE_SITE_IP_HMAC_KEY", DEFAULT_IP_HMAC_KEY))
         oauth_base = (env.get("RAYE_OAUTH_BASE_URL") or "").strip().rstrip("/") or None
         if oauth_base and not oauth_base.startswith("https://"):
             raise ValueError("RAYE_OAUTH_BASE_URL must be https")
@@ -135,12 +148,16 @@ class Config:
                 ([os.path.join(creds, "smtp_team-internal-token")] if creds else [])
                 + [env.get("RAYE_SITE_TEAM_INTERNAL_TOKEN", "/etc/raye-site/team-internal-token")]),
             account_api_url=account_url(env.get("RAYE_ACCOUNT_API_URL")),
+            account_internal_url=support_url(env.get("RAYE_ACCOUNT_INTERNAL_URL")),
+            ip_hmac_key_paths=tuple(ip_hmac_paths),
+            latest_raye_version=(env.get("RAYE_LATEST_OS_VERSION") or "").strip() or None,
             discord_invite=env.get("RAYE_DISCORD_INVITE", DEFAULT_DISCORD_INVITE) or None,
             community_stats_url=env.get("RAYE_COMMUNITY_STATS_URL", "https://community.rayelinux.com/api/stats") or None,
             discord_oauth_paths=tuple(discord_oauth_paths),
             github_oauth_paths=tuple(github_oauth_paths),
             oauth_base_url=oauth_base,
             join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "auto").strip().lower(),
+            join_require_account=(env.get("RAYE_JOIN_REQUIRE_ACCOUNT") or "auto").strip().lower(),
         )
 
 

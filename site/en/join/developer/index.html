@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/developpement/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Developer · Raye Linux">
@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=a282291ad0" defer></script>
+<script src="/assets/v1.js?v=37dc86517f" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -110,17 +110,10 @@
 <p class="approval">Every application is read by the Raye Team. Nothing is accepted automatically.</p>
 <section class="apply card" id="apply" aria-labelledby="apply-title" tabindex="-1">
 <h2 id="apply-title">Your application</h2>
-<p class="hint">Fields with an asterisk are required. It takes two minutes. You can apply for several roles: send one form per role, with the same email and Discord account. Every application first goes through an automated check.</p>
+<p class="hint">Fields with an asterisk are required. It takes two minutes. You can apply for several roles: send one form per role, with the same Raye account and Discord account. What you have already filled in is kept while you connect or create your accounts. Every application first goes through an automated check.</p>
 <form class="join-form" id="join-form" method="post" action="/api/join" novalidate data-done="Application sent">
 <input type="hidden" name="role" value="developer">
 <input type="hidden" name="lang" value="en">
-<div class="field">
-<label class="field-label" for="email">Email address <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
-<p class="field-hint" id="email-hint">To answer you. It is never published, nor sent to Discord.</p>
-<input class="input" id="email" name="email" required aria-describedby="email-hint email-err" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">
-<p class="field-err" id="email-err" data-err-for="email"></p>
-</div>
-<p class="form-note">The form asks for an email address, not your Raye account. For the testing roles, your Raye account is then what unlocks the channel in Raye Insider.</p>
 <div class="field discord-link" data-discord-link>
 <p class="field-label" id="discord-label">Discord account <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></p>
 <p class="field-hint" id="discord-link-hint">Connect your Discord account: the role is given to this account. Discord only gives us its id and your username, nothing else.</p>
@@ -132,6 +125,25 @@
 <p class="field-hint" id="discord-hint">The role is given to this account. You'll find it in Discord, on your profile, under your name.</p>
 </div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
+</div>
+<div class="field account-link" data-account-link data-return="/en/join/developer/" data-lang="en">
+<label class="field-label" for="email">Email address (Raye account) <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
+<p class="field-hint" id="email-hint">Enter your email to automatically check whether you already have a Raye account, or create one. It is never published, nor sent to Discord.</p>
+<div class="account-email-row">
+<input class="input" id="email" name="email" required aria-describedby="email-hint email-err" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">
+<button class="btn btn-quiet btn-small" type="button" id="account-check">Check</button>
+</div>
+<p class="form-note account-note">A verified Raye account is required to apply: it protects applications against abuse, activates your team badges and counts in your Trust Score.</p>
+<p class="account-status" id="account-status" role="status" aria-live="polite" data-none="Raye account not linked yet." data-linked="Raye account linked: {name} ({email})" data-linked-short="Raye account linked: {name}" data-checking="Checking your email address…" data-need-discord="Connect your Discord account above first to automatically detect your Raye account, or use the buttons below." data-failed="Could not check this address right now. You can still sign in or create an account below.">Raye account not linked yet.</p>
+<div class="account-prompt" id="account-prompt" data-exists="A Raye account already exists for this address. Sign in to link it to your application: everything you have filled in stays intact." data-missing="No Raye account exists for this address yet. A Raye account is required to apply: create one now, and you will come straight back to this form with your answers kept." data-unknown="Sign in with your existing Raye account, or create a new one. Everything you have filled in is kept.">
+<p class="account-prompt-msg" id="account-prompt-msg">Sign in with your existing Raye account, or create a new one. Everything you have filled in is kept.</p>
+<div class="account-actions">
+<a class="btn btn-quiet btn-small" id="account-connect" href="/api/site/auth/start?return=/en/join/developer/" data-base="/api/site/auth/start?return=/en/join/developer/">Sign in and link my Raye account</a>
+<a class="btn btn-quiet btn-small" id="account-create" href="/api/site/auth/start?return=/en/join/developer/&amp;screen=signup" data-base="/api/site/auth/start?return=/en/join/developer/&amp;screen=signup">Create my Raye account</a>
+<button class="btn btn-quiet btn-small" type="button" id="account-change" hidden>Use another Raye account</button>
+</div>
+</div>
+<p class="field-err" id="email-err" data-err-for="email"></p>
 </div>
 <div class="field">
 <label class="field-label" for="languages">Languages</label>

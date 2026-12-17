@@ -371,8 +371,16 @@ JS = r"""
     if (a.state === 'blocked') box.appendChild(el('p', 'Blocked by the automated moderation: ' + (a.moderation_reason || '')
       + '. It was never in New nor posted to Discord; the person was only told it could not be accepted.', 'error'));
     else if (a.flag) box.appendChild(el('p', '\u26a0 Flagged by the automated moderation: ' + a.flag + '. Read it with care.', 'error'));
+    var rayeOsText = 'No Raye Linux PC synced';
+    if (a.raye_os && a.raye_os.devices > 0) {
+      rayeOsText = a.raye_os.devices + ' PC' + (a.raye_os.devices > 1 ? 's' : '') +
+        (a.raye_os.version ? ', v' + a.raye_os.version : '');
+    }
     box.appendChild(facts([
-      ['Reference', a.ref], ['Language', a.lang], ['Email', a.email || (a.account ? 'Raye account' : '')],
+      ['Reference', a.ref], ['Language', a.lang],
+      ['Email', a.email || (a.account ? 'Raye account' : '')],
+      ['Raye account', a.account ? 'Linked (verified)' : 'Not linked'],
+      ['Raye Linux', a.account ? rayeOsText : ''],
       ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : 'not linked (applied before the Discord link)'],
       ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
       ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
@@ -445,8 +453,12 @@ JS = r"""
       if (section !== 'team') return;
       fill(j.ok ? j.members : null, 'Cannot load the team.', 'Nobody in the team yet.',
         function (m) {
-          return [m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
-            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '')];
+          var warn = m.account_status === 'overdue' ? '\u26a0 ' : '';
+          var acctNote = m.account_status === 'overdue'
+            ? ', Raye account overdue (' + m.account_overdue_days + 'd)'
+            : (m.account_status === 'pending' ? ', Raye account pending' : '');
+          return [warn + m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') + acctNote];
         },
         function (m) { return m.discord; }, function (m) { openMember(m.discord); },
         function (m) { return m.score; });
@@ -486,8 +498,21 @@ JS = r"""
     if (msg) box.appendChild(el('p', msg, 'done'));
     box.appendChild(el('h2', m.discord));
     box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
+    if (m.account_status === 'overdue') {
+      box.appendChild(el('p', '\u26a0 Mandatory Raye account overdue by ' + m.account_overdue_days + ' day(s). Staff review needed.', 'error'));
+    }
+    var acctLabel = m.account_status === 'linked' ? 'Linked'
+      : (m.account_status === 'overdue' ? 'OVERDUE (' + m.account_overdue_days + 'd past ' + when(m.account_due_at) + ')'
+      : (m.account_status === 'pending' ? 'Pending (due ' + when(m.account_due_at) + ')' : 'Not linked'));
+    var osLabel = 'No Raye Linux PC synced';
+    if (m.raye_os && m.raye_os.devices > 0) {
+      osLabel = (m.raye_os.active ? 'Active' : 'Inactive') + ' \u00b7 ' + m.raye_os.devices + ' PC' +
+        (m.raye_os.devices > 1 ? 's' : '') + (m.raye_os.version ? ', v' + m.raye_os.version : '') +
+        (m.raye_os.uptodate ? ' (up to date)' : '');
+    }
     box.appendChild(facts([
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
+      ['Raye account', acctLabel], ['Raye Linux', osLabel],
       ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
       ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],

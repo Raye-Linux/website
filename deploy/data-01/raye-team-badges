@@ -48,6 +48,7 @@ def main():
                                else "account server error")
         call("POST", "%s/%s" % (SITE, b["id"]), token, {"ok": ok, "error": error})
     link(token)
+    sync_raye_os(token)
     return 0
 
 
@@ -55,7 +56,7 @@ def account_of(email):
     """The account id for an address, read from the account database (as
     raye-account, with the server's own connection string), or None."""
     p = subprocess.run(["psql", os.environ["RAYE_ACCOUNT_DATABASE_URL"], "-At", "-v", "email=" + email],
-                       input="SELECT id FROM accounts WHERE email = lower(:'email');\n",
+                       input="SELECT id FROM accounts WHERE email = lower(:'email') AND email_verified;\n",
                        capture_output=True, text=True, timeout=30)
     value = p.stdout.strip()
     return value if p.returncode == 0 and value else None
@@ -63,7 +64,8 @@ def account_of(email):
 
 def link(token):
     base = SITE.rsplit("/", 1)[0]
-    for m in call("GET", base + "/unlinked", token).get("members", []):
+    data = call("GET", base + "/unlinked", token)
+    for m in data.get("members", []):
         account = account_of(m["email"])
         if account:
             try:
@@ -71,6 +73,72 @@ def link(token):
                 print("linked a member to their Raye account")
             except urllib.error.HTTPError:
                 print("a member was linked meanwhile")
+    for email in data.get("applications", []):
+        account = account_of(email)
+        if account:
+            try:
+                call("POST", base + "/link-application", token, {"email": email, "account_id": account})
+                print("linked application(s) to their Raye account")
+            except urllib.error.HTTPError:
+                pass
+
+
+def device_summary(account_id):
+    """(count, last_seen_epoch, latest_version) from the existing devices table, zero trackers."""
+    sql = (
+        "SELECT count(*), COALESCE(EXTRACT(EPOCH FROM max(last_seen_at))::bigint, 0), "
+        "COALESCE((SELECT raye_version FROM devices WHERE account_id = :'id'::uuid "
+        "ORDER BY last_seen_at DESC LIMIT 1), '') "
+        "FROM devices WHERE account_id = :'id'::uuid;\n"
+    )
+    p = subprocess.run(["psql", os.environ["RAYE_ACCOUNT_DATABASE_URL"], "-At", "-F", "|", "-v", "id=" + account_id],
+                       input=sql, capture_output=True, text=True, timeout=30)
+    if p.returncode != 0 or not p.stdout.strip():
+        return None
+    parts = p.stdout.strip().split("|")
+    if len(parts) != 3:
+        return None
+    count = int(parts[0] or "0")
+    seen = int(parts[1] or "0") or None
+    version = parts[2].strip() or None
+    return {"devices": count, "last_seen": seen, "version": version}
+
+
+def latest_stable_version():
+    """Highest stable raye_version observed on active PCs, or explicit override file."""
+    override = "/etc/raye-team-badges/latest-version"
+    try:
+        with open(override, encoding="utf-8") as f:
+            v = f.read().strip()
+        if v:
+            return v
+    except OSError:
+        pass
+    sql = (
+        "SELECT raye_version FROM devices "
+        "WHERE last_seen_at > now() - interval '60 days' "
+        "AND raye_version ~ '^[0-9]+(\\.[0-9]+)*$' "
+        "ORDER BY string_to_array(raye_version, '.')::int[] DESC LIMIT 1;\n"
+    )
+    p = subprocess.run(["psql", os.environ["RAYE_ACCOUNT_DATABASE_URL"], "-At"],
+                       input=sql, capture_output=True, text=True, timeout=30)
+    return p.stdout.strip() if p.returncode == 0 and p.stdout.strip() else None
+
+
+def sync_raye_os(token):
+    base = SITE.rsplit("/", 1)[0]
+    linked = call("GET", base + "/linked", token).get("members", [])
+    if not linked:
+        return
+    items = []
+    for m in linked:
+        info = device_summary(m["account_id"])
+        if info:
+            items.append({"discord": m["discord"], **info})
+    if items:
+        call("POST", base + "/raye-os", token,
+             {"items": items, "latest_version": latest_stable_version()})
+        print("synced Raye Linux status for %d linked member(s)" % len(items))
 
 
 if __name__ == "__main__":

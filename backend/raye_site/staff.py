@@ -182,6 +182,7 @@ class Staff:
         self.record(staff, "view", ref)
         data = self._summary(row)
         data.update(email=row["email"], account=bool(row["account_id"]),
+                    raye_os=json.loads(row["raye_os"]) if row.get("raye_os") else None,
                     languages=row["languages"], skills=row["skills"], why=row["why"],
                     decided_by=row["decided_by"], decision_note=row["decision_note"],
                     links=row.get("links") or "", discord_id=row.get("discord_id"),

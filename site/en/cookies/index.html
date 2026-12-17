@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/temoins/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=8f7f10b6ca">
+<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Cookies and local storage · Raye Linux">
@@ -77,7 +77,7 @@
 <h1>Cookies and local storage</h1>
 </header>
 <div class="article prose-v1 legal-v1">
-<p class="updated">Last updated: December 10, 2026 · version 4.1</p>
+<p class="updated">Last updated: December 12, 2026 · version 4.1</p>
 
 <p class="legal-draft">Version prepared for the V1 site. It will apply when that site goes online; until then, version 3.0 published on rayelinux.com is the one in force. These pages are written by the Raye team in plain words; they were not reviewed by a lawyer.</p>
 
@@ -94,7 +94,7 @@
 <p class="toc-title" id="toc-title">Contents</p>
 <ol>
 <li><a href="#none">What the site sets today</a></li>
-<li><a href="#reviews-cookie">If you sign in to leave a review</a></li>
+<li><a href="#reviews-cookie">If you sign in with your Raye or Discord account</a></li>
 <li><a href="#storage">What stays in your browser</a></li>
 <li><a href="#third">Other services</a></li>
 <li><a href="#accounts">The accounts site and Raye Community</a></li>
@@ -108,8 +108,8 @@
 </section>
 
 <section id="reviews-cookie" tabindex="-1">
-<h2>If you sign in to leave a review</h2>
-<p>Signing in sets one session cookie, which keeps you signed in for 30 days at most (or until "Sign out"), and, while you sign in, two check cookies that last 10 minutes. They only tell which account writes the review; they are strictly necessary and track nothing else.</p>
+<h2>If you sign in with your Raye or Discord account</h2>
+<p>Signing in with your Raye account (to leave a review or send a team application) sets one session cookie, which keeps you signed in for 30 days at most (or until "Sign out"), and, while you sign in, two check cookies that last 30 minutes. For a team application, connecting Discord also sets a 30-minute session cookie. They are strictly necessary and track nothing else.</p>
 </section>
 
 <section id="storage" tabindex="-1">
@@ -118,7 +118,8 @@
 <thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead>
 <tbody>
 <tr><td>Your language ("raye-lang", "fr" or "en")</td><td>local storage, your device only</td><td>open the right language; never sent to the server</td><td>until you clear the site's data</td></tr>
-<tr><td>The help bubble, the download page's tick box, the application form</td><td>the open page only</td><td>work while you are on the page</td><td>until you close the page</td></tr>
+<tr><td>Application form draft ("raye-join-draft:*")</td><td>local storage, your device only</td><td>keep your answers while you connect Discord or your Raye account</td><td>30 minutes at most, or erased as soon as the form is sent</td></tr>
+<tr><td>The help bubble, the download page's tick box</td><td>the open page only</td><td>work while you are on the page</td><td>until you close the page</td></tr>
 </tbody>
 </table></div>
 <p>To clear your language, clear the site's data in your browser.</p>
