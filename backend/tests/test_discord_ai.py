@@ -100,9 +100,9 @@ def test_follow_up_reads_assistant_embed_and_ignores_other_embeds():
 
 def test_support_replies_use_english():
     assert "language of the member" in ai.POLICY
-    assert ai.REFUSAL == "I can help with Raye Linux. To reach the team, use #support."
+    assert ai.REFUSAL == "I can help with Raye Linux. To reach the team, use <#1570841908136120407>."
     assert ai.UNAVAILABLE == (
-        "The assistant is temporarily unavailable. You can still reach the team in #support."
+        "The assistant is temporarily unavailable. You can still reach the team in <#1570841908136120407>."
     )
     assert ai.BUSY == "The assistant is handling other requests. Please try again shortly."
 
