@@ -1190,8 +1190,9 @@ class Team:
                 else:
                     self._queue(conn, m["discord"], "notice", "account_required", "add")
             if has_email:
-                ref = self.last_application(m["discord"]) or ("member:" + m["discord"])
-                self.queue_mail(ref, "account_required", secret=token)
+                # the member's current address, never one typed on an old application:
+                # the mail carries a link that attaches an account to this member
+                self.queue_mail("member:" + m["discord"], "account_required", secret=token)
         return out
 
     def resync_badges(self, send=False):
