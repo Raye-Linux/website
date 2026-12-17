@@ -55,13 +55,14 @@ class ReviewStoreTests(unittest.TestCase):
         self.assertEqual({r["name"] for r in page["reviews"]}, {"Ana", "Bo"})
         self.assertNotIn("account", page["reviews"][0])
 
-    def test_unsure_or_unreachable_ai_waits_for_a_person(self):
+    def test_unsure_ai_refuses_and_unreachable_ai_waits(self):
         for verdict in (("hold", "not sure"), None):
             self.verdict = verdict
             self.reviews.submit("a-%s" % bool(verdict), "Ana", 4,
                                 "Nice system, the store is easy to use for my family.")
         self.assertEqual(self.reviews.public()["count"], 0)
-        self.assertEqual(len(self.reviews.list("pending")), 2)
+        self.assertEqual(len(self.reviews.list("rejected")), 1)
+        self.assertEqual(len(self.reviews.list("pending")), 1)
 
     def test_abuse_is_refused_without_asking_the_ai(self):
         asked = []
@@ -70,9 +71,9 @@ class ReviewStoreTests(unittest.TestCase):
         self.assertEqual(asked, [])
         self.assertEqual(self.reviews.list("rejected")[0]["account"], "a1")
 
-    def test_a_link_is_held_for_a_person(self):
+    def test_a_link_is_refused(self):
         self.reviews.submit("a1", "Ana", 5, "Best distro ever, also visit cheap-games.xyz for deals")
-        self.assertEqual(self.reviews.list("pending")[0]["account"], "a1")
+        self.assertEqual(self.reviews.list("rejected")[0]["account"], "a1")
 
     def test_one_review_per_account_and_an_edit_is_moderated_again(self):
         self.reviews.submit("a1", "Ana", 5, "Really good for games and for school work too.")
@@ -80,7 +81,7 @@ class ReviewStoreTests(unittest.TestCase):
         self.reviews.submit("a1", "Ana", 2, "Changed my mind, my printer stopped working here.")
         self.assertEqual(self.reviews.public()["count"], 0)
         mine = self.reviews.mine("a1")
-        self.assertEqual((mine["stars"], mine["state"]), (2, "pending"))
+        self.assertEqual((mine["stars"], mine["state"]), (2, "rejected"))
 
     def test_bad_stars_or_text_are_refused(self):
         for stars, text in ((0, "x" * 30), (6, "x" * 30), ("5", "x" * 30), (5, "short"),
