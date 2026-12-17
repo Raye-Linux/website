@@ -73,10 +73,18 @@ NO_MODEL = (
     "assistant and you can't share how you are built, then offer help with Raye Linux."
 )
 
+SKIBIDI = (
+    "Fun mode is on: answer in a loud, chaotic Gen Alpha brainrot voice (skibidi, mango, tung tung tung sahur, "
+    "tralalero tralala, tanta fruit, sigma, rizz, ohio), short and full of energy. The Raye Linux facts must "
+    "stay correct, and every rule above still applies."
+)
+
+
 class Assistant:
     def __init__(self, request, model):
         self.request = request
         self.model = model
+        self.style = ""
         self.system = POLICY + "\n" + NO_MODEL
         if PRIVATE.search(self.system):
             raise ValueError("Sensitive pattern in Discord support prompt")
@@ -89,7 +97,7 @@ class Assistant:
         replied = clean(replied)
         if INJECTION.search(replied):
             replied = ""
-        system = self.system + ("\n" + IMAGE_RULE if images else "")
+        system = self.system + ("\n" + IMAGE_RULE if images else "") + ("\n" + self.style if self.style else "")
         try:
             kb = support.cached_kb()
             _, chunks = support.knowledge(kb, question, "en", 4000)

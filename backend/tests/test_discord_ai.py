@@ -122,3 +122,21 @@ def test_model_that_cannot_see_images_says_so_in_one_line():
     assistant = ai.Assistant(request, "TechorayeAI:latest")
     answer = asyncio.run(assistant.answer("What is this?", [], images=["aW1n"]))
     assert answer == ai.NO_VISION
+
+
+def test_skibidi_style_goes_into_the_system_prompt():
+    import asyncio
+    from raye_site import discord_ai as ai
+    seen = {}
+
+    async def request(body):
+        seen["system"] = body["messages"][0]["content"]
+        return {"message": {"content": "ok"}}
+
+    a = ai.Assistant(request, "m")
+    asyncio.run(a.answer("how do I update raye", []))
+    assert ai.SKIBIDI not in seen["system"]
+    a.style = ai.SKIBIDI
+    asyncio.run(a.answer("how do I update raye", []))
+    assert ai.SKIBIDI in seen["system"]
+    assert a.system in seen["system"]

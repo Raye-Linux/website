@@ -252,12 +252,33 @@ async def run():
             except (discord.HTTPException, TimeoutError):
                 return None
 
+        async def skibidi(message):
+            if message.author.id != config.owner_id:
+                return
+            try:
+                await message.delete()
+            except discord.HTTPException:
+                LOG.warning("Could not delete the !skibidi command")
+            words = message.content.split()
+            arg = words[1].casefold() if len(words) > 1 else "status"
+            if arg in ("on", "off"):
+                assistant.style = ai.SKIBIDI if arg == "on" else ""
+            try:
+                owner = await client.fetch_user(config.owner_id)
+                await owner.send("Skibidi mode: " + ("on" if assistant.style else "off"),
+                                 allowed_mentions=no_mentions)
+            except discord.HTTPException:
+                LOG.warning("Discord owner DM failed")
+
         @client.event
         async def on_message(message):
             nonlocal outage_notified
             watch_links(message)
             if (message.guild is None or message.author.bot or message.webhook_id is not None
                     or message.mention_everyone):
+                return
+            if message.content.strip().casefold().startswith("!skibidi"):
+                await skibidi(message)
                 return
             question = ai.clean(message.content)
             bot_id = client.user.id
