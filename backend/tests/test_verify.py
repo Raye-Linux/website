@@ -256,6 +256,39 @@ class ChallengeTests(Base):
                                      api=lambda p: None)
         self.assertEqual(out["state"], "verified")
 
+    def test_a_meta_tag_on_a_page_the_applicant_names_counts(self):
+        ref = self.make()
+        code = self.v.challenge(ref)["code"]
+        page = '<html><head><meta name="raye-verify" content="%s"></head></html>' % code
+        out = self.v.check_challenge(
+            ref, fetch=lambda u: (200, page) if u == "https://ana.example.org/about" else (404, ""),
+            api=lambda p: None, extra=["https://ana.example.org/about"])
+        self.assertEqual(out["state"], "verified")
+
+    def test_a_named_page_must_be_https(self):
+        ref = self.make()
+        code = self.v.challenge(ref)["code"]
+        seen = []
+        out = self.v.check_challenge(ref, fetch=lambda u: seen.append(u) or (200, code),
+                                     api=lambda p: None, extra=["http://x.example.org/a", "ftp://y/z"])
+        self.assertNotIn("http://x.example.org/a", seen)
+        self.assertEqual([u for u in seen if u.startswith("ftp")], [])
+
+    def test_the_follow_up_page_needs_the_right_code(self):
+        ref = self.make()
+        code = self.v.challenge(ref)["code"]
+        self.assertEqual(self.v.follow_up(ref, code)["code"], code)
+        self.assertIsNone(self.v.follow_up(ref, "raye-verify-000000000000"))
+        self.assertIsNone(self.v.follow_up("0" * 16, code))
+        self.assertIsNone(self.v.follow_up(ref, None))
+
+    def test_the_email_links_to_the_follow_up_form(self):
+        ref = self.make()
+        self.v.challenge(ref)
+        msg = self.v.challenge_email(ref)
+        body = msg.get_body(("html", "plain")).get_content()
+        self.assertIn("/api/team/verify?ref=" + ref, body)
+
     def test_a_code_in_a_dns_txt_record_counts(self):
         ref = self.make()
         code = self.v.challenge(ref)["code"]
@@ -344,3 +377,19 @@ class ConsentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowUpPageTests(unittest.TestCase):
+    def test_the_page_shows_the_code_and_a_form_while_pending(self):
+        from raye_site import pages
+        view = {"state": "pending", "code": "raye-verify-abc123abc123", "lang": "fr"}
+        html = pages.render_verify(view, "a" * 16)
+        for part in ("raye-verify-abc123abc123", 'action="/api/team/verify"', "Vérifier maintenant"):
+            self.assertIn(part, html)
+
+    def test_a_confirmed_or_bad_link_has_no_form(self):
+        from raye_site import pages
+        done = pages.render_verify({"state": "verified", "code": "c", "lang": "en"}, "a" * 16)
+        self.assertIn("confirmed", done)
+        self.assertNotIn("<form", done)
+        self.assertIn("Invalid link", pages.render_verify(None))

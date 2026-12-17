@@ -45,6 +45,8 @@ DAY = 86400
 MAX_BYTES = 200_000
 MAX_HOPS = 3
 TIMEOUT = 10
+SITE = "https://www.rayelinux.com"
+REF = re.compile(r"[0-9a-f]{16}")
 DISCORD_EPOCH_MS = 1420070400000
 NEW_ACCOUNT_DAYS = 30
 CHALLENGE_DAYS, REMIND_DAYS = 7, 5
@@ -425,14 +427,26 @@ class Verifier:
                         places.append(f["raw_url"])
         return places
 
-    def check_challenge(self, ref, fetch, api, txt=None):
+    def follow_up(self, ref, code):
+        """The challenge behind the follow-up form, when the code is the right one."""
+        row = self.challenge_row(ref) if isinstance(ref, str) and REF.fullmatch(ref) else None
+        if row is None or not isinstance(code, str) or not secrets.compare_digest(
+                row["code"].encode(), code.encode()):
+            return None
+        app = self.store.get(ref)
+        return dict(row, lang=(app or {}).get("lang", "en")) if app else None
+
+    def check_challenge(self, ref, fetch, api, txt=None, extra=()):
+        """Look for the code in the usual places and in the pages the applicant names
+        (extra: https only; a code in a meta tag or anywhere in the page counts)."""
         row, app = self.challenge_row(ref), self.store.get(ref)
         if row is None or app is None:
             return None
         if row["state"] != "pending":
             return row
         found = None
-        for url in self._places(app, api):
+        named = [u for u in list(extra)[:3] if isinstance(u, str) and u.startswith("https://")]
+        for url in named + self._places(app, api):
             try:
                 status, text = fetch(url)
             except (Unsafe, OSError):
@@ -530,6 +544,11 @@ class Verifier:
                    "answers. With no answer and no code, a person from the team reads your "
                    "application and decides. Nothing is decided against you automatically.")),
         ]
+        form = "%s/api/team/verify?ref=%s&code=%s" % (SITE, ref, row["code"])
+        blocks.insert(5, ("p", ("Vous pouvez aussi nous indiquer la page où vous l'avez mis et "
+                                "lancer la vérification tout de suite : " if fr else
+                                "You can also tell us the page where you put it and run the check "
+                                "right away: ") + form))
         sign = "L'équipe Raye Linux" if fr else "The Raye Linux Team"
         msg = EmailMessage()
         msg["Subject"], msg["From"], msg["To"] = title, _address(SENDER), _address(app["email"])

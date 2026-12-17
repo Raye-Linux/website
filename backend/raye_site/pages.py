@@ -287,6 +287,47 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
     return _shell(langs[0], TASK[state][langs[0]], "\n".join(blocks))
 
 
+VERIFY = {
+    "fr": {"title": "Confirmer votre candidature", "code": "Votre code à usage unique :",
+           "how": "Mettez-le dans un fichier, une balise meta (name=\"raye-verify\"), un README ou un gist, "
+                  "ou un enregistrement DNS TXT, puis indiquez la page ci-dessous.",
+           "url": "Page où se trouve le code (https, facultatif)", "go": "Vérifier maintenant",
+           "verified": "Merci : le code a été trouvé, votre candidature est confirmée.",
+           "pending": "Le code n'a pas été trouvé pour l'instant. Réessayez après l'avoir ajouté.",
+           "expired": "Ce code a expiré : une personne de l'équipe lira votre candidature.",
+           "invalid": "Lien invalide."},
+    "en": {"title": "Confirm your application", "code": "Your one-time code:",
+           "how": "Put it in a file, a meta tag (name=\"raye-verify\"), a README or gist, or a DNS TXT "
+                  "record, then give the page below.",
+           "url": "Page where the code is (https, optional)", "go": "Check now",
+           "verified": "Thank you: the code was found, your application is confirmed.",
+           "pending": "The code was not found yet. Try again after adding it.",
+           "expired": "This code expired: a person from the team will read your application.",
+           "invalid": "Invalid link."}}
+
+
+def render_verify(view, ref=None, state=None):
+    """The follow-up page of an ownership challenge; view None = a bad link."""
+    lang = view["lang"] if view and view.get("lang") in VERIFY else "en"
+    t = VERIFY[lang]
+    parts = [f'<section class="result-block" lang="{lang}">', f"<h1>{_t(t['title'])}</h1>"]
+    if view is None:
+        parts.append(f"<p>{_t(t['invalid'])}</p>")
+    else:
+        shown = state or view["state"]
+        if shown in t:
+            parts.append(f"<p><strong>{_t(t[shown])}</strong></p>")
+        if view["state"] == "pending" and shown != "verified":
+            parts.append(f"<p>{_t(t['code'])} <code>{html.escape(view['code'])}</code></p><p>{_t(t['how'])}</p>"
+                         '<form method="post" action="/api/team/verify">'
+                         f'<input type="hidden" name="ref" value="{html.escape(ref or "")}">'
+                         f'<input type="hidden" name="code" value="{html.escape(view["code"])}">'
+                         f'<label>{_t(t["url"])}<input type="url" name="url" maxlength="300"></label>'
+                         f'<button class="btn btn-accent" type="submit">{_t(t["go"])}</button></form>')
+    parts.append("</section>")
+    return _shell(lang, t["title"], "".join(parts))
+
+
 def _proof_form(token: str, l: str) -> str:
     return ('<form method="post" action="/api/team/task/proof" enctype="multipart/form-data">'
             f'<input type="hidden" name="t" value="{html.escape(token)}">'

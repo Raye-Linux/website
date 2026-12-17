@@ -493,6 +493,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._oauth_start(path.split("/")[3], query.get("return"))
         if path in ("/api/oauth/discord/callback", "/api/oauth/github/callback"):
             return self._oauth_callback(path.split("/")[3], query)
+        if path == "/api/team/verify":
+            return self._verify_page(query.get("ref"), query.get("code"))
         if path == "/api/team/task":
             return self._task_page(query.get("t"))
         if path == "/api/team/public":
@@ -546,6 +548,9 @@ class Handler(BaseHTTPRequestHandler):
                 return reviews.handle(self, "POST", path, query)
             if path.startswith("/api/team/internal/"):
                 return internal_routes.handle(self, "POST", path)
+            if path == "/api/team/verify":
+                kind, fields = self._read_body()
+                return self._verify_page(fields.get("ref"), fields.get("code"), fields.get("url"), True)
             if path == "/api/team/task/proof":
                 return self._task_proof()
             if path == "/api/team/task":
@@ -824,6 +829,22 @@ class Handler(BaseHTTPRequestHandler):
             return False
         self._page(429, "rate", None, extra={"Retry-After": str(self.app.links.retry_after(ip))})
         return True
+
+    def _verify_page(self, ref, code, url=None, check=False):
+        """The follow-up page of an application's ownership code (verify.py): the code, where
+        it can go, and a button that looks for it now in the page the applicant names."""
+        v = self.app.verifier
+        view = v.follow_up(ref, code)
+        state = None
+        if view is not None and check and view["state"] == "pending" and self.app.proof_limit.hit(self._ip()):
+            fetcher = verify.Fetcher()
+            row = v.check_challenge(ref, fetcher.get, verify.github_api(fetcher), verify.dns_txt,
+                                    extra=[url] if url else [])
+            state = row["state"] if row else None
+            view = v.follow_up(ref, code)
+        body = pages.render_verify(view, ref, state)
+        self._send(200 if view else 404, body.encode("utf-8"), "text/html; charset=utf-8",
+                   {"X-Robots-Tag": "noindex"})
 
     def _task_page(self, token):
         """The page behind a task link: what the task is, Accept and Decline.
