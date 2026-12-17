@@ -228,3 +228,22 @@ def test_unanswered_reviews_are_asked_again(tmp_path):
     assert r.retry_unanswered() == 1
     assert r.mine("acc1")["state"] == "published"
     assert r.retry_unanswered() == 0
+
+
+def test_swearing_and_sexual_words_are_refused_and_rechecked(tmp_path):
+    from raye_site import applications, reviews
+    store = applications.Store(str(tmp_path / "site.db"))
+    store.init()
+    asked = []
+    r = reviews.Reviews(store, ai=lambda text: asked.append(text) or ("approve", "ok"))
+    r.background = False
+    r.init()
+    r.submit("a1", "Herman", 5, "Came from windows with ass fps, now it is so fucking smooth i could cum.")
+    assert r.mine("a1")["state"] == "rejected" and asked == []
+    r.submit("a2", "Ann", 5, "A good distro for people new to Linux, games run well here.")
+    assert r.mine("a2")["state"] == "published"
+    # an older published review is refused when the filters are run again
+    with store._connect() as conn:
+        conn.execute("UPDATE reviews SET state = 'published' WHERE account = 'a1'")
+    assert r.recheck_published() == ["a1"]
+    assert r.mine("a1")["state"] == "rejected" and r.mine("a2")["state"] == "published"
