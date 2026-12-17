@@ -751,8 +751,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _join_account_check(self):
         """POST /api/join/account-check: after Discord OAuth + strict rate limit,
-        detect whether the typed email already has a Raye Account and return
-        the direct sign-in or sign-up link back to this application form."""
+        returns the sign-in and sign-up links back to this application form for
+        the typed address, without saying whether it has a Raye account."""
         try:
             kind, fields = self._read_body(1024)
         except BadRequest as exc:
@@ -787,15 +787,13 @@ class Handler(BaseHTTPRequestHandler):
                 "name": site_acct["name"], "email": site_acct["email"],
                 "signin_url": signin_url, "signup_url": signup_url,
             })
-        res = self.app.account_internal.check_email(email) if self.app.account_internal else None
-        if res is not None and res.get("suspended"):
-            return self._json(400, {"ok": False, "error": "not_accepted",
-                                    "message": JOIN_ANSWERS["not_accepted"][lang]})
+        # Never says whether another address has a Raye account (or a suspended
+        # one): the form offers both buttons and the join itself checks the account.
         return self._json(200, {
             "ok": True,
             "linked": bool(site_acct),
             "matches": False,
-            "exists": None if res is None else bool(res["exists"]),
+            "exists": None,
             "name": site_acct["name"] if site_acct else None,
             "email": site_acct["email"] if site_acct else None,
             "signin_url": signin_url,
