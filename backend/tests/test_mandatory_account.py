@@ -198,7 +198,7 @@ class BaseHTTPTest(unittest.TestCase):
             "languages": "English, French",
             "skills": GOOD_SKILLS,
             "why": GOOD_WHY,
-            "consent": True,
+            "consent": True, "verify_consent": True,
         }
         d.update(over)
         return d
