@@ -34,6 +34,7 @@ def make_config(tmp, **over):
         smtp_env_paths=(os.path.join(tmp, "smtp.env"),),
         smtp_tls_name="mail.example.org",
         smtp_cafile=None,
+        vapid_key_path=os.path.join(tmp, "vapid.pem"),
     )
     base.update(over)
     return Config(**base)

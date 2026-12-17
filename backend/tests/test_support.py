@@ -265,7 +265,7 @@ class EndpointTests(unittest.TestCase):
             self.assertNotIn("Plimbo", joined)
             self.assertIn("questions=1", joined)
         # and nothing lands on disk either: only the signup database exists
-        self.assertEqual(sorted(os.listdir(self.tmp)), ["site.db"])
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["site.db", "vapid.pem"])
 
     def test_the_rate_limit_counts_per_visitor(self):
         with FakeOllama() as fake:

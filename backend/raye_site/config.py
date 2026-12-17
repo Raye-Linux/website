@@ -40,6 +40,8 @@ class Config:
     # the help bubble: an Ollama server; unset, the bubble answers 503
     support_ollama_url: str | None = None
     support_model: str = "TechorayeAI:latest"
+    # the key behind desktop notifications for panel staff (made on first start)
+    vapid_key_path: str = "/var/lib/private/raye-site/vapid.pem"
     # optional second AI for task proofs (free Groq API); a secret, never logged, unset = off
     groq_api_key: str | None = field(default=None, repr=False)
     groq_model: str | None = None
@@ -122,6 +124,7 @@ class Config:
             smtp_cafile=env.get("RAYE_SITE_SMTP_CAFILE") or None,
             support_ollama_url=support_url(env.get("RAYE_SUPPORT_OLLAMA_URL")),
             support_model=env.get("RAYE_SUPPORT_MODEL") or "TechorayeAI:latest",
+            vapid_key_path=env.get("RAYE_VAPID_KEY") or "/var/lib/private/raye-site/vapid.pem",
             groq_api_key=(env.get("RAYE_GROQ_API_KEY") or "").strip() or None,
             groq_model=(env.get("RAYE_GROQ_MODEL") or "").strip() or None,
             bug_webhook_paths=tuple(bug_paths),

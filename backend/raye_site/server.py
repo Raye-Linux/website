@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
                staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
-from . import kits, proposals, reviews, verify
+from . import kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -183,6 +183,12 @@ class App:
         self.proofs.init()
         self.task_rules = task_rules.Rules(self.tasks)
         self.task_rules.init()
+        self.notifier = notify.Notifier(self.tasks, keyfile=config.vapid_key_path)
+        self.notifier.init()
+        try:
+            self.notifier.public_key()      # made here, by the service user; the worker only reads it
+        except OSError:
+            log.warning("Could not make the desktop notification key")
         self.proof_limit = RateLimiter(10, 3600, clock)
         self.team_mail = team_mail.Sender(self.team, join_store, config)
         self.internal_token = internal_routes.load_token(config.team_internal_token_paths)

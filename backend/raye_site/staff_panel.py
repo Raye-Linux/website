@@ -13,6 +13,7 @@ HTML = """<!doctype html>
 <header class="top"><div class="wrap bar">
 <h1>Raye Team panel</h1>
 <p id="who"></p>
+<button id="notify" class="plain" type="button" hidden>Enable desktop notifications</button>
 <button id="signout" class="plain" type="button" hidden>Sign out</button>
 </div></header>
 <main class="wrap">
@@ -116,6 +117,16 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
 th{font-size:.85rem;font-weight:600;color:var(--mute)}
 @media(forced-colors:active){button{border:1px solid ButtonText}}
+"""
+
+SW = """self.addEventListener('push', function (event) {
+  event.waitUntil(self.registration.showNotification('Raye Team', {
+    body: 'Something is waiting for a human in the panel.', tag: 'raye-team-human', icon: '/api/staff/panel.svg' }));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(clients.openWindow('/api/staff/panel'));
+});
 """
 
 JS = r"""
@@ -244,6 +255,27 @@ JS = r"""
     $('app').hidden = true; $('login').hidden = false; $('signout').hidden = true; $('who').textContent = '';
   }
 
+  function setupNotify() {
+    var b = $('notify');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    b.hidden = false;
+    b.onclick = function () {
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') { b.textContent = 'Notifications are blocked in this browser'; return null; }
+        return api('GET', 'push/key').then(function (k) {
+          var raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), key = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+          return navigator.serviceWorker.register('/api/staff/sw.js').then(function () {
+            return navigator.serviceWorker.ready;
+          }).then(function (reg) {
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+          });
+        }).then(function (sub) { return api('POST', 'push/subscribe', { endpoint: sub.endpoint }); })
+          .then(function (j) { b.textContent = j.ok ? 'Desktop notifications are on' : 'Could not turn them on'; b.disabled = !!j.ok; });
+      });
+    };
+  }
+
   function signIn(c) {
     creds = c;
     return api('GET', 'me').then(function (j) {
@@ -258,6 +290,7 @@ JS = r"""
       sessionStorage.setItem(KEY, JSON.stringify(c));
       $('login-error').textContent = '';
       $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
+      setupNotify();
       owner = !!j.owner; counts = j.counts || {};
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
       go(section);

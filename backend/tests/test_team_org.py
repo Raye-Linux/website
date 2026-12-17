@@ -527,6 +527,19 @@ class VerificationRouteTests(PanelRouteTests):
         self.assertEqual(self.call("POST", "applications/%s/verify" % ("0" * 16), {})[0], 404)
 
 
+class PushRouteTests(PanelRouteTests):
+    def test_staff_can_turn_notifications_on_and_off(self):
+        status, j = self.call("GET", "push/key")
+        self.assertEqual(status, 200)
+        self.assertGreater(len(j["key"]), 80)
+        ep = "https://fcm.googleapis.com/fcm/send/xyz"
+        self.assertEqual(self.call("POST", "push/subscribe", {"endpoint": ep})[0], 200)
+        self.assertEqual(self.app.notifier.subscriptions(), [ep])
+        self.assertEqual(self.call("POST", "push/subscribe", {"endpoint": "https://evil.example/x"})[0], 400)
+        self.assertEqual(self.call("POST", "push/unsubscribe", {"endpoint": ep})[0], 200)
+        self.assertEqual(self.app.notifier.subscriptions(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
 

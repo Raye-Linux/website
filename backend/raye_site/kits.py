@@ -482,6 +482,9 @@ class Kits:
         m = self.team.member(job["discord"])
         if not m or m["status"] != "active" or not m.get("email"):
             return None
+        if job["key"].startswith("notify:"):         # panel staff: something needs a human
+            from .notify import email_message as notify_message
+            return notify_message(job["key"], m, sender)
         if job["key"] == "announce":
             roles = catalog_roles(m)
             return email_message(roles[0], self._level(m), m, sender) if roles else None

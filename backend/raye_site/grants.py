@@ -440,6 +440,15 @@ def after_grants(db_path, conf, make_discord):
         if r.retry_unanswered():
             log.info("reviews sent to the AI again")
 
+    def humans_job():
+        from .applications import Store
+        from . import notify
+        from .tasks import Tasks
+        from .team import Team
+        n = notify.Notifier(Tasks(Team(Store(db_path))))
+        n.init()
+        n.scan()
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -452,6 +461,7 @@ def after_grants(db_path, conf, make_discord):
                       ("the ownership challenges", challenges),
                       ("the task rules", task_rules_job),
                       ("the review retries", review_retries),
+                      ("the human-needed notifications", humans_job),
                       ("the Trust Score board", board)):
         try:
             job()

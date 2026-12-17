@@ -34,7 +34,7 @@ from . import staff as st
 from . import kits as _kits
 from . import verify as verify_mod
 from . import tasks as tasks_mod
-from .staff_panel import CSS, HTML, ICON, JS
+from .staff_panel import CSS, HTML, ICON, JS, SW
 
 log = logging.getLogger(__name__)
 
@@ -52,11 +52,12 @@ def handle(h, method, path, query):
     # nothing in them works without the token
     if method == "GET" and tail == "auth/callback":
         tail = "panel"          # the panel page, whose script takes the ticket
-    if method == "GET" and tail in ("panel", "panel.js", "panel.css", "panel.svg"):
+    if method == "GET" and tail in ("panel", "panel.js", "panel.css", "panel.svg", "sw.js"):
         kind = {"panel": ("text/html; charset=utf-8", HTML),
                 "panel.js": ("text/javascript; charset=utf-8", JS),
                 "panel.css": ("text/css; charset=utf-8", CSS),
-                "panel.svg": ("image/svg+xml", ICON)}[tail]
+                "panel.svg": ("image/svg+xml", ICON),
+                "sw.js": ("text/javascript; charset=utf-8", SW)}[tail]
         extra = dict(NOINDEX)
         if tail == "panel":
             extra["Content-Security-Policy"] = PANEL_CSP
@@ -105,6 +106,8 @@ def handle(h, method, path, query):
         if len(parts) == 3 and parts[0] == "applications" and parts[2] == "verification" \
                 and st.REF_RE.match(parts[1]) and getattr(app, "verifier", None):
             return ok({"verification": _verification(app.verifier, parts[1])})
+        if tail == "push/key" and getattr(app, "notifier", None):
+            return ok({"key": app.notifier.public_key()})
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
         if tail == "proposals" and getattr(app, "proposals", None):
@@ -218,6 +221,15 @@ def handle(h, method, path, query):
             sf.on_change()
             return ok({"proposal": props.get(pid)})
         return fail(404, "not_found")
+    if tail in ("push/subscribe", "push/unsubscribe") and getattr(app, "notifier", None):
+        try:
+            if tail == "push/subscribe":
+                app.notifier.subscribe(who, fields.get("endpoint"))
+            else:
+                app.notifier.unsubscribe(fields.get("endpoint"))
+        except ValueError:
+            return fail(400, "bad_request")
+        return ok({})
     if tail == "tasks" and tasks:
         try:
             tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),
