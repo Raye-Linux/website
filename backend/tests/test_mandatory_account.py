@@ -277,7 +277,7 @@ class MandatoryJoinAndCheckTests(BaseHTTPTest):
         self.assertEqual(json.loads(body)["error"], "not_accepted")
         self.assertEqual(self.app.join.store.list(), [])
 
-    def test_account_check_requires_discord_detects_exists_missing_suspended_and_rate_limits(self):
+    def test_account_check_requires_discord_never_tells_who_has_an_account_and_rate_limits(self):
         # Without Discord -> refused
         st, _, body = self.request("POST", "/api/join/account-check",
                                    body={"email": "known@example.org", "return": "/en/join/beta/"})
@@ -288,38 +288,19 @@ class MandatoryJoinAndCheckTests(BaseHTTPTest):
         self.internal_accounts.accounts["known@example.org"] = {"exists": True, "suspended": False}
         self.internal_accounts.accounts["bad@example.org"] = {"exists": True, "suspended": True}
 
-        # Existing account
-        st, _, body = self.request("POST", "/api/join/account-check",
-                                   body={"email": "Known@Example.org", "return": "/rejoindre/beta-privee/", "lang": "fr"},
-                                   headers={"Cookie": disc_cookie})
-        self.assertEqual(st, 200, body)
-        d = json.loads(body)
-        self.assertTrue(d["ok"])
-        self.assertIs(d["exists"], True)
-        self.assertIn("/api/site/auth/start?return=/rejoindre/beta-privee/&email=known%40example.org", d["signin_url"])
-        self.assertIn("screen=signup", d["signup_url"])
-
-        # Missing account
-        st, _, body = self.request("POST", "/api/join/account-check",
-                                   body={"email": "newcomer@example.org", "return": "/en/join/beta/"},
-                                   headers={"Cookie": disc_cookie})
-        self.assertEqual(st, 200)
-        self.assertIs(json.loads(body)["exists"], False)
-
-        # Suspended account -> generic not_accepted
-        st, _, body = self.request("POST", "/api/join/account-check",
-                                   body={"email": "bad@example.org", "return": "/en/join/beta/"},
-                                   headers={"Cookie": disc_cookie})
-        self.assertEqual(st, 400)
-        self.assertEqual(json.loads(body)["error"], "not_accepted")
-
-        # Fallback when internal lookup unconfigured -> exists: None
-        self.app.account_internal = None
-        st, _, body = self.request("POST", "/api/join/account-check",
-                                   body={"email": "other@example.org", "return": "/en/join/beta/"},
-                                   headers={"Cookie": disc_cookie})
-        self.assertEqual(st, 200)
-        self.assertIsNone(json.loads(body)["exists"])
+        # Existing, missing or suspended: the same answer, so the check is no
+        # oracle for who has a Raye account; the account server is not asked.
+        for typed in ("Known@Example.org", "newcomer@example.org", "bad@example.org"):
+            st, _, body = self.request("POST", "/api/join/account-check",
+                                       body={"email": typed, "return": "/rejoindre/beta-privee/", "lang": "fr"},
+                                       headers={"Cookie": disc_cookie})
+            self.assertEqual(st, 200, body)
+            d = json.loads(body)
+            self.assertTrue(d["ok"])
+            self.assertIsNone(d["exists"])
+            self.assertIn("/api/site/auth/start?return=/rejoindre/beta-privee/&email=", d["signin_url"])
+            self.assertIn("screen=signup", d["signup_url"])
+        self.assertEqual([c for c in self.internal_accounts.calls if c[0] == "check_email"], [])
 
         # Rate limit fires after 10 checks in 10 minutes
         self.app.account_internal = self.internal_accounts
@@ -614,6 +595,24 @@ class AutoLinkSelfLinkAndCampaignTests(BaseHTTPTest):
         # Token cannot be replayed (returns 404, indistinguishable from unknown token)
         st, _, _ = self.request("GET", f"/api/team/link-account?t={tok}")
         self.assertEqual(st, 404)
+
+    def test_require_accounts_mail_goes_to_the_member_address_not_an_old_application(self):
+        # the application keeps the address typed then; the member's is the current one
+        self.add_test_member("moved_user", "beta", discord_id="611", email="old@example.org")
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("DELETE FROM app_mail")
+            conn.execute("DELETE FROM grants")
+            conn.execute("UPDATE members SET email = 'new@example.org' WHERE discord = 'moved_user'")
+        self.app.team.require_accounts(days=7, send=True)
+        smtp_env = Path(self.tmp) / "smtp.env"
+        smtp_env.write_text("SMTP_HOST=127.0.0.1\nSMTP_PORT=25\nSMTP_USER=u\nSMTP_PASSWORD=p\n")
+        cfg_mail = make_config(self.tmp, smtp_env_paths=(str(smtp_env),),
+                               site_url="https://www.rayelinux.com")
+        sent = []
+        import unittest.mock
+        with unittest.mock.patch.object(team_mail, "send", side_effect=lambda s, msg, to, *a: sent.append(to)):
+            team_mail.Sender(self.app.team, self.app.join.store, cfg_mail).process_once()
+        self.assertEqual(sent, ["new@example.org"])
 
     def test_require_accounts_dry_run_send_mail_dm_and_overdue_alert(self):
         # 1. Already linked
