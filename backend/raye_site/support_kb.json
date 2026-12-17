@@ -87,7 +87,7 @@
   {
    "id": "faq:fr:12",
    "lang": "fr",
-   "text": "Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, l'installateur le dit dès sa première page, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur un vrai PC, la communauté le fait tourner sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur) : 3 Go est le minimum annoncé. Tout est sur la page Vieux PC.",
+   "text": "Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, l'installateur le dit dès sa première page, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Aucun vrai vieux PC n'a encore été essayé : tout est sur la page Vieux PC.",
    "title": "Et sur un vieux PC ?",
    "url": "/questions/#q13"
   },
@@ -178,7 +178,7 @@
   {
    "id": "download:fr:4.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (un Core 2 Duo suffit), et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n3 Go de mémoire au minimum, 8 Go conseillés\n\n25 Go d'espace disque libre : un disque dur suffit, un SSD est conseillé\n\nUne carte graphique prise en charge par Mesa (Intel, AMD ou NVIDIA)\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires\n\nEssayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur). Vieux PC.",
+   "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
@@ -255,7 +255,7 @@
   {
    "id": "hardware:fr:0.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (un Core 2 Duo suffit ; l'installateur prévient qu'il est ancien, sans bloquer), et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n3 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de mémoire, disque dur).\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même. Un disque dur suffit, un SSD est conseillé.\n\nUne carte graphique prise en charge par Mesa (Intel, AMD ou NVIDIA).\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
+   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
    "title": "Ce qu'il faut",
    "url": "/materiel/#needs"
   },
@@ -276,7 +276,7 @@
   {
    "id": "hardware:fr:2.0",
    "lang": "fr",
-   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nPC de la communauté : depuis la sortie de la 1.0, des utilisateurs ont aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC Intel Celeron 64 bits avec 4 Go de mémoire et un portable LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire, disque dur) : voir Vieux PC.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
+   "text": "La machine de test : une machine virtuelle à 8 cœurs et 16 Go de mémoire, sans carte graphique, avec deux écrans virtuels (1280×800 et 1920×1080), Secure Boot activé et une puce TPM 2.0. C'est sur elle que j'installe une version de zéro et que je la mets à jour depuis la précédente, avant de la publier. Je ne l'ai pas toujours fait : les deux séries de correctifs de la 0.2 Bêta 2 n'ont eu que l'essai de mise à jour.\n\nUn Dell Latitude 5420, 16 Go, avec son écran de 1366×768 et un écran externe de 1920×1080 en HDMI, Wi-Fi et Ethernet Intel. Raye y tourne depuis le 1er novembre 2026 et y reçoit ses mises à jour.\n\nPC de la communauté : depuis la sortie de la 1.0, des utilisateurs ont aussi installé et fait tourner Raye Linux sur du matériel modeste, y compris des PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nCe qui manque encore\n\nSur le Latitude, la mise en veille échoue parfois, et le Wi-Fi comme l'Ethernet mettent du temps à revenir après la veille.\n\nLa mise à jour de son BIOS par Raye Update a échoué une fois, faute d'une pièce ajoutée depuis ; je ne l'ai pas encore vue réussir.",
    "title": "Les machines essayées",
    "url": "/materiel/#machines"
   },
@@ -437,14 +437,14 @@
   {
    "id": "oldpcs:fr:0.0",
    "lang": "fr",
-   "text": "Un membre de la communauté fait tourner Raye Linux 1.0 sur un LG Xnote R510 de 2009 : Intel Core 2 Duo P8400 à 2,26 GHz (2 cœurs, sans AVX), 2,8 Go de mémoire utilisable, un disque dur (pas un SSD) et une puce graphique Intel GMA 4500MHD. Au bureau : 785 Mo de mémoire utilisés (27 %), 14 % de processeur dans le Gestionnaire des tâches. Son avis, en anglais : « ngl its lowkey smooth on this device ».\n\nDes utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nDans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
+   "text": "Des utilisateurs ont fait tourner Raye Linux sur de vrais PC Intel Celeron 64 bits avec 4 Go de mémoire.\n\nDans une machine virtuelle en mode BIOS d'autrefois, avec 2 Go de mémoire, un processeur générique et une carte graphique simple, la clé démarre, et l'installateur s'ouvre en une vingtaine de secondes.\n\nL'installateur dit alors, dès sa première page, que le processeur est ancien : certains programmes et certains jeux en demandent un plus récent. Il ne bloque pas l'installation.",
    "title": "Ce que j'ai vu",
    "url": "/vieux-pc/#seen"
   },
   {
    "id": "oldpcs:fr:1.0",
    "lang": "fr",
-   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo : vu par la communauté sur un vrai portable de 2009.\n\n2 à 4 Go de mémoire : 3 Go vus sur ce portable, 3 Go est désormais le minimum annoncé.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, et un portable Core 2 Duo de 2009 avec 3 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
+   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
    "title": "Ce que j'essaie pour la V1",
    "url": "/vieux-pc/#tried"
   },
@@ -570,54 +570,40 @@
   {
    "id": "v1:fr:0.0",
    "lang": "fr",
-   "text": "Raye Linux 2.0 est sur le canal de mises à jour Stable depuis le 11 décembre 2026 : si vous utilisez déjà Raye, elle arrive comme une mise à jour normale. La nouvelle ISO, pour une installation neuve, est disponible : télécharger Raye Linux 2.0.\n\nNoyau 7.3 : meilleure prise en charge du matériel récent et un réseau plus rapide (BBRv3). L'ancien noyau reste dans le menu de démarrage, sous Options avancées, au cas où un PC aurait un souci avec le nouveau.\n\nTrois bureaux : Raye, KDE Plasma (standard) et Hyprland, au choix sur l'écran de connexion.\n\nJeux : le mode jeu garde le processeur à pleine vitesse, le curseur ne grossit plus quand on donne un coup de souris, les mises à jour attendent la fin de la partie, et Steam utilise Raye Proton par défaut.\n\nProgrammes Windows : Raye WinLayer passe à OpenGL sur les anciennes cartes graphiques qui ne font pas DirectX 11.\n\nMenu de démarrage : un autre Linux installé sur le même PC y apparaît de nouveau, même en btrfs.\n\nBureau : la fenêtre du volume s'affiche juste au-dessus de la barre des tâches, les Paramètres et les applis de Raye s'ouvrent à la bonne taille, de nouvelles icônes de dossiers, un clavier à l'écran qui fonctionne (bouton dans la barre des tâches et sur l'écran de connexion), des enregistrements d'écran en MP4.\n\nPlus sûr : un point de restauration au premier démarrage, le Store refuse une suppression qui emporterait des paquets du système, la veille se rabat sur un autre mode quand la veille profonde échoue, et un message clair si la copie de l'ISO sur une clé Ventoy est abîmée.\n\nLangues : l'ukrainien, et les premières traductions en russe.",
-   "title": "Nouveau dans la version 2.0",
-   "url": "/nouveautes/#v2"
-  },
-  {
-   "id": "v1:fr:0.1",
-   "lang": "fr",
-   "text": "Pour l'avoir : Paramètres › Raye Update › Rechercher des mises à jour. Paramètres › À propos affiche ensuite Raye Linux 2.0. Le reste de cette page décrit ce que contient Raye depuis la version 1.0, et tout y est encore.",
-   "title": "Nouveau dans la version 2.0 (2)",
-   "url": "/nouveautes/#v2"
-  },
-  {
-   "id": "v1:fr:1.0",
-   "lang": "fr",
    "text": "La clé USB démarre sur l'essai de Raye, avec une icône Installer sur le bureau. L'installateur s'ouvre en plein écran. Détails sur la page Installer.\n\nLe menu de démarrage est en anglais seulement, et plusieurs défauts de l'installateur sont corrigés : le bouton Accessibilité décalé, le champ du Wi-Fi, la fenêtre de copie qui restait sur « Finishing writing ».\n\nUn noyau Raye, qui remplace celui du système de base : des correctifs de la communauté pour la réactivité, la mémoire et la veille, plus les réglages de Raye. Le passage de l'un à l'autre demande d'inscrire une clé une seule fois, sur un écran bleu au redémarrage (page Installer).",
    "title": "Installer et démarrer",
    "url": "/nouveautes/#install"
   },
   {
-   "id": "v1:fr:2.0",
+   "id": "v1:fr:1.0",
    "lang": "fr",
    "text": "Steam voit vos autres disques : ce qui est monté sous /media, /run/media et /mnt. Prouvé dans la machine de test, pour Steam installé par le Store.\n\nUn correctif pour les anciennes cartes AMD (RX 400 et 500), qui restaient en basse résolution ou sur un écran noir, et un pour le clignotement noir des cartes NVIDIA sur un écran à 144 Hz.\n\nRaye est prêt pour Easy Anti-Cheat v2 : la clé de son noyau a été demandée à Epic. Tout est sur la page Jeux.",
    "title": "Jeux et cartes graphiques",
    "url": "/nouveautes/#games"
   },
   {
-   "id": "v1:fr:3.0",
+   "id": "v1:fr:2.0",
    "lang": "fr",
    "text": "La même mémoire au repos sur tous les PC, environ 850 Mo, même avec beaucoup de RAM. Avant, le noyau en réservait d'autant plus que la machine en avait.\n\nPlus de gel quand la mémoire manque : le PC ralentit un peu.\n\nDes services inutiles retirés et des réglages de fond, pour un Raye plus léger et plus stable.\n\nLes applis Electron qui plantaient au lancement (Qoder, entre autres) démarrent.",
    "title": "Mémoire et stabilité",
    "url": "/nouveautes/#memory"
   },
   {
-   "id": "v1:fr:4.0",
+   "id": "v1:fr:3.0",
    "lang": "fr",
    "text": "L'Explorateur s'ouvre tout de suite, même quand un disque réseau ne répond pas.\n\nLa fenêtre de copie vers une clé USB montre la vraie vitesse, avec ses boutons Réduire et Fermer.\n\nLe champ du mot de passe Wi-Fi des paramètres rapides garde le curseur pendant que la liste des réseaux se rafraîchit.\n\nUn VPN WireGuard en un clic : importez un fichier, allumez-le depuis les paramètres rapides.\n\nLe Centre d'information ouvre le Gestionnaire des tâches de Raye et en prend l'allure.\n\nLa page Programmes Windows liste aussi ceux installés depuis le Store.\n\nLe Store prend les paquets APT d'abord, Flatpak seulement quand il n'y a pas d'APT, et accepte les AppImage. Les applis que vous avez en Flatpak passent en APT une seule fois, sans rien perdre.",
    "title": "Fichiers, réseau et applis",
    "url": "/nouveautes/#apps"
   },
   {
-   "id": "v1:fr:5.0",
+   "id": "v1:fr:4.0",
    "lang": "fr",
    "text": "Le nouveau logo de Raye, dans le système, l'installateur, le site et Discord, avec une nouvelle animation de démarrage.\n\nParamètres de la barre des tâches : à gauche ou au centre, taille des icônes, hauteur, masquage automatique.\n\nDes fenêtres qui ondulent quand on les déplace, avec un interrupteur dans les Paramètres.",
    "title": "Le bureau et son allure",
    "url": "/nouveautes/#look"
   },
   {
-   "id": "v1:fr:6.0",
+   "id": "v1:fr:5.0",
    "lang": "fr",
    "text": "Une session Hyprland plus souple, des Paramètres et des applis de Raye qui marchent dessus, et un guide complet. Tout est sur la page Deux bureaux.\n\nCe qui manque encore\n\nUne partie de la V1 est encore en cours et n'est pas listée plus haut : le compte Raye et Raye Community en bêta, Raye Proton, plus de matériel qui marche d'emblée, la page Imprimantes et scanners, l'écran de déverrouillage du disque chiffré, le pont complet avec Windows, la barre des tâches en haut ou sur le côté. Chaque ligne passe ici quand elle est faite ; la feuille de route dit où elles en sont.\n\nLes correctifs pour les anciennes cartes AMD et pour les cartes NVIDIA n'ont pas été essayés sur une vraie carte : la machine de test n'a pas de carte graphique.\n\nLes PC anciens (démarrage en mode BIOS, processeurs comme le Core 2 Duo, 2 à 4 Go de mémoire) sont encore en cours d'essai. Voir la page Vieux PC.\n\nLe noyau de Raye n'a pas encore été essayé sur un vrai PC avec Secure Boot, ni avec une vraie carte NVIDIA, et l'hibernation est bloquée quand Secure Boot est actif.\n\nJe repasse encore chaque écran en français, installateur compris.\n\nLe VPN WireGuard et les réglages de la barre ont été vus dans la machine de test ; je n'ai pas encore vu l'ondulation des fenêtres, que le rendu de la machine de test ne peut pas montrer.",
    "title": "Hyprland",
@@ -710,7 +696,7 @@
   {
    "id": "faq:en:12",
    "lang": "en",
-   "text": "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it in a 2 GB virtual machine. If the processor is old, the installer says so on its first page, without stopping: some apps and games need a newer one. On real hardware, the community runs it on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk): 3 GB is the stated minimum. It's all on the Older PCs page.",
+   "text": "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it in a 2 GB virtual machine. If the processor is old, the installer says so on its first page, without stopping: some apps and games need a newer one. No real old PC has been tried yet: it's all on the Older PCs page.",
    "title": "What about an older PC?",
    "url": "/en/questions/#q13"
   },
@@ -801,7 +787,7 @@
   {
    "id": "download:en:4.0",
    "lang": "en",
-   "text": "A 64-bit dual-core Intel or AMD processor from 2008 or newer (a Core 2 Duo is enough), and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n3 GB of memory minimum, 8 GB recommended\n\n25 GB of free disk space: a hard disk works, an SSD is recommended\n\nA graphics card supported by Mesa (Intel, AMD or NVIDIA)\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required\n\nTested by our community on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk). Older PCs.",
+   "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
@@ -878,7 +864,7 @@
   {
    "id": "hardware:en:0.0",
    "lang": "en",
-   "text": "A 64-bit dual-core Intel or AMD processor from 2008 or newer (a Core 2 Duo is enough; the installer says it is old, without stopping), and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n3 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of memory, hard disk).\n\n25 GB of free disk space: that's what the installer itself demands. A hard disk works, an SSD is recommended.\n\nA graphics card supported by Mesa (Intel, AMD or NVIDIA).\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
+   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Community users have run Raye on 4 GB Intel Celeron PCs.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
    "title": "What you need",
    "url": "/en/hardware/#needs"
   },
@@ -892,7 +878,7 @@
   {
    "id": "hardware:en:2.0",
    "lang": "en",
-   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nCommunity PCs: since the 1.0 release, users have also installed and run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of memory and a 2009 LG Xnote R510 laptop (Core 2 Duo P8400, 2.8 GB of memory, hard disk): see Older PCs.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
+   "text": "The test machine: a virtual machine with 8 cores and 16 GB of memory, no graphics card, two virtual screens (1280×800 and 1920×1080), Secure Boot on and a TPM 2.0 chip. That's where I install a version from scratch and update it from the previous one, before it goes out. I haven't always done it: the two rounds of fixes of 0.2 Beta 2 only got the update test.\n\nA Dell Latitude 5420, 16 GB, with its 1366×768 screen and an external 1920×1080 screen over HDMI, Intel Wi-Fi and Ethernet. Raye has run on it since November 1, 2026, and gets its updates there.\n\nCommunity PCs: since the 1.0 release, users have also installed and run Raye Linux on modest hardware, including 64-bit Intel Celeron PCs with 4 GB of memory.\n\nWhat is still missing\n\nOn the Latitude, sleep sometimes fails, and Wi-Fi and Ethernet are slow to come back after sleep.\n\nUpdating its BIOS through Raye Update failed once, for want of a piece added since; I haven't seen it succeed yet.",
    "title": "The machines tried",
    "url": "/en/hardware/#machines"
   },
@@ -1053,14 +1039,14 @@
   {
    "id": "oldpcs:en:0.0",
    "lang": "en",
-   "text": "A community member runs Raye Linux 1.0 on a 2009 LG Xnote R510: Intel Core 2 Duo P8400 at 2.26 GHz (2 cores, no AVX), 2.8 GB of usable memory, a hard disk (not an SSD) and Intel GMA 4500MHD graphics. At the desktop: 785 MB of memory in use (27%), 14% processor in the Task Manager. Their verdict: “ngl its lowkey smooth on this device”.\n\nCommunity users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of memory.\n\nIn a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
+   "text": "Community users have run Raye Linux on real 64-bit Intel Celeron PCs with 4 GB of memory.\n\nIn a virtual machine in the old BIOS mode, with 2 GB of memory, a generic processor and a plain graphics card, the stick starts, and the installer opens in about twenty seconds.\n\nThe installer then says, on its first page, that the processor is on the older side: some programs and some games need a newer one. It doesn't stop the install.",
    "title": "What I saw",
    "url": "/en/old-pcs/#seen"
   },
   {
    "id": "oldpcs:en:1.0",
    "lang": "en",
-   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo: seen by the community on a real 2009 laptop.\n\n2 to 4 GB of memory: 3 GB seen on that laptop, and 3 GB is now the stated minimum.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs and a 3 GB 2009 Core 2 Duo laptop, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
+   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
    "title": "What I'm trying for V1",
    "url": "/en/old-pcs/#tried"
   },
@@ -1186,47 +1172,40 @@
   {
    "id": "v1:en:0.0",
    "lang": "en",
-   "text": "Raye Linux 2.0 has been on the Stable update channel since December 11, 2026: if you already use Raye, it arrives as a normal update. The new ISO, for fresh installs, is out: download Raye Linux 2.0.\n\nKernel 7.3: better support for recent hardware and faster networking (BBRv3). The previous kernel stays in the boot menu under Advanced options, in case a PC has trouble with the new one.\n\nThree desktops: Raye, KDE Plasma (standard) and Hyprland. Pick one from the sign-in screen.\n\nGames: game mode keeps the processor at full speed, the cursor no longer grows when you flick the mouse, updates wait until you quit the game, and Steam uses Raye Proton by default.\n\nWindows programs: Raye WinLayer falls back to OpenGL on older graphics cards that can't run DirectX 11.\n\nBoot menu: another Linux installed on the same PC shows up again, even on btrfs.\n\nDesktop: the volume popup sits just above the taskbar, Settings and Raye's apps open at the right size, new folder icons, a working on-screen keyboard (taskbar button and sign-in screen), screen recordings in MP4.\n\nSafer: a restore point on first start, the Store refuses removals that would take system packages, sleep falls back when deep sleep fails, and a clear message if a Ventoy copy of the ISO is damaged.\n\nLanguages: Ukrainian, and the first Russian translations.\n\nTo get it: Settings › Raye Update › Check for updates. Settings › About then shows Raye Linux 2.0. The rest of this page covers what Raye has had since version 1.0, and all of it is still there.",
-   "title": "New in version 2.0",
-   "url": "/en/whats-new/#v2"
-  },
-  {
-   "id": "v1:en:1.0",
-   "lang": "en",
    "text": "The USB stick starts on the Raye trial, with an Install icon on the desktop. The installer opens full screen. Details are on the Install page.\n\nThe startup menu is in English only, and several installer flaws are fixed: the misplaced Accessibility button, the Wi-Fi field, the copy window that stayed on “Finishing writing”.\n\nA Raye kernel, which replaces the base system's: community patches for responsiveness, memory and sleep, plus Raye's own tuning. Switching from one to the other asks you to enroll a key once, on a blue screen at restart (Install page).",
    "title": "Installing and starting",
    "url": "/en/whats-new/#install"
   },
   {
-   "id": "v1:en:2.0",
+   "id": "v1:en:1.0",
    "lang": "en",
    "text": "Steam sees your other drives: whatever is mounted under /media, /run/media and /mnt. Proved in the test machine, for Steam installed from the Store.\n\nA fix for older AMD cards (RX 400 and 500), which stayed in low resolution or on a black screen, and one for the black flicker of NVIDIA cards on a 144 Hz screen.\n\nRaye is ready for Easy Anti-Cheat v2: its kernel's key was sent to Epic. It's all on the Games page.",
    "title": "Games and graphics cards",
    "url": "/en/whats-new/#games"
   },
   {
-   "id": "v1:en:3.0",
+   "id": "v1:en:2.0",
    "lang": "en",
    "text": "The same memory at idle on every PC, about 850 MB, even with a lot of RAM. Before, the kernel reserved more of it the more the machine had.\n\nNo more freezes when memory runs out: the PC slows down a little instead.\n\nUnneeded services removed and background tuning, for a lighter and more stable Raye.\n\nThe Electron apps that crashed on start (Qoder, among others) start.",
    "title": "Memory and stability",
    "url": "/en/whats-new/#memory"
   },
   {
-   "id": "v1:en:4.0",
+   "id": "v1:en:3.0",
    "lang": "en",
    "text": "File Explorer opens right away, even when a network drive doesn't answer.\n\nThe copy window to a USB stick shows the real speed, with its Minimize and Close buttons.\n\nThe Wi-Fi password field in quick settings keeps the cursor while the list of networks refreshes.\n\nA WireGuard VPN in one click: import a file, turn it on from quick settings.\n\nInfo Center opens Raye's Task Manager and takes its look.\n\nThe Windows programs page also lists the ones installed from the Store.\n\nThe Store takes APT packages first, Flatpak only when there is no APT one, and accepts AppImage. The apps you have as Flatpak move to APT once, with nothing lost.",
    "title": "Files, network and apps",
    "url": "/en/whats-new/#apps"
   },
   {
-   "id": "v1:en:5.0",
+   "id": "v1:en:4.0",
    "lang": "en",
    "text": "Raye's new logo, in the system, the installer, the website and Discord, with a new startup animation.\n\nTaskbar settings: left or center, icon size, height, auto-hide.\n\nWindows that wobble when you move them, with a switch in Settings.",
    "title": "The desktop and its look",
    "url": "/en/whats-new/#look"
   },
   {
-   "id": "v1:en:6.0",
+   "id": "v1:en:5.0",
    "lang": "en",
    "text": "A smoother Hyprland session, Settings and Raye apps that work on it, and a complete guide. It's all on the Two desktops page.\n\nWhat is still missing\n\nPart of V1 is still in progress and isn't listed above: the Raye account and the Raye Community beta, Raye Proton, more hardware that works out of the box, the Printers & scanners page, the encrypted-disk unlock screen, the complete Windows bridge, the taskbar on top or on the side. Each line moves here when it is done; the roadmap says where they stand.\n\nThe fixes for older AMD cards and for NVIDIA cards were not tried on a real card: the test machine has no graphics card.\n\nOlder PCs (BIOS-mode start, processors such as the Core 2 Duo, 2 to 4 GB of memory) are still being tried. See the Older PCs page.\n\nRaye's kernel hasn't yet been tried on a real PC with Secure Boot, or with a real NVIDIA card, and hibernation is blocked while Secure Boot is on.\n\nI'm still going through every screen in French, installer included.\n\nThe WireGuard VPN and the taskbar settings were seen in the test machine; I haven't seen the wobbling windows yet, which the test machine's rendering can't show.",
    "title": "Hyprland",
@@ -3121,8 +3100,8 @@
  "sources": {
   "2.0/release-notes-2.0.fr.md": "7d39f0886a9d7a86",
   "2.0/release-notes-2.0.md": "10c60b331cca5bee",
-  "bureau/index.html": "ce4c7c44e52f2454",
-  "deux-bureaux/index.html": "ff62a6c1cda5834f",
+  "bureau/index.html": "865364c64f134dda",
+  "deux-bureaux/index.html": "e363ca33b139f2eb",
   "discord/texts.py": "5bff52e13c468251",
   "en/01-installing.md": "f312e3820c4e4761",
   "en/02-first-steps.md": "327774439b2c0c38",
@@ -3146,18 +3125,18 @@
   "en/26-support-guide.md": "98d866161fdb1851",
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
   "en/28-team-roles.md": "a3eb35e7c9f29665",
-  "en/desktop/index.html": "87c73439943e8391",
-  "en/download/index.html": "6815c26bb42c6826",
-  "en/games/index.html": "719e1840777461dc",
-  "en/hardware/index.html": "52b786b04d516c3e",
-  "en/install/index.html": "2d63834742624744",
-  "en/old-pcs/index.html": "709cc9e19f69db2b",
-  "en/questions/index.html": "1ae0a8e7012b2639",
-  "en/security/index.html": "ffca7151371d5aac",
-  "en/two-desktops/index.html": "59da33a5cd91c739",
-  "en/updates/index.html": "9c8eeb4e1877abcb",
-  "en/whats-new/index.html": "2df398cfa9d21db3",
-  "en/windows-programs/index.html": "a025bcb4f86d919c",
+  "en/desktop/index.html": "fc70e7dfba48ee3b",
+  "en/download/index.html": "ebc70338a38bd2f4",
+  "en/games/index.html": "c224cac3ed44b959",
+  "en/hardware/index.html": "46a8cbebbf109cfa",
+  "en/install/index.html": "96b0939af6ccc7c2",
+  "en/old-pcs/index.html": "7516afddffd67e80",
+  "en/questions/index.html": "727163663504e630",
+  "en/security/index.html": "cde167ef915d916d",
+  "en/two-desktops/index.html": "dd30aa4b77e5448c",
+  "en/updates/index.html": "b4a984abb3cd364f",
+  "en/whats-new/index.html": "5258d5cba2b02701",
+  "en/windows-programs/index.html": "912aa33a1dcf935f",
   "fr/01-installer.md": "a942f3790e35c51b",
   "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
   "fr/03-mises-a-jour.md": "3a87ba7037178d8a",
@@ -3180,15 +3159,15 @@
   "fr/26-guide-support.md": "3ca7b463d512c79f",
   "fr/27-guide-senior-admin.md": "3c647b9a03368e8b",
   "fr/28-roles-equipe.md": "5d496057a0f6e140",
-  "installer/index.html": "0b26a1e4dc83e6e5",
-  "jeux/index.html": "fccbfe4870b3a41d",
-  "materiel/index.html": "690d074c69bc2f0f",
-  "mises-a-jour/index.html": "49ebe84b695c13fe",
-  "nouveautes/index.html": "47f1bff20b262ca5",
-  "programmes-windows/index.html": "d187bd7165c2ad27",
-  "questions/index.html": "423d7051af2f0239",
-  "securite/index.html": "ec793f05d6617459",
-  "telecharger/index.html": "cb1597c9ce0cfba8",
-  "vieux-pc/index.html": "f65f8a5f9c3ecb7f"
+  "installer/index.html": "0de12f0ff8e030e3",
+  "jeux/index.html": "e6d7255dd125ce88",
+  "materiel/index.html": "bee3a1dd8c68e9e2",
+  "mises-a-jour/index.html": "f9cb65793880cbfe",
+  "nouveautes/index.html": "aecb5c09848f1042",
+  "programmes-windows/index.html": "154e96f4eea32488",
+  "questions/index.html": "e6a3e643214e30eb",
+  "securite/index.html": "2f1b31f00fee41c7",
+  "telecharger/index.html": "55b7775b31e32445",
+  "vieux-pc/index.html": "6e05fad7afa65d64"
  }
 }
