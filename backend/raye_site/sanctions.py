@@ -1,7 +1,7 @@
 """Trust Score points lost for rules really broken.
 
 RivenBot writes the sanctions of the Raye Linux server that a person gave
-(warn, timeout, kick, ban by a human moderator; never the bot's own auto-mod
+(warn, timeout, kick, tempban, ban by a human moderator; never the bot's own auto-mod
 or AI) to SANCTIONS_FILE. The grants worker reads it here: each sanction of a
 team member costs PENALTY points once, at most DAY_MAX a day, the rest on the
 following days. Only sanctions given after START count."""
@@ -14,7 +14,7 @@ from contextlib import closing
 log = logging.getLogger(__name__)
 
 SANCTIONS_FILE = "/var/lib/raye-team-sanctions/sanctions.json"
-PENALTY = {"warn": 2, "timeout": 4, "kick": 8, "ban": 15}
+PENALTY = {"warn": 2, "timeout": 4, "kick": 8, "tempban": 8, "ban": 15}
 DAY_MAX = 10
 START = 1796860800      # 2026-12-10 00:00 UTC: nothing before is taken back
 

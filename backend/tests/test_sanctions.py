@@ -47,6 +47,16 @@ class SanctionTests(unittest.TestCase):
         self.run_once()
         self.assertEqual(self.score(), 50 - sc.PENALTY["warn"])
 
+    def test_a_tempban_costs_the_same_as_a_kick_with_the_same_daily_cap(self):
+        self.assertEqual(sc.PENALTY["tempban"], sc.PENALTY["kick"])
+        self.write(self.item("k1", "tempban"))
+        self.run_once()
+        self.run_once()
+        self.assertEqual(self.score(), 50 - 8)
+        self.write(self.item("k1", "tempban"), self.item("k2", "tempban"))
+        self.run_once()
+        self.assertGreaterEqual(self.score(), 50 - sc.DAY_MAX)
+
     def test_a_day_costs_at_most_the_cap_and_the_rest_comes_later(self):
         self.write(self.item("b1", "ban"), self.item("t1", "timeout"))
         self.run_once()
