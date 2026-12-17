@@ -230,20 +230,20 @@ def test_unanswered_reviews_are_asked_again(tmp_path):
     assert r.retry_unanswered() == 0
 
 
-def test_swearing_and_sexual_words_are_refused_and_rechecked(tmp_path):
+def test_the_ai_decides_on_swearing_and_rechecks_published(tmp_path):
     from raye_site import applications, reviews
     store = applications.Store(str(tmp_path / "site.db"))
     store.init()
-    asked = []
-    r = reviews.Reviews(store, ai=lambda text: asked.append(text) or ("approve", "ok"))
+    def ai(text):
+        return ("reject", "sexual") if "cum" in text else ("approve", "ok")
+    r = reviews.Reviews(store, ai=ai)
     r.background = False
     r.init()
     r.submit("a1", "Herman", 5, "Came from windows with ass fps, now it is so fucking smooth i could cum.")
-    assert r.mine("a1")["state"] == "rejected" and asked == []
-    r.submit("a2", "Ann", 5, "A good distro for people new to Linux, games run well here.")
-    assert r.mine("a2")["state"] == "published"
-    # an older published review is refused when the filters are run again
+    r.submit("a2", "Envy", 5, "My old laptop lagged like shit on Windows, now Minecraft runs great here.")
+    assert r.mine("a1")["state"] == "rejected"
+    assert r.mine("a2")["state"] == "published"          # one mild word: the AI keeps it
     with store._connect() as conn:
         conn.execute("UPDATE reviews SET state = 'published' WHERE account = 'a1'")
     assert r.recheck_published() == ["a1"]
-    assert r.mine("a1")["state"] == "rejected" and r.mine("a2")["state"] == "published"
+    assert r.mine("a2")["state"] == "published"
