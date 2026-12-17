@@ -32,6 +32,7 @@ from http import HTTPStatus
 from . import applications as apps
 from . import staff as st
 from . import kits as _kits
+from . import reviews as rv
 from . import verify as verify_mod
 from . import tasks as tasks_mod
 from .staff_panel import CSS, HTML, ICON, JS, SW
@@ -179,6 +180,9 @@ def handle(h, method, path, query):
             v.check_challenge(parts[1], fetcher.get, verify_mod.github_api(fetcher), verify_mod.dns_txt)
         sf.record(who, "verification " + parts[2], parts[1])
         return ok({"verification": _verification(v, parts[1])})
+    if (len(parts) == 3 and parts[0] == "reviews" and parts[2] in ("reply", "unreply")
+            and REVIEW_ACCOUNT_RE.match(parts[1]) and getattr(app, "reviews", None)):
+        return _review_reply(app, sf, who, parts[1], parts[2], fields, ok, fail)
     if (len(parts) == 3 and parts[0] == "reviews" and REVIEW_ACCOUNT_RE.match(parts[1])
             and getattr(app, "reviews", None)):
         try:
@@ -283,6 +287,33 @@ def handle(h, method, path, query):
 def st_staff_roles():
     from .team import OWNER_ROLES
     return OWNER_ROLES
+
+
+def _review_reply(app, sf, who, account, action, fields, ok, fail):
+    """Reply to a review (and email its author, through the account server), edit it, or delete it."""
+    reviews = app.reviews
+    if action == "unreply":
+        if not reviews.delete_reply(account):
+            return fail(404, "not_found")
+        sf.record(who, "review reply delete", None, account)
+        return ok({})
+    try:
+        done = reviews.reply(account, fields.get("text"), who)
+    except ValueError:
+        return fail(400, "bad_request")
+    if done is None:
+        return fail(404, "not_found")
+    sf.record(who, "review reply" if done == "created" else "review reply edit", None, account)
+    notify = done == "created" or fields.get("notify") is True
+    sent = failed = False
+    if notify:
+        row = reviews.review(account)
+        if reviews.reply_mails.hit(account):
+            sent = bool(app.account_internal.notify_review_reply(
+                account, row["name"], row["reply"], rv.REVIEWS_LINK_EN, rv.REVIEWS_LINK_FR,
+                rv.guess_lang(row["text"])))
+        failed = not sent
+    return ok({"reply": done, "notified": sent, "mail_failed": failed})
 
 
 def _owner(who):

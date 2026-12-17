@@ -459,11 +459,11 @@ REVIEWS = S(
     "reviews", "Les avis sur Raye Linux", "Reviews of Raye Linux",
     P("Pour laisser un avis, il faut se connecter avec un compte Raye. Je garde l'identifiant "
       "du compte, son nom, la note, le texte, l'état de l'avis (en attente, publié, refusé), "
-      "la raison de la modération et les dates ; jamais votre adresse courriel ni votre "
+      "la raison de la modération, la réponse de l'équipe s'il y en a une, et les dates ; jamais votre adresse courriel ni votre "
       "adresse IP. Le nom, la note, le texte et la date d'un avis publié sont visibles par tous.",
       "To leave a review, you sign in with a Raye account. I keep the account's id, its name, "
       "the rating, the text, the review's state (waiting, published, refused), the moderation "
-      "reason and the dates; never your address or your IP address. The name, rating, text "
+      "reason, the team's reply if there is one, and the dates; never your address or your IP address. The name, rating, text "
       "and date of a published review are visible to everyone."),
     P("Le texte est d'abord lu par un modèle de langue qui tourne sur mon propre serveur, au "
       "Québec : il n'est envoyé à aucune autre entreprise. Le modèle propose de le publier, de "
@@ -481,6 +481,23 @@ REVIEWS = S(
       "One review per account. You can change it or delete it yourself in the "
       "<a href=\"/en/#reviews\">Reviews section of the home page</a> while signed in; once deleted, it is gone from my server at once. It is kept until "
       "you delete it, and the team can erase a refused review at any time."),
+    P("La Raye Team peut répondre à un avis. La réponse (son texte et sa date, sans le nom de la "
+      "personne qui l'a écrite) est affichée publiquement sous l'avis, comme « Réponse de la Raye "
+      "Team » ; elle est gardée avec l'avis et supprimée avec lui. Quand l'équipe répond, vous "
+      "recevez un courriel court, sans réponse possible, avec le texte de la réponse et un lien "
+      "vers la section des avis. Ce courriel est envoyé par le serveur des comptes Raye, qui est le "
+      "seul à connaître votre adresse : le site des avis lui transmet seulement l'identifiant de "
+      "votre compte, votre nom d'avis et la réponse, et ne reçoit jamais votre adresse. La promesse "
+      "reste donc la même : ni votre adresse courriel ni votre adresse IP ne sont gardées avec "
+      "l'avis.",
+      "The Raye Team may reply to a review. The reply (its text and date, without the name of the "
+      "team member who wrote it) shows publicly under the review as \u201cReply from the Raye "
+      "team\u201d; it is kept with the review and deleted with it. When the team replies, you get "
+      "a short no-reply email with the text of the reply and a link to the reviews section. That "
+      "email is sent by the Raye account server, the only place that knows your address: the "
+      "reviews site only passes it your account id, your review name and the reply, and never "
+      "receives your address. The promise is unchanged: neither your email nor your IP address "
+      "is kept with the review."),
 )
 
 

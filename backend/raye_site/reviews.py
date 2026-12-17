@@ -39,6 +39,13 @@ SESSION_TTL = 30 * 24 * 3600
 TEXT_MIN, TEXT_MAX = 20, 1000
 WRITES_PER_HOUR = 6
 PUBLIC_MAX = 200
+REPLY_MAX = 1000
+REPLY_MAILS_PER_HOUR = 3
+REVIEWS_LINK_EN = "https://rayelinux.com/en/#reviews"
+REVIEWS_LINK_FR = "https://rayelinux.com/#avis"
+FRENCH_HINTS = {"le", "la", "les", "des", "est", "et", "je", "un", "une", "très", "pas", "pour",
+                "mon", "ma", "sur", "avec", "que", "qui", "ça", "c'est", "j'ai", "il", "elle",
+                "dans", "mais", "bien", "bon", "système", "merci", "vraiment", "fonctionne"}
 STATES = ("pending", "published", "rejected")
 ORIGINS = ("https://rayelinux.com", "https://www.rayelinux.com")
 RETURN_RE = re.compile(r"^/(?!/)[A-Za-z0-9/_.-]{0,80}$")
@@ -87,6 +94,13 @@ class SiteAuth(StaffAuth):
                 data["raye_os"] = raye_os
             return json.dumps(data, separators=(",", ":"))
         return "%s\n%s" % (payload["sub"], clean_name)
+
+
+def guess_lang(text):
+    """"fr" when a review reads as French, else "en": the language its author writes in."""
+    words = re.findall(r"[\w']+", text.lower())
+    hits = sum(1 for w in words if w in FRENCH_HINTS)
+    return "fr" if words and hits * 5 >= len(words) else "en"
 
 
 def _clean_raye_os(raw):
@@ -157,6 +171,7 @@ class Reviews:
         self.ai = ai                    # callable(text) -> (verdict, reason) | None
         self.background = True          # tests read the AI's answer at once
         self.writes = RateLimiter(WRITES_PER_HOUR, 3600, clock)
+        self.reply_mails = RateLimiter(REPLY_MAILS_PER_HOUR, 3600, clock)
 
     def _connect(self):
         return self.store._connect()
@@ -167,6 +182,11 @@ class Reviews:
                          " name TEXT NOT NULL, stars INTEGER NOT NULL, text TEXT NOT NULL,"
                          " state TEXT NOT NULL, reason TEXT, by TEXT, created REAL NOT NULL,"
                          " updated REAL NOT NULL)")
+            have = {r[1] for r in conn.execute("PRAGMA table_info(reviews)")}
+            for col, kind in (("reply", "TEXT"), ("reply_by", "TEXT"), ("reply_at", "REAL"),
+                              ("reply_updated", "REAL")):
+                if col not in have:
+                    conn.execute("ALTER TABLE reviews ADD COLUMN %s %s" % (col, kind))
 
     @staticmethod
     def clean(stars, text):
@@ -275,11 +295,14 @@ class Reviews:
         with closing(self._connect()) as conn:
             avg = conn.execute("SELECT count(*), avg(stars) FROM reviews WHERE state = 'published'"
                                ).fetchone()
-            rows = conn.execute("SELECT name, stars, text, updated FROM reviews WHERE state ="
+            rows = conn.execute("SELECT name, stars, text, updated, reply, reply_updated FROM reviews"
+                                " WHERE state ="
                                 " 'published' ORDER BY updated DESC LIMIT ?", (PUBLIC_MAX,)).fetchall()
         return {"count": avg[0], "average": round(avg[1], 1) if avg[1] else None,
                 "reviews": [{"name": r["name"], "stars": r["stars"], "text": r["text"],
-                             "date": time.strftime("%Y-%m-%d", time.gmtime(r["updated"]))}
+                             "date": time.strftime("%Y-%m-%d", time.gmtime(r["updated"])),
+                             "reply": {"text": r["reply"], "date": time.strftime(
+                                 "%Y-%m-%d", time.gmtime(r["reply_updated"]))} if r["reply"] else None}
                             for r in rows]}
 
     def list(self, state=None):
@@ -288,6 +311,39 @@ class Reviews:
         sql = "SELECT * FROM reviews" + (" WHERE state = ?" if state else "") + " ORDER BY updated DESC"
         with closing(self._connect()) as conn:
             return [dict(r) for r in conn.execute(sql, (state,) if state else ())]
+
+    @staticmethod
+    def clean_reply(text):
+        if not isinstance(text, str):
+            raise ValueError("text")
+        text = re.sub(r"[ \t]+", " ", text.replace("\r", "")).strip()
+        text = re.sub(r"\n{3,}", "\n\n", text)
+        if not 1 <= len(text) <= REPLY_MAX:
+            raise ValueError("text")
+        return text
+
+    def reply(self, account, text, by):
+        """Set the one reply of a review. "created", "edited", or None without such a review."""
+        text = self.clean_reply(text)
+        now = self.clock()
+        with closing(self._connect()) as conn, conn:
+            row = conn.execute("SELECT reply FROM reviews WHERE account = ?", (account,)).fetchone()
+            if row is None:
+                return None
+            conn.execute("UPDATE reviews SET reply = ?, reply_by = ?, reply_at = COALESCE(reply_at, ?),"
+                         " reply_updated = ? WHERE account = ?", (text, by[:80], now, now, account))
+        return "edited" if row["reply"] else "created"
+
+    def delete_reply(self, account):
+        with closing(self._connect()) as conn, conn:
+            return conn.execute("UPDATE reviews SET reply = NULL, reply_by = NULL, reply_at = NULL,"
+                                " reply_updated = NULL WHERE account = ? AND reply IS NOT NULL",
+                                (account,)).rowcount > 0
+
+    def review(self, account):
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT * FROM reviews WHERE account = ?", (account,)).fetchone()
+        return dict(row) if row else None
 
     def moderate(self, account, action, by):
         with closing(self._connect()) as conn, conn:
