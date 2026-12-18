@@ -14,19 +14,19 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const searchItems = getSearchIndex(locale);
   const links = [
-    { href: pageHref("download", locale), label: t.nav.download },
     { href: pageHref("docs", locale), label: t.nav.docs },
     { href: pageHref("whatsNew", locale), label: t.nav.whatsNew },
     { href: pageHref("reviews", locale), label: t.nav.reviews },
     { href: pageHref("team", locale), label: t.nav.team },
     { href: pageHref("community", locale), label: t.nav.community },
+    { href: pageHref("download", locale), label: t.nav.download },
   ];
 
   return (
     <>
       <a className="skip-link" href="#main">{t.skip}</a>
       <header className="site-header">
-        <div className="container header-inner">
+        <div className="header-inner">
           <Brand locale={locale} label={t.home} />
           <nav className="desktop-nav" aria-label={t.nav.label}>
             {links.map((link) => (

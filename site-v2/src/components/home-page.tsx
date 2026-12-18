@@ -22,6 +22,7 @@ import { StructuredData } from "./structured-data";
 import { HomeReviews } from "./reviews/home-reviews";
 import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
+import { HomeHeaderScroll } from "./home-header-scroll";
 
 const features = [
   { Icon: LayoutGrid, screenshot: "explorer" },
@@ -37,6 +38,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <main id="main" className="home-page" tabIndex={-1}>
+      <HomeHeaderScroll />
       <StructuredData locale={locale} />
 
       <section className="hero container" aria-labelledby="hero-title">
