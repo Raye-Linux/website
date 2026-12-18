@@ -30,7 +30,7 @@ export type Messages = {
   };
   download: string;
   hero: {
-    title: string;
+    title: [string, string];
     body: string;
     docsCta: string;
     whatsNewCta: string;
@@ -135,7 +135,7 @@ const fr: Messages = {
   },
   download: "Télécharger Raye",
   hero: {
-    title: "Raye Linux, pour retrouver vos habitudes sur Linux.",
+    title: ["Raye Linux, pour retrouver", "vos habitudes sur Linux."],
     body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà, sans publicité, sans suivi et sans repartir de zéro.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
@@ -154,16 +154,16 @@ const fr: Messages = {
         href: "/docs/premiers-pas/",
       },
       {
-        title: "Applis Windows et jeux",
-        body: "Installez vos applications depuis le Raye Store, lancez les programmes Windows compatibles et jouez sur Steam avec le Mode Jeu et les pilotes graphiques prêts.",
-        link: "Programmes Windows et jeux",
-        href: "/docs/programmes-windows/",
-      },
-      {
         title: "Mises à jour maîtrisées",
         body: "Les mises à jour courantes s'installent discrètement pendant que vous travaillez. Les redémarrages système n'ont lieu que lorsque vous le décidez.",
         link: "Comment fonctionnent les mises à jour",
         href: "/docs/mises-a-jour/",
+      },
+      {
+        title: "Applis Windows et jeux",
+        body: "Installez vos applications depuis le Raye Store, lancez les programmes Windows compatibles et jouez sur Steam avec le Mode Jeu et les pilotes graphiques prêts.",
+        link: "Programmes Windows et jeux",
+        href: "/docs/programmes-windows/",
       },
       {
         title: "Code ouvert, sans pistage",
@@ -312,7 +312,7 @@ const en: Messages = {
   },
   download: "Download Raye",
   hero: {
-    title: "Raye Linux brings your Windows habits to Linux.",
+    title: ["Raye Linux brings your", "Windows habits to Linux."],
     body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know, without ads, forced accounts, or starting from scratch.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
@@ -331,16 +331,16 @@ const en: Messages = {
         href: "/en/docs/first-steps/",
       },
       {
-        title: "Windows apps & gaming",
-        body: "Install apps from Raye Store, launch compatible Windows .exe programs, and play Steam games with Game Mode and graphics drivers ready out of the box.",
-        link: "Windows apps & gaming docs",
-        href: "/en/docs/windows-programs/",
-      },
-      {
         title: "Updates you control",
         body: "Routine app and security updates install quietly while you work. System restarts only happen when you pick “Update and restart”.",
         link: "How updates work",
         href: "/en/docs/updates/",
+      },
+      {
+        title: "Windows apps & gaming",
+        body: "Install apps from Raye Store, launch compatible Windows .exe programs, and play Steam games with Game Mode and graphics drivers ready out of the box.",
+        link: "Windows apps & gaming docs",
+        href: "/en/docs/windows-programs/",
       },
       {
         title: "Open source, no tracking",
