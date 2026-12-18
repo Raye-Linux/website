@@ -72,5 +72,25 @@ html:not([data-theme="light"]) .legacy-content {
   --bg-card: var(--card);
   --bg-card-hover: var(--surface-elevated);
   --fill-input-active: var(--surface);
+}
+html[data-theme="light"] .legacy-content {
+  --bg-base: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--card);
+  --bg-card-hover: var(--surface-elevated);
+  --fill-control: var(--surface-elevated);
+  --fill-control-hover: var(--line);
+  --fill-input-active: var(--surface);
+  --stroke-control: var(--line);
+  --stroke-surface: var(--line);
+  --stroke-strong: var(--subtle);
+  --stroke-divider: var(--line);
+  --text-primary: var(--foreground);
+  --text-body: var(--foreground);
+  --text-secondary: var(--muted);
+  --text-tertiary: var(--subtle);
+  --critical: #b91c1c;
+  --success: #15803d;
+  --amber: #8a5a00;
 }`;
 });
