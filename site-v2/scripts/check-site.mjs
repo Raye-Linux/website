@@ -11,10 +11,11 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   const html = await response.text();
   assert.match(html, new RegExp(`<html[^>]*lang="${lang}"`));
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, "One primary heading");
-  assert.ok(html.includes(heading));
+  const renderedHeading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "").trim();
+  assert.equal(renderedHeading, heading);
   assert.ok(html.includes(`https://www.rayelinux.com${path}`));
   assert.ok(html.includes('hrefLang="fr"') && html.includes('hrefLang="en"'));
-  assert.ok(html.includes(`desktop-${lang}-1600.webp`), `Single real desktop screenshot: ${path}`);
+  assert.ok(html.includes(`desktop-${lang}-1600.webp`), `Real desktop screenshot in the hero: ${path}`);
   assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
   assert.ok(html.includes(`id="${lang === "fr" ? "avis" : "reviews"}"`), `Reviews section on the home page: ${path}`);
   assert.ok(html.includes('href="#main"'));
@@ -25,7 +26,7 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
     targets.add(match[1].replaceAll("&amp;", "&"));
   }
-  console.log(`PASS ${path}: language, metadata, navigation, single screenshot, fit and reviews sections and main heading`);
+  console.log(`PASS ${path}: language, metadata, navigation, desktop screenshot, fit and reviews sections and main heading`);
 }
 
 for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/docs/jeux/", "/en/docs/for-developers/"]) {

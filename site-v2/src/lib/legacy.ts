@@ -63,5 +63,14 @@ export const legacyStyles = cache(() => {
       .replace(/(^|\n)\s*(?:html|body)\s*\{[^}]*\}/g, "")
       .replace(/:root/g, ":scope")
   ).join("\n");
-  return `@scope (body) to (.site-header, .site-footer, .skip-link) {\n${css}\n.legacy-content { background: none; }\n}`;
+  return `@scope (body) to (.site-header, .site-footer, .skip-link) {\n${css}
+.legacy-content { background: none; }
+}
+html:not([data-theme="light"]) .legacy-content {
+  --bg-base: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-card: var(--card);
+  --bg-card-hover: var(--surface-elevated);
+  --fill-input-active: var(--surface);
+}`;
 });
