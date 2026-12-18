@@ -278,6 +278,8 @@ def _member(team, conn, name, since, out):
         out["warned"] += 1
     score = m["score"]
     loss = min(loss_for(idle), score)
+    if loss and _task_penalty_today(conn, name, now):
+        loss = 0                    # a missed task already cost points today: never both
     if loss and _event_at(conn, first) is not None:
         day = time.strftime("%Y-%m-%d", time.gmtime(now))
         if team.add_event(name, -loss, "Inactive for %d days" % idle, "inactivity",
@@ -286,6 +288,14 @@ def _member(team, conn, name, since, out):
             out["lost"] += loss
     for role in held:
         _role_floor(team, conn, name, role, score, idle, key, cycle, out)
+
+
+def _task_penalty_today(conn, name, now):
+    """A missed task counts as low activity (it earns nothing), but its own penalty and the
+    inactivity loss never fall on the same day."""
+    start = now - now % DAY
+    return conn.execute("SELECT 1 FROM member_events WHERE discord = ? AND at >= ? AND points < 0"
+                        " AND source LIKE 'task-late:%'", (name, start)).fetchone() is not None
 
 
 def _role_floor(team, conn, name, role, score, idle, key, cycle, out):

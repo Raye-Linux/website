@@ -204,25 +204,15 @@ def _notice(conn, db_path, g, discord, clock):
         ok = bool(text) and discord.dm(user, text)
         _mark(conn, g["id"], "done", None if ok else "messages closed or unknown notice", clock)
         return "done"
-    if g["value"].startswith("task:"):
-        from .tasks import Tasks, notice_text, notice_message
-        tasks = Tasks(Team(Store(db_path)))
-        offer = tasks.offer_for_notice(g["value"])
-        if offer is None:               # answered, withdrawn or taken meanwhile
-            _mark(conn, g["id"], "done", "offer no longer open", clock)
-            return "done"
-        rich = getattr(discord, "dm_rich", None)   # embed + button; plain text with an older client
-        ok = rich(user, "", notice_message(offer)) if rich else discord.dm(user, notice_text(offer))
-        tasks.forget_secret(offer["id"])
-        _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
-        return "done"
-    if g["value"].startswith(("task-late:", "task-rules:", "task-reminder:")):
+    if g["value"].startswith(("task:", "task-auto:", "task-given:")):
+        return _task_offer_notice(conn, db_path, g, user, discord, clock)
+    if g["value"].startswith(("task-late:", "task-rules:", "task-reminder:", "task-digest:")):
         from . import task_rules
         from .tasks import Tasks
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
-        text = task_rules.notice_text(g["value"], rules)
+        text = task_rules.notice_text(g["value"], rules, g["discord"])
         ok = bool(text) and discord.dm(user, text)
-        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown task", clock)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or nothing to say", clock)
         return "done"
     if g["value"].startswith("kit:"):
         from .kits import Kits
@@ -254,6 +244,36 @@ def _notice(conn, db_path, g, discord, clock):
         return "done"
     ok = discord.dm(user, dm_text(member))
     _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
+    return "done"
+
+
+def _task_offer_notice(conn, db_path, g, user, discord, clock):
+    """An offer, a task given by the staff, or a task taken by "accept all": the embed is sent
+    and the Discord message is kept, so a later reminder can link to it."""
+    from . import tasks as tk
+    from .team import Team
+    from .applications import Store
+    tasks = tk.Tasks(Team(Store(db_path)))
+    tasks.init()
+    kind = g["value"].split(":", 1)[0]
+    offer = tasks.offer_for_auto(g["value"]) if kind in ("task-auto", "task-given") \
+        else tasks.offer_for_notice(g["value"])
+    if offer is None:               # answered, withdrawn or taken meanwhile
+        _mark(conn, g["id"], "done", "offer no longer open", clock)
+        return "done"
+    build = {"task": tk.notice_message, "task-auto": tk.auto_message,
+             "task-given": tk.given_message}[kind]
+    sent = None
+    if hasattr(discord, "dm_open"):             # embed + button, and the message id
+        sent = discord.dm_open(user, "", build(offer))
+    elif getattr(discord, "dm_rich", None):
+        sent = discord.dm_rich(user, "", build(offer))
+    else:
+        sent = discord.dm(user, tk.notice_text(offer))
+    if isinstance(sent, tuple):
+        tasks.record_dm(offer["id"], sent[0], sent[1])
+    tasks.forget_secret(offer["id"])
+    _mark(conn, g["id"], "done", None if sent else "messages closed", clock)
     return "done"
 
 
@@ -438,11 +458,12 @@ def after_grants(db_path, conf, make_discord):
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
         rules.init()
         if rules.sweep():
-            log.info("tasks taken back after %d days", task_rules.TASK_DAYS)
+            log.info("tasks past their deadline: penalties applied")
         rules.tell_holders()
         if rules.remind_daily():
             log.info("daily task reminders queued")
         rules.announce(make_discord(), conf.get("team_channel"))
+        rules.ping_staff(make_discord(), conf.get("team_channel"))
 
     def review_retries():
         from .applications import Store

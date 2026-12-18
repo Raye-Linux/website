@@ -1,4 +1,4 @@
-"""Tasks that go quiet: after a week the points go, the task goes to someone
+"""Tasks that go quiet: after a week a proposed task costs 2 points, goes to someone
 else (never the same person) and the member is told why. Finished tasks are
 posted in the team chat. A second AI can only make approvals stricter."""
 
@@ -52,21 +52,21 @@ class RulesTests(Base):
         self.assertEqual(out, [tid])
         task = self.tasks.get(tid)
         self.assertEqual((task["state"], task["assignee"]), ("open", None))
-        self.assertEqual(self.score("dev.one"), 35)
+        self.assertEqual(self.score("dev.one"), 38)
 
     def test_one_reminder_a_day_while_the_task_is_held(self):
-        tid = self.take("dev.one")
+        self.take("dev.one")
         self.assertEqual(self.rules.remind_daily(), 0)          # not on the day it was taken
         self.clock.now += DAY
         self.assertEqual(self.rules.remind_daily(), 1)
         self.assertEqual(self.rules.remind_daily(), 0)          # once a day
         self.clock.now += DAY
         self.assertEqual(self.rules.remind_daily(), 1)
-        values = [n["value"] for n in self.notices("task-reminder")]
-        self.assertEqual(values, ["task-reminder:%d" % tid] * 2)
-        text = tr.notice_text(values[0], self.rules)
-        self.assertIn("Reminder", text)
-        self.assertIn("5 days", text)
+        values = [n["value"] for n in self.notices("task-digest")]
+        self.assertEqual(len(values), 2)
+        text = tr.notice_text(values[0], self.rules, "dev.one")
+        self.assertIn("reminder", text.lower())
+        self.assertIn("Translate the Store page", text)
 
     def test_a_task_inside_the_week_is_left_alone(self):
         tid = self.take("dev.one")
@@ -102,7 +102,7 @@ class RulesTests(Base):
         notice = self.notices("task-late")
         self.assertEqual([n["discord"] for n in notice], ["dev.one"])
         text = tr.notice_text(notice[0]["value"], self.rules)
-        for part in ("Translate the Store page", "5 points", "7 days"):
+        for part in ("Translate the Store page", "2 points", "deadline"):
             self.assertIn(part, text)
 
     def test_the_sweep_runs_once_per_task(self):
@@ -110,7 +110,7 @@ class RulesTests(Base):
         self.clock.now += 8 * DAY
         self.rules.sweep()
         self.rules.sweep()
-        self.assertEqual(self.score("dev.one"), 35)
+        self.assertEqual(self.score("dev.one"), 38)
         self.assertEqual(len(self.notices("task-late")), 1)
 
     def test_those_who_hold_a_task_hear_about_the_rule_once(self):
@@ -120,7 +120,7 @@ class RulesTests(Base):
         self.assertEqual(sorted(n["discord"] for n in self.notices("task-rules")),
                          ["dev.one", "dev.two"])
         text = tr.notice_text(self.notices("task-rules")[0]["value"], self.rules)
-        for part in ("7 days", "points", "someone else"):
+        for part in ("deadline", "2 points", "someone else"):
             self.assertIn(part, text)
 
     def test_a_finished_task_is_posted_in_the_team_chat_once(self):

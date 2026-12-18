@@ -116,9 +116,15 @@ def handle(h, method, path, query):
         if tail == "tasks" and tasks:
             proofs = getattr(app, "proofs", None)
             rows = tasks.list()
+            asked = {(r["task_id"], r["discord"]): r for r in tasks.time_requests()}
             for t in rows:
                 t["proofs"] = proofs.list(task_id=t["id"]) if proofs else []
-            return ok({"tasks": rows, "skills": list(tasks_mod.SKILLS)})
+                t["more_time"] = bool(asked.get((t["id"], t["assignee"])))
+                t["due"] = tasks_mod.tx.due(t, "en")
+            return ok({"tasks": rows, "skills": list(tasks_mod.SKILLS),
+                       "kinds": list(tasks_mod.KINDS)})
+        if tail == "auto" and tasks:
+            return ok({"auto": tasks.auto_list()})
         if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and parts[2] == "shot" \
                 and getattr(app, "proofs", None):
             shot = app.proofs.shot(int(parts[1]))
@@ -237,11 +243,19 @@ def handle(h, method, path, query):
     if tail == "tasks" and tasks:
         try:
             tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),
-                                   fields.get("points", 5), who)
+                               fields.get("points", 5), who, kind=fields.get("kind") or "proposed",
+                               deadline=tasks_mod.tx.parse_deadline(fields.get("deadline")),
+                               deadline_note=fields.get("deadline_note") or "",
+                               lang=fields.get("lang") or None)
         except (ValueError, TypeError):
             return fail(400, "bad_request")
         sf.record(who, "task created", None, str(tid))
         return ok({"task": tasks.get(tid)})
+    if tail == "auto/revoke" and tasks:
+        if not tasks.auto_revoke(str(fields.get("discord") or ""), str(fields.get("skill") or ""), who):
+            return fail(404, "not_found")
+        sf.record(who, "auto-accept revoked", None, "%s %s" % (fields.get("discord"), fields.get("skill")))
+        return ok({"auto": tasks.auto_list()})
     if len(parts) == 3 and parts[0] == "tasks" and parts[1].isdigit() and tasks:
         tid = int(parts[1])
         if parts[2] == "offer":
@@ -249,6 +263,8 @@ def handle(h, method, path, query):
             sf.record(who, "task offered", None, "%d: %d people" % (tid, len(names)))
             sf.on_change()
             return ok({"offered": names, "task": tasks.get(tid)})
+        if parts[2] in ("assign", "policy", "extend", "excuse"):
+            return _task_policy(tasks, tid, parts[2], fields, who, sf, ok, fail)
         if parts[2] == "state" and fields.get("state") in ("done", "closed"):
             if not tasks.set_state(tid, fields["state"], who):
                 return fail(409, "cannot")
@@ -427,3 +443,30 @@ def _auth(h, method, step, sf, fail):
     clear = "%s=; Path=/api/staff/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" % sa.STATE_COOKIE
     return h._json(200, {"ok": True, "token": auth.open_session(who)},
                    {**NOINDEX, "Set-Cookie": clear})
+
+
+def _task_policy(tasks, tid, verb, fields, who, sf, ok, fail):
+    """assign (named members or the translators of the task's language), policy (kind, deadline),
+    extend (a later deadline) and excuse (no penalty) of one task."""
+    try:
+        if verb == "assign":
+            names = fields.get("members")
+            made = tasks.assign(tid, [str(n) for n in names], who) if isinstance(names, list) \
+                else tasks.assign_translators(tid, who)
+            sf.record(who, "task assigned", None, "%d: %d people" % (tid, len(made)))
+            sf.on_change()
+            return ok({"assigned": made, "task": tasks.get(tid)})
+        if verb == "policy":
+            good = tasks.set_policy(tid, fields.get("kind"), tasks_mod.tx.parse_deadline(
+                fields.get("deadline")), fields.get("deadline_note"), who)
+        elif verb == "extend":
+            good = tasks.extend(tid, tasks_mod.tx.parse_deadline(fields.get("deadline")), who)
+        else:
+            good = tasks.excuse(tid, who)
+    except (ValueError, TypeError):
+        return fail(400, "bad_request")
+    if not good:
+        return fail(409, "cannot")
+    sf.record(who, "task " + verb, None, str(tid))
+    sf.on_change()
+    return ok({"task": tasks.get(tid)})

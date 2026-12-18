@@ -253,7 +253,8 @@ class Proposals:
     def _busy(self, conn):
         """Members who hold a task or already have a proposal waiting for them."""
         busy = {r[0] for r in conn.execute(
-            "SELECT assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL")}
+            "SELECT assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
+            " AND kind = 'proposed'")}
         busy |= {r[0] for r in conn.execute(
             "SELECT assignee FROM proposals WHERE state = 'proposed'")}
         return busy
@@ -293,7 +294,7 @@ class Proposals:
         p = self.get(pid)
         if not p or p["state"] != "proposed":
             return None
-        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by)
+        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by, kind="proposed")
         with closing(self._connect()) as conn, conn:
             n = conn.execute("UPDATE proposals SET state = 'accepted', task_id = ?, decided_by = ?,"
                              " decided_at = ? WHERE id = ? AND state = 'proposed'",

@@ -513,7 +513,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/team/verify":
             return self._verify_page(query.get("ref"), query.get("code"))
         if path == "/api/team/task":
-            return self._task_page(query.get("t"))
+            return self._task_page(query.get("t"), query.get("auto"))
         if path == "/api/team/link-account":
             return self._link_account_page(query.get("t"))
         if path == "/api/team/public":
@@ -1001,14 +1001,15 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200 if view else 404, body.encode("utf-8"), "text/html; charset=utf-8",
                    {"X-Robots-Tag": "noindex"})
 
-    def _task_page(self, token):
+    def _task_page(self, token, auto=None):
         """The page behind a task link: what the task is, Accept and Decline.
         Opening it changes nothing."""
         if self._limited():
             return
         state, task, lang = self.app.tasks.check(token)
         body = pages.render_task(state, task, lang, token if state == "offered" else None,
-                                 token if state == "accepted" and task["state"] == "taken" else None)
+                                 token if state == "accepted" and task["state"] == "taken" else None,
+                                 auto_token=token if auto == "off" and state != "invalid" else None)
         self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
                    "text/html; charset=utf-8")
 
@@ -1068,9 +1069,17 @@ class Handler(BaseHTTPRequestHandler):
     def _task_answer(self, token, answer):
         if self._limited():
             return
-        if answer not in ("accept", "decline"):
+        if answer not in ("accept", "accept_all", "decline", "more_time", "auto_off"):
             return self._task_page(token)
-        state, task, lang = self.app.tasks.answer(token, answer == "accept")
+        if answer == "more_time":
+            state = self.app.tasks.more_time(token)
+            _, task, lang = self.app.tasks.check(token)
+        elif answer == "auto_off":
+            state = self.app.tasks.auto_off(token)
+            _, task, lang = self.app.tasks.check(token)
+        else:
+            state, task, lang = self.app.tasks.answer(token, answer in ("accept", "accept_all"),
+                                                      auto=answer == "accept_all")
         body = pages.render_task(state, task, lang, None)
         self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
                    "text/html; charset=utf-8")
