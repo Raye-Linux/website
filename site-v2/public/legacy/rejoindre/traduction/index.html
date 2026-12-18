@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/traduction/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=d59a09468d">
+<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Traducteur · Raye Linux">
@@ -111,15 +111,19 @@
 <p class="approval">Chaque candidature est lue par la Raye Team. Rien n'est accepté automatiquement.</p>
 <section class="apply card" id="apply" aria-labelledby="apply-title" tabindex="-1">
 <h2 id="apply-title">Votre candidature</h2>
-<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec le même compte Raye et le même compte Discord. Vos réponses déjà remplies sont conservées pendant que vous connectez ou créez vos comptes. Chaque candidature passe d'abord par une vérification automatique.</p>
+<p class="hint">Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. Un formulaire par rôle, avec les mêmes comptes. Vos réponses sont conservées pendant que vous vous connectez, et chaque candidature passe d'abord par une vérification automatique.</p>
 <form class="join-form" id="join-form" method="post" action="/api/join" novalidate data-done="Candidature envoyée">
 <input type="hidden" name="role" value="translator">
 <input type="hidden" name="lang" value="fr">
+<section class="step" aria-labelledby="step-discord">
+<h3 class="step-title" id="step-discord"><span class="step-num" aria-hidden="true">1</span>Discord</h3>
 <div class="field discord-link" data-discord-link>
 <p class="field-label" id="discord-label">Compte Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></p>
-<p class="field-hint" id="discord-link-hint">Connectez votre compte Discord : le rôle est donné à ce compte. Discord nous donne seulement son identifiant et votre nom d'utilisateur, rien d'autre.</p>
+<p class="field-hint" id="discord-link-hint">Le rôle est donné à ce compte. Discord nous transmet seulement son identifiant et votre nom d'utilisateur.</p>
+<div class="link-row">
 <p class="discord-status" id="discord-status" role="status" aria-live="polite" data-connected="Connecté : {name}" data-none="Pas encore connecté." data-failed="La connexion à Discord n'a pas abouti. Réessayez.">Pas encore connecté.</p>
 <p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/traduction/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord</a></p>
+</div>
 <div data-discord-typed hidden>
 <label class="field-label" for="discord">Nom d'utilisateur Discord</label>
 <input class="input" id="discord" name="discord" aria-describedby="discord-hint discord-err" type="text" autocomplete="off" maxlength="37" spellcheck="false" autocapitalize="off">
@@ -127,14 +131,17 @@
 </div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
 </div>
+</section>
+<section class="step" aria-labelledby="step-account">
+<h3 class="step-title" id="step-account"><span class="step-num" aria-hidden="true">2</span>Compte Raye</h3>
 <div class="field account-link" data-account-link data-return="/rejoindre/traduction/" data-lang="fr">
 <label class="field-label" for="email">Adresse courriel (compte Raye) <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
-<p class="field-hint" id="email-hint">Entrez votre adresse pour vérifier automatiquement si vous avez déjà un compte Raye, ou créez-en un. Elle n'est jamais publiée, ni envoyée sur Discord.</p>
+<p class="field-hint" id="email-hint">Nous vérifions si un compte Raye existe pour cette adresse. Elle n'est jamais publiée, ni envoyée sur Discord.</p>
 <div class="account-email-row">
 <input class="input" id="email" name="email" required aria-describedby="email-hint email-err" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" autocapitalize="off">
 <button class="btn btn-quiet btn-small" type="button" id="account-check">Vérifier</button>
 </div>
-<p class="form-note account-note">Un compte Raye vérifié est obligatoire pour postuler : il protège les candidatures contre les abus, active vos badges d'équipe et compte dans votre Trust Score.</p>
+<p class="form-note account-note">Un compte Raye vérifié est obligatoire : il protège les candidatures contre les abus, active vos badges d'équipe et compte dans votre Trust Score.</p>
 <p class="account-status" id="account-status" role="status" aria-live="polite" data-none="Compte Raye pas encore lié." data-linked="Compte Raye bien lié : {name} ({email})" data-linked-short="Compte Raye bien lié : {name}" data-checking="Vérification de votre adresse courriel…" data-need-discord="Connectez d'abord votre compte Discord ci-dessus pour détecter automatiquement votre compte Raye, ou utilisez les boutons ci-dessous." data-failed="Impossible de vérifier cette adresse pour le moment. Vous pouvez tout de même vous connecter ou créer un compte ci-dessous.">Compte Raye pas encore lié.</p>
 <div class="account-prompt" id="account-prompt" data-exists="Un compte Raye existe déjà pour cette adresse. Connectez-le pour le lier à votre candidature : vos réponses déjà remplies restent intactes." data-missing="Aucun compte Raye n'existe encore pour cette adresse. Un compte Raye est obligatoire pour postuler : créez-le maintenant, puis vous reviendrez automatiquement sur ce formulaire avec vos réponses conservées." data-unknown="Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.">
 <p class="account-prompt-msg" id="account-prompt-msg">Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.</p>
@@ -146,6 +153,9 @@
 </div>
 <p class="field-err" id="email-err" data-err-for="email"></p>
 </div>
+</section>
+<section class="step" aria-labelledby="step-about">
+<h3 class="step-title" id="step-about"><span class="step-num" aria-hidden="true">3</span>À propos de vous</h3>
 <div class="field">
 <label class="field-label" for="languages">Langues dans lesquelles vous pouvez traduire <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
 <p class="field-hint" id="languages-hint">Celles que vous parlez ou écrivez bien, par exemple : français, anglais.</p>
@@ -176,6 +186,7 @@
 <textarea class="input textarea" id="why" name="why" required aria-describedby="why-hint why-err" rows="5" minlength="30" maxlength="1500"></textarea>
 <p class="field-err" id="why-err" data-err-for="why"></p>
 </div>
+</section>
 <div class="checks">
 <label class="check"><input type="checkbox" name="consent" value="on" required aria-describedby="consent-err">
 <span><span class="req">J'accepte que la Raye Team garde cette candidature pour l'étudier, comme le dit la <a href="/confidentialite/#applications">politique de confidentialité</a>. Si je suis accepté, mon nom Discord et ma photo pourront paraître sur la page Équipe.</span> (obligatoire)</span></label>

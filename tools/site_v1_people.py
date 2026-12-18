@@ -114,12 +114,13 @@ def discord_link(lang, return_path):
     return (f'<div class="field discord-link" data-discord-link>\n'
             f'<p class="field-label" id="discord-label">{f["discord_account"][lang]}{req}</p>\n'
             f'<p class="field-hint" id="discord-link-hint">{f["discord_link_hint"][lang]}</p>\n'
+            f'<div class="link-row">\n'
             f'<p class="discord-status" id="discord-status" role="status" aria-live="polite" '
             f'data-connected="{f["discord_connected"][lang]}" data-none="{f["discord_none"][lang]}" '
             f'data-failed="{f["discord_failed"][lang]}">{f["discord_none"][lang]}</p>\n'
             f'<p><a class="btn btn-quiet btn-small" id="discord-connect" href="{start}" '
             f'data-change="{f["discord_change"][lang]}" aria-describedby="discord-link-hint '
-            f'discord-err">{f["discord_connect"][lang]}</a></p>\n'
+            f'discord-err">{f["discord_connect"][lang]}</a></p>\n</div>\n'
             f'<div data-discord-typed hidden>\n'
             f'<label class="field-label" for="discord">{f["discord"][lang]}</label>\n'
             f'<input class="input" id="discord" name="discord" aria-describedby="discord-hint '
@@ -173,6 +174,12 @@ def account_link(lang, return_path):
             f'<p class="field-err" id="email-err" data-err-for="email"></p>\n</div>')
 
 
+def step(number, key, title, *blocks):
+    return (f'<section class="step" aria-labelledby="step-{key}">\n'
+            f'<h3 class="step-title" id="step-{key}"><span class="step-num" aria-hidden="true">'
+            f'{number}</span>{title}</h3>\n' + "\n".join(blocks) + '\n</section>')
+
+
 def apply_form(site, lang, role):
     f = J.FORM
     privacy = (f'<a href="{site.path("privacy", lang)}#applications">'
@@ -184,21 +191,22 @@ def apply_form(site, lang, role):
     parts = [
         f'<input type="hidden" name="role" value="{role}">',
         f'<input type="hidden" name="lang" value="{lang}">',
-        discord_link(lang, return_path),
-        account_link(lang, return_path),
-        field("languages", langs_label, f["languages_hint"][lang], lang,
-              required=role == "translator", attrs='type="text" maxlength="120"'),
-        field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",
-              required=role in SKILLS_REQUIRED, attrs='rows="3" maxlength="600"'),
-        *([field("github", f["github"][lang], github_hint[lang], lang, required=True,
-                 attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
-                       'autocapitalize="off"')] if role in GITHUB_REQUIRED else []),
-        *([field("links", f["links"][lang], f["role_links"][role][lang], lang, kind="textarea",
-                 required=True,
-                 attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"')]
-          if role in LINKS_REQUIRED else []),
-        field("why", f["why"][lang], f["why_hint"][lang], lang, kind="textarea", required=True,
-              attrs='rows="5" minlength="30" maxlength="1500"'),
+        step(1, "discord", f["step_discord"][lang], discord_link(lang, return_path)),
+        step(2, "account", f["step_account"][lang], account_link(lang, return_path)),
+        step(3, "about", f["step_about"][lang],
+            field("languages", langs_label, f["languages_hint"][lang], lang,
+                  required=role == "translator", attrs='type="text" maxlength="120"'),
+            field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",
+                  required=role in SKILLS_REQUIRED, attrs='rows="3" maxlength="600"'),
+            *([field("github", f["github"][lang], github_hint[lang], lang, required=True,
+                     attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
+                           'autocapitalize="off"')] if role in GITHUB_REQUIRED else []),
+            *([field("links", f["links"][lang], f["role_links"][role][lang], lang, kind="textarea",
+                     required=True,
+                     attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"')]
+              if role in LINKS_REQUIRED else []),
+            field("why", f["why"][lang], f["why_hint"][lang], lang, kind="textarea", required=True,
+                  attrs='rows="5" minlength="30" maxlength="1500"')),
         f'<div class="checks">\n<label class="check"><input type="checkbox" name="consent" '
         f'value="on" required aria-describedby="consent-err">\n<span><span class="req">'
         f'{f["consent"][lang].format(privacy=privacy)}</span> {f["required"][lang]}</span>'

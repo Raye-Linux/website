@@ -376,25 +376,24 @@ ROLE_UI = {
 FORM = {
     "title": L("Votre candidature", "Your application"),
     "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
-               "Vous pouvez postuler à plusieurs rôles : envoyez un formulaire par rôle, avec le "
-               "même compte Raye et le même compte Discord. Vos réponses déjà remplies sont "
-               "conservées pendant que vous connectez ou créez vos comptes. Chaque candidature "
-               "passe d'abord par une vérification automatique.",
-               "Fields with an asterisk are required. It takes two minutes. You can apply for "
-               "several roles: send one form per role, with the same Raye account and Discord "
-               "account. What you have already filled in is kept while you connect or create "
-               "your accounts. Every application first goes through an automated check."),
+               "Un formulaire par rôle, avec les mêmes comptes. Vos réponses sont conservées "
+               "pendant que vous vous connectez, et chaque candidature passe d'abord par une "
+               "vérification automatique.",
+               "Fields with an asterisk are required. It takes two minutes. One form per role, "
+               "with the same accounts. Your answers are kept while you connect, and every "
+               "application first goes through an automated check."),
+    "step_discord": L("Discord", "Discord"),
+    "step_account": L("Compte Raye", "Raye account"),
+    "step_about": L("À propos de vous", "About you"),
     "email": L("Adresse courriel (compte Raye)", "Email address (Raye account)"),
-    "email_hint": L("Entrez votre adresse pour vérifier automatiquement si vous avez déjà un "
-                    "compte Raye, ou créez-en un. Elle n'est jamais publiée, ni envoyée sur "
-                    "Discord.",
-                    "Enter your email to automatically check whether you already have a Raye "
-                    "account, or create one. It is never published, nor sent to Discord."),
-    "accounts": L("Un compte Raye vérifié est obligatoire pour postuler : il protège les "
-                  "candidatures contre les abus, active vos badges d'équipe et compte dans "
-                  "votre Trust Score.",
-                  "A verified Raye account is required to apply: it protects applications "
-                  "against abuse, activates your team badges and counts in your Trust Score."),
+    "email_hint": L("Nous vérifions si un compte Raye existe pour cette adresse. Elle n'est jamais "
+                    "publiée, ni envoyée sur Discord.",
+                    "We check whether a Raye account exists for this address. It is never "
+                    "published, nor sent to Discord."),
+    "accounts": L("Un compte Raye vérifié est obligatoire : il protège les candidatures contre "
+                  "les abus, active vos badges d'équipe et compte dans votre Trust Score.",
+                  "A verified Raye account is required: it protects applications against "
+                  "abuse, activates your team badges and counts in your Trust Score."),
     "account_none": L("Compte Raye pas encore lié.", "Raye account not linked yet."),
     "account_linked": L("Compte Raye bien lié : {name} ({email})",
                         "Raye account linked: {name} ({email})"),
@@ -434,11 +433,10 @@ FORM = {
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
     # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
     "discord_account": L("Compte Discord", "Discord account"),
-    "discord_link_hint": L("Connectez votre compte Discord : le rôle est donné à ce compte. "
-                           "Discord nous donne seulement son identifiant et votre nom "
-                           "d'utilisateur, rien d'autre.",
-                           "Connect your Discord account: the role is given to this account. "
-                           "Discord only gives us its id and your username, nothing else."),
+    "discord_link_hint": L("Le rôle est donné à ce compte. Discord nous transmet seulement son "
+                           "identifiant et votre nom d'utilisateur.",
+                           "The role is given to this account. Discord only gives us its id and "
+                           "your username."),
     "discord_connect": L("Connecter Discord", "Connect Discord"),
     "discord_change": L("Utiliser un autre compte", "Use another account"),
     "discord_connected": L("Connecté : {name}", "Connected: {name}"),
