@@ -178,6 +178,8 @@ TASK = {
     "closed": {"fr": "Cette tâche est fermée", "en": "This task is closed"},
     "invalid": {"fr": "Lien inconnu", "en": "Unknown link"},
     "done": {"fr": "Tâche terminée", "en": "Task done"},
+    "asked": {"fr": "Le staff est prévenu", "en": "The staff are told"},
+    "auto_off": {"fr": "Acceptation automatique arrêtée", "en": "Automatic accepting stopped"},
     "proof_approved": {"fr": "Preuve validée", "en": "Proof accepted"},
     "proof_review": {"fr": "Preuve reçue, l'équipe la regarde", "en": "Proof received, staff will look"},
     "proof_penalized": {"fr": "Preuve refusée", "en": "Proof refused"},
@@ -236,11 +238,31 @@ TASK_TEXT = {
     "invalid": {"fr": "Ce lien ne correspond à aucune tâche.",
                 "en": "This link does not match any task."},
     "done": {"fr": "Cette tâche est terminée. Merci !", "en": "This task is done. Thank you!"},
+    "asked": {"fr": "Votre demande de temps est envoyée au staff. Il peut prolonger l'échéance ou vous excuser.",
+              "en": "Your request for more time went to the staff. They can extend the deadline or excuse you."},
+    "auto_off": {"fr": "C'est fait : les prochaines tâches de ce type vous seront proposées, sans être prises à votre place.",
+                 "en": "Done: the next tasks of this kind will be offered to you again, not taken for you."},
     "proof_approved": {"fr": "", "en": ""}, "proof_review": {"fr": "", "en": ""},
     "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
 }
 TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
-                "decline": {"fr": "Refuser", "en": "Decline"}}
+                "accept_all": {"fr": "Accepter cette tâche et toutes celles de ce type",
+                               "en": "Accept this task and all tasks like this"},
+                "decline": {"fr": "Refuser", "en": "Decline"},
+                "more_time": {"fr": "J'ai besoin de plus de temps", "en": "I need more time"},
+                "auto_off": {"fr": "Ne plus accepter automatiquement", "en": "Stop accepting automatically"}}
+TASK_KIND = {
+    "proposed": {"fr": "Tâche proposée (facultative) : refuser ou ignorer ne coûte rien. Une fois acceptée, "
+                       "elle doit être rendue avant l'échéance, sinon 2 points en moins (une fois).",
+                 "en": "Proposed task (optional): declining or ignoring it costs nothing. Once accepted it "
+                       "must be done by the deadline, or you lose 2 points (once)."},
+    "assigned": {"fr": "Tâche obligatoire confiée par l'équipe : pas de refus possible. Non rendue à "
+                       "l'échéance, vous perdez la moitié de ses points (2 au minimum, une fois). Absent "
+                       "ou besoin de temps ? Demandez-le ci-dessous.",
+                 "en": "Mandatory task given by the team: it cannot be declined. If it is not done by "
+                       "the deadline you lose half its points (2 at least, once). Away or need more "
+                       "time? Ask below."},
+}
 TASK_POINTS = {"fr": "%d points", "en": "%d points"}
 
 
@@ -248,8 +270,24 @@ READ_FIRST = {"fr": "Lisez toute la description jusqu'en bas : le bouton Accepte
               "en": "Read the whole description down to here: the Accept button unlocks afterwards."}
 
 
+DEADLINE_LABEL = {"fr": "Échéance :", "en": "Deadline:"}
+
+
+def _deadline(task, lang):
+    from . import task_texts
+    return task_texts.due(task, lang)
+
+
+def _answer_form(token, answer, lang, cls):
+    return ('<form method="post" action="/api/team/task">'
+            f'<input type="hidden" name="t" value="{html.escape(token)}">'
+            f'<input type="hidden" name="answer" value="{answer}">'
+            f'<button class="{cls}" type="submit">{_t(TASK_BUTTONS[answer][lang])}</button></form>')
+
+
 def render_task(state: str, task: dict | None, lang: str | None, token: str | None,
-                proof_token: str | None = None, note: str | None = None) -> str:
+                proof_token: str | None = None, note: str | None = None,
+                auto_token: str | None = None) -> str:
     """The page behind a task link. The buttons only show while the offer is open;
     the proof form shows once the task is taken (proof_token), with the rules."""
     langs = [lang] if lang in OTHER else ["fr", "en"]
@@ -259,6 +297,10 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
         if task and state != "invalid":
             parts.append(f"<h2>{_t(task['title'])}</h2>")
             parts.append(f"<p>{_t(TASK_POINTS[l] % task['points'])}</p>")
+            if task.get("kind") in TASK_KIND and state not in ("invalid", "done"):
+                parts.append(f"<p>{_t(TASK_KIND[task['kind']][l])}</p>"
+                             f"<p><strong>{_t(DEADLINE_LABEL[l])}</strong> "
+                             f"{_t(_deadline(task, l))}</p>")
             if task.get("details"):
                 paras = [x.strip() for x in task["details"].split("\n") if x.strip()]
                 parts.append('<div class="task-details">'
@@ -269,12 +311,17 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
             parts.append(f"<p><strong>{_t(PROOF_RESULT[note][l])}</strong></p>")
         if proof_token:
             parts.append(f"<p>{_t(PROOF_RULES[l])}</p>" + _proof_form(proof_token, l))
+            if task and task.get("kind") == "assigned":
+                parts.append(_answer_form(proof_token, "more_time", l, "btn"))
+        if auto_token:
+            parts.append(_answer_form(auto_token, "auto_off", l, "btn btn-accent"))
         if token:
             words = len((task or {}).get("details", "").split())
             secs = min(30, max(5, words // 4))
             parts.append(f'<p class="task-read-hint" data-read-seconds="{secs}">'
                          f"{_t(READ_FIRST[l])}</p><span id=\"task-end\"></span>")
-            for answer, cls in (("accept", "btn btn-accent"), ("decline", "btn")):
+            for answer, cls in (("accept", "btn btn-accent"), ("accept_all", "btn"),
+                                ("decline", "btn")):
                 parts.append('<form method="post" action="/api/team/task">'
                              f'<input type="hidden" name="t" value="{html.escape(token)}">'
                              f'<input type="hidden" name="answer" value="{answer}">'
