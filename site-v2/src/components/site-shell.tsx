@@ -8,14 +8,14 @@ import { ThemeProvider } from "./theme-provider";
 import type { Locale } from "@/lib/locales";
 import "@/app/globals.css";
 
-export const siteViewport: Viewport = { themeColor: "#141318", colorScheme: "dark light" };
+export const siteViewport: Viewport = { themeColor: "#000000", colorScheme: "dark light" };
 
 export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang={locale} suppressHydrationWarning>
       <body>
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           {locale === "fr" && <Script src="/assets/lang.js" strategy="beforeInteractive" nonce={nonce} />}
           <SiteHeader locale={locale} />
           {children}
