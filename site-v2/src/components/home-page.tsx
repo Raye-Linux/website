@@ -6,22 +6,30 @@ import {
   Check,
   Code2,
   Download,
+  Gamepad2,
   LayoutGrid,
   MessageSquare,
   Minus,
+  Monitor,
   RefreshCw,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import { messages } from "@/content/messages";
 import { externalLinks, pageHref, type Locale } from "@/lib/locales";
-import { ButtonLink, Eyebrow } from "./ui";
+import { ButtonLink } from "./ui";
 import { StructuredData } from "./structured-data";
 import { HomeReviews } from "./reviews/home-reviews";
 import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
+import { HomeHeaderScroll } from "./home-header-scroll";
 
-const whyIcons = [LayoutGrid, AppWindow, RefreshCw, ShieldCheck];
+const features = [
+  { Icon: LayoutGrid, screenshot: "explorer" },
+  { Icon: RefreshCw, screenshot: "settings" },
+  { Icon: Gamepad2 },
+  { Icon: ShieldCheck },
+];
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -29,32 +37,47 @@ export function HomePage({ locale }: { locale: Locale }) {
   const installDocHref = locale === "en" ? "/en/docs/installing/" : "/docs/installer/";
 
   return (
-    <main id="main" tabIndex={-1}>
+    <main id="main" className="home-page" tabIndex={-1}>
+      <HomeHeaderScroll />
       <StructuredData locale={locale} />
 
       <section className="hero container" aria-labelledby="hero-title">
+        <div className="hero-marks" aria-hidden="true">
+          <span className="hero-mark hero-mark-desktop"><Monitor /></span>
+          <span className="hero-mark hero-mark-apps"><AppWindow /></span>
+          <span className="hero-mark hero-mark-games"><Gamepad2 /></span>
+          <span className="hero-mark hero-mark-source"><Code2 /></span>
+        </div>
         <div className="hero-stack">
-          <h1 id="hero-title">{t.hero.title}</h1>
+          <h1 id="hero-title">
+            <span>{t.hero.title[0]}</span>{" "}<span>{t.hero.title[1]}</span>
+          </h1>
           <p className="hero-lead">{t.hero.body}</p>
           <div className="hero-actions">
             <ButtonLink href={pageHref("download", locale)}>
               <Download size={18} aria-hidden="true" />
               {t.download}
             </ButtonLink>
-            <ButtonLink variant="secondary" href={pageHref("docs", locale)}>
-              <BookOpen size={17} aria-hidden="true" />
-              {t.hero.docsCta}
-            </ButtonLink>
-            <a className="text-link" href={pageHref("whatsNew", locale)}>
-              {t.hero.whatsNewCta}
-            </a>
+            <div className="hero-links">
+              <a href={pageHref("docs", locale)}>
+                <BookOpen size={16} aria-hidden="true" />
+                {t.hero.docsCta}
+              </a>
+              <a href={pageHref("whatsNew", locale)}>
+                {t.hero.whatsNewCta}
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+            <p className="hero-note">{t.hero.note}</p>
           </div>
-          <p className="hero-note">{t.hero.note}</p>
-          <SiteStats locale={locale} />
         </div>
 
         <figure className="hero-shot">
           <div className="screenshot-frame">
+            <div className="hero-shot-bar" aria-hidden="true">
+              <Image src="/assets/raye-mark.svg" alt="" width={18} height={18} />
+              <span>Raye Linux</span>
+            </div>
             <Image
               className="desktop-image"
               src={`/assets/shots/desktop-${locale}-1600.webp`}
@@ -62,32 +85,44 @@ export function HomePage({ locale }: { locale: Locale }) {
               width={1600}
               height={1000}
               priority
-              sizes="(max-width: 800px) 94vw, 1120px"
+              sizes="(max-width: 800px) 92vw, (max-width: 1600px) 94vw, 1360px"
             />
           </div>
           <figcaption className="hero-shot-caption">{t.hero.shotCaption}</figcaption>
         </figure>
+        <div className="hero-proof"><SiteStats locale={locale} /></div>
       </section>
+
+      <HomeReviews locale={locale} />
 
       <section id="why" className="why-section container" aria-labelledby="why-title">
         <div className="section-head">
-          <Eyebrow>{t.why.eyebrow}</Eyebrow>
           <h2 id="why-title">{t.why.title}</h2>
         </div>
         <div className="why-grid">
           {t.why.items.map((item, idx) => {
-            const Icon = whyIcons[idx];
+            const { Icon, screenshot } = features[idx];
             return (
-              <article className="why-card" key={item.href}>
-                <div className="why-card-head">
-                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              <article className={screenshot ? "why-card why-card-feature" : "why-card"} key={item.href}>
+                <div className="why-card-copy">
+                  <Icon size={23} strokeWidth={1.65} aria-hidden="true" />
                   <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <a className="card-link" href={item.href}>
+                    {item.link}
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </a>
                 </div>
-                <p>{item.body}</p>
-                <a className="card-link" href={item.href}>
-                  {item.link}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </a>
+                {screenshot && (
+                  <div className="why-shot">
+                    <Image
+                      src={`/assets/shots/${screenshot}-${locale}-800.webp`}
+                      alt=""
+                      width={800}
+                      height={500}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}
@@ -97,7 +132,6 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section id="fit" className="fit-section" aria-labelledby="fit-title">
         <div className="container">
           <div className="section-head">
-            <Eyebrow>{t.fit.eyebrow}</Eyebrow>
             <h2 id="fit-title">{t.fit.title}</h2>
             <p className="section-sub">{t.fit.intro}</p>
           </div>
@@ -134,12 +168,9 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <HomeReviews locale={locale} />
-
       <section className="community-section" aria-labelledby="community-title">
         <div className="container community-grid">
           <div>
-            <Eyebrow>{t.community.eyebrow}</Eyebrow>
             <h2 id="community-title">{t.community.title}</h2>
             <DiscordCard locale={locale} />
           </div>
@@ -168,7 +199,6 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <section className="start-section container" aria-labelledby="start-title">
         <div>
-          <Eyebrow>{t.start.eyebrow}</Eyebrow>
           <h2 id="start-title">{t.start.title}</h2>
           <p>{t.start.body}</p>
         </div>
