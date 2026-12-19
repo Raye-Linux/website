@@ -3,6 +3,7 @@ members, and the tasks the local AI proposes."""
 
 import json
 import unittest
+import unittest.mock
 
 from raye_site import applications as apps
 from raye_site import kits
@@ -151,7 +152,8 @@ class LevelAndKitTests(Base):
             self.team.add_event("dev.one", 25, "work", "owner")
         self.clock.advance(4 * 86400)
         self.assertEqual(self.kits.level_name("dev.one"), "senior")
-        self.team.change_role("dev.one", "admin", True, "owner")
+        with unittest.mock.patch.object(tm, "CLOSED_ROLES", ()):     # admin is full today
+            self.team.change_role("dev.one", "admin", True, "owner")
         self.assertEqual(self.kits.level_name("dev.one"), "admin")
 
     def test_links_depend_on_the_role_and_the_level(self):
