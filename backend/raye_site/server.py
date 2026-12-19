@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
-               staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
+               staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
 from . import kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
@@ -206,6 +206,10 @@ class App:
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.on_restore = self._cleared
+        self.staff_mail = staff_email.StaffMail(
+            join_store, self.team, config, clock,
+            reader_factory=lambda: _imap_reader(config))
+        self.staff_mail.init()
         self.member_commands = member_commands.Commands(
             self.tasks, self.proofs, lambda who, action, ref, detail: self.staff.record(who, action, ref, detail))
         self.staff.auth = staff_auth.StaffAuth(
@@ -349,6 +353,11 @@ class App:
             log.exception("start score failed")
         self.join.notify_soon()
         self.team_mail.process_once()
+
+
+def _imap_reader(config):
+    settings = staff_email.load_imap_settings(config.imap_env_paths)
+    return staff_email.ImapClient(settings, config.smtp_cafile) if settings else None
 
 
 def _proof_ai(config):
@@ -1187,6 +1196,17 @@ def main() -> int:
                 log.exception("staff channel retry failed")
 
     threading.Thread(target=retry_staff_channel, daemon=True).start()
+
+    def read_replies():
+        # members' replies to bonjour@, every two minutes; off while imap.env is missing
+        while True:
+            time.sleep(120)
+            try:
+                httpd.app.staff_mail.sync()
+            except Exception:
+                log.exception("staff mail sync failed")
+
+    threading.Thread(target=read_replies, daemon=True).start()
     log.info("listening on %s:%d", config.listen_host, config.listen_port)
     try:
         httpd.serve_forever()
