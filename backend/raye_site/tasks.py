@@ -89,9 +89,11 @@ class Tasks:
                 "SELECT id, discord, state, at, answered_at FROM task_offers"
                 " WHERE task_id = ? ORDER BY id", (task_id,))]
 
-    def list(self):
+    def list(self, active_only=False):
+        """active_only: the staff panel shows only open and taken tasks (owner, 2026-12-19)."""
+        where = " WHERE state IN ('open', 'taken')" if active_only else ""
         with closing(self._connect()) as conn:
-            rows = [dict(r) for r in conn.execute("SELECT * FROM tasks ORDER BY id DESC LIMIT 200")]
+            rows = [dict(r) for r in conn.execute("SELECT * FROM tasks" + where + " ORDER BY id DESC LIMIT 200")]
         for t in rows:
             t["offers"] = self.offers(t["id"])
         return rows

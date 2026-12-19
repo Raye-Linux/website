@@ -108,6 +108,15 @@ class TaskTests(unittest.TestCase):
         self.tasks.offer(tid, "owner")
         self.assertEqual(self.offer_tokens(tid), {})
 
+    def test_the_panel_list_hides_done_and_withdrawn_tasks(self):
+        kept, done, gone = self.task(), self.task(), self.task()
+        self.tasks.offer(done, "owner")
+        self.tasks.answer(self.offer_tokens(done)["dev.one"], True)
+        self.tasks.set_state(done, "done", "owner")
+        self.tasks.set_state(gone, "closed", "owner")
+        self.assertEqual([t["id"] for t in self.tasks.list(active_only=True)], [kept])
+        self.assertEqual(len(self.tasks.list()), 3)
+
     def test_revoked_members_get_no_offer(self):
         self.team.revoke("dev.two", "owner")
         tid = self.task()

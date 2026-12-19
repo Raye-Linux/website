@@ -116,7 +116,7 @@ def handle(h, method, path, query):
             return ok({"proposals": app.proposals.list(), "auto": app.proposals.auto_mode()})
         if tail == "tasks" and tasks:
             proofs = getattr(app, "proofs", None)
-            rows = tasks.list()
+            rows = tasks.list(active_only=True)
             for t in rows:
                 t["proofs"] = proofs.list(task_id=t["id"]) if proofs else []
             return ok({"tasks": rows, "skills": list(tasks_mod.SKILLS)})
