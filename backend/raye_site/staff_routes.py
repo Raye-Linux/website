@@ -35,6 +35,7 @@ from . import kits as _kits
 from . import reviews as rv
 from . import verify as verify_mod
 from . import tasks as tasks_mod
+from . import team as team_mod
 from .staff_panel import CSS, HTML, ICON, JS, SW
 
 log = logging.getLogger(__name__)
@@ -367,6 +368,8 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             role = fields.get("role")
             if role in st_staff_roles() and not _owner(who):
                 return fail(403, "owner_only")
+            if fields.get("add") is True and role in team_mod.CLOSED_ROLES:
+                return fail(409, "role_full")
             note = _note(fields)
             if fields.get("bug") is True and fields.get("add") is not True:
                 note = _bug_note(note)
