@@ -61,6 +61,7 @@ BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "deve
           "developer": "developer", "team": "raye-team", "admin": "raye-team"}
 STAFF_ROLES = ("moderator",)               # start in probation
 OWNER_ROLES = ("moderator", "team", "admin")   # only the owner gives or takes them
+CLOSED_ROLES = ("admin",)                  # full: nobody new gets it (owner, 2026-12-19)
 LEVEL2_SCORE, MIN_DAYS = 70, 3
 START_MAX = 60
 EVENT_MAX = 25
@@ -861,6 +862,8 @@ class Team:
         accepted one (access queued, welcome mail). Returns the name, or None
         when the role is unknown or the name is taken by an active member."""
         from .applications import CONSENT_VERSION, normalise_email
+        if role in CLOSED_ROLES:
+            return None
         if role not in LEVEL0_ROLES:
             return None
         m = self.member(discord)
@@ -931,6 +934,8 @@ class Team:
                 return False
             roles = json.loads(row["roles"])
             held = "site:" + role in roles or role in json.loads(row["suspended"] or "[]")
+            if add and role in CLOSED_ROLES and not held:
+                return False
             suspended = [r for r in json.loads(row["suspended"] or "[]") if r != role]
             # a new moderator starts in probation, like an accepted one
             new_staff = add and role in STAFF_ROLES and "site:" + role not in roles
