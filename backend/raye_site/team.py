@@ -323,6 +323,10 @@ SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review
                 ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
                 ("task-fake-undo:", "Fake task claim undone"), ("task-fake:", "Fake task claim"),
                 ("task:", "Team task"))
+# the points a member is told about by DM (one short line); chat activity, inactivity and
+# rebalancing stay silent, and a late task has its own message
+NOTIFIED_KINDS = ("GitHub pull request", "GitHub review", "GitHub revert", "Red flag", "Team task",
+                  "Staff", "Sanction")
 BY_KINDS = {"github": "GitHub", "discord": "Discord", "moderation": "Sanction",
             "inactivity": "Inactivity", "rebalance": "Rebalance", "raye-os": "Raye Linux"}
 
@@ -407,9 +411,10 @@ class Team:
         return n
 
     def _event(self, conn, discord, points, reason, by, red=0, source=None, earned=None):
-        conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source,"
-                     " earned) VALUES (?,?,?,?,?,?,?,?)",
+        cur = conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source,"
+                           " earned) VALUES (?,?,?,?,?,?,?,?)",
                      (discord, self.clock(), points, reason[:300], by[:80], red, source, earned))
+        return cur.lastrowid
 
     def _queue(self, conn, discord, kind, value, op):
         conn.execute("INSERT INTO grants (discord, kind, value, op, at) VALUES (?,?,?,?,?)",
@@ -731,7 +736,9 @@ class Team:
                 " ELSE ? END)), frozen = MAX(frozen, ?) WHERE discord = ? AND status = 'active'",
                 (points, int(red), discord)).rowcount
             if n:
-                self._event(conn, discord, points, reason, by, int(red), source, earned)
+                event = self._event(conn, discord, points, reason, by, int(red), source, earned)
+                if points and source_kind(source, by)[0] in NOTIFIED_KINDS and by != "task rules":
+                    self._queue(conn, discord, "notice", "points:%d" % event, "add")
         return n > 0
 
     def developers(self):

@@ -125,6 +125,22 @@ class PanelTests(unittest.TestCase):
             kinds = [r[0] for r in conn.execute("SELECT kind FROM app_mail")]
         self.assertIn("accepted", kinds)
 
+    def test_the_discord_route_is_for_the_local_bot_only_and_answers_a_view(self):
+        app = self.httpd.app
+        app.internal_token = "i" * 40
+        body = {"action": "tasks", "discord_id": "123"}
+        r, _ = self.call("POST", "/api/team/internal/discord", body, token="i" * 40, name="",
+                         ip="192.168.8.219")
+        self.assertEqual(r.status, 404)                       # not the bot's address
+        r, _ = self.call("POST", "/api/team/internal/discord", body, token="x" * 40, name="",
+                         ip="127.0.0.1")
+        self.assertEqual(r.status, 404)                       # wrong token
+        ok = dict(token="i" * 40, name="", ip="127.0.0.1")
+        r, j = self.call("POST", "/api/team/internal/discord", body, **ok)
+        self.assertEqual((r.status, j["view"]["description"]), (200, "You are not in the Raye Team."))
+        r, _ = self.call("POST", "/api/team/internal/discord", {"action": "boom", "discord_id": "1"}, **ok)
+        self.assertEqual(r.status, 400)
+
     def test_the_badge_route_needs_the_token_and_the_account_machine(self):
         app = self.httpd.app
         self.call("POST", "/api/staff/applications/%s/state" % self.ref, {"action": "accepted"})

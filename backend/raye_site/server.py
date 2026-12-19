@@ -20,7 +20,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
+from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
                staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
 from . import kits, notify, proposals, reviews, verify
 from .config import Config
@@ -177,6 +177,7 @@ class App:
             config.support_ollama_url, config.support_model, a))
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
+        self.member_commands = member_commands.Commands(self.tasks)
         self.tasks.init()
         self.kits = kits.Kits(self.team)
         self.kits.init()

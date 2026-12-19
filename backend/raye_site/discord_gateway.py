@@ -22,7 +22,16 @@ CLAUDE_MODEL = os.environ.get("RAYE_AI_CLAUDE_MODEL", "claude-haiku-5-5")
 
 RAYE_GUILD = 1570836408745074770
 
+MEMBER_URL = "http://127.0.0.1:8081/api/team/internal/discord"
+MEMBER_COLOR = 0x7B3CFF
+MEMBER_DOWN = "Your tasks and Trust Score are not available right now. Please try again in a minute."
+
 MARK = "\n\nOfficial Raye Linux website excerpts:\n"
+
+
+def member_styles(discord):
+    return {"success": discord.ButtonStyle.success, "danger": discord.ButtonStyle.danger,
+            "primary": discord.ButtonStyle.primary, "secondary": discord.ButtonStyle.secondary}
 
 
 def system_blocks(system):
@@ -78,6 +87,7 @@ async def run():
     import aiohttp
     import discord
 
+    MEMBER_STYLES = member_styles(discord)
     config = DiscordAIConfig.from_env()
     token = read_credential("discord-bot-token")
     try:
@@ -86,6 +96,12 @@ async def run():
     except (KeyError, OSError, ValueError):
         claude_key = None
         LOG.warning("No Claude key, Ollama only")
+
+    try:
+        member_token = read_credential("team-internal-token")
+    except (KeyError, OSError, ValueError):
+        member_token = None
+        LOG.warning("No team-internal-token: /tasks and /trust are off")
 
     intents = discord.Intents.none()
     intents.guilds = intents.guild_messages = intents.message_content = True
@@ -230,7 +246,15 @@ async def run():
 
         @client.event
         async def on_ready():
+            nonlocal synced
             LOG.info("Raye Linux Discord assistant ready")
+            if member_token and not synced:
+                synced = True
+                try:
+                    await tree.sync()
+                except discord.HTTPException:
+                    synced = False
+                    LOG.warning("Slash commands not registered, will retry on the next reconnect")
 
         @client.event
         async def on_error(event, *args, **kwargs):
@@ -428,11 +452,88 @@ async def run():
                         ephemeral=True, **board_reply(tb.search(board, self.query.value)))
             return BoardSearch()
 
+        async def member_view(payload):
+            """The view of /tasks or /trust from the site, or None when it is not reachable."""
+            if not member_token:
+                return None
+            try:
+                async with session.post(
+                        MEMBER_URL, json=payload, allow_redirects=False,
+                        headers={"Authorization": "Bearer " + member_token},
+                        timeout=aiohttp.ClientTimeout(total=8)) as response:
+                    if response.status != 200:
+                        return None
+                    return (await response.json()).get("view")
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+                return None
+
+        def member_reply(view):
+            """One ephemeral embed in Raye's purple, with its buttons."""
+            if view is None:
+                view = {"title": "Raye Team", "description": MEMBER_DOWN, "footer": "Try again in a minute",
+                        "buttons": []}
+            embed = discord.Embed(title=view["title"], description=view["description"][:4000],
+                                  colour=MEMBER_COLOR)
+            embed.set_footer(text=view["footer"])
+            ui = discord.ui.View(timeout=None)
+            for b in view["buttons"]:
+                if b.get("url"):
+                    ui.add_item(discord.ui.Button(label=b["label"], url=b["url"]))
+                else:
+                    ui.add_item(discord.ui.Button(
+                        custom_id=b["custom_id"], label=b["label"], disabled=b["disabled"],
+                        style=MEMBER_STYLES[b["style"]]))
+            return {"embed": embed, "view": ui} if view["buttons"] else {"embed": embed}
+
+        async def member_command(interaction, payload):
+            await interaction.response.defer(ephemeral=True)
+            payload["discord_id"] = str(interaction.user.id)
+            await interaction.followup.send(ephemeral=True, **member_reply(await member_view(payload)))
+
+        tree = discord.app_commands.CommandTree(client)
+        where = discord.app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+        install = discord.app_commands.allowed_installs(guilds=True, users=False)
+
+        @tree.command(name="tasks", description="Your tasks: offered, taken and done recently")
+        @where
+        @install
+        async def tasks_command(interaction):
+            await member_command(interaction, {"action": "tasks"})
+
+        @tree.command(name="trust", description="Your Trust Score and its history")
+        @where
+        @install
+        async def trust_command(interaction):
+            await member_command(interaction, {"action": "trust", "page": 0})
+
+        synced = False
+
+        async def member_button(interaction, custom_id):
+            parts = custom_id.split(":")
+            payload = {"discord_id": str(interaction.user.id)}
+            if parts[0] == "mytasks" and len(parts) == 3 and parts[1] in ("accept", "decline"):
+                payload.update(action=parts[1], offer=parts[2])
+            elif parts[0] == "mytrust" and len(parts) == 3 and parts[1] == "p":
+                payload.update(action="trust", page=parts[2])
+            else:
+                return
+            await interaction.response.defer()
+            view = await member_view(payload)
+            if view is not None and payload["action"] in ("accept", "decline"):
+                view = dict(view, buttons=[])
+            await interaction.edit_original_response(**member_reply(view))
+
         @client.event
         async def on_interaction(interaction):
             if interaction.type != discord.InteractionType.component:
                 return
             custom_id = (interaction.data or {}).get("custom_id", "")
+            if custom_id.startswith(("mytasks:", "mytrust:")):
+                try:
+                    await member_button(interaction, custom_id)
+                except discord.HTTPException:
+                    LOG.warning("Member button not answered")
+                return
             if not custom_id.startswith("trustboard:"):
                 return
             try:

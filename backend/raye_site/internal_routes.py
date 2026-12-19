@@ -6,6 +6,8 @@
     POST /api/team/internal/link            {"discord", "account_id"}
     GET  /api/team/internal/developers      members with their GitHub account (VM 114 only)
     POST /api/team/internal/event           {"github", "points", "reason", "source", "red"}
+    POST /api/team/internal/discord         {"action": tasks|trust|accept|decline, "discord_id", ...}
+                                            the view of /tasks and /trust (local bot only)
 
 Two locks: a bearer token (file team-internal-token, compared in constant
 time) and the caller's address, which must be one of Config.team_internal_ips
@@ -17,6 +19,7 @@ import re
 
 ID = re.compile(r"^[0-9]{1,12}$")
 GITHUB_ROUTES = ("developers", "event")   # the GitHub tool on VM 114
+DISCORD_ROUTES = ("discord",)             # the Raye Linux bot on this server
 
 
 def load_token(paths):
@@ -37,13 +40,23 @@ def handle(h, method, path):
     bearer = h.headers.get("Authorization", "")
     bearer = bearer[7:].strip() if bearer[:7].lower() == "bearer " else ""
     tail = path[len("/api/team/internal/"):]
-    ips = app.config.team_github_ips if tail in GITHUB_ROUTES else app.config.team_internal_ips
+    ips = (app.config.team_github_ips if tail in GITHUB_ROUTES else
+           app.config.team_discord_ips if tail in DISCORD_ROUTES else app.config.team_internal_ips)
     if (not token or h._ip() not in ips
             or not hmac.compare_digest(bearer.encode(), token.encode())):
         h.close_connection = True
         return h._json(404, {"ok": False, "error": "not_found"})
     if method == "GET" and tail == "developers":
         return h._json(200, {"ok": True, "developers": app.team.developers()})
+    if method == "POST" and tail == "discord":
+        try:
+            _, fields = h._read_body(2048)
+            view = app.member_commands.handle(fields)
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        if view is None:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, {"ok": True, "view": view})
     if method == "POST" and tail == "event":
         try:
             _, fields = h._read_body(4096)
