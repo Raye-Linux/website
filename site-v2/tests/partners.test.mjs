@@ -1,27 +1,28 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-const site = new URL("../../site/", import.meta.url);
-const read = (path) => readFile(new URL(path, site), "utf8");
+const root = new URL("../", import.meta.url);
+const read = (path) => readFile(new URL(path, root), "utf8");
 
-for (const [path, discord, other] of [
-  ["partenaires/index.html", "https://discord.gg/sched", "/en/partners/"],
-  ["en/partners/index.html", "https://discord.gg/sched", "/partenaires/"],
-]) {
-  test(`${path} links Schedule and its other language`, async () => {
-    const html = await read(path);
-    assert.ok(html.includes(discord));
-    assert.ok(html.includes("https://www.tiktok.com/@scheduleteams/"));
-    assert.ok(html.includes(`href="${other}"`));
-    assert.match(html, /<img [^>]*alt="[^"]+"/);
-  });
-}
+test("the partners page is native in both languages", async () => {
+  const content = await read("src/content/partners.ts");
+  for (const link of ["https://discord.gg/sched", "https://www.tiktok.com/@scheduleteams/", "https://github.com/Raye-Linux/security"]) {
+    assert.ok(content.includes(link));
+  }
+  for (const page of ["src/app/(fr)/partenaires/page.tsx", "src/app/(en)/en/partners/page.tsx"]) await access(new URL(page, root));
+  const importer = await read("scripts/import-legacy.mjs");
+  for (const route of ["/partenaires/", "/en/partners/"]) assert.ok(importer.includes(`"${route}"`));
+  for (const old of ["../site/partenaires/index.html", "../site/en/partners/index.html"]) {
+    await assert.rejects(access(new URL(old, root)));
+  }
+});
 
-for (const path of ["telecharger/index.html", "en/download/index.html"]) {
-  test(`${path} announces Raye Linux Security`, async () => {
+for (const path of ["../site/telecharger/index.html", "../site/en/download/index.html"]) {
+  test(`${path} announces Raye Linux Security without inline styles`, async () => {
     const html = await read(path);
     assert.ok(html.includes("https://github.com/Raye-Linux/security"));
     assert.ok(html.includes('id="security-edition"'));
+    assert.doesNotMatch(html.match(/<main[\s\S]*<\/main>/)[0], /<style|style="/);
   });
 }

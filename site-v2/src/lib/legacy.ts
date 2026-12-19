@@ -92,5 +92,6 @@ html[data-theme="light"] .legacy-content {
   --critical: #b91c1c;
   --success: #15803d;
   --amber: #8a5a00;
+  --sec-accent: #5d22cf;
 }`;
 });
