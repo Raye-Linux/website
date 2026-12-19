@@ -20,6 +20,7 @@ export const routes = {
   releases: { fr: "/versions/", en: "/en/releases/" },
   team: { fr: "/equipe/", en: "/en/team/" },
   community: { fr: "/communaute/", en: "/en/community/" },
+  partners: { fr: "/partenaires/", en: "/en/partners/" },
   join: { fr: "/rejoindre/", en: "/en/join/" },
   source: { fr: "/code-source/", en: "/en/source/" },
   about: { fr: "/a-propos/", en: "/en/about/" },

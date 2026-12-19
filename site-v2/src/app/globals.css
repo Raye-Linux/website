@@ -1283,3 +1283,10 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 @media (min-width: 1181px) and (max-width: 1599px) {
   :lang(fr) .header-actions .account-slot .account-cta { display: none; }
 }
+
+.partners-section { display: flex; align-items: flex-start; gap: 2rem; padding-block: 4.5rem 0; }
+.partners-section img { flex: none; width: 4.5rem; height: auto; }
+.partners-section p { max-width: 40rem; margin-top: 0.9rem; color: var(--muted); }
+.partners-section .community-actions { margin-top: 1.4rem; }
+@media (max-width: 700px) { .partners-section { flex-direction: column; gap: 1.2rem; padding-block: 3rem 0; } }
+.partners-section h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
