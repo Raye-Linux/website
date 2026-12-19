@@ -197,6 +197,21 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      <section className="partners-section container" aria-labelledby="partners-title">
+        <Image src="/assets/raye-security-256.webp" alt={t.partners.logoAlt} width={72} height={72} />
+        <div>
+          <h2 id="partners-title">{t.partners.title}</h2>
+          <p>{t.partners.body}</p>
+          <p>{t.partners.securityBody}</p>
+          <div className="community-actions">
+            <ButtonLink href={pageHref("partners", locale)}>{t.partners.link}</ButtonLink>
+            <ButtonLink variant="secondary" href={`${pageHref("download", locale)}#security-edition`}>
+              {t.partners.securityLink}
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+
       <section className="start-section container" aria-labelledby="start-title">
         <div>
           <h2 id="start-title">{t.start.title}</h2>

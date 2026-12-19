@@ -75,6 +75,14 @@ export type Messages = {
     team: string;
     source: string;
   };
+  partners: {
+    title: string;
+    body: string;
+    link: string;
+    securityBody: string;
+    securityLink: string;
+    logoAlt: string;
+  };
   stats: {
     downloads: string;
     pcs: string;
@@ -215,6 +223,14 @@ const fr: Messages = {
     team: "Voir l'équipe",
     source: "Code source sur GitHub",
   },
+  partners: {
+    title: "Partenaires et Raye Linux Security",
+    body: "Schedule est notre partenaire : une communauté autour de la technologie, du développement et de la cybersécurité, dirigée par l'équipe derrière Raye Linux Security.",
+    link: "Voir nos partenaires",
+    securityBody: "Raye Linux Security, bientôt : l'édition cybersécurité de Raye Linux, faite par vivihi, développeur de la Raye Team, en collaboration avec Raye.",
+    securityLink: "En savoir plus",
+    logoAlt: "Logo de Raye Linux Security",
+  },
   stats: {
     downloads: "téléchargements",
     pcs: "PC sous Raye",
@@ -264,6 +280,7 @@ const fr: Messages = {
         links: [
           { page: "about", label: "À propos" },
           { page: "community", label: "Communauté" },
+          { page: "partners", label: "Partenaires" },
           { page: "team", label: "Équipe" },
           { page: "reviews", label: "Avis" },
           { page: "join", label: "Contribuer" },
@@ -392,6 +409,14 @@ const en: Messages = {
     team: "Meet the team",
     source: "Source code on GitHub",
   },
+  partners: {
+    title: "Partners and Raye Linux Security",
+    body: "Schedule is our partner: a community around technology, development and cybersecurity, run by the team behind Raye Linux Security.",
+    link: "See our partners",
+    securityBody: "Raye Linux Security, coming soon: the cybersecurity edition of Raye Linux, made by vivihi, a developer on the Raye Team, in collaboration with Raye.",
+    securityLink: "Learn more",
+    logoAlt: "Raye Linux Security logo",
+  },
   stats: {
     downloads: "downloads",
     pcs: "PCs running Raye",
@@ -441,6 +466,7 @@ const en: Messages = {
         links: [
           { page: "about", label: "About Raye" },
           { page: "community", label: "Community" },
+          { page: "partners", label: "Partners" },
           { page: "team", label: "Team" },
           { page: "reviews", label: "Reviews" },
           { page: "join", label: "Contribute" },
