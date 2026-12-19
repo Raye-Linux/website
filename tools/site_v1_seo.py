@@ -13,7 +13,7 @@ import site_v1_text as V
 
 def pages():
     """(key, fr path, en path) of every page, the home page first."""
-    return [(k, p["path"]["fr"], p["path"]["en"]) for k, p in V.PAGES.items()]
+    return [(k, p["path"]["fr"], p["path"]["en"]) for k, p in (V.PAGES | V.NATIVE).items()]
 
 
 def lastmod(site):

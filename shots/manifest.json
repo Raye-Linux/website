@@ -1,90 +1,112 @@
 {
   "desktop-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "93aa3f1f121eebd6889c24273aaeb4c06e22898c5092330a11d6d1924c4cca53"
   },
   "desktop-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "b016e9b4cff6db2f3f92d1668642bb52bb57c99841dc2a90681ffe79dfd3f1b3"
   },
   "control-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "6345be82d54efa88b225f487ebc731ace2fb10d1ceeaaa1d6ccd6043b727f205"
   },
   "control-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "bcf6944594b45f3d82d96351cf760f7b421e3e9bd5f46c4d7befd5d8fc8071cf"
   },
   "desktop-choice-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "49d059b2dc07b22717a0e7a54f0985c1ae30f2fc79f687c8899b36fc22e21994"
   },
   "desktop-choice-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "e9946ed01374067b76a06f1d111edbe8c7e2da0bb367d8ef41ccdd3a455576d9"
   },
   "explorer-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "5c564def3607b9d724a761aad2ba3d9cc5b1f9dff54b2b71715104c89fd3780d"
   },
   "explorer-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "11b919fb509b0cde71795f37ea8fd99d0ca8c22901403c26df0a4430f4fb14bb"
   },
   "lock-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "f31415e51ad5b7f6379c3e74ecad6afc8438cba73b3d5d1990f68a71a4406a63"
   },
   "lock-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "208cb343f61ea603f9f4d1f397bd8f03e0a9dfa677c673bb2089dfffcf9aa0cf"
   },
   "quick-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "9d12d2ac537bb89116df72818609df3bd5e491a9eb24d7972abbe1d1ca7d3974"
   },
   "quick-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "d4da7c8eda18cba920028cdcc63ebb29d7ad62c9c87b43bacb8a66d90b18252a"
   },
   "settings-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "326fc60e6b387df7dca7e08c46b1d99d0d15a0629ad3ffd16bf12d1c339006f1"
   },
   "settings-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "30be5f0481e5a5a08f2eb54d98fc0ec5a2bce95333aa04605eee50b8f8658d35"
   },
   "steam-store-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "0ba273a99e0992ef3eff4264673d3ba7b000eb63bd2e900a15983de0866d2918"
   },
   "steam-store-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "4cfc09fc50fb4a7a4f5b4bd442560330776f75d3a9feda986aaa80cd6a8f9cb8"
   },
   "taskmgr-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "27374f1449fe7dd76bfac0842a1fa7372951967289a6d7c68c71f47e373fb7c8"
   },
   "taskmgr-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "02d6047715f7bfa61a1861804a229c17310d785444f58aaf5120b659d117c668"
   },
   "uac-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "9f061736c77e3a3fc5e830c1fd012fecc601451d5382f87926e8026fbecee378"
   },
   "uac-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "3c0c6a64accf117191de8432844795e31fe6b26b7cee09b2875ccbe97ae0317f"
   },
   "win-x-en": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "8f396f81b073caeb4032c77c5f2033896d43d8481953daf5ca46c9b9fcd8da81"
   },
   "win-x-fr": {
     "version": "1.0",
-    "date": "2026-11-26"
+    "date": "2026-11-26",
+    "archive_sha256": "9d960498cb3a10445d3e474d499c0797face6401a23be7f76bd406ce654fdf43"
   }
 }

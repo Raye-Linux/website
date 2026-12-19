@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What version 2.0 contains · Raye Linux</title>
-<meta name="description" content="What V1 of Raye Linux brings: install, games, memory, Hyprland, apps, and what is still in progress.">
+<title>What's new in Raye 3.0 · Raye Linux</title>
+<meta name="description" content="Raye Linux 3.0 adds PIN sign-in, Start tiles and custom resolutions.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/en/whats-new/">
@@ -13,11 +13,11 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/nouveautes/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
+<link rel="stylesheet" href="/assets/v1.css?v=f99d1ce322">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
-<meta property="og:title" content="What version 2.0 contains · Raye Linux">
-<meta property="og:description" content="What V1 of Raye Linux brings: install, games, memory, Hyprland, apps, and what is still in progress.">
+<meta property="og:title" content="What's new in Raye 3.0 · Raye Linux">
+<meta property="og:description" content="Raye Linux 3.0 adds PIN sign-in, Start tiles and custom resolutions.">
 <meta property="og:url" content="https://www.rayelinux.com/en/whats-new/">
 <meta property="og:locale" content="en_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-en-1600.jpg?v=76279b45e5">
@@ -41,7 +41,7 @@
   {
    "@type": "ListItem",
    "position": 2,
-   "name": "What's in V1",
+   "name": "What's new",
    "item": "https://www.rayelinux.com/en/whats-new/"
   }
  ]
@@ -73,61 +73,42 @@
 </header>
 <main id="main">
 <header class="page-head">
-<p class="eyebrow">The project</p>
-<h1>What version 2.0 contains</h1>
-<p class="lede">This page follows the roadmap: every line comes from its V1 section, which I keep up to date. A line is written here when the change is made; what I couldn't try on a real PC is said apart, at the bottom.</p>
+<p class="eyebrow">December 19, 2026</p>
+<h1>What's new in Raye 3.0</h1>
+<p class="lede">Already using Raye? Open Settings → Raye Update → Check for updates. If Raye asks you to restart, use the button in Raye Update. You can keep your current installation.</p>
 </header>
 <div class="article">
-<h2 id="install">Installing and starting</h2>
-<ul class="text-list">
-<li>The USB stick starts on the Raye trial, with an Install icon on the desktop. The installer opens full screen. Details are on the <a href="/en/install/">Install</a> page.</li>
-<li>The startup menu is in English only, and several installer flaws are fixed: the misplaced Accessibility button, the Wi-Fi field, the copy window that stayed on “Finishing writing”.</li>
-<li>A Raye kernel, which replaces the base system's: community patches for responsiveness, memory and sleep, plus Raye's own tuning. Switching from one to the other asks you to enroll a key once, on a blue screen at restart (<a href="/en/install/">Install</a> page).</li>
-</ul>
-<h2 id="games">Games and graphics cards</h2>
-<ul class="text-list">
-<li>Steam sees your other drives: whatever is mounted under <code>/media</code>, <code>/run/media</code> and <code>/mnt</code>. Proved in the test machine, for Steam installed from the Store.</li>
-<li>A fix for older AMD cards (RX 400 and 500), which stayed in low resolution or on a black screen, and one for the black flicker of NVIDIA cards on a 144 Hz screen.</li>
-<li>Raye is ready for Easy Anti-Cheat v2: its kernel's key was sent to Epic. It's all on the <a href="/en/games/">Games</a> page.</li>
-</ul>
-<h2 id="memory">Memory and stability</h2>
-<ul class="text-list">
-<li>The same memory at idle on every PC, about 850 MB, even with a lot of RAM. Before, the kernel reserved more of it the more the machine had.</li>
-<li>No more freezes when memory runs out: the PC slows down a little instead.</li>
-<li>Unneeded services removed and background tuning, for a lighter and more stable Raye.</li>
-<li>The Electron apps that crashed on start (Qoder, among others) start.</li>
-</ul>
-<h2 id="apps">Files, network and apps</h2>
-<ul class="text-list">
-<li>File Explorer opens right away, even when a network drive doesn't answer.</li>
-<li>The copy window to a USB stick shows the real speed, with its Minimize and Close buttons.</li>
-<li>The Wi-Fi password field in quick settings keeps the cursor while the list of networks refreshes.</li>
-<li>A WireGuard VPN in one click: import a file, turn it on from quick settings.</li>
-<li>Info Center opens Raye's Task Manager and takes its look.</li>
-<li>The Windows programs page also lists the ones installed from the Store.</li>
-<li>The Store takes APT packages first, Flatpak only when there is no APT one, and accepts AppImage. The apps you have as Flatpak move to APT once, with nothing lost.</li>
-</ul>
-<h2 id="look">The desktop and its look</h2>
-<ul class="text-list">
-<li>Raye's new logo, in the system, the installer, the website and Discord, with a new startup animation.</li>
-<li>Taskbar settings: left or center, icon size, height, auto-hide.</li>
-<li>Windows that wobble when you move them, with a switch in Settings.</li>
-</ul>
-<h2 id="hypr">Hyprland</h2>
-<ul class="text-list">
-<li>A smoother Hyprland session, Settings and Raye apps that work on it, and a complete guide. It's all on the <a href="/en/two-desktops/">Two desktops</a> page.</li>
-</ul>
-<aside class="limits" aria-labelledby="limits-hypr hypr">
-<p class="limits-title" id="limits-hypr">What is still missing</p>
+<h2 id="signin">Sign-in and recovery</h2>
+<p>In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options.</p>
+<p>Use your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password.</p>
+<h2 id="desktop">Desktop and shortcuts</h2>
+<p>In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.</p>
+<p>In Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.</p>
+<p>Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.</p>
+<p>Each Steam game gets its own taskbar icon. You can also choose KDE Plasma (standard). Each desktop starts its own components, and switching back to Raye no longer opens the welcome screen.</p>
+<h2 id="display">Display and games</h2>
+<p>In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.</p>
+<p>To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.</p>
+<p>In FL Studio, Raye ASIO opens at 44.1 kHz and maximized windows stay in place.</p>
+<h2 id="speed">Performance, audio and updates</h2>
+<p>Background tasks run at idle priority. There are fewer stutters, and Raye keeps apps open while swap space is available. On AC power the processor keeps its performance setting.</p>
+<p>Headsets no longer pop when audio resumes. Raye picks faster update mirrors and explains update errors more clearly. File Explorer keeps what you type during a search. New text is available in Ukrainian and Russian.</p>
+<h2 id="v3">Optional packages for x86-64-v3 processors</h2>
+<p>The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.</p>
+<p><strong>Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.</strong></p>
+<p>The next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with <code>/usr/libexec/raye-apt-v3 status</code>. If your processor supports it and you accept these limits, run <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.</p>
+<h2 id="known">Known issues</h2>
+<p>In FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz.</p>
+<aside class="limits" aria-labelledby="limits-known known">
+<p class="limits-title" id="limits-known">What is still missing</p>
 <ul>
-<li>Part of V1 is still in progress and isn't listed above: the Raye account and the Raye Community beta, Raye Proton, more hardware that works out of the box, the Printers & scanners page, the encrypted-disk unlock screen, the complete Windows bridge, the taskbar on top or on the side. Each line moves here when it is done; the roadmap says where they stand.</li>
-<li>The fixes for older AMD cards and for NVIDIA cards were not tried on a real card: the test machine has no graphics card.</li>
-<li>Older PCs (BIOS-mode start, processors such as the Core 2 Duo, 2 to 4 GB of memory) are still being tried. See the <a href="/en/old-pcs/">Older PCs</a> page.</li>
-<li>Raye's kernel hasn't yet been tried on a real PC with Secure Boot, or with a real NVIDIA card, and hibernation is blocked while Secure Boot is on.</li>
-<li>I'm still going through every screen in French, installer included.</li>
-<li>The WireGuard VPN and the taskbar settings were seen in the test machine; I haven't seen the wobbling windows yet, which the test machine's rendering can't show.</li>
+<li>TikTok LIVE Studio still needs testing on a physical graphics card. Use OBS Studio to stream for now.</li>
 </ul>
 </aside>
+<p>If your PC previously failed to display Ukrainian, open Settings → Time & language → Language once after updating.</p>
+<p>With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired.</p>
+<p>In a virtual machine with VirtIO GPU, the screen can stay black after sleep. Save your work and shut the machine down before you leave it.</p>
+<p>For a new PC, <a href="/en/download/">download Raye Linux 3.0</a>.</p>
 </div>
 <nav class="next wrap" aria-label="Next">
 <a href="/en/releases/"><span>Next</span><strong>Releases</strong></a>
@@ -145,7 +126,7 @@
 <h2>Look around</h2>
 <ul>
 <li><a href="/en/desktop/">The desktop</a></li>
-<li><a href="/en/two-desktops/">Two desktops</a></li>
+<li><a href="/en/two-desktops/">Desktops</a></li>
 <li><a href="/en/windows-programs/">Windows programs</a></li>
 <li><a href="/en/games/">Games</a></li>
 <li><a href="/en/updates/">Updates</a></li>
@@ -164,7 +145,7 @@
 <div>
 <h2>The project</h2>
 <ul>
-<li><a href="/en/whats-new/">What's in V1</a></li>
+<li><a href="/en/whats-new/">What's new</a></li>
 <li><a href="/en/releases/">Releases</a></li>
 <li><a href="/en/questions/">Questions</a></li>
 <li><a href="/en/about/">About</a></li>

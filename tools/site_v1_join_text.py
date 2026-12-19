@@ -383,10 +383,10 @@ ROLE_UI = {
 FORM = {
     "title": L("Votre candidature", "Your application"),
     "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
-               "Un formulaire par rôle, avec les mêmes comptes. Vos réponses sont conservées "
+               "Pour plusieurs rôles, envoyez un formulaire par rôle avec les mêmes comptes. Vos réponses sont conservées "
                "pendant que vous vous connectez, et chaque candidature passe d'abord par une "
                "vérification automatique.",
-               "Fields with an asterisk are required. It takes two minutes. One form per role, "
+               "Fields with an asterisk are required. It takes two minutes. To apply for several roles, send one form per role "
                "with the same accounts. Your answers are kept while you connect, and every "
                "application first goes through an automated check."),
     "step_discord": L("Discord", "Discord"),
@@ -585,16 +585,8 @@ COMMUNITY = {
            "What runs, what doesn't, and how.")),
     ],
     "chat_title": L("Raye Community, en bêta", "Raye Community, in beta"),
-    "chat": L("Raye Community est le clavardage de Raye, sur le site et dans Raye Linux. Vous y "
-              "entrez avec votre compte Raye, et vos rôles et badges vous suivent. C'est un "
-              "début : les salons du serveur Discord, les images, les messages privés et les "
-              "tickets arrivent avec la 1.1. D'ici là, l'aide et les bogues restent sur "
-              "Discord. Ce qu'elle garde est sur la page {privacy}.",
-              "Raye Community is Raye's own chat, on the website and in Raye Linux. You enter "
-              "it with your Raye account, and your roles and badges follow you. It's a start: "
-              "the Discord server's channels, images, private messages and tickets come with "
-              "1.1. Until then, help and bugs stay on Discord. What it keeps is on the "
-              "{privacy} page."),
+    "chat": L("Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs. La page {privacy} détaille les données conservées.",
+              "Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users. The {privacy} page explains what the service keeps."),
     "chat_go": L("Ouvrir Raye Community", "Open Raye Community"),
     "privacy_word": L("Confidentialité", "Privacy"),
     "help_title": L("Aller plus loin", "Going further"),

@@ -16,12 +16,12 @@ PENDING_FILE = os.path.join(TOOLS, "release-v1.json")
 
 V1_TEXT = {
     "fr": {
-        "description": "Télécharger Raye Linux 2.0 : l'image ISO, comment la vérifier, l'écrire "
+        "description": "Télécharger Raye Linux 3.0 : l'image ISO, comment la vérifier, l'écrire "
                        "sur une clé USB, et ce qu'il faut savoir avant.",
         "known": "Ce qu'il faut savoir",
         "status_pending": "En préparation",
-        "status_live": "Version 2.0",
-        "lede_pending": "L'image de Raye Linux 2.0 sera ici à la sortie. La taille et la somme "
+        "status_live": "Version 3.0",
+        "lede_pending": "L'image de Raye Linux 3.0 sera ici à la sortie. La taille et la somme "
                         "de contrôle seront inscrites le jour de la publication, pas avant : "
                         "celles d'une autre image ne vérifieraient rien. En attendant, lisez ce "
                         "qui suit.",
@@ -66,12 +66,12 @@ V1_TEXT = {
         ],
     },
     "en": {
-        "description": "Download Raye Linux 2.0: the ISO image, how to check it, write it to a "
+        "description": "Download Raye Linux 3.0: the ISO image, how to check it, write it to a "
                        "USB stick, and what to know first.",
         "known": "What to know",
         "status_pending": "In preparation",
-        "status_live": "Version 2.0",
-        "lede_pending": "The Raye Linux 2.0 image will be here at release. Its size and checksum "
+        "status_live": "Version 3.0",
+        "lede_pending": "The Raye Linux 3.0 image will be here at release. Its size and checksum "
                         "will be filled in on the day it is published, not before: another "
                         "image's checksum would verify nothing. Meanwhile, read what follows.",
         "lede_live": "The Raye Linux image, to write to a USB stick to install it. If something "
@@ -127,6 +127,11 @@ def is_pending():
     return bool(state().get("pending"))
 
 
+def security_edition(lang):
+    with open(os.path.join(TOOLS, f"security-edition.{lang}.html"), encoding="utf-8") as f:
+        return f.read().rstrip()
+
+
 def page(site, lang):
     b = site.b
     import site_v1_text as V
@@ -137,7 +142,7 @@ def page(site, lang):
     urls, iso = info["urls"], info["iso"]
     folder = urls["r2_folder"]
     free = str(V.FREE_GB)
-    head = site.head(lang, "download", t["get_title"] + " Raye " + V.VERSION + " · Raye Linux",
+    head = site.head(lang, "download", t["get_title"] + " Raye Linux " + V.VERSION,
                      t["description"])
     parts = " ".join(info.get("parts", []))
     commands = {
@@ -160,8 +165,10 @@ def page(site, lang):
         links = ""
     else:
         status, lede = t["status_live"], t["lede_live"]
-        meta = (f'{b.size_text(lang, info["size"])} · {t["kind"]} · '
+        meta = (f'{b.size_text(lang, info["size"])} ({info["size"]:,} {"octets" if lang == "fr" else "bytes"}) · {t["kind"]} · '
                 f'{b.date_text(lang, info["date"])}')
+        if lang == "fr":
+            meta = meta.replace(f'{info["size"]:,}', f'{info["size"]:,}'.replace(",", " "))
         sha = f'<dd><code class="hash">{info["sha256"]}</code></dd>'
         action = f'<a class="btn btn-accent" href="#accept" data-accept>{t["get"]}</a>'
         accept = f"""<section id="accept" class="card dl-card dl-accept" aria-labelledby="accept-title">
@@ -191,6 +198,7 @@ def page(site, lang):
 <p class="status"><span class="dot" aria-hidden="true"></span>{status}</p>
 <h1>{t['get_title']} Raye Linux {V.VERSION}</h1>
 <p class="lede">{lede}</p>
+<p><a href="{site.path('v1', lang)}">{site.name('v1', lang)} · Raye {V.VERSION}</a></p>
 </header>
 
 <section class="dl-file card" aria-labelledby="file-title">
@@ -209,6 +217,8 @@ def page(site, lang):
 </dl>
 {links}
 </section>
+
+{security_edition(lang)}
 
 {accept}<div class="dl-grid">
 <section class="card dl-card" aria-labelledby="verify-title">

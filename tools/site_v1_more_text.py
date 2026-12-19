@@ -33,163 +33,63 @@ V.SHOTS.update({
                      "Install button."),
 })
 
-# ---------------------------------------------------------------- what is in V1
+# ---------------------------------------------------------------- release notes
 
 WHATSNEW = {
-    "eyebrow": L("Le projet", "The project"),
-    "h1": L("Ce que contient la version {v}", "What version {v} contains"),
-    "description": L("La liste de ce que la V1 de Raye Linux apporte : installation, jeux, "
-                     "mémoire, Hyprland, applis, et ce qui reste en cours.",
-                     "What V1 of Raye Linux brings: install, games, memory, Hyprland, apps, and "
-                     "what is still in progress."),
-    "lede": L("Cette page suit la feuille de route : chaque ligne vient de sa section V1, que je "
-              "tiens à jour. Une ligne est écrite ici quand le changement est fait ; ce que je "
-              "n'ai pas pu essayer sur un vrai PC est dit à part, en bas.",
-              "This page follows the roadmap: every line comes from its V1 section, which I keep "
-              "up to date. A line is written here when the change is made; what I couldn't try "
-              "on a real PC is said apart, at the bottom."),
+    "eyebrow": L("19 décembre 2026", "December 19, 2026"),
+    "h1": L("Les nouveautés de Raye {v}", "What's new in Raye {v}"),
+    "description": L("Raye Linux {v} apporte le code PIN, les tuiles de Démarrer et les résolutions personnalisées.",
+                     "Raye Linux {v} adds PIN sign-in, Start tiles and custom resolutions."),
+    "lede": L("Vous avez déjà Raye ? Ouvrez Paramètres → Raye Update → Rechercher des mises à jour. Si Raye vous demande de redémarrer, faites-le depuis Raye Update. Vous pouvez garder votre installation.",
+              "Already using Raye? Open Settings → Raye Update → Check for updates. If Raye asks you to restart, use the button in Raye Update. You can keep your current installation."),
     "next": "releases",
     "blocks": [
-        H("install", "Installer et démarrer", "Installing and starting"),
-        ("list", [
-            L("La clé USB démarre sur l'essai de Raye, avec une icône Installer sur le bureau. "
-              "L'installateur s'ouvre en plein écran. Détails sur la page "
-              "<a href=\"{p:install}\">Installer</a>.",
-              "The USB stick starts on the Raye trial, with an Install icon on the desktop. The "
-              "installer opens full screen. Details are on the <a href=\"{p:install}\">Install</a> "
-              "page."),
-            L("Le menu de démarrage est en anglais seulement, et plusieurs défauts de "
-              "l'installateur sont corrigés : le bouton Accessibilité décalé, le champ du "
-              "Wi-Fi, la fenêtre de copie qui restait sur « Finishing writing ».",
-              "The startup menu is in English only, and several installer flaws are fixed: the "
-              "misplaced Accessibility button, the Wi-Fi field, the copy window that stayed on "
-              "“Finishing writing”."),
-            L("Un noyau Raye, qui remplace celui du système de base : des correctifs de la "
-              "communauté pour la réactivité, la mémoire et la veille, plus les réglages de "
-              "Raye. Le passage de l'un à l'autre demande "
-              "d'inscrire une clé une seule fois, sur un écran bleu au redémarrage (page "
-              "<a href=\"{p:install}\">Installer</a>).",
-              "A Raye kernel, which replaces the base system's: community patches for "
-              "responsiveness, memory and sleep, plus Raye's own tuning. Switching from one to "
-              "the other asks you to enroll a key once, "
-              "on a blue screen at restart (<a href=\"{p:install}\">Install</a> page)."),
-        ]),
-        H("games", "Jeux et cartes graphiques", "Games and graphics cards"),
-        ("list", [
-            L("Steam voit vos autres disques : ce qui est monté sous <code>/media</code>, "
-              "<code>/run/media</code> et <code>/mnt</code>. Prouvé dans la machine de test, "
-              "pour Steam installé par le Store.",
-              "Steam sees your other drives: whatever is mounted under <code>/media</code>, "
-              "<code>/run/media</code> and <code>/mnt</code>. Proved in the test machine, for "
-              "Steam installed from the Store."),
-            L("Un correctif pour les anciennes cartes AMD (RX 400 et 500), qui restaient en basse "
-              "résolution ou sur un écran noir, et un pour le clignotement noir des cartes NVIDIA "
-              "sur un écran à 144 Hz.",
-              "A fix for older AMD cards (RX 400 and 500), which stayed in low resolution or on a "
-              "black screen, and one for the black flicker of NVIDIA cards on a 144 Hz screen."),
-            L("Raye est prêt pour Easy Anti-Cheat v2 : la clé de son noyau a été demandée à Epic. "
-              "Tout est sur la page <a href=\"{p:games}\">Jeux</a>.",
-              "Raye is ready for Easy Anti-Cheat v2: its kernel's key was sent to Epic. It's all "
-              "on the <a href=\"{p:games}\">Games</a> page."),
-        ]),
-        H("memory", "Mémoire et stabilité", "Memory and stability"),
-        ("list", [
-            L("La même mémoire au repos sur tous les PC, environ 850 Mo, même avec beaucoup de "
-              "RAM. Avant, le noyau en réservait d'autant plus que la machine en avait.",
-              "The same memory at idle on every PC, about 850 MB, even with a lot of RAM. "
-              "Before, the kernel reserved more of it the more the machine had."),
-            L("Plus de gel quand la mémoire manque : le PC ralentit un peu.",
-              "No more freezes when memory runs out: the PC slows down a little instead."),
-            L("Des services inutiles retirés et des réglages de fond, pour un Raye plus léger et "
-              "plus stable.",
-              "Unneeded services removed and background tuning, for a lighter and more stable "
-              "Raye."),
-            L("Les applis Electron qui plantaient au lancement (Qoder, entre autres) démarrent.",
-              "The Electron apps that crashed on start (Qoder, among others) start."),
-        ]),
-        H("apps", "Fichiers, réseau et applis", "Files, network and apps"),
-        ("list", [
-            L("L'Explorateur s'ouvre tout de suite, même quand un disque réseau ne répond pas.",
-              "File Explorer opens right away, even when a network drive doesn't answer."),
-            L("La fenêtre de copie vers une clé USB montre la vraie vitesse, avec ses boutons "
-              "Réduire et Fermer.",
-              "The copy window to a USB stick shows the real speed, with its Minimize and Close "
-              "buttons."),
-            L("Le champ du mot de passe Wi-Fi des paramètres rapides garde le curseur pendant que "
-              "la liste des réseaux se rafraîchit.",
-              "The Wi-Fi password field in quick settings keeps the cursor while the list of "
-              "networks refreshes."),
-            L("Un VPN WireGuard en un clic : importez un fichier, allumez-le depuis les "
-              "paramètres rapides.",
-              "A WireGuard VPN in one click: import a file, turn it on from quick settings."),
-            L("Le Centre d'information ouvre le Gestionnaire des tâches de Raye et en prend "
-              "l'allure.",
-              "Info Center opens Raye's Task Manager and takes its look."),
-            L("La page Programmes Windows liste aussi ceux installés depuis le Store.",
-              "The Windows programs page also lists the ones installed from the Store."),
-            L("Le Store prend les paquets APT d'abord, Flatpak seulement quand il n'y a pas "
-              "d'APT, et accepte les AppImage. Les applis que vous avez en Flatpak passent en "
-              "APT une seule fois, sans rien perdre.",
-              "The Store takes APT packages first, Flatpak only when there is no APT one, and "
-              "accepts AppImage. The apps you have as Flatpak move to APT once, with nothing "
-              "lost."),
-        ]),
-        H("look", "Le bureau et son allure", "The desktop and its look"),
-        ("list", [
-            L("Le nouveau logo de Raye, dans le système, l'installateur, le site et Discord, "
-              "avec une nouvelle animation de démarrage.",
-              "Raye's new logo, in the system, the installer, the website and Discord, with a new "
-              "startup animation."),
-            L("Paramètres de la barre des tâches : à gauche ou au centre, taille des icônes, "
-              "hauteur, masquage automatique.",
-              "Taskbar settings: left or center, icon size, height, auto-hide."),
-            L("Des fenêtres qui ondulent quand on les déplace, avec un interrupteur dans les "
-              "Paramètres.",
-              "Windows that wobble when you move them, with a switch in Settings."),
-        ]),
-        H("hypr", "Hyprland", "Hyprland"),
-        ("list", [
-            L("Une session Hyprland plus souple, des Paramètres et des applis de Raye qui "
-              "marchent dessus, et un guide complet. Tout est sur la page "
-              "<a href=\"{p:desktops}\">Deux bureaux</a>.",
-              "A smoother Hyprland session, Settings and Raye apps that work on it, and a "
-              "complete guide. It's all on the <a href=\"{p:desktops}\">Two desktops</a> page."),
-        ]),
-        limits(L("Une partie de la V1 est encore en cours et n'est pas listée plus haut : le compte "
-                 "Raye et Raye Community en bêta, Raye Proton, plus de matériel qui marche "
-                 "d'emblée, la page Imprimantes et scanners, l'écran de déverrouillage du disque "
-                 "chiffré, le pont complet avec Windows, la barre des tâches en haut ou sur le "
-                 "côté. Chaque ligne passe ici quand elle est faite ; la feuille de route dit "
-                 "où elles en sont.",
-                 "Part of V1 is still in progress and isn't listed above: the Raye account and "
-                 "the Raye Community beta, Raye Proton, more hardware that works out of the box, "
-                 "the Printers & scanners page, the encrypted-disk unlock screen, the complete "
-                 "Windows bridge, the taskbar on top or on the side. Each line moves here when "
-                 "it is done; the roadmap says where they stand."),
-               L("Les correctifs pour les anciennes cartes AMD et pour les cartes NVIDIA n'ont "
-                 "pas été essayés sur une vraie carte : la machine de test n'a pas de carte "
-                 "graphique.",
-                 "The fixes for older AMD cards and for NVIDIA cards were not tried on a real "
-                 "card: the test machine has no graphics card."),
-               L("Les PC anciens (démarrage en mode BIOS, processeurs comme le Core 2 Duo, 2 à "
-                 "4 Go de mémoire) sont encore en cours d'essai. Voir la page "
-                 "<a href=\"{p:oldpcs}\">Vieux PC</a>.",
-                 "Older PCs (BIOS-mode start, processors such as the Core 2 Duo, 2 to 4 GB of "
-                 "memory) are still being tried. See the <a href=\"{p:oldpcs}\">Older PCs</a> "
-                 "page."),
-               L("Le noyau de Raye n'a pas encore été essayé sur un vrai PC avec Secure Boot, ni "
-                 "avec une vraie carte NVIDIA, et l'hibernation est bloquée quand Secure Boot "
-                 "est actif.",
-                 "Raye's kernel hasn't yet been tried on a real PC with Secure Boot, or with a "
-                 "real NVIDIA card, and hibernation is blocked while Secure Boot is on."),
-               L("Je repasse encore chaque écran en français, installateur compris.",
-                 "I'm still going through every screen in French, installer included."),
-               L("Le VPN WireGuard et les réglages de la barre ont été vus dans la machine de "
-                 "test ; je n'ai pas encore vu l'ondulation des fenêtres, que le rendu de la "
-                 "machine de test ne peut pas montrer.",
-                 "The WireGuard VPN and the taskbar settings were seen in the test machine; I "
-                 "haven't seen the wobbling windows yet, which the test machine's rendering "
-                 "can't show.")),
+        H("signin", "Connexion et récupération", "Sign-in and recovery"),
+        P("Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.",
+          "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options."),
+        P("Votre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+          "Use your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password."),
+        H("desktop", "Le bureau et les raccourcis", "Desktop and shortcuts"),
+        P("Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.",
+          "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again."),
+        P("Dans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.",
+          "In Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps."),
+        P("Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.",
+          "Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users."),
+        P("Chaque jeu Steam a son icône dans la barre des tâches. Vous pouvez aussi choisir KDE Plasma (standard). Chaque bureau lance ses propres composants et le retour à Raye ne rouvre plus l’accueil.",
+          "Each Steam game gets its own taskbar icon. You can also choose KDE Plasma (standard). Each desktop starts its own components, and switching back to Raye no longer opens the welcome screen."),
+        H("display", "Affichage et jeux", "Display and games"),
+        P("Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.",
+          "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland."),
+        P("Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.",
+          "To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options."),
+        P("Dans FL Studio, Raye ASIO s’ouvre à 44,1 kHz et les fenêtres agrandies restent à leur place.",
+          "In FL Studio, Raye ASIO opens at 44.1 kHz and maximized windows stay in place."),
+        H("speed", "Réactivité, son et mises à jour", "Performance, audio and updates"),
+        P("Les tâches de fond attendent que le processeur soit disponible. Les à-coups sont moins fréquents et Raye garde les applis ouvertes tant qu’il reste de la mémoire d’échange. Sur secteur, le processeur conserve son réglage de performance.",
+          "Background tasks run at idle priority. There are fewer stutters, and Raye keeps apps open while swap space is available. On AC power the processor keeps its performance setting."),
+        P("Le casque ne craque plus quand le son reprend. Raye choisit des miroirs plus rapides pour les mises à jour et explique mieux les erreurs de mise à jour. La recherche de l’Explorateur garde votre saisie. Les nouveaux textes sont disponibles en ukrainien et en russe.",
+          "Headsets no longer pop when audio resumes. Raye picks faster update mirrors and explains update errors more clearly. File Explorer keeps what you type during a search. New text is available in Ukrainian and Russian."),
+        H("v3", "En option sur les processeurs x86-64-v3", "Optional packages for x86-64-v3 processors"),
+        P("Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.",
+          "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu."),
+        P("<strong>Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.</strong>",
+          "<strong>Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.</strong>"),
+        P("La prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez <code>/usr/libexec/raye-apt-v3 status</code>. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.",
+          "The next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with <code>/usr/libexec/raye-apt-v3 status</code>. If your processor supports it and you accept these limits, run <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>."),
+        H("known", "Problèmes connus", "Known issues"),
+        P("Dans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.",
+          "In FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz."),
+        limits(L("TikTok LIVE Studio reste à tester sur une carte graphique physique. Pour diffuser dès maintenant, utilisez OBS Studio.",
+          "TikTok LIVE Studio still needs testing on a physical graphics card. Use OBS Studio to stream for now.")),
+        P("Si votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres → Heure et langue → Langue après la mise à jour.",
+          "If your PC previously failed to display Ukrainian, open Settings → Time & language → Language once after updating."),
+        P("Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.",
+          "With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired."),
+        P("Dans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la mise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la mettre en veille.",
+          "In a virtual machine with VirtIO GPU, the screen can stay black after sleep. Save your work and shut the machine down before you leave it."),
+        P("Pour un nouveau PC, <a href=\"{p:download}\">téléchargez Raye Linux {v}</a>.",
+          "For a new PC, <a href=\"{p:download}\">download Raye Linux {v}</a>."),
     ],
 }
 
@@ -291,6 +191,9 @@ GAMES = {
                  "On an NVIDIA card, Steam that opens and then shows nothing was reported. I "
                  "fixed what I found, without being able to try it without an NVIDIA card: if "
                  "it happens to you, tell me.")),
+        H("stretch", "Résolution étirée", "Stretched resolution"),
+        P("Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.",
+          "To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options."),
         H("proton", "Proton, la couche Windows des jeux", "Proton, the Windows layer for games"),
         P("Steam lance les jeux Windows avec Proton, sa couche de compatibilité : c'est elle "
           "qui fait tourner la plupart d'entre eux. Raye prévoit sa propre couche, Raye Proton, "
@@ -371,22 +274,14 @@ GAMES = {
 
 DESKTOPS = {
     "eyebrow": L("Découvrir", "Look around"),
-    "h1": L("Deux bureaux : celui de Raye et Hyprland",
-            "Two desktops: Raye's and Hyprland"),
-    "description": L("Raye Linux a deux bureaux : le sien, qui ressemble à Windows 11, et "
-                     "Hyprland, où les fenêtres se rangent seules. Comment choisir, et le guide.",
-                     "Raye Linux has two desktops: its own, which looks like Windows 11, and "
-                     "Hyprland, where windows tile themselves. How to choose, and the guide."),
-    "lede": L("Le bureau dont parle tout ce site est celui de Raye. Hyprland est un second "
-              "bureau, pour ceux qui veulent des fenêtres rangées d'office et le clavier "
-              "d'abord. Les deux sont dans la même installation, et vous passez de l'un à "
-              "l'autre sans réinstaller.",
-              "The desktop all of this site talks about is Raye's. Hyprland is a second "
-              "desktop, for people who want windows tiled by default and the keyboard first. "
-              "Both are in the same install, and you move from one to the other without "
-              "reinstalling."),
+    "h1": L("Raye, KDE Plasma (standard) ou Hyprland", "Raye, KDE Plasma (standard) or Hyprland"),
+    "description": L("Comment changer de bureau dans Raye Linux depuis les Paramètres ou à la connexion.", "How to switch desktops in Raye Linux from Settings or at sign-in."),
+    "lede": L("Raye est le bureau par défaut. Vous pouvez aussi installer KDE Plasma (standard) ou Hyprland sans réinstaller le système.",
+              "Raye is the default desktop. You can also install KDE Plasma (standard) or Hyprland without reinstalling the system."),
     "next": "install",
     "blocks": [
+        P("Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.",
+          "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again."),
         H("choose", "Choisir", "Choosing"),
         P("Le bureau de Raye reprend la disposition de Windows 11 : barre centrée, Démarrer, "
           "fenêtres qu'on glisse et qu'on accroche. C'est celui qu'on a après l'installation.",

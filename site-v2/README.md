@@ -56,7 +56,7 @@ This iteration does not connect a new API client or add OAuth. The production ng
 
 ## Source of content
 
-Release 1.0 and its date: `../tools/release.json`; launch flags: `../tools/build_pages.py`. Product claims, localized route names and limitations: `../tools/site_v1_text.py`, `site_v1_more_text.py` and `site_v1_join_text.py`. Brand tokens: `../site/assets/site.css`. Screenshots: `../site/assets/shots` (1600 × 1000 originals). Existing legal content is preserved verbatim, including its existing status.
+The current release and its date: `../tools/release.json`; launch flags: `../tools/build_pages.py`. Product claims, localized route names and limitations: `../tools/site_v1_text.py`, `site_v1_more_text.py` and `site_v1_join_text.py`. Brand tokens: `../site/assets/site.css`. Screenshots: `../site/assets/shots` (1600 × 1000 originals). Existing legal content is preserved verbatim, including its existing status.
 
 Nothing in this project publishes, commits, pushes or changes the deployment infrastructure.
 
