@@ -177,7 +177,6 @@ class App:
             config.support_ollama_url, config.support_model, a))
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
-        self.member_commands = member_commands.Commands(self.tasks)
         self.tasks.init()
         self.kits = kits.Kits(self.team)
         self.kits.init()
@@ -207,6 +206,8 @@ class App:
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.on_restore = self._cleared
+        self.member_commands = member_commands.Commands(
+            self.tasks, self.proofs, lambda who, action, ref, detail: self.staff.record(who, action, ref, detail))
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(

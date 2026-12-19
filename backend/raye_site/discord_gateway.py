@@ -452,7 +452,7 @@ async def run():
                         ephemeral=True, **board_reply(tb.search(board, self.query.value)))
             return BoardSearch()
 
-        async def member_view(payload):
+        async def member_view(payload, wait=8):
             """The view of /tasks or /trust from the site, or None when it is not reachable."""
             if not member_token:
                 return None
@@ -460,7 +460,7 @@ async def run():
                 async with session.post(
                         MEMBER_URL, json=payload, allow_redirects=False,
                         headers={"Authorization": "Bearer " + member_token},
-                        timeout=aiohttp.ClientTimeout(total=8)) as response:
+                        timeout=aiohttp.ClientTimeout(total=wait)) as response:
                     if response.status != 200:
                         return None
                     return (await response.json()).get("view")
@@ -476,6 +476,12 @@ async def run():
                                   colour=MEMBER_COLOR)
             embed.set_footer(text=view["footer"])
             ui = discord.ui.View(timeout=None)
+            if view.get("select"):
+                sel = view["select"]
+                ui.add_item(discord.ui.Select(
+                    custom_id=sel["custom_id"], placeholder=sel["placeholder"],
+                    options=[discord.SelectOption(label=o["label"], value=o["value"],
+                                                  description=o["description"]) for o in sel["options"]]))
             for b in view["buttons"]:
                 if b.get("url"):
                     ui.add_item(discord.ui.Button(label=b["label"], url=b["url"]))
@@ -483,7 +489,7 @@ async def run():
                     ui.add_item(discord.ui.Button(
                         custom_id=b["custom_id"], label=b["label"], disabled=b["disabled"],
                         style=MEMBER_STYLES[b["style"]]))
-            return {"embed": embed, "view": ui} if view["buttons"] else {"embed": embed}
+            return {"embed": embed, "view": ui} if (view["buttons"] or view.get("select")) else {"embed": embed}
 
         async def member_command(interaction, payload):
             await interaction.response.defer(ephemeral=True)
@@ -506,29 +512,64 @@ async def run():
         async def trust_command(interaction):
             await member_command(interaction, {"action": "trust", "page": 0})
 
+        @tree.command(name="proofs", description="Proofs waiting for a decision (Raye Team staff)")
+        @where
+        @install
+        async def proofs_command(interaction):
+            await member_command(interaction, {"action": "proofs"})
+
+        class ProofModal(discord.ui.Modal, title="Send your proof"):
+            link = discord.ui.TextInput(label="Link to your work", max_length=300)
+            text = discord.ui.TextInput(label="What did you do?", style=discord.TextStyle.paragraph,
+                                        min_length=10, max_length=1000)
+
+            def __init__(self, task):
+                super().__init__()
+                self.task = task
+
+            async def on_submit(self, interaction):
+                await interaction.response.defer()
+                view = await member_view({"action": "proof", "discord_id": str(interaction.user.id),
+                                          "task": self.task, "link": self.link.value,
+                                          "text": self.text.value}, wait=100)
+                await interaction.edit_original_response(**member_reply(view))
+
         synced = False
 
         async def member_button(interaction, custom_id):
             parts = custom_id.split(":")
             payload = {"discord_id": str(interaction.user.id)}
-            if parts[0] == "mytasks" and len(parts) == 3 and parts[1] in ("accept", "decline"):
-                payload.update(action=parts[1], offer=parts[2])
-            elif parts[0] == "mytrust" and len(parts) == 3 and parts[1] == "p":
-                payload.update(action="trust", page=parts[2])
+            values = (interaction.data or {}).get("values") or []
+            kind, verb = parts[0], parts[1] if len(parts) > 1 else ""
+            arg = parts[2] if len(parts) > 2 else ""
+            if kind == "mytasks" and verb == "pick" and values:
+                payload.update(action="pick", value=values[0])
+            elif kind == "mytasks" and verb == "page":
+                payload.update(action="tasks", page=arg)
+            elif kind == "mytasks" and verb in ("accept", "decline"):
+                payload.update(action=verb, offer=arg)
+            elif kind == "mytasks" and verb == "proof" and arg.isdigit():
+                await interaction.response.send_modal(ProofModal(int(arg)))
+                return
+            elif kind == "mytrust" and verb == "p":
+                payload.update(action="trust", page=arg)
+            elif kind == "mystaff" and verb == "pick" and values:
+                payload.update(action="proof_pick", value=values[0])
+            elif kind == "mystaff" and verb == "page":
+                payload.update(action="proofs", page=arg)
+            elif kind == "mystaff" and verb in ("approve", "reject"):
+                payload.update(action=verb, proof=arg)
             else:
                 return
             await interaction.response.defer()
-            view = await member_view(payload)
-            if view is not None and payload["action"] in ("accept", "decline"):
-                view = dict(view, buttons=[])
-            await interaction.edit_original_response(**member_reply(view))
+            await interaction.edit_original_response(**member_reply(await member_view(payload)))
 
         @client.event
         async def on_interaction(interaction):
             if interaction.type != discord.InteractionType.component:
                 return
             custom_id = (interaction.data or {}).get("custom_id", "")
-            if custom_id.startswith(("mytasks:", "mytrust:")):
+            if custom_id.startswith(("mytasks:", "mytrust:", "mystaff:")):
                 try:
                     await member_button(interaction, custom_id)
                 except discord.HTTPException:

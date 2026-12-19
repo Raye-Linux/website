@@ -207,10 +207,12 @@ class Tasks:
         """The same answer as the page, for the member's own offer by id (the bot's
         buttons). (state, task): accepted, declined, taken, busy, closed or invalid."""
         with closing(self._connect()) as conn:
-            row = conn.execute("SELECT 1 FROM task_offers WHERE id = ? AND discord = ?",
+            row = conn.execute("SELECT state, task_id FROM task_offers WHERE id = ? AND discord = ?",
                                (offer_id, discord)).fetchone()
         if not row:
             return "invalid", None
+        if row["state"] == "accepted":          # a second tap, or the page was first: nothing changes
+            return "already", self.get(row["task_id"])
         raw = tokens.new_token()
         with closing(self._connect()) as conn, conn:
             conn.execute("UPDATE task_offers SET token_hash = ? WHERE id = ?",
@@ -218,14 +220,26 @@ class Tasks:
         state, task, _ = self.answer(raw, accept)
         return state, task
 
-    def refresh_link(self, task_id, discord):
-        """A fresh page link of the task this member holds (the old one is gone once
-        the offer was sent), or None."""
+    def fresh_token(self, task_id, discord):
+        """A new secret for the offer this member accepted for this task (the old link is
+        gone once the offer was sent), or None."""
         raw = tokens.new_token()
         with closing(self._connect()) as conn, conn:
             n = conn.execute(
                 "UPDATE task_offers SET token_hash = ? WHERE task_id = ? AND discord = ?"
                 " AND state = 'accepted'", (tokens.hash_token(raw), task_id, discord)).rowcount
+        return raw if n else None
+
+    def refresh_link(self, task_id, discord):
+        raw = self.fresh_token(task_id, discord)
+        return LINK + raw if raw else None
+
+    def offer_link(self, offer_id, discord):
+        """The page link of a task still offered to this member (a new secret), or None."""
+        raw = tokens.new_token()
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute("UPDATE task_offers SET token_hash = ? WHERE id = ? AND discord = ?"
+                             " AND state = 'offered'", (tokens.hash_token(raw), offer_id, discord)).rowcount
         return LINK + raw if n else None
 
     # the Discord message (grants.py)

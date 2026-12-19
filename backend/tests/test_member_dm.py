@@ -157,33 +157,78 @@ class NoticeTests(Base):
 class CommandTests(Base):
     def setUp(self):
         super().setUp()
-        self.cmd = member_commands.Commands(self.tasks)
+        from raye_site import task_proof
+        self.proofs = task_proof.Proofs(self.tasks, ai=lambda task, text, ev: None)
+        self.proofs.init()
+        self.cmd = member_commands.Commands(self.tasks, self.proofs)
+
+    def take(self, name="dev.one", **over):
+        self.task(**over)
+        self.tasks.offer(1, "owner")
+        uid = {"dev.one": "111", "dev.two": "222"}[name]
+        offer = [o for o in self.tasks.offers(1) if o["discord"] == name][0]["id"]
+        self.cmd.answer(uid, offer, True)
+        return offer
 
     def test_a_non_member_gets_the_short_answer(self):
         for view in (self.cmd.tasks_view("999"), self.cmd.trust("999", 0)):
             self.assertEqual(view["description"], "You are not in the Raye Team.")
             self.assertEqual(view["buttons"], [])
+            self.assertIsNone(view["select"])
 
     def test_a_revoked_member_is_not_in_the_team(self):
         with self.store._connect() as conn, conn:
             conn.execute("UPDATE members SET status='revoked' WHERE discord='dev.one'")
         self.assertEqual(self.cmd.tasks_view("111")["description"], "You are not in the Raye Team.")
 
-    def test_tasks_lists_offers_with_accept_and_decline(self):
-        self.task(title="Offered thing")
+    def test_the_list_is_compact_with_a_select_menu_and_no_numbered_buttons(self):
+        self.task(title="Offered thing", details="Long text " * 100, points=12)
         self.tasks.offer(1, "owner")
         view = self.cmd.tasks_view("111")
-        self.assertIn("Offered thing", view["description"])
-        self.assertEqual([b["custom_id"] for b in view["buttons"]],
-                         ["mytasks:accept:1", "mytasks:decline:1"])
-        self.assertEqual([b["label"] for b in view["buttons"]], ["Accept", "Decline"])
+        self.assertEqual(view["title"], "Your tasks")
+        self.assertIn("1 offered", view["description"])
+        self.assertIn("**Offered to you**", view["description"])
+        self.assertIn("Offered thing\n`12 pts · Developer`", view["description"])
+        self.assertNotIn("Long text", view["description"])
+        self.assertEqual(view["buttons"], [])
+        self.assertEqual(view["select"]["options"][0]["value"], "o1")
+        self.assertEqual(view["select"]["options"][0]["description"], "12 pts · Developer")
+        self.assertEqual(view["footer"], "Raye Team · only you see this")
+
+    def test_the_list_pages_at_five(self):
+        for i in range(7):
+            self.task(title="Task number %d" % i)
+        for i in range(1, 8):
+            self.tasks.offer(i, "owner", only=["dev.one"])
+        first = self.cmd.tasks_view("111", 0)
+        self.assertEqual(len(first["select"]["options"]), 5)
+        self.assertEqual([b["custom_id"] for b in first["buttons"]], ["mytasks:page:-1", "mytasks:page:1"])
+        self.assertEqual(len(self.cmd.tasks_view("111", 1)["select"]["options"]), 2)
+
+    def test_the_detail_card_has_accept_and_decline(self):
+        self.task(title="Offered thing")
+        self.tasks.offer(1, "owner")
+        card = self.cmd.detail("111", "o1")
+        self.assertEqual(card["title"], "Offered thing")
+        self.assertIn("The first person who accepts takes it", card["description"])
+        labels = {b["label"]: b.get("style") for b in card["buttons"]}
+        self.assertEqual(labels["Accept task"], "success")
+        self.assertIn("Decline", labels)
+        self.assertIn("Back to my tasks", labels)
+        self.assertEqual([b["custom_id"] for b in card["buttons"][:2]], ["mytasks:accept:1", "mytasks:decline:1"])
+
+    def test_nobody_opens_someone_elses_task(self):
+        self.task(title="Offered thing")
+        self.tasks.offer(1, "owner", only=["dev.two"])
+        self.assertNotIn("Offered thing", self.cmd.detail("111", "o1")["description"])
+        self.assertEqual(self.cmd.detail("111", "o1")["title"], "Your tasks")
 
     def test_tasks_shows_only_the_members_own(self):
         self.task(title="Offered thing")
         self.tasks.offer(1, "owner", only=["dev.two"])
         view = self.cmd.tasks_view("111")
         self.assertNotIn("Offered thing", view["description"])
-        self.assertEqual(view["buttons"], [])
+        self.assertIsNone(view["select"])
 
     def test_accept_takes_the_task_with_its_deadline(self):
         self.task(title="Offered thing")
@@ -192,15 +237,27 @@ class CommandTests(Base):
         self.assertIn("Offered thing", view["description"])
         self.assertIn("7 days", view["description"])
         self.assertEqual(self.tasks.get(1)["assignee"], "dev.one")
-        self.assertEqual(self.cmd.tasks_view("222")["buttons"], [])      # the other offer is closed
-        self.assertIn("days left", self.cmd.tasks_view("111")["description"])
+        self.assertIsNone(self.cmd.tasks_view("222")["select"])      # the other offer is closed
+        mine = self.cmd.tasks_view("111")
+        self.assertIn("**In progress**", mine["description"])
+        self.assertIn("until", mine["description"])
+
+    def test_a_second_accept_is_harmless_and_gives_no_second_task(self):
+        self.task()
+        self.tasks.offer(1, "owner")
+        self.cmd.answer("111", 1, True)
+        again = self.cmd.answer("111", 1, True)
+        self.assertNotIn("You took", again["description"])
+        other = self.cmd.answer("222", 2, True)
+        self.assertIn("already taken", other["description"])
+        self.assertEqual(self.tasks.get(1)["assignee"], "dev.one")
 
     def test_decline_closes_only_that_offer(self):
         self.task()
         self.tasks.offer(1, "owner")
-        self.assertIn("declined", self.cmd.answer("111", 1, False)["description"].lower())
+        self.assertIn("Declined", self.cmd.answer("111", 1, False)["description"])
         self.assertEqual(self.tasks.get(1)["state"], "open")
-        self.assertEqual(len(self.cmd.tasks_view("222")["buttons"]), 2)
+        self.assertEqual(len(self.cmd.tasks_view("222")["select"]["options"]), 1)
 
     def test_nobody_answers_someone_elses_offer(self):
         self.task()
@@ -209,37 +266,85 @@ class CommandTests(Base):
         self.assertEqual(self.tasks.get(1)["state"], "open")
         self.assertIn("no longer", view["description"])
 
+    def test_a_task_in_progress_offers_send_proof(self):
+        self.take()
+        card = self.cmd.detail("111", "t1")
+        self.assertEqual(card["buttons"][0]["custom_id"], "mytasks:proof:1")
+        self.assertEqual(card["buttons"][0]["label"], "Send proof")
+        self.assertIn("days left", card["description"])
+
+    def test_the_proof_popup_goes_through_the_proof_check(self):
+        self.take()
+        view = self.cmd.submit_proof("111", 1, "https://example.org/pr/1", "I did the whole translation")
+        self.assertIn("staff will check", view["description"])      # no AI verdict: staff review
+        self.assertEqual(self.proofs.list(outcome="review")[0]["discord"], "dev.one")
+
+    def test_a_bad_proof_says_why(self):
+        self.take()
+        self.assertIn("not valid", self.cmd.submit_proof("111", 1, "ftp://x", "I did the whole thing")["description"])
+        self.assertIn("10 to 1000", self.cmd.submit_proof("111", 1, "https://example.org/a", "short")["description"])
+        self.assertIn("have not taken", self.cmd.submit_proof("222", 1, "https://example.org/a",
+                                                               "I did the whole thing")["description"])
+
     def test_done_task_is_listed_as_recent(self):
-        self.task(title="Offered thing")
-        self.tasks.offer(1, "owner")
-        self.cmd.answer("111", 1, True)
+        self.take()
         self.tasks.set_state(1, "done", "owner")
-        self.assertIn("Done recently", self.cmd.tasks_view("111")["description"])
+        self.assertIn("**Done recently**", self.cmd.tasks_view("111")["description"])
+
+    def test_french_member_gets_french(self):
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET lang='fr' WHERE discord='dev.one'")
+        self.assertEqual(self.cmd.tasks_view("111")["title"], "Tes tâches")
+        self.assertIn("visible par vous seul", self.cmd.trust("111", 0)["footer"])
+
+    def test_staff_decide_proofs_and_others_cannot(self):
+        self.take()
+        self.cmd.submit_proof("111", 1, "https://example.org/pr/1", "I did the whole translation")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET roles = '[\"site:developer\",\"site:team\"]' WHERE discord='dev.two'")
+        self.assertIn("staff only", self.cmd.proofs_view("111")["description"])
+        self.assertIn("staff only", self.cmd.decide("111", 1, True)["description"])
+        listing = self.cmd.proofs_view("222")
+        self.assertEqual(listing["select"]["options"][0]["value"], "1")
+        detail = self.cmd.proof_detail("222", 1)
+        self.assertEqual([b["label"] for b in detail["buttons"][:2]], ["Approve", "Reject"])
+        self.assertIn("Approved", self.cmd.decide("222", 1, True)["description"])
+        self.assertEqual(self.tasks.get(1)["state"], "done")
+        self.assertIn("already decided", self.cmd.decide("222", 1, False)["description"])
+
+    def test_a_moderator_in_probation_cannot_decide(self):
+        self.take()
+        self.cmd.submit_proof("111", 1, "https://example.org/pr/1", "I did the whole translation")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET roles = '[\"site:moderator\"]', probation = 1 WHERE discord='dev.two'")
+        self.assertIn("staff only", self.cmd.proofs_view("222")["description"])
 
     def test_trust_shows_score_and_dated_history_with_paging(self):
         for i in range(25):
-            self.team.add_event("dev.one", 1, "Reason %d" % i, "github",
-                                source="gh-pr:apps#%d" % (i + 1))
+            self.team.add_event("dev.one", 1, "Reason %d" % i, "github", source="gh-pr:apps#%d" % (i + 1))
         first = self.cmd.trust("111", 0)
-        self.assertIn("Trust Score", first["title"])
+        self.assertEqual(first["title"], "Your Trust Score")
+        self.assertTrue(first["description"].startswith("# "))
         lines = [l for l in first["description"].split("\n") if l.startswith("`")]
         self.assertEqual(len(lines), member_commands.PAGE)
         self.assertIn(DAY, lines[0])
         self.assertIn("+1", lines[0])
         self.assertIn("GitHub pull request", lines[0])
-        self.assertEqual([b["custom_id"] for b in first["buttons"]],
-                         ["mytrust:p:-1", "mytrust:p:1"])
+        self.assertEqual([b["custom_id"] for b in first["buttons"]], ["mytrust:p:-1", "mytrust:p:1"])
         self.assertTrue(first["buttons"][0]["disabled"])
-        self.assertFalse(first["buttons"][1]["disabled"])
         last = self.cmd.trust("111", 2)
         self.assertTrue(last["buttons"][1]["disabled"])
         self.assertEqual(len([l for l in last["description"].split("\n") if l.startswith("`")]), 5)
 
     def test_trust_page_is_clamped(self):
-        self.assertIn("1/1", self.cmd.trust("111", 99)["footer"])
+        self.assertEqual(self.cmd.trust("111", 99)["buttons"], [])
 
     def test_trust_of_a_member_without_history(self):
         self.assertIn("No points yet", self.cmd.trust("111", 0)["description"])
+
+    def test_text_is_never_cut_in_the_middle_of_a_word(self):
+        cut = member_commands._short("alpha beta gamma delta", 12)
+        self.assertEqual(cut, "alpha beta…")
 
 
 class RouteTests(Base):
@@ -248,6 +353,7 @@ class RouteTests(Base):
         self.tasks.offer(1, "owner")
         cmd = member_commands.Commands(self.tasks)
         self.assertIn("Translate", cmd.handle({"action": "tasks", "discord_id": "111"})["description"])
+        self.assertIn("Translate", cmd.handle({"action": "pick", "discord_id": "111", "value": "o1"})["title"])
         self.assertIn("Trust Score", cmd.handle({"action": "trust", "discord_id": "111"})["title"])
         self.assertIn("days", cmd.handle({"action": "accept", "discord_id": "111", "offer": 1})["description"])
         self.assertIsNone(cmd.handle({"action": "boom", "discord_id": "111"}))
