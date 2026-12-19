@@ -120,6 +120,7 @@ class Tasks:
                     " VALUES (?,?,?,?,?)",
                     (task_id, m["discord"], tokens.hash_token(raw), raw, self.clock()))
                 self.team._queue(conn, m["discord"], "notice", "task:%d" % cur.lastrowid, "add")
+                self.team._queue_page_mail(conn, m["discord"], "task:%d" % cur.lastrowid)
                 names.append(m["discord"])
         return names
 

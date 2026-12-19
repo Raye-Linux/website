@@ -9,14 +9,13 @@ import json
 import re
 from contextlib import closing
 
+from . import member_data as md
 from . import member_dm
 from . import task_rules as rules
 from . import team as tm
 
 PAGE = 10             # history lines per page of /trust
 LIST_PAGE = 5         # tasks per page of /tasks
-HISTORY_MAX = 100
-RECENT_DAYS = 30
 DETAIL_SHOWN = 600
 ID = re.compile(r"[0-9]{1,25}")
 FOOTER = {"en": "Raye Team · only you see this", "fr": "Raye Team · visible par vous seul"}
@@ -152,22 +151,7 @@ class Commands:
     # /tasks
 
     def _items(self, name):
-        now = self.clock()
-        with closing(self.team._connect()) as conn:
-            offers = [dict(r) for r in conn.execute(
-                "SELECT o.id, t.title, t.points, t.skill FROM task_offers o JOIN tasks t ON t.id = o.task_id"
-                " WHERE o.discord = ? AND o.state = 'offered' AND t.state = 'open' ORDER BY o.id DESC", (name,))]
-            taken = [dict(r) for r in conn.execute(
-                "SELECT id, title, points, skill, taken_at FROM tasks WHERE state = 'taken' AND assignee = ?"
-                " ORDER BY taken_at", (name,))]
-            done = [dict(r) for r in conn.execute(
-                "SELECT id, title, points, skill, done_at FROM tasks WHERE state = 'done' AND assignee = ?"
-                " AND done_at > ? ORDER BY done_at DESC LIMIT 5", (name, now - RECENT_DAYS * rules.DAY))]
-        items = [dict(o, section="offered", value="o%d" % o["id"]) for o in offers]
-        items += [dict(t, section="progress", value="t%d" % t["id"],
-                       until=t["taken_at"] + rules.TASK_DAYS * rules.DAY) for t in taken]
-        items += [dict(d, section="done", value=None) for d in done]
-        return items
+        return md.items(self.team, name, self.clock())
 
     def tasks_view(self, discord_id, page=0):
         m = self._member(discord_id)
@@ -217,19 +201,10 @@ class Commands:
         name, kind, ref = m["discord"], value[:1], value[1:]
         if kind not in ("o", "t") or not ref.isdigit():
             return self.tasks_view(discord_id)
-        with closing(self.team._connect()) as conn:
-            if kind == "o":
-                row = conn.execute(
-                    "SELECT o.id, t.title, t.details, t.points, t.skill, NULL AS taken_at FROM task_offers o"
-                    " JOIN tasks t ON t.id = o.task_id WHERE o.id = ? AND o.discord = ? AND o.state = 'offered'"
-                    " AND t.state = 'open'", (int(ref), name)).fetchone()
-            else:
-                row = conn.execute(
-                    "SELECT id, title, details, points, skill, taken_at FROM tasks WHERE id = ? AND"
-                    " assignee = ? AND state = 'taken'", (int(ref), name)).fetchone()
+        row = md.task_detail(self.team, name, kind, ref)
         if row is None:
             return self.tasks_view(discord_id)
-        task = dict(row)
+        task = row
         meta = "`%d %s · %s`" % (task["points"], t["pts"], _skill(task["skill"]))
         back = _btn("mytasks:page:0", t["back"])
         if kind == "o":
@@ -353,18 +328,10 @@ class Commands:
         lang = m["lang"] if m["lang"] in TEXT else "en"
         t = TEXT[lang]
         name = m["discord"]
-        with closing(self.team._connect()) as conn:
-            member = conn.execute("SELECT score, frozen FROM members WHERE discord = ?", (name,)).fetchone()
-            events = [dict(r) for r in conn.execute(
-                "SELECT at, points, reason, by, source FROM member_events WHERE discord = ?"
-                " AND points <> 0 ORDER BY id DESC LIMIT ?", (name, HISTORY_MAX))]
-        pages = max(1, -(-len(events) // PAGE))
-        page = min(max(0, page), pages - 1)
-        lines = []
-        for e in events[page * PAGE:(page + 1) * PAGE]:
-            label = tm.source_kind(e["source"], e["by"])[0]
-            lines.append("`%s` **%+d** · %s\n%s" % (member_dm.day(e["at"]), e["points"], label,
-                                                    _short(e["reason"], 60)))
+        data = md.trust_page(self.team, name, page, PAGE)
+        member, page, pages = data, data["page"], data["pages"]
+        lines = ["`%s` **%+d** · %s\n%s" % (member_dm.day(e["at"]), e["points"], e["label"], _short(e["reason"], 60))
+                 for e in data["rows"]]
         head = "# %d%s" % (member["score"], " (%s)" % t["frozen"] if member["frozen"] else "")
         body = head + "\n\n" + ("\n".join(lines) if lines else t["no_points"])
         buttons = [_btn("mytrust:p:%d" % (page - 1), t["newer"], disabled=page == 0),
