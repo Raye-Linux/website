@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
-               staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
+               staff, staff_auth, staff_routes, support, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail)
 from . import kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
@@ -493,6 +493,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._reject(exc)
         if path == "/api/health":
             return self._text(200, "ok\n")
+        if path == member_page.PATH:
+            return member_page.handle(self, "GET", path, query)
         if path.startswith("/api/staff/"):
             return staff_routes.handle(self, "GET", path, query)
         if path.startswith("/api/site/") or path == "/api/reviews":
@@ -568,6 +570,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/team/link-account":
                 kind, fields = self._read_body()
                 return self._link_account_post(fields)
+            if path in (member_page.ANSWER_PATH, member_page.PROOF_PATH):
+                return member_page.handle(self, "POST", path, query)
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/site/") or path in ("/api/reviews", "/api/reviews/delete"):
@@ -1063,7 +1067,7 @@ class Handler(BaseHTTPRequestHandler):
             data = part.get_payload(decode=True) or b""
             if name == "shot":
                 shot = (data, part.get_content_type()) if data else None
-            elif name in ("t", "link", "text"):
+            elif name in ("t", "task", "link", "text"):
                 fields[name] = data.decode("utf-8", "replace")
         return fields, shot
 

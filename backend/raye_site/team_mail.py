@@ -273,6 +273,13 @@ def _html(lang, subject, hello, blocks, sign):
         elif tag == "li":
             items = "".join(f'<li style="margin:0 0 8px;">{html.escape(x)}</li>' for x in body)
             parts.append(f'<ul style="margin:0 0 12px;padding-left:20px;">{items}</ul>')
+        elif tag == "a":
+            label, url = body
+            parts.append(f'<p style="margin:0 0 16px;"><a href="{html.escape(url, quote=True)}" style="display:inline-block;'
+                         f'background:#6A2FE6;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:8px;'
+                         f'font-weight:600;">{html.escape(label)}</a></p>')
+        elif tag == "small":
+            parts.append(f'<p style="margin:0 0 12px;font-size:13px;color:#6B6874;">{html.escape(body)}</p>')
         else:
             parts.append(f'<p style="margin:0 0 12px;">{html.escape(body)}</p>')
     return f"""<!DOCTYPE html>

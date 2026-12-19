@@ -99,6 +99,13 @@ CREATE TABLE IF NOT EXISTS member_events (
     red     INTEGER NOT NULL DEFAULT 0,
     source  TEXT UNIQUE
 );
+CREATE TABLE IF NOT EXISTS kit_mail (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, discord TEXT NOT NULL, key TEXT NOT NULL,
+    how TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending'
+        CHECK (state IN ('pending', 'sent', 'dropped')),
+    tries INTEGER NOT NULL DEFAULT 0, next_at REAL NOT NULL DEFAULT 0, error TEXT,
+    at REAL NOT NULL, sent_at REAL, UNIQUE (discord, key)
+);
 CREATE TABLE IF NOT EXISTS grants (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     discord  TEXT NOT NULL,
@@ -420,6 +427,12 @@ class Team:
         conn.execute("INSERT INTO grants (discord, kind, value, op, at) VALUES (?,?,?,?,?)",
                      (discord, kind, value, op, self.clock()))
 
+    def _queue_page_mail(self, conn, discord, key):
+        """One short email (member_mail.py) per member and event; none without an address."""
+        conn.execute("INSERT OR IGNORE INTO kit_mail (discord, key, how, at) SELECT discord, ?, 'page', ?"
+                     " FROM members WHERE discord = ? AND email IS NOT NULL AND email <> ''",
+                     (key, self.clock(), discord))
+
     # reading
 
     def level(self, m):
@@ -739,6 +752,7 @@ class Team:
                 event = self._event(conn, discord, points, reason, by, int(red), source, earned)
                 if points and source_kind(source, by)[0] in NOTIFIED_KINDS and by != "task rules":
                     self._queue(conn, discord, "notice", "points:%d" % event, "add")
+                    self._queue_page_mail(conn, discord, "points:%d" % event)
         return n > 0
 
     def developers(self):

@@ -22,6 +22,7 @@ from contextlib import closing
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
+from . import member_mail
 from .team_mail import DISCORD, _address, _html
 
 log = logging.getLogger(__name__)
@@ -482,6 +483,8 @@ class Kits:
         m = self.team.member(job["discord"])
         if not m or m["status"] != "active" or not m.get("email"):
             return None
+        if member_mail.is_page_mail(job["key"]):     # a new task or a Trust Score change
+            return member_mail.build(self.team, job["key"], m, sender)
         if job["key"].startswith("notify:"):         # panel staff: something needs a human
             from .notify import email_message as notify_message
             return notify_message(job["key"], m, sender)
