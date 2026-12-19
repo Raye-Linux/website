@@ -526,22 +526,49 @@ JS = r"""
     return list.filter(function (r) { return owner || OWNER_ROLES.indexOf(r) < 0; });
   }
 
+  var teamFilter = { status: '', role: '', account: '', discord: '' };
+  function teamMatches(m) {
+    var f = teamFilter;
+    if (f.status && m.status !== f.status) return false;
+    if (f.role && m.roles.indexOf('site:' + f.role) < 0) return false;
+    if (f.account && (f.account === 'linked') !== (m.account_status === 'linked')) return false;
+    if (f.discord && (f.discord === 'linked') !== !!m.discord_linked) return false;
+    return true;
+  }
   function loadTeam() {
     var tools = $('tools'); tools.textContent = '';
     tools.appendChild(button('Add a member', null, addMember));
     api('GET', 'members').then(function (j) {
       if (section !== 'team') return;
-      fill(j.ok ? j.members : null, 'Cannot load the team.', 'Nobody in the team yet.',
-        function (m) {
-          var warn = m.account_status === 'overdue' ? '\u26a0 ' : '';
-          var acctNote = m.account_status === 'overdue'
-            ? ', Raye account overdue (' + m.account_overdue_days + 'd)'
-            : (m.account_status === 'pending' ? ', Raye account pending' : '');
-          return [warn + nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
-            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') + acctNote + (m.discord_linked ? '' : ', Discord not linked')];
-        },
-        function (m) { return m.discord; }, function (m) { openMember(m.discord); },
-        function (m) { return m.score; });
+      var all = j.ok ? j.members : null;
+      function pickFilter(key, label, options) {
+        var s = choice([['', label]].concat(options), teamFilter[key]);
+        s.addEventListener('change', function () { teamFilter[key] = s.value; show(); });
+        tools.appendChild(s);
+      }
+      if (all) {
+        var statuses = [], roles = [];
+        all.forEach(function (m) {
+          if (statuses.indexOf(m.status) < 0) statuses.push(m.status);
+          m.roles.forEach(function (r) { if (r.indexOf('site:') === 0 && roles.indexOf(r.slice(5)) < 0) roles.push(r.slice(5)); });
+        });
+        pickFilter('status', 'Any status', statuses.sort());
+        pickFilter('role', 'Any role', roles.sort());
+        pickFilter('account', 'Raye account: any', [['linked', 'Raye account linked'], ['none', 'No Raye account']]);
+        pickFilter('discord', 'Discord: any', [['linked', 'Discord linked'], ['none', 'No Discord']]);
+      }
+      function show() {
+        fill(all ? all.filter(teamMatches) : null, 'Cannot load the team.', 'Nobody matches.',
+          function (m) {
+            return [nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.status !== 'active' ? ', ' + m.status : '') +
+              (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+              ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') +
+              (m.discord_linked ? '' : ', Discord not linked')];
+          },
+          function (m) { return m.discord; }, function (m) { openMember(m.discord); },
+          function (m) { return m.score; });
+      }
+      show();
     });
   }
 
