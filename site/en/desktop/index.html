@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/bureau/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
+<link rel="stylesheet" href="/assets/v1.css?v=f99d1ce322">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="The Raye desktop and apps · Raye Linux">
@@ -79,7 +79,7 @@
 </header>
 <div class="article">
 <h2 id="taskbar">The taskbar and Start</h2>
-<p>The taskbar is centered: Start, search, your pinned apps, then the clock on the right. With two screens each one gets its own taskbar and clock; the notification icons stay on the main screen, as in Windows 11. A minimized window keeps its button.</p>
+<p>By default, the taskbar is centered: Start, search, your pinned apps, then the clock on the right. With two screens each one gets its own taskbar and clock; the notification icons stay on the main screen, as in Windows 11. A minimized window keeps its button.</p>
 <p>Start shows your pinned apps, then “All apps” as categories, a grid or a list. The apps carry their Windows names: Calculator, Paint, Photos, Media Player, Task Manager.</p>
 
 <aside class="limits" aria-labelledby="limits-taskbar taskbar">
@@ -89,6 +89,9 @@
 <li>Start and some menus open with a lag, and their animations are not yet the Windows 11 ones.</li>
 </ul>
 </aside>
+<p>In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.</p>
+<p>In Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.</p>
+<p>Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.</p>
 <h2 id="keys">The shortcuts</h2>
 <p>These were tried one by one. The <kbd>Win</kbd>+<kbd>X</kbd> menu also opens with a right-click on Start, on the screen where the mouse is.</p>
 <dl class="keys">
@@ -116,7 +119,7 @@
 <img src="/assets/shots/win-x-en-1600.jpg?v=9bb5f7a758" alt="The quick links menu opened by Win+X, above the Start button." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <h2 id="windows">Arranging windows</h2>
 <p>Drag a window to the top of the screen: the layout bar shows up, and a pale area shows where the window will land. Let go and it snaps there. A 1920×1080 screen gets six layouts. On the desktop, <kbd>Ctrl</kbd> and the mouse wheel change the icon size.</p>
 
@@ -129,7 +132,7 @@
 <img src="/assets/shots/quick-en-1600.jpg?v=a769cfc5a2" alt="Quick settings opened from the taskbar: network and sound, with the Ethernet tile of the wired network." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <h2 id="explorer">File Explorer</h2>
 <p>Folders open in tabs, in the title bar, and the address bar also searches. A drive's Properties give the used and free space to the byte, with a Clean up button to make room.</p>
 <p>There are no drive letters. In This PC the system disk is called Raye, and a Windows partition is called Windows. It's a choice: a letter says nothing about what's on the drive.</p>
@@ -143,7 +146,7 @@
 <img src="/assets/shots/taskmgr-en-1600.jpg?v=87693234db" alt="Task Manager on the Processes page, opened with Ctrl+Shift+Esc." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <aside class="limits" aria-labelledby="limits-taskmgr taskmgr">
 <p class="limits-title" id="limits-taskmgr">What is still missing</p>
 <ul>
@@ -164,7 +167,7 @@
 <img src="/assets/shots/settings-en-1600.jpg?v=b82ab91277" alt="The Settings window on the System page, with the list of categories on the left." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <aside class="limits" aria-labelledby="limits-settings settings">
 <p class="limits-title" id="limits-settings">What is still missing</p>
 <ul>
@@ -172,6 +175,8 @@
 <li>Several pages are not finished.</li>
 </ul>
 </aside>
+<h2 id="display">Custom resolution</h2>
+<p>In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.</p>
 <h2 id="control">Control Panel and the Registry Editor</h2>
 <p><kbd>Win</kbd>+<kbd>R</kbd>, <code>control</code>: Control Panel, by category. “Change the background” opens the right page of Settings.</p>
 <figure class="shot">
@@ -181,7 +186,7 @@
 <img src="/assets/shots/control-en-1600.jpg?v=d533494194" alt="Control Panel opened with Win+R then control, in the category view." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <p><kbd>Win</kbd>+<kbd>R</kbd>, <code>regedit</code>: the Raye Registry Editor. Raye has no registry; the editor shows its real settings files as a tree, HKEY_CURRENT_USER for yours, HKEY_LOCAL_MACHINE for the system's. Writing to the system asks for your password, a copy is made before every write, and Edit, Undo puts the file back exactly as it was.</p>
 
 <aside class="limits" aria-labelledby="limits-control control">
@@ -214,7 +219,7 @@
 <img src="/assets/shots/lock-en-1600.jpg?v=e6a1f02707" alt="The Raye lock screen, with the time, the date and the password field." width="1600" height="900" loading="lazy" decoding="async">
 </picture>
 </a>
-</figure>
+<figcaption>Raye Linux 1.0 · November 26, 2026</figcaption></figure>
 <aside class="limits" aria-labelledby="limits-lock lock">
 <p class="limits-title" id="limits-lock">What is still missing</p>
 <ul>
@@ -240,7 +245,7 @@
 <h2>Look around</h2>
 <ul>
 <li><a href="/en/desktop/">The desktop</a></li>
-<li><a href="/en/two-desktops/">Two desktops</a></li>
+<li><a href="/en/two-desktops/">Desktops</a></li>
 <li><a href="/en/windows-programs/">Windows programs</a></li>
 <li><a href="/en/games/">Games</a></li>
 <li><a href="/en/updates/">Updates</a></li>
@@ -259,7 +264,7 @@
 <div>
 <h2>The project</h2>
 <ul>
-<li><a href="/en/whats-new/">What's in V1</a></li>
+<li><a href="/en/whats-new/">What's new</a></li>
 <li><a href="/en/releases/">Releases</a></li>
 <li><a href="/en/questions/">Questions</a></li>
 <li><a href="/en/about/">About</a></li>

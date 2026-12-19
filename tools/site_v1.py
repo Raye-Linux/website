@@ -14,6 +14,7 @@ else is there, so the coming-soon page's 0.2 pictures, which carry some of
 the same names, can never stand in for a 1.0 one."""
 
 import hashlib
+import json
 import html
 import os
 import re
@@ -42,18 +43,23 @@ class Site:
         self.root = builder.ROOT if builder.V1_LIVE else os.path.join(REPO, "site-v1")
         self.download_live = builder.DOWNLOAD_LIVE
         self.live = builder.V1_LIVE
+        self.captures = {}
+        manifest = os.path.join(SHOTS_SRC, "manifest.json")
+        if os.path.isfile(manifest):
+            with open(manifest, encoding="utf-8") as f:
+                self.captures = json.load(f)
 
     # ---------------------------------------------------------- text
 
     def path(self, key, lang):
-        return V.PAGES[key]["path"][lang]
+        return (V.PAGES if key in V.PAGES else V.NATIVE)[key]["path"][lang]
 
     def name(self, key, lang):
-        return V.PAGES[key]["name"][lang]
+        return (V.PAGES if key in V.PAGES else V.NATIVE)[key]["name"][lang]
 
     def fill(self, text, lang):
         """{p:key}, {m:key}, {v} and {free} in a text."""
-        text = re.sub(r"\{p:([a-z]+)\}", lambda m: self.path(m.group(1), lang), text)
+        text = re.sub(r"\{p:([a-z0-9]+)\}", lambda m: self.path(m.group(1), lang), text)
         text = re.sub(r"\{m:([a-z]+)\}",
                       lambda m: V.MEASURES[m.group(1)]["value"][lang].replace(" ", NBSP), text)
         text = text.replace("{v}", V.VERSION).replace("{free}", str(V.FREE_GB))
@@ -192,6 +198,11 @@ class Site:
         cls = "shot shot-hero" if hero else "shot"
         if self.has_shot(shot_id, lang):
             base = f"/assets/shots/{shot_id}-{lang}"
+            capture = self.captures.get(f"{shot_id}-{lang}")
+            caption = ""
+            if capture and capture["version"] != V.VERSION:
+                date = self.b.date_text(lang, capture["date"])
+                caption = f'<figcaption>Raye Linux {html.escape(capture["version"])} · {date}</figcaption>'
             # the picture at the top of the home page is the first thing seen:
             # fetched at once, and as wide as the hero column
             load = ('loading="eager" fetchpriority="high"' if hero
@@ -201,7 +212,7 @@ class Site:
                     f'<picture>\n<source type="image/webp" srcset="{base}-800.webp 800w, '
                     f'{base}-1600.webp 1600w" sizes="{sizes}">\n'
                     f'<img src="{base}-1600.jpg" alt="{alt}" width="1600" height="900" '
-                    f'{load} decoding="async">\n</picture>\n</a>\n</figure>')
+                    f'{load} decoding="async">\n</picture>\n</a>\n{caption}</figure>')
         if self.live:
             # online, a picture not taken yet is left out, never shown as a to-do box
             return ""

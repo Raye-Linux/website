@@ -314,7 +314,7 @@ const BUILTIN_DOCS = {
   overview: {
     en: `# Raye Linux Documentation
 
-Everything you need to install, update, game, run Windows programs, and contribute to Raye Linux 1.0 — written plainly, without filler.
+Start with [what’s new in Raye Linux 3.0](/en/whats-new/), or choose a guide below. Open Raye Community from the taskbar if you need help.
 
 ## Start here
 
@@ -343,7 +343,7 @@ Join **[Raye Community](https://community.rayelinux.com)** and ask in \`#help\` 
 `,
     fr: `# Documentation Raye Linux
 
-Tout ce qu'il faut pour installer, mettre à jour, jouer, lancer des programmes Windows et contribuer à Raye Linux 1.0 — expliqué simplement et sans détour.
+Découvrez [les nouveautés de Raye Linux 3.0](/nouveautes/) ou choisissez un guide ci-dessous. Pour demander de l’aide, ouvrez Raye Community depuis la barre des tâches.
 
 ## Bien commencer
 
@@ -374,7 +374,7 @@ Rejoignez **[Raye Community](https://community.rayelinux.com)** et posez votre q
   hardware: {
     en: `# Hardware Requirements & Older PCs
 
-Check whether your PC is ready for Raye Linux 1.0 before wiping a drive. You can also try Raye directly from the USB stick without installing anything.
+Check whether your PC is ready for Raye Linux 3.0 before wiping a drive. You can also try Raye directly from the USB stick without installing anything.
 
 ## Minimum and recommended specs
 
@@ -390,7 +390,7 @@ Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB RAM, hard disk).
 
 ## Older PCs and 3 to 4 GB RAM machines
 
-Raye Linux 1.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
+Raye Linux 3.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
 
 If you have 3 or 4 GB of RAM:
 - Keep browser tabs reasonable and avoid heavy video editors.
@@ -408,7 +408,7 @@ Most Intel, AMD, and modern Realtek Wi-Fi/Bluetooth chips work right away. Netwo
 `,
     fr: `# Matériel requis et vieux PC
 
-Vérifiez si votre PC est prêt pour Raye Linux 1.0 avant d'effacer un disque. Vous pouvez aussi essayer Raye directement depuis la clé USB sans rien installer.
+Vérifiez si votre PC est prêt pour Raye Linux 3.0 avant d'effacer un disque. Vous pouvez aussi essayer Raye directement depuis la clé USB sans rien installer.
 
 ## Configuration minimale et recommandée
 
@@ -424,7 +424,7 @@ Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de RAM, 
 
 ## Vieux PC et machines avec 3 ou 4 Go de RAM
 
-Raye Linux 1.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
+Raye Linux 3.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
 
 Si votre PC a 3 ou 4 Go de RAM :
 - Limitez le nombre d'onglets ouverts simultanément.
@@ -452,6 +452,12 @@ Raye Linux ships with a tuned kernel, Game Mode, and graphics drivers ready so y
 - **Game Mode:** turns on automatically for full-screen games (or toggle it in **Settings → Gaming → Game Mode**) to prioritize CPU scheduling and GPU clocks.
 - **Controllers:** Xbox, PlayStation DualSense/DualShock, and generic USB/Bluetooth controllers work out of the box.
 
+## Display and games
+
+In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.
+
+To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.
+
 ## NVIDIA drivers
 
 During installation or in **Settings → System → Graphics**, Raye installs the signed NVIDIA driver compatible with Secure Boot. After a kernel update, Raye keeps the matching NVIDIA module aligned before you restart.
@@ -471,6 +477,12 @@ Raye Linux inclut un noyau optimisé, le Mode Jeu et les pilotes graphiques prê
 - **Steam et Proton :** installez Steam depuis le Raye Store, activez Steam Play dans les paramètres Steam, et la majorité des jeux solo et coop Windows se lancent directement.
 - **Mode Jeu :** s'active automatiquement pour les jeux plein écran (ou dans **Paramètres → Jeux → Mode Jeu**) afin de prioriser le processeur et la carte graphique.
 - **Manettes :** les manettes Xbox, PlayStation DualSense/DualShock et la plupart des manettes USB/Bluetooth fonctionnent immédiatement.
+
+## Affichage et jeux
+
+Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.
+
+Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.
 
 ## Pilotes NVIDIA
 

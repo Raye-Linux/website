@@ -14,7 +14,7 @@ import re
 import sys
 import unittest
 
-from test_site import WELCOMEQ, builder, parse
+from test_site import WELCOMEQ, builder, parse, public_page_file
 
 sys.dont_write_bytecode = True
 
@@ -152,7 +152,7 @@ class V1Tests(unittest.TestCase):
                 target = value.split("#")[0].split("?")[0]
                 path = os.path.join(ROOT, target.lstrip("/"))
                 if target.endswith("/"):
-                    path = os.path.join(path, "index.html")
+                    path = public_page_file(target)
                 with self.subTest(page=rel, link=value):
                     self.assertTrue(os.path.isfile(path), path)
 
@@ -350,7 +350,21 @@ class V1Tests(unittest.TestCase):
         taken = sorted({n.rsplit("-", 1)[0] for n in os.listdir(os.path.join(REPO, "shots"))
                         if re.match(r"^[a-z0-9-]+-(fr|en)-1600\.webp$", n)}) \
             if os.path.isdir(os.path.join(REPO, "shots")) else []
-        stale = [k for k in taken if manifest.get(k, {}).get("version") != V.VERSION]
+        # The original 1.0 screenshots may illustrate older controls only
+        # with their actual version visible. Pin each archived set of three files.
+        archived = sorted(k for k in taken if manifest.get(k, {}).get("version") == "1.0")
+        if archived:
+            for k in archived:
+                digest = hashlib.sha256()
+                for suffix in ("-1600.jpg", "-1600.webp", "-800.webp"):
+                    with open(os.path.join(REPO, "shots", k + suffix), "rb") as shot:
+                        digest.update(shot.read())
+                self.assertEqual(digest.hexdigest(), manifest[k]["archive_sha256"], k)
+            for rel in PAGES:
+                for fig in re.findall(r"<figure\b.*?</figure>", read(rel), re.S):
+                    if any("/assets/shots/" + k + "-" in fig for k in archived):
+                        self.assertIn("<figcaption>Raye Linux 1.0 · ", fig, rel)
+        stale = [k for k in taken if k not in archived and manifest.get(k, {}).get("version") != V.VERSION]
         if not LIVE:
             self.skipTest("preview: %d pages with placeholders, %d figures to remeasure, "
                           "%d screenshots not from %s" % (len(placeholders), len(old),
@@ -399,7 +413,7 @@ class LaunchTests(unittest.TestCase):
         sm, xh = "{http://www.sitemaps.org/schemas/sitemap/0.9}", "{http://www.w3.org/1999/xhtml}"
         root = ET.fromstring(read("sitemap.xml"))
         locs = {u.find(sm + "loc").text for u in root}
-        want = {B.URL + p["path"][l] for p in V.PAGES.values() for l in ("fr", "en")}
+        want = {B.URL + p["path"][l] for p in (V.PAGES | V.NATIVE).values() for l in ("fr", "en")}
         self.assertEqual(locs, want)
         for u in root:
             alt = {a.get("hreflang"): a.get("href") for a in u.findall(xh + "link")}

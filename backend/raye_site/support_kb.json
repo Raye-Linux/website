@@ -52,7 +52,7 @@
   {
    "id": "faq:fr:7",
    "lang": "fr",
-   "text": "Oui : Hyprland, où les fenêtres se rangent côte à côte et où l'on fait presque tout au clavier. Les deux sont dans la même installation. Voir Deux bureaux.",
+   "text": "Oui. Vous pouvez choisir KDE Plasma (standard) ou Hyprland.",
    "title": "Y a-t-il un autre bureau que celui qui ressemble à Windows ?",
    "url": "/questions/#q8"
   },
@@ -150,47 +150,54 @@
   {
    "id": "download:fr:0.0",
    "lang": "fr",
-   "text": "3,2 Go · ISO 64 bits, démarrage UEFI ou BIOS · 13 décembre 2026\n\nTélécharger l'ISO\n\nSHA-256\n\n1937717b3ae4cb704fc46309473274526ade88b0c1167e4a4f468e03dbc704a0\n\nEmpreinte de la clé\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nClé publique\n\nNotes de version",
-   "title": "raye-2.0-amd64.iso",
+   "text": "3,2 Go (3 225 698 304 octets) · ISO 64 bits, démarrage UEFI ou BIOS · 19 décembre 2026\n\nTélécharger l'ISO\n\nSHA-256\n\n6c004097abb51e586836e8924bd2e603d9ec345e9de82120f5fcb82b8411e807\n\nEmpreinte de la clé\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nClé publique\n\nNotes de version\n\nBientôt",
+   "title": "raye-3.0-amd64.iso",
    "url": "/telecharger/#file-title"
   },
   {
    "id": "download:fr:1.0",
+   "lang": "fr",
+   "text": "L'édition cybersécurité de Raye Linux.\n\nDes outils de sécurité et d'audit prêts à l'emploi\n\nDes réglages plus sûrs, faciles à annuler\n\nLe même bureau Raye et Raye Update\n\nFaite par vivihi, développeur de la Raye Team, avec Raye. Pas encore de téléchargement.\nSuivre sur GitHub",
+   "title": "Raye Linux Security",
+   "url": "/telecharger/#sec-title"
+  },
+  {
+   "id": "download:fr:2.0",
    "lang": "fr",
    "text": "Sauvegardez vos fichiers importants avant d'installer : l'installation peut effacer tout le disque choisi.\n\nLe logiciel est fourni « tel quel », sans garantie, comme le prévoient ses licences libres. Dans toute la mesure permise par la loi, Raye Linux et ses contributeurs ne sont pas responsables des dommages ou pertes de données liés à son téléchargement, son installation ou son utilisation.\n\nVous êtes responsable de l'ordinateur sur lequel vous l'installez.\n\nEn téléchargeant, vous acceptez les conditions d'utilisation.\n\n Je confirme avoir lu ces avertissements et avoir sauvegardé mes données.\n\nJ'accepte, télécharger l'ISO\nAnnuler",
    "title": "Avant de télécharger",
    "url": "/telecharger/#accept-title"
   },
   {
-   "id": "download:fr:2.0",
+   "id": "download:fr:3.0",
    "lang": "fr",
    "text": "Vérifiez que la liste des sommes vient bien de Raye Linux. La commande doit afficher « Good signature » :\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nVérifiez l'image. La commande doit afficher « OK » :\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Vérifier le téléchargement",
    "url": "/telecharger/#verify-title"
   },
   {
-   "id": "download:fr:3.0",
+   "id": "download:fr:4.0",
    "lang": "fr",
-   "text": "Rufus : choisissez l'ISO et, quand il le demande, écrivez-la en mode image DD. Le mode ISO donne une clé qui ne démarre pas.\n\nbalenaEtcher : choisissez l'ISO, puis la clé, puis Flash.\n\ndd : remplacez sdX par votre clé et vérifiez deux fois avec lsblk : tout ce qu'elle contient sera effacé.\n\nsudo dd if=raye-2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nDémarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. Installer.",
+   "text": "Rufus : choisissez l'ISO et, quand il le demande, écrivez-la en mode image DD. Le mode ISO donne une clé qui ne démarre pas.\n\nbalenaEtcher : choisissez l'ISO, puis la clé, puis Flash.\n\ndd : remplacez sdX par votre clé et vérifiez deux fois avec lsblk : tout ce qu'elle contient sera effacé.\n\nsudo dd if=raye-3.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nDémarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. Installer.",
    "title": "Créer une clé USB",
    "url": "/telecharger/#usb-title"
   },
   {
-   "id": "download:fr:4.0",
+   "id": "download:fr:5.0",
    "lang": "fr",
    "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
   {
-   "id": "download:fr:5.0",
+   "id": "download:fr:6.0",
    "lang": "fr",
    "text": "Au premier démarrage sous Secure Boot, passer au noyau de Raye demande d'inscrire une clé sur un écran bleu, une seule fois : page Installer.\n\nLes cartes AMD RX 400 et 500 et les cartes NVIDIA à 144 Hz ont des correctifs que je n'ai pas pu essayer sur une vraie carte. Si l'écran reste noir, choisissez « Safe graphics » sur la clé.\n\nLes programmes .exe : le premier lancement prend quelques secondes, et tous ne fonctionnent pas.\n\nHors ligne, les Paramètres indiquent que les mises à jour n'ont pas pu être vérifiées.",
    "title": "Ce qu'il faut savoir",
    "url": "/telecharger/#known-title"
   },
   {
-   "id": "download:fr:6.0",
+   "id": "download:fr:7.0",
    "lang": "fr",
    "text": "Dites-moi quel ordinateur vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran aide beaucoup.\n\nLe signaler sur Discord, dans #bugs · Ou écrivez à\nbonjour@rayelinux.com",
    "title": "Signaler un problème",
@@ -213,7 +220,7 @@
   {
    "id": "install:fr:2.0",
    "lang": "fr",
-   "text": "Région\n\nFrançais ou anglais, le fuseau horaire, puis la disposition du clavier.\n\nRéseau\n\nLa page suit votre connexion en direct : un câble branché apparaît tout de suite.\n\nDisque\n\nQuatre choix : effacer le disque, installer à côté de Windows en réduisant sa partition, utiliser l'espace libre, ou remplacer une partition. La case « Chiffrer le système Raye » est sur la même page : cochée, elle vous fait choisir un mot de passe du disque. Avec une puce TPM, vous n'aurez pas à le taper au démarrage.\n\nCompte\n\nLe nom du PC, puis votre nom et votre mot de passe. La page du compte Raye se passe avec « Utiliser plutôt un compte local ».\n\nConfidentialité\n\nLa position et les statistiques d'usage, que vous pourrez changer plus tard dans les Paramètres.\n\nInstallation\n\n« Prêt pour l'installation » dit tout ce qui va se passer, avec un bandeau rouge si quelque chose va être effacé.\n\nJuste avant d'écrire, l'installateur relit le disque. Si quoi que ce soit a changé depuis votre choix, il s'arrête au lieu de continuer.",
+   "text": "Région\n\nFrançais ou anglais, le fuseau horaire, puis la disposition du clavier.\n\nRéseau\n\nLa page suit votre connexion en direct : un câble branché apparaît tout de suite.\n\nDisque\n\nQuatre choix : effacer le disque, installer à côté de Windows en réduisant sa partition, utiliser l'espace libre, ou remplacer une partition. La case « Chiffrer le système Raye » est sur la même page : cochée, elle vous fait choisir un mot de passe du disque. Avec une puce TPM, vous n'aurez pas à le taper au démarrage.\n\nCompte\n\nLe nom du PC, votre nom et votre mot de passe. Choisissez ensuite votre mode de connexion et configurez vos questions de sécurité. La page du compte Raye se passe avec « Utiliser plutôt un compte local ».\n\nConfidentialité\n\nLa position et les statistiques d'usage, que vous pourrez changer plus tard dans les Paramètres.\n\nInstallation\n\n« Prêt pour l'installation » dit tout ce qui va se passer, avec un bandeau rouge si quelque chose va être effacé.\n\nJuste avant d'écrire, l'installateur relit le disque. Si quoi que ce soit a changé depuis votre choix, il s'arrête au lieu de continuer.",
    "title": "L'installateur, étape par étape",
    "url": "/installer/#pages"
   },
@@ -234,14 +241,14 @@
   {
    "id": "install:fr:5.0",
    "lang": "fr",
-   "text": "Le noyau de Raye est signé avec une clé de Raye. Pour que Secure Boot l'accepte, il faut inscrire cette clé une seule fois, et c'est le micrologiciel de votre PC qui le demande, sur un écran bleu au redémarrage, pas Raye. Avant de redémarrer, Raye vous montre un code à six chiffres à retenir.\n\nAppuyez sur une touche\n\nVous avez environ 10 secondes à l'écran bleu pour appuyer sur une touche.\n\nChoisissez Enroll MOK\n\nPuis Continue, puis Yes.\n\nTapez le code\n\nLe code à six chiffres que Raye vous a montré, puis Reboot.\n\nSi vous manquez l'écran bleu, rien de grave : le PC démarre comme avant, avec le noyau du système de base, et Raye vous le redemandera. Sans Secure Boot, il n'y a pas d'écran bleu.\n\nCe qui manque encore\n\nJe l'ai vu marcher dans la machine de test, avec Secure Boot et une puce TPM virtuelle : écran bleu manqué, puis écran bleu réussi, puis démarrage sur le noyau de Raye. Pas encore sur un vrai PC.\n\nLa clé USB d'essai garde le noyau signé d'origine : on n'inscrit rien pour essayer Raye.",
+   "text": "Le noyau de Raye est signé avec une clé de Raye. Pour que Secure Boot l'accepte, il faut inscrire cette clé une seule fois, et c'est le micrologiciel de votre PC qui le demande, sur un écran bleu au redémarrage, pas Raye. Avant de redémarrer, Raye vous montre un code à six chiffres à retenir.\n\nAppuyez sur une touche\n\nVous avez environ 10 secondes à l'écran bleu pour appuyer sur une touche.\n\nChoisissez Enroll MOK\n\nPuis Continue, puis Yes.\n\nTapez le code\n\nLe code à six chiffres que Raye vous a montré, puis Reboot.\n\nSi vous manquez l'écran bleu, rien de grave : le PC démarre comme avant, avec le noyau du système de base, et Raye vous le redemandera. Sans Secure Boot, il n'y a pas d'écran bleu.\n\nCe qui manque encore\n\nJe l'ai vu marcher dans la machine de test, avec Secure Boot et une puce TPM virtuelle : écran bleu manqué, puis écran bleu réussi, puis démarrage sur le noyau de Raye. Pas encore sur un vrai PC.\n\nLa clé USB d'essai garde le noyau signé d'origine : on n'inscrit rien pour essayer Raye.\n\nSous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.",
    "title": "La clé de Raye et l'écran bleu",
    "url": "/installer/#key"
   },
   {
    "id": "install:fr:6.0",
    "lang": "fr",
-   "text": "Au premier démarrage, si vous avez chiffré le disque, la puce TPM l'ouvre (sans puce, Raye demande le mot de passe du disque), puis vous tapez le mot de passe de votre compte. La clé de récupération s'affiche à la première connexion (voir Sécurité). Deux minutes plus tard, Raye prépare l'espace des programmes Windows en arrière-plan.\n\nCe qui manque encore\n\nSans chiffrement, le menu de démarrage reste affiché 5 secondes à chaque démarrage.",
+   "text": "Au premier démarrage, si vous avez chiffré le disque, la puce TPM l'ouvre (sans puce, Raye demande le mot de passe du disque), puis vous ouvrez la session avec votre code PIN ou le mot de passe de votre compte. La clé de récupération s'affiche à la première connexion (voir Sécurité). Deux minutes plus tard, Raye prépare l'espace des programmes Windows en arrière-plan.\n\nCe qui manque encore\n\nSans chiffrement, le menu de démarrage reste affiché 5 secondes à chaque démarrage.",
    "title": "Après",
    "url": "/installer/#after"
   },
@@ -325,33 +332,40 @@
   {
    "id": "games:fr:0.0",
    "lang": "fr",
-   "text": "Steam est dans le Raye Store. Raye l'installe comme un paquet de Raye (APT) plutôt qu'en Flatpak ; si vous l'aviez déjà en Flatpak, Raye le déplace une fois, avec vos jeux et vos réglages, et vous prévient à la connexion. Steam voit vos autres disques : ce qui est monté sous /media, /run/media et /mnt est proposé quand vous ajoutez un dossier de bibliothèque.\n\nLe mode jeu s'allume tout seul pendant une partie. Heroic, pour les boutiques d'autres éditeurs, est aussi dans le Store.\n\nCe qui manque encore\n\nSur une carte NVIDIA, Steam qui s'ouvre puis n'affiche rien a été signalé. J'ai corrigé ce que j'ai trouvé, sans pouvoir l'essayer sans carte NVIDIA : si ça vous arrive, dites-le moi.",
+   "text": "Steam est dans le Raye Store. Raye l'installe comme un paquet de Raye (APT) plutôt qu'en Flatpak ; si vous l'aviez déjà en Flatpak, Raye le déplace une fois, avec vos jeux et vos réglages, et vous prévient à la connexion. Steam voit vos autres disques : ce qui est monté sous /media, /run/media et /mnt est proposé quand vous ajoutez un dossier de bibliothèque.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nLe mode jeu s'allume tout seul pendant une partie. Heroic, pour les boutiques d'autres éditeurs, est aussi dans le Store.\n\nCe qui manque encore\n\nSur une carte NVIDIA, Steam qui s'ouvre puis n'affiche rien a été signalé. J'ai corrigé ce que j'ai trouvé, sans pouvoir l'essayer sans carte NVIDIA : si ça vous arrive, dites-le moi.",
    "title": "Steam",
    "url": "/jeux/#steam"
   },
   {
    "id": "games:fr:1.0",
    "lang": "fr",
+   "text": "Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.",
+   "title": "Résolution étirée",
+   "url": "/jeux/#stretch"
+  },
+  {
+   "id": "games:fr:2.0",
+   "lang": "fr",
    "text": "Steam lance les jeux Windows avec Proton, sa couche de compatibilité : c'est elle qui fait tourner la plupart d'entre eux. Raye prévoit sa propre couche, Raye Proton, que vous choisirez pour un jeu dans Steam. Elle est prévue pour la 1.1, pas pour la V1.",
    "title": "Proton, la couche Windows des jeux",
    "url": "/jeux/#proton"
   },
   {
-   "id": "games:fr:2.0",
+   "id": "games:fr:3.0",
    "lang": "fr",
    "text": "Un anti-triche est un programme qui surveille le jeu et, parfois, le système. Ce qu'il faut savoir sur Raye tient en trois lignes :\n\nCeux qui vivent dans le noyau de Windows, comme Vanguard de Valorant : ils ne marchent pas sur Raye, et je ne vois pas comment cela changerait.\n\nEasy Anti-Cheat v2 : il existe pour Linux, mais il vérifie le noyau et l'état de Secure Boot, et son éditeur, Epic, tient une liste des clés qu'il accepte. Voir plus bas.\n\nTous les autres : cela dépend du jeu et de son studio. ProtonDB dit, jeu par jeu, ce que les joueurs ont constaté.",
    "title": "Les anti-triche",
    "url": "/jeux/#anticheat"
   },
   {
-   "id": "games:fr:3.0",
+   "id": "games:fr:4.0",
    "lang": "fr",
    "text": "Le noyau de Raye est signé avec une clé de Raye, que vous inscrivez une fois dans votre PC. Avec Secure Boot actif, Raye met en route ce qu'Easy Anti-Cheat v2 contrôle : le verrouillage du noyau, kexec coupé et l'IOMMU sans passthrough. Je les ai vérifiés dans la machine de test, avec Secure Boot et une puce TPM virtuelle, pas encore sur un vrai portable.\n\nReste la liste d'Epic. J'ai demandé qu'on y ajoute les clés de Raye ; la réponse n'est pas arrivée. Tant qu'Epic ne les connaît pas, Easy Anti-Cheat v2 refuse le noyau de Raye. Le jour où elles y sont, ce sera écrit ici, pas avant.\n\nCe qui manque encore\n\nMême avec la clé acceptée, un jeu n'est jouable que si son studio a activé Easy Anti-Cheat pour Linux. Fortnite est le but que je me suis donné ; je ne peux pas vous le promettre.\n\nLes PC qui ont déjà inscrit l'ancienne clé de Raye doivent la retirer : Easy Anti-Cheat veut que toutes les clés inscrites soient connues.",
    "title": "Easy Anti-Cheat v2 et le noyau de Raye",
    "url": "/jeux/#eac"
   },
   {
-   "id": "games:fr:4.0",
+   "id": "games:fr:5.0",
    "lang": "fr",
    "text": "Raye sait revenir à un affichage plus simple quand le bureau ne démarre pas deux fois de suite, et choisir « Safe graphics » sur la clé aide quand l'écran reste noir. Deux problèmes signalés par des joueurs sont corrigés dans la V1 : les anciennes cartes AMD (RX 400 et 500) qui restaient en basse résolution, et le clignotement noir de cartes NVIDIA sur un écran à 144 Hz. Je n'ai ni l'une ni l'autre de ces cartes : dites-moi si ça marche chez vous.\n\nCe qui manque encore\n\nDes images par seconde faibles dans Counter-Strike 2 ont été signalées sur une GTX 1650 ; je ne l'ai pas mesuré.",
    "title": "Les cartes graphiques",
@@ -388,6 +402,13 @@
   {
    "id": "updates:fr:4.0",
    "lang": "fr",
+   "text": "Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.\n\nAttention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.\n\nLa prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez /usr/libexec/raye-apt-v3 status. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez sudo /usr/libexec/raye-apt-v3 enable --yes.",
+   "title": "En option sur les processeurs x86-64-v3",
+   "url": "/mises-a-jour/#v3"
+  },
+  {
+   "id": "updates:fr:5.0",
+   "lang": "fr",
    "text": "Les paquets de Raye viennent de dl.rayelinux.com et de raye-linux.github.io/packages, deux copies identiques fichier par fichier, signées par la clé dont l'empreinte est EA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E. Firefox vient de Mozilla, et le reste du système des serveurs du système de base ; si le principal ne répond plus, Raye passe tout seul à deux autres.\n\nCe qui manque encore\n\nSans connexion, Raye Update dit qu'il n'a pas pu vérifier : il n'a pas joint les serveurs, rien n'est cassé.",
    "title": "D'où viennent les mises à jour",
    "url": "/mises-a-jour/#source"
@@ -395,40 +416,47 @@
   {
    "id": "security:fr:0.0",
    "lang": "fr",
+   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+   "title": "Connexion et récupération",
+   "url": "/securite/#signin"
+  },
+  {
+   "id": "security:fr:1.0",
+   "lang": "fr",
    "text": "Raye démarre avec Secure Boot activé et les clés que la plupart des PC ont d'usine : sur la machine de test, je n'ai rien eu à changer dans le micrologiciel. Certains PC, souvent vendus comme « Secured-core », n'acceptent d'office que Windows ; il faut alors autoriser, dans les réglages du micrologiciel, les clés dites « tierces » (third-party). Si votre PC refuse quand même de démarrer Raye, écrivez-moi son modèle.",
    "title": "Secure Boot",
    "url": "/securite/#secureboot"
   },
   {
-   "id": "security:fr:1.0",
+   "id": "security:fr:2.0",
    "lang": "fr",
    "text": "Si vous cochez « Chiffrer le système Raye » sur la page Disque de l'installateur, vous choisissez un mot de passe du disque, et tout le système est chiffré. Retiré du PC et branché ailleurs, le disque ne se lit pas sans ce mot de passe ou la clé de récupération.\n\nSur un PC qui a une puce TPM, c'est elle qui ouvre le disque au démarrage. Sur ce PC-là, c'est donc le mot de passe de votre compte qui protège vos fichiers, comme avec BitLocker. La puce ne surveille que les réglages de Secure Boot : s'ils changent, ou si le disque est mis dans un autre PC, Raye redemande le mot de passe du disque. D'autres changements dans le démarrage ne le redemandent pas. Sans puce TPM, le mot de passe du disque est demandé à chaque démarrage.\n\nJe l'ai essayé une fois sur la machine de test : une mise à jour du micrologiciel qui révoque d'anciennes clés de démarrage, et le disque s'est ouvert seul après. Si une mise à jour de ce genre s'installe avec d'autres au redémarrage, la clé de récupération peut vous être demandée une fois.",
    "title": "Le disque chiffré",
    "url": "/securite/#encryption"
   },
   {
-   "id": "security:fr:2.0",
+   "id": "security:fr:3.0",
    "lang": "fr",
    "text": "À la première connexion, une fenêtre montre une clé de récupération : huit groupes de six chiffres. Elle ouvre le disque si vous oubliez son mot de passe. Copiez-la, notez-la sur papier ou dans un gestionnaire de mots de passe, gardez-la ailleurs que sur l'ordinateur, puis confirmez avec « J'ai enregistré ma clé ».",
    "title": "La clé de récupération",
    "url": "/securite/#recovery"
   },
   {
-   "id": "security:fr:3.0",
+   "id": "security:fr:4.0",
    "lang": "fr",
-   "text": "Quand une appli veut modifier le système, l'écran s'assombrit et Raye demande votre mot de passe, avec le nom de l'éditeur, comme sous Windows 11. L'invite n'expire pas : sur un compte standard, vous avez le temps d'aller demander le mot de passe à l'administrateur du PC. Les mises à jour, elles, s'installent sans le demander.\n\nCe qui manque encore\n\nL'invite nomme parfois le programme technique plutôt que l'appli qui le demande.\n\nOn ne peut pas encore chiffrer ou déchiffrer le disque une fois Raye installé : c'est un choix à faire à l'installation.",
+   "text": "Quand une appli veut modifier le système, l'écran s'assombrit et Raye demande votre mot de passe, avec le nom de l'éditeur, comme sous Windows 11. L'invite n'expire pas : sur un compte standard, vous avez le temps d'aller demander le mot de passe à l'administrateur du PC. Les mises à jour, elles, s'installent sans le demander.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nCe qui manque encore\n\nL'invite nomme parfois le programme technique plutôt que l'appli qui le demande.\n\nOn ne peut pas encore chiffrer ou déchiffrer le disque une fois Raye installé : c'est un choix à faire à l'installation.",
    "title": "Le mot de passe avant qu'une appli change le système",
    "url": "/securite/#prompt"
   },
   {
-   "id": "security:fr:4.0",
+   "id": "security:fr:5.0",
    "lang": "fr",
    "text": "Le noyau Raye, qu'on active dans Paramètres, Pilotes, montre un écran violet avec l'œil de Raye si le système plante, puis redémarre seul après 30 secondes. Le noyau d'origine reste installé et reste celui par défaut.\n\nAvec Secure Boot, sa clé s'inscrit au redémarrage qui suit, en trois gestes : un écran bleu apparaît, appuyez sur une touche dans les 10 secondes, choisissez « Enroll MOK », puis tapez le code à six chiffres que les Paramètres vous ont montré. Si les 10 secondes passent, Raye démarre sur le noyau d'origine.",
    "title": "Si le PC plante",
    "url": "/securite/#crash"
   },
   {
-   "id": "security:fr:5.0",
+   "id": "security:fr:6.0",
    "lang": "fr",
    "text": "Raye Update interroge les deux copies des paquets de Raye, les serveurs du système de base, ceux de Mozilla pour Firefox, et le service des micrologiciels pour les mises à jour du BIOS et des appareils. Le Store interroge Flathub. Le système vérifie aussi qu'Internet répond, pour repérer un réseau d'hôtel qui demande de se connecter, et règle son heure sur un serveur de temps. Firefox ouvre rayelinux.com à son démarrage, sans publicité et sans bandeau « géré par votre organisation ».\n\nDeux choses ne partent que si vous les avez acceptées : votre position, quand une appli la demande et que vous dites oui, et des statistiques d'usage anonymes, une case décochée au départ sur la page Confidentialité de l'installateur.\n\nCette liste vient de ce que je sais du code. Je n'ai pas encore observé une installation neuve pendant une heure pour la vérifier adresse par adresse ; quand ce sera fait, le relevé sera sur cette page.\n\nCe site ne pose aucun témoin et ne charge rien d'un autre site ; sa politique de confidentialité dit ce qu'il garde.",
    "title": "Ce que Raye envoie sur Internet",
@@ -458,7 +486,7 @@
   {
    "id": "desktops:fr:0.0",
    "lang": "fr",
-   "text": "Le bureau de Raye reprend la disposition de Windows 11 : barre centrée, Démarrer, fenêtres qu'on glisse et qu'on accroche. C'est celui qu'on a après l'installation.\n\nHyprland est un bureau où les fenêtres se rangent côte à côte sans qu'on les place, et où l'on fait presque tout au clavier. Il est pour qui le connaît déjà, ou veut l'apprendre. Raye lui met sa barre, son thème et ses applis, et l'installation propose Hyprland si vous le voulez.\n\nLe choix se fait dans Paramètres > Personnalisation > Environnement de bureau, ou sur l'écran de connexion, avec le bouton Bureau en bas à droite. Passer de l'un à l'autre rouvre l'Explorateur et les Paramètres sur le nouveau bureau.",
+   "text": "Le bureau de Raye reprend la disposition de Windows 11 : barre centrée, Démarrer, fenêtres qu'on glisse et qu'on accroche. C'est celui qu'on a après l'installation.\n\nHyprland est un bureau où les fenêtres se rangent côte à côte sans qu'on les place, et où l'on fait presque tout au clavier. Il est pour qui le connaît déjà, ou veut l'apprendre. Raye lui met sa barre, son thème et ses applis, et l'installation propose Hyprland si vous le voulez.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nLe choix se fait dans Paramètres > Personnalisation > Environnement de bureau, ou sur l'écran de connexion, avec le bouton Bureau en bas à droite. Passer de l'un à l'autre rouvre l'Explorateur et les Paramètres sur le nouveau bureau.",
    "title": "Choisir",
    "url": "/deux-bureaux/#choose"
   },
@@ -486,14 +514,14 @@
   {
    "id": "desktop:fr:0.0",
    "lang": "fr",
-   "text": "La barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à droite. Avec deux écrans, chacun a sa barre et son horloge ; les icônes de notification restent sur l'écran principal, comme sous Windows 11. Une fenêtre réduite garde son bouton.\n\nDémarrer montre vos applis épinglées, puis « Toutes les applications » en catégories, en grille ou en liste. Les applis portent les noms de Windows : Calculatrice, Paint, Photos, Lecteur multimédia, Gestionnaire des tâches.\n\nCe qui manque encore\n\nLe champ de recherche et la section Recommandé ne sont pas encore ceux de Windows 11.\n\nDémarrer et certains menus s'ouvrent avec un temps de retard, et leurs animations ne sont pas encore celles de Windows 11.",
+   "text": "Par défaut, la barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à droite. Avec deux écrans, chacun a sa barre et son horloge ; les icônes de notification restent sur l'écran principal, comme sous Windows 11. Une fenêtre réduite garde son bouton.\n\nDémarrer montre vos applis épinglées, puis « Toutes les applications » en catégories, en grille ou en liste. Les applis portent les noms de Windows : Calculatrice, Paint, Photos, Lecteur multimédia, Gestionnaire des tâches.\n\nCe qui manque encore\n\nLe champ de recherche et la section Recommandé ne sont pas encore ceux de Windows 11.\n\nDémarrer et certains menus s'ouvrent avec un temps de retard, et leurs animations ne sont pas encore celles de Windows 11.\n\nDans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.\n\nDans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.\n\nRaye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.",
    "title": "La barre des tâches et Démarrer",
    "url": "/bureau/#taskbar"
   },
   {
    "id": "desktop:fr:1.0",
    "lang": "fr",
-   "text": "Ceux-ci ont été essayés un par un. Le menu de Win+X s'ouvre aussi d'un clic droit sur Démarrer, sur l'écran où est la souris.\n\nCtrl+Maj+Échap\n\nGestionnaire des tâches\n\nWin+E\n\nExplorateur de fichiers\n\nWin+R\n\nExécuter : control, regedit, et notepad, qui ouvre l'éditeur de texte\n\nWin+X\n\nLiens rapides : applications installées, gestion des disques, terminal, arrêter…",
+   "text": "Ceux-ci ont été essayés un par un. Le menu de Win+X s'ouvre aussi d'un clic droit sur Démarrer, sur l'écran où est la souris.\n\nCtrl+Maj+Échap\n\nGestionnaire des tâches\n\nWin+E\n\nExplorateur de fichiers\n\nWin+R\n\nExécuter : control, regedit, et notepad, qui ouvre l'éditeur de texte\n\nWin+X\n\nLiens rapides : applications installées, gestion des disques, terminal, arrêter…\n\nRaye Linux 1.0 · 26 novembre 2026",
    "title": "Les raccourcis",
    "url": "/bureau/#keys"
   },
@@ -507,7 +535,7 @@
   {
    "id": "desktop:fr:3.0",
    "lang": "fr",
-   "text": "Un clic à droite de la barre ouvre le réseau, le son et, sur un portable, la luminosité. Un clic au milieu d'une tuile l'allume ou l'éteint ; sa flèche ouvre une petite page dans le volet ; un clic droit mène aux Paramètres. Avec un câble branché, la tuile s'appelle Ethernet.",
+   "text": "Un clic à droite de la barre ouvre le réseau, le son et, sur un portable, la luminosité. Un clic au milieu d'une tuile l'allume ou l'éteint ; sa flèche ouvre une petite page dans le volet ; un clic droit mène aux Paramètres. Avec un câble branché, la tuile s'appelle Ethernet.\n\nRaye Linux 1.0 · 26 novembre 2026",
    "title": "Les paramètres rapides",
    "url": "/bureau/#quick"
   },
@@ -521,47 +549,54 @@
   {
    "id": "desktop:fr:5.0",
    "lang": "fr",
-   "text": "Ctrl+Maj+Échap l'ouvre sur Processus. Il a aussi Performances, Applications de démarrage, Utilisateurs, Détails et Services, avec les services qui tournent sur votre PC.\n\nCe qui manque encore\n\nLe premier lancement prend plusieurs secondes.\n\nJe n'ai vu les pages autres que Processus que sur un écran virtuel, pas encore dans une session ouverte.\n\n« Exécuter en tant qu'administrateur » ne lance pas un programme qui a une fenêtre, et ne dit rien.\n\nQuatre messages de confirmation restent en anglais dans une session en français.\n\nLa page Utilisateurs n'a pas de bouton « Se déconnecter ».\n\nDémarrer ou arrêter un service depuis la page Services n'a pas encore été essayé jusqu'au bout.",
+   "text": "Ctrl+Maj+Échap l'ouvre sur Processus. Il a aussi Performances, Applications de démarrage, Utilisateurs, Détails et Services, avec les services qui tournent sur votre PC.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nCe qui manque encore\n\nLe premier lancement prend plusieurs secondes.\n\nJe n'ai vu les pages autres que Processus que sur un écran virtuel, pas encore dans une session ouverte.\n\n« Exécuter en tant qu'administrateur » ne lance pas un programme qui a une fenêtre, et ne dit rien.\n\nQuatre messages de confirmation restent en anglais dans une session en français.\n\nLa page Utilisateurs n'a pas de bouton « Se déconnecter ».\n\nDémarrer ou arrêter un service depuis la page Services n'a pas encore été essayé jusqu'au bout.",
    "title": "Le Gestionnaire des tâches",
    "url": "/bureau/#taskmgr"
   },
   {
    "id": "desktop:fr:6.0",
    "lang": "fr",
-   "text": "Une seule fenêtre, la liste des catégories à gauche. On y choisit l'écran principal, les mises à jour, les pilotes. Quand une page de Windows n'a pas d'équivalent dans Raye, elle le dit et renvoie au manuel plutôt que de rester vide.\n\nCe qui manque encore\n\nDans Applications installées, le menu « … » s'affiche transparent.\n\nPlusieurs pages ne sont pas finies.",
+   "text": "Une seule fenêtre, la liste des catégories à gauche. On y choisit l'écran principal, les mises à jour, les pilotes. Quand une page de Windows n'a pas d'équivalent dans Raye, elle le dit et renvoie au manuel plutôt que de rester vide.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nCe qui manque encore\n\nDans Applications installées, le menu « … » s'affiche transparent.\n\nPlusieurs pages ne sont pas finies.",
    "title": "Les Paramètres",
    "url": "/bureau/#settings"
   },
   {
    "id": "desktop:fr:7.0",
    "lang": "fr",
-   "text": "Win+R, control : le Panneau de configuration, par catégories. « Changer l'arrière-plan » ouvre la bonne page des Paramètres.\n\nWin+R, regedit : l'Éditeur du Registre de Raye. Raye n'a pas de registre ; l'éditeur montre ses vrais fichiers de réglages sous la forme d'un arbre, HKEY_CURRENT_USER pour les vôtres, HKEY_LOCAL_MACHINE pour ceux du système. Écrire dans le système demande votre mot de passe, une copie est faite avant chaque écriture, et Édition, Annuler remet le fichier exactement comme il était.\n\nCe qui manque encore\n\nCtrl+Z au clavier ne fait rien encore : passez par le menu Édition.\n\nUne fois votre mot de passe tapé, l'éditeur peut écrire dans le système pendant cinq minutes sans le redemander.\n\nUn fichier de réglages d'une appli de Raye modifié ici n'est plus remplacé par les mises à jour suivantes de cette appli.",
+   "text": "Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.",
+   "title": "Résolution personnalisée",
+   "url": "/bureau/#display"
+  },
+  {
+   "id": "desktop:fr:8.0",
+   "lang": "fr",
+   "text": "Win+R, control : le Panneau de configuration, par catégories. « Changer l'arrière-plan » ouvre la bonne page des Paramètres.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nWin+R, regedit : l'Éditeur du Registre de Raye. Raye n'a pas de registre ; l'éditeur montre ses vrais fichiers de réglages sous la forme d'un arbre, HKEY_CURRENT_USER pour les vôtres, HKEY_LOCAL_MACHINE pour ceux du système. Écrire dans le système demande votre mot de passe, une copie est faite avant chaque écriture, et Édition, Annuler remet le fichier exactement comme il était.\n\nCe qui manque encore\n\nCtrl+Z au clavier ne fait rien encore : passez par le menu Édition.\n\nUne fois votre mot de passe tapé, l'éditeur peut écrire dans le système pendant cinq minutes sans le redemander.\n\nUn fichier de réglages d'une appli de Raye modifié ici n'est plus remplacé par les mises à jour suivantes de cette appli.",
    "title": "Le Panneau de configuration et l'Éditeur du Registre",
    "url": "/bureau/#control"
   },
   {
-   "id": "desktop:fr:8.0",
+   "id": "desktop:fr:9.0",
    "lang": "fr",
    "text": "Créez un événement, fermez la fenêtre : entre deux rappels, aucun programme du Calendrier ne tourne. Le rappel arrive quand même à l'heure, avec « Plus tard » et « Ignorer ». L'horloge de la barre montre les événements du jour. Tout tient dans un seul fichier .ics sur votre PC, qu'on peut importer et exporter.\n\nCe qui manque encore\n\nOn ne peut pas encore glisser un événement, modifier une seule occurrence d'une série, ni afficher les numéros de semaine.\n\nEn anglais, les dates sont encore dans l'ordre français, et les heures des rappels sur 24 heures.",
    "title": "Le Calendrier",
    "url": "/bureau/#calendar"
   },
   {
-   "id": "desktop:fr:9.0",
+   "id": "desktop:fr:10.0",
    "lang": "fr",
    "text": "Les applis de Flathub et celles de Raye, au même endroit. Pendant une installation, vous voyez la progression et pouvez annuler ; ensuite, Ouvrir et Désinstaller. Une appli proposée par deux sources n'apparaît qu'une fois.",
    "title": "Le Raye Store",
    "url": "/bureau/#store"
   },
   {
-   "id": "desktop:fr:10.0",
+   "id": "desktop:fr:11.0",
    "lang": "fr",
-   "text": "Le champ du mot de passe s'affiche sur l'écran où est la souris. Arrêter et Redémarrer marchent depuis l'écran de connexion.\n\nCe qui manque encore\n\nL'image de compte n'est pas la même à la connexion et au verrouillage.",
+   "text": "Le champ du mot de passe s'affiche sur l'écran où est la souris. Arrêter et Redémarrer marchent depuis l'écran de connexion.\n\nRaye Linux 1.0 · 26 novembre 2026\n\nCe qui manque encore\n\nL'image de compte n'est pas la même à la connexion et au verrouillage.",
    "title": "Le verrouillage et la connexion",
    "url": "/bureau/#lock"
   },
   {
-   "id": "desktop:fr:11.0",
+   "id": "desktop:fr:12.0",
    "lang": "fr",
    "text": "Le terminal, l'outil de capture d'écran et quelques boîtes de dialogue ont les couleurs de Raye, mais pas encore sa forme. Il n'y a pas d'appli Bloc-notes : notepad ouvre l'éditeur de texte.",
    "title": "Ce qui n'a pas encore la forme de Raye",
@@ -570,44 +605,44 @@
   {
    "id": "v1:fr:0.0",
    "lang": "fr",
-   "text": "La clé USB démarre sur l'essai de Raye, avec une icône Installer sur le bureau. L'installateur s'ouvre en plein écran. Détails sur la page Installer.\n\nLe menu de démarrage est en anglais seulement, et plusieurs défauts de l'installateur sont corrigés : le bouton Accessibilité décalé, le champ du Wi-Fi, la fenêtre de copie qui restait sur « Finishing writing ».\n\nUn noyau Raye, qui remplace celui du système de base : des correctifs de la communauté pour la réactivité, la mémoire et la veille, plus les réglages de Raye. Le passage de l'un à l'autre demande d'inscrire une clé une seule fois, sur un écran bleu au redémarrage (page Installer).",
-   "title": "Installer et démarrer",
-   "url": "/nouveautes/#install"
+   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+   "title": "Connexion et récupération",
+   "url": "/nouveautes/#signin"
   },
   {
    "id": "v1:fr:1.0",
    "lang": "fr",
-   "text": "Steam voit vos autres disques : ce qui est monté sous /media, /run/media et /mnt. Prouvé dans la machine de test, pour Steam installé par le Store.\n\nUn correctif pour les anciennes cartes AMD (RX 400 et 500), qui restaient en basse résolution ou sur un écran noir, et un pour le clignotement noir des cartes NVIDIA sur un écran à 144 Hz.\n\nRaye est prêt pour Easy Anti-Cheat v2 : la clé de son noyau a été demandée à Epic. Tout est sur la page Jeux.",
-   "title": "Jeux et cartes graphiques",
-   "url": "/nouveautes/#games"
+   "text": "Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.\n\nDans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.\n\nRaye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.\n\nChaque jeu Steam a son icône dans la barre des tâches. Vous pouvez aussi choisir KDE Plasma (standard). Chaque bureau lance ses propres composants et le retour à Raye ne rouvre plus l’accueil.",
+   "title": "Le bureau et les raccourcis",
+   "url": "/nouveautes/#desktop"
   },
   {
    "id": "v1:fr:2.0",
    "lang": "fr",
-   "text": "La même mémoire au repos sur tous les PC, environ 850 Mo, même avec beaucoup de RAM. Avant, le noyau en réservait d'autant plus que la machine en avait.\n\nPlus de gel quand la mémoire manque : le PC ralentit un peu.\n\nDes services inutiles retirés et des réglages de fond, pour un Raye plus léger et plus stable.\n\nLes applis Electron qui plantaient au lancement (Qoder, entre autres) démarrent.",
-   "title": "Mémoire et stabilité",
-   "url": "/nouveautes/#memory"
+   "text": "Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.\n\nPour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.\n\nDans FL Studio, Raye ASIO s’ouvre à 44,1 kHz et les fenêtres agrandies restent à leur place.",
+   "title": "Affichage et jeux",
+   "url": "/nouveautes/#display"
   },
   {
    "id": "v1:fr:3.0",
    "lang": "fr",
-   "text": "L'Explorateur s'ouvre tout de suite, même quand un disque réseau ne répond pas.\n\nLa fenêtre de copie vers une clé USB montre la vraie vitesse, avec ses boutons Réduire et Fermer.\n\nLe champ du mot de passe Wi-Fi des paramètres rapides garde le curseur pendant que la liste des réseaux se rafraîchit.\n\nUn VPN WireGuard en un clic : importez un fichier, allumez-le depuis les paramètres rapides.\n\nLe Centre d'information ouvre le Gestionnaire des tâches de Raye et en prend l'allure.\n\nLa page Programmes Windows liste aussi ceux installés depuis le Store.\n\nLe Store prend les paquets APT d'abord, Flatpak seulement quand il n'y a pas d'APT, et accepte les AppImage. Les applis que vous avez en Flatpak passent en APT une seule fois, sans rien perdre.",
-   "title": "Fichiers, réseau et applis",
-   "url": "/nouveautes/#apps"
+   "text": "Les tâches de fond attendent que le processeur soit disponible. Les à-coups sont moins fréquents et Raye garde les applis ouvertes tant qu’il reste de la mémoire d’échange. Sur secteur, le processeur conserve son réglage de performance.\n\nLe casque ne craque plus quand le son reprend. Raye choisit des miroirs plus rapides pour les mises à jour et explique mieux les erreurs de mise à jour. La recherche de l’Explorateur garde votre saisie. Les nouveaux textes sont disponibles en ukrainien et en russe.",
+   "title": "Réactivité, son et mises à jour",
+   "url": "/nouveautes/#speed"
   },
   {
    "id": "v1:fr:4.0",
    "lang": "fr",
-   "text": "Le nouveau logo de Raye, dans le système, l'installateur, le site et Discord, avec une nouvelle animation de démarrage.\n\nParamètres de la barre des tâches : à gauche ou au centre, taille des icônes, hauteur, masquage automatique.\n\nDes fenêtres qui ondulent quand on les déplace, avec un interrupteur dans les Paramètres.",
-   "title": "Le bureau et son allure",
-   "url": "/nouveautes/#look"
+   "text": "Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.\n\nAttention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.\n\nLa prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez /usr/libexec/raye-apt-v3 status. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez sudo /usr/libexec/raye-apt-v3 enable --yes.",
+   "title": "En option sur les processeurs x86-64-v3",
+   "url": "/nouveautes/#v3"
   },
   {
    "id": "v1:fr:5.0",
    "lang": "fr",
-   "text": "Une session Hyprland plus souple, des Paramètres et des applis de Raye qui marchent dessus, et un guide complet. Tout est sur la page Deux bureaux.\n\nCe qui manque encore\n\nUne partie de la V1 est encore en cours et n'est pas listée plus haut : le compte Raye et Raye Community en bêta, Raye Proton, plus de matériel qui marche d'emblée, la page Imprimantes et scanners, l'écran de déverrouillage du disque chiffré, le pont complet avec Windows, la barre des tâches en haut ou sur le côté. Chaque ligne passe ici quand elle est faite ; la feuille de route dit où elles en sont.\n\nLes correctifs pour les anciennes cartes AMD et pour les cartes NVIDIA n'ont pas été essayés sur une vraie carte : la machine de test n'a pas de carte graphique.\n\nLes PC anciens (démarrage en mode BIOS, processeurs comme le Core 2 Duo, 2 à 4 Go de mémoire) sont encore en cours d'essai. Voir la page Vieux PC.\n\nLe noyau de Raye n'a pas encore été essayé sur un vrai PC avec Secure Boot, ni avec une vraie carte NVIDIA, et l'hibernation est bloquée quand Secure Boot est actif.\n\nJe repasse encore chaque écran en français, installateur compris.\n\nLe VPN WireGuard et les réglages de la barre ont été vus dans la machine de test ; je n'ai pas encore vu l'ondulation des fenêtres, que le rendu de la machine de test ne peut pas montrer.",
-   "title": "Hyprland",
-   "url": "/nouveautes/#hypr"
+   "text": "Dans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.\n\nCe qui manque encore\n\nTikTok LIVE Studio reste à tester sur une carte graphique physique. Pour diffuser dès maintenant, utilisez OBS Studio.\n\nSi votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres → Heure et langue → Langue après la mise à jour.\n\nSous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.\n\nDans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la mise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la mettre en veille.\n\nPour un nouveau PC, téléchargez Raye Linux 3.0.",
+   "title": "Problèmes connus",
+   "url": "/nouveautes/#known"
   },
   {
    "id": "faq:en:0",
@@ -661,7 +696,7 @@
   {
    "id": "faq:en:7",
    "lang": "en",
-   "text": "Yes: Hyprland, where windows line up side by side and you do almost everything with the keyboard. Both are in the same install. See Two desktops.",
+   "text": "Yes. You can choose KDE Plasma (standard) or Hyprland.",
    "title": "Is there another desktop besides the one that looks like Windows?",
    "url": "/en/questions/#q8"
   },
@@ -759,47 +794,54 @@
   {
    "id": "download:en:0.0",
    "lang": "en",
-   "text": "3.2 GB · 64-bit ISO, UEFI or BIOS start · December 13, 2026\n\nDownload the ISO\n\nSHA-256\n\n1937717b3ae4cb704fc46309473274526ade88b0c1167e4a4f468e03dbc704a0\n\nKey fingerprint\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nPublic key\n\nRelease notes",
-   "title": "raye-2.0-amd64.iso",
+   "text": "3.2 GB (3,225,698,304 bytes) · 64-bit ISO, UEFI or BIOS start · December 19, 2026\n\nDownload the ISO\n\nSHA-256\n\n6c004097abb51e586836e8924bd2e603d9ec345e9de82120f5fcb82b8411e807\n\nKey fingerprint\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nPublic key\n\nRelease notes\n\nComing soon",
+   "title": "raye-3.0-amd64.iso",
    "url": "/en/download/#file-title"
   },
   {
    "id": "download:en:1.0",
+   "lang": "en",
+   "text": "The cybersecurity edition of Raye Linux.\n\nSecurity and audit tools, ready to use\n\nSafer defaults, easy to turn back\n\nThe same Raye desktop and Raye Update\n\nMade by vivihi, Raye Team developer, with Raye. No download yet.\nFollow on GitHub",
+   "title": "Raye Linux Security",
+   "url": "/en/download/#sec-title"
+  },
+  {
+   "id": "download:en:2.0",
    "lang": "en",
    "text": "Back up your important files before you install: installing can erase the whole disk you pick.\n\nThe software is provided “as is”, without warranty, as its free licenses say. To the fullest extent the law allows, Raye Linux and its contributors are not liable for any damage or data loss that comes from downloading, installing or using it.\n\nYou are responsible for the computer you install it on.\n\nBy downloading, you accept the terms of use.\n\n I have read these warnings and backed up my data.\n\nI agree, download the ISO\nCancel",
    "title": "Before you download",
    "url": "/en/download/#accept-title"
   },
   {
-   "id": "download:en:2.0",
+   "id": "download:en:3.0",
    "lang": "en",
    "text": "Check that the checksum list really comes from Raye Linux. It must say “Good signature”:\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nCheck the image. It must say “OK”:\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Check the download",
    "url": "/en/download/#verify-title"
   },
   {
-   "id": "download:en:3.0",
+   "id": "download:en:4.0",
    "lang": "en",
-   "text": "Rufus: choose the ISO and, when asked, write it in DD image mode. ISO mode gives a stick that doesn't start.\n\nbalenaEtcher: choose the ISO, then the stick, then Flash.\n\ndd: replace sdX with your stick and check twice with lsblk: everything on it will be erased.\n\nsudo dd if=raye-2.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nThen start the computer from the stick, often with F12, F11, F8 or Esc at power on. Install.",
+   "text": "Rufus: choose the ISO and, when asked, write it in DD image mode. ISO mode gives a stick that doesn't start.\n\nbalenaEtcher: choose the ISO, then the stick, then Flash.\n\ndd: replace sdX with your stick and check twice with lsblk: everything on it will be erased.\n\nsudo dd if=raye-3.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nThen start the computer from the stick, often with F12, F11, F8 or Esc at power on. Install.",
    "title": "Make a USB stick",
    "url": "/en/download/#usb-title"
   },
   {
-   "id": "download:en:4.0",
+   "id": "download:en:5.0",
    "lang": "en",
    "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
   {
-   "id": "download:en:5.0",
+   "id": "download:en:6.0",
    "lang": "en",
    "text": "On the first start under Secure Boot, moving to Raye's kernel asks you to enroll a key on a blue screen, once: Install page.\n\nThe AMD RX 400 and 500 cards and NVIDIA cards at 144 Hz have fixes I couldn't try on a real card. If the screen stays black, pick “Safe graphics” on the stick.\n\n.exe programs: the first launch takes a few seconds, and not all of them work.\n\nOffline, Settings say that updates couldn't be checked.",
    "title": "What to know",
    "url": "/en/download/#known-title"
   },
   {
-   "id": "download:en:6.0",
+   "id": "download:en:7.0",
    "lang": "en",
    "text": "Tell me what computer you have, what you did, what you expected and what happened. A photo of the screen helps a lot.\n\nReport it on Discord, in #bugs · Or write to\nbonjour@rayelinux.com",
    "title": "Report a problem",
@@ -822,7 +864,7 @@
   {
    "id": "install:en:2.0",
    "lang": "en",
-   "text": "Region\n\nEnglish or French, the time zone, then the keyboard layout.\n\nNetwork\n\nThe page follows your connection live: a plugged-in cable shows up right away.\n\nDisk\n\nFour choices: erase the disk, install alongside Windows by shrinking its partition, use the free space, or replace a partition. The “Encrypt the Raye system” box is on the same page: ticked, it has you pick a disk password. With a TPM chip, you won't have to type it at startup.\n\nAccount\n\nThe PC's name, then your name and your password. The Raye account page can be skipped with “Use a local account instead”.\n\nPrivacy\n\nLocation and usage statistics, which you can change later in Settings.\n\nInstall\n\n“Ready to install” says everything that will happen, with a red banner if anything is going to be erased.\n\nRight before writing, the installer reads the disk again. If anything changed since you chose, it stops instead of carrying on.",
+   "text": "Region\n\nEnglish or French, the time zone, then the keyboard layout.\n\nNetwork\n\nThe page follows your connection live: a plugged-in cable shows up right away.\n\nDisk\n\nFour choices: erase the disk, install alongside Windows by shrinking its partition, use the free space, or replace a partition. The “Encrypt the Raye system” box is on the same page: ticked, it has you pick a disk password. With a TPM chip, you won't have to type it at startup.\n\nAccount\n\nThe PC’s name, your name and your password. Choose how to sign in and set your security questions. The Raye account page can be skipped with “Use a local account instead”.\n\nPrivacy\n\nLocation and usage statistics, which you can change later in Settings.\n\nInstall\n\n“Ready to install” says everything that will happen, with a red banner if anything is going to be erased.\n\nRight before writing, the installer reads the disk again. If anything changed since you chose, it stops instead of carrying on.",
    "title": "The installer, step by step",
    "url": "/en/install/#pages"
   },
@@ -843,14 +885,14 @@
   {
    "id": "install:en:5.0",
    "lang": "en",
-   "text": "Raye's kernel is signed with a Raye key. For Secure Boot to accept it, that key has to be enrolled once, and it's your PC's firmware that asks, on a blue screen at restart, not Raye. Before restarting, Raye shows you a six-digit code to remember.\n\nPress a key\n\nYou have about 10 seconds at the blue screen to press a key.\n\nChoose Enroll MOK\n\nThen Continue, then Yes.\n\nType the code\n\nThe six-digit code Raye showed you, then Reboot.\n\nIf you miss the blue screen, no harm done: the PC starts as before, with the base system's kernel, and Raye will ask again. Without Secure Boot, there is no blue screen.\n\nWhat is still missing\n\nI saw it work in the test machine, with Secure Boot and a virtual TPM chip: blue screen missed, then blue screen done, then start on Raye's kernel. Not yet on a real PC.\n\nThe trial USB stick keeps the original signed kernel: nothing is enrolled just to try Raye.",
+   "text": "Raye's kernel is signed with a Raye key. For Secure Boot to accept it, that key has to be enrolled once, and it's your PC's firmware that asks, on a blue screen at restart, not Raye. Before restarting, Raye shows you a six-digit code to remember.\n\nPress a key\n\nYou have about 10 seconds at the blue screen to press a key.\n\nChoose Enroll MOK\n\nThen Continue, then Yes.\n\nType the code\n\nThe six-digit code Raye showed you, then Reboot.\n\nIf you miss the blue screen, no harm done: the PC starts as before, with the base system's kernel, and Raye will ask again. Without Secure Boot, there is no blue screen.\n\nWhat is still missing\n\nI saw it work in the test machine, with Secure Boot and a virtual TPM chip: blue screen missed, then blue screen done, then start on Raye's kernel. Not yet on a real PC.\n\nThe trial USB stick keeps the original signed kernel: nothing is enrolled just to try Raye.\n\nWith Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired.",
    "title": "Raye's key and the blue screen",
    "url": "/en/install/#key"
   },
   {
    "id": "install:en:6.0",
    "lang": "en",
-   "text": "At first startup, if you encrypted the disk, the TPM chip opens it (without a chip, Raye asks for the disk password), then you type your account password. The recovery key shows at your first sign-in (see Security). Two minutes later, Raye prepares the space for Windows programs in the background.\n\nWhat is still missing\n\nWithout encryption, the startup menu stays on screen for 5 seconds at every startup.",
+   "text": "At first startup, if you encrypted the disk, the TPM chip opens it (without a chip, Raye asks for the disk password), then you sign in with your PIN or password. The recovery key shows at your first sign-in (see Security). Two minutes later, Raye prepares the space for Windows programs in the background.\n\nWhat is still missing\n\nWithout encryption, the startup menu stays on screen for 5 seconds at every startup.",
    "title": "Afterwards",
    "url": "/en/install/#after"
   },
@@ -927,33 +969,40 @@
   {
    "id": "games:en:0.0",
    "lang": "en",
-   "text": "Steam is in the Raye Store. Raye installs it as a Raye package (APT) rather than Flatpak; if you already had it as Flatpak, Raye moves it once, with your games and settings, and tells you at sign-in. Steam sees your other drives: whatever is mounted under /media, /run/media and /mnt is offered when you add a library folder.\n\nGame Mode turns on by itself while you play. Heroic, for other publishers' stores, is also in the Store.\n\nWhat is still missing\n\nOn an NVIDIA card, Steam that opens and then shows nothing was reported. I fixed what I found, without being able to try it without an NVIDIA card: if it happens to you, tell me.",
+   "text": "Steam is in the Raye Store. Raye installs it as a Raye package (APT) rather than Flatpak; if you already had it as Flatpak, Raye moves it once, with your games and settings, and tells you at sign-in. Steam sees your other drives: whatever is mounted under /media, /run/media and /mnt is offered when you add a library folder.\n\nRaye Linux 1.0 · November 26, 2026\n\nGame Mode turns on by itself while you play. Heroic, for other publishers' stores, is also in the Store.\n\nWhat is still missing\n\nOn an NVIDIA card, Steam that opens and then shows nothing was reported. I fixed what I found, without being able to try it without an NVIDIA card: if it happens to you, tell me.",
    "title": "Steam",
    "url": "/en/games/#steam"
   },
   {
    "id": "games:en:1.0",
    "lang": "en",
+   "text": "To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.",
+   "title": "Stretched resolution",
+   "url": "/en/games/#stretch"
+  },
+  {
+   "id": "games:en:2.0",
+   "lang": "en",
    "text": "Steam launches Windows games with Proton, its compatibility layer: that's what runs most of them. Raye is planning its own layer, Raye Proton, which you'll pick for a game in Steam. It's planned for 1.1, not for V1.",
    "title": "Proton, the Windows layer for games",
    "url": "/en/games/#proton"
   },
   {
-   "id": "games:en:2.0",
+   "id": "games:en:3.0",
    "lang": "en",
    "text": "An anti-cheat is a program that watches the game and, sometimes, the system. What you need to know about Raye fits in three lines:\n\nThe ones that live in the Windows kernel, such as Valorant's Vanguard: they don't run on Raye, and I don't see how that would change.\n\nEasy Anti-Cheat v2: it exists for Linux, but it checks the kernel and the state of Secure Boot, and its publisher, Epic, keeps a list of the keys it accepts. See below.\n\nAll the others: it depends on the game and its studio. ProtonDB says, game by game, what players have found.",
    "title": "Anti-cheat",
    "url": "/en/games/#anticheat"
   },
   {
-   "id": "games:en:3.0",
+   "id": "games:en:4.0",
    "lang": "en",
    "text": "Raye's kernel is signed with a Raye key, which you enroll once in your PC. With Secure Boot on, Raye turns on what Easy Anti-Cheat v2 checks: kernel lockdown, kexec off and the IOMMU without passthrough. I checked those settings in the test machine, with Secure Boot and a virtual TPM chip, not yet on a real laptop.\n\nWhat's left is Epic's list. I asked for Raye's keys to be added; the answer hasn't come. As long as Epic doesn't know them, Easy Anti-Cheat v2 refuses Raye's kernel. The day they're on it, it will be written here, not before.\n\nWhat is still missing\n\nEven with the key accepted, a game is only playable if its studio turned on Easy Anti-Cheat for Linux. Fortnite is the goal I set myself; I can't promise it to you.\n\nPCs that already enrolled Raye's old key have to remove it: Easy Anti-Cheat wants every enrolled key to be known.",
    "title": "Easy Anti-Cheat v2 and Raye's kernel",
    "url": "/en/games/#eac"
   },
   {
-   "id": "games:en:4.0",
+   "id": "games:en:5.0",
    "lang": "en",
    "text": "Raye can fall back to a simpler display when the desktop doesn't start twice in a row, and picking “Safe graphics” on the stick helps when the screen stays black. Two problems reported by players are fixed in V1: older AMD cards (RX 400 and 500) that stayed in low resolution, and the black flicker of NVIDIA cards on a 144 Hz screen. I have neither of those cards: tell me if it works for you.\n\nWhat is still missing\n\nLow frames per second in Counter-Strike 2 were reported on a GTX 1650; I haven't measured it.",
    "title": "Graphics cards",
@@ -990,6 +1039,13 @@
   {
    "id": "updates:en:4.0",
    "lang": "en",
+   "text": "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.\n\nWarning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.\n\nThe next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with /usr/libexec/raye-apt-v3 status. If your processor supports it and you accept these limits, run sudo /usr/libexec/raye-apt-v3 enable --yes.",
+   "title": "Optional packages for x86-64-v3 processors",
+   "url": "/en/updates/#v3"
+  },
+  {
+   "id": "updates:en:5.0",
+   "lang": "en",
    "text": "Raye's packages come from dl.rayelinux.com and raye-linux.github.io/packages, two copies identical file by file, signed by the key whose fingerprint is EA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E. Firefox comes from Mozilla, and the rest of the system from the base system's servers; if the main one stops answering, Raye moves to two others by itself.\n\nWhat is still missing\n\nWithout a connection, Raye Update says it could not check: it didn't reach the servers, nothing is broken.",
    "title": "Where updates come from",
    "url": "/en/updates/#source"
@@ -997,40 +1053,47 @@
   {
    "id": "security:en:0.0",
    "lang": "en",
+   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password.",
+   "title": "Sign-in and recovery",
+   "url": "/en/security/#signin"
+  },
+  {
+   "id": "security:en:1.0",
+   "lang": "en",
    "text": "Raye starts with Secure Boot turned on and the keys most PCs ship with: on the test machine, I didn't have to change anything in the firmware. Some PCs, often sold as “Secured-core”, only accept Windows out of the box; you then have to allow the so-called “third-party” keys in the firmware settings. If your PC still refuses to start Raye, send me its model.",
    "title": "Secure Boot",
    "url": "/en/security/#secureboot"
   },
   {
-   "id": "security:en:1.0",
+   "id": "security:en:2.0",
    "lang": "en",
    "text": "If you tick “Encrypt the Raye system” on the installer's Disk page, you pick a disk password, and the whole system is encrypted. Taken out of the PC and plugged in elsewhere, the disk can't be read without that password or the recovery key.\n\nOn a PC with a TPM chip, the chip opens the disk at startup. On that PC, your account password is therefore what protects your files, as with BitLocker. The chip only watches the Secure Boot settings: if they change, or the disk is put in another PC, Raye asks for the disk password again. Other changes in the startup don't ask for it. Without a TPM chip, the disk password is asked at every startup.\n\nI tried it once on the test machine: a firmware update that revokes old startup keys, and the disk opened by itself afterwards. If an update of that kind installs along with others at a restart, you may be asked for the recovery key once.",
    "title": "The encrypted disk",
    "url": "/en/security/#encryption"
   },
   {
-   "id": "security:en:2.0",
+   "id": "security:en:3.0",
    "lang": "en",
    "text": "At your first sign-in, a window shows a recovery key: eight groups of six digits. It opens the disk if you forget its password. Copy it, write it down on paper or in a password manager, keep it somewhere other than the computer, then confirm with “I saved my key”.",
    "title": "The recovery key",
    "url": "/en/security/#recovery"
   },
   {
-   "id": "security:en:3.0",
+   "id": "security:en:4.0",
    "lang": "en",
-   "text": "When an app wants to change the system, the screen dims and Raye asks for your password, with the publisher's name, as in Windows 11. The prompt doesn't time out: on a standard account, you have time to go and ask the PC's administrator for the password. Updates, on the other hand, install without asking for it.\n\nWhat is still missing\n\nThe prompt sometimes names the technical program rather than the app asking.\n\nYou can't encrypt or decrypt the disk once Raye is installed yet: it's a choice made when installing.",
+   "text": "When an app wants to change the system, the screen dims and Raye asks for your password, with the publisher's name, as in Windows 11. The prompt doesn't time out: on a standard account, you have time to go and ask the PC's administrator for the password. Updates, on the other hand, install without asking for it.\n\nRaye Linux 1.0 · November 26, 2026\n\nWhat is still missing\n\nThe prompt sometimes names the technical program rather than the app asking.\n\nYou can't encrypt or decrypt the disk once Raye is installed yet: it's a choice made when installing.",
    "title": "The password before an app changes the system",
    "url": "/en/security/#prompt"
   },
   {
-   "id": "security:en:4.0",
+   "id": "security:en:5.0",
    "lang": "en",
    "text": "The Raye kernel, which you turn on in Settings, Drivers, shows a violet screen with the Raye eye if the system crashes, then restarts by itself after 30 seconds. The original kernel stays installed and stays the default.\n\nWith Secure Boot, its key is enrolled at the next restart, in three steps: a blue screen shows up, press a key within 10 seconds, choose “Enroll MOK”, then type the six-digit code Settings showed you. If the 10 seconds go by, Raye starts on the original kernel.",
    "title": "If the PC crashes",
    "url": "/en/security/#crash"
   },
   {
-   "id": "security:en:5.0",
+   "id": "security:en:6.0",
    "lang": "en",
    "text": "Raye Update asks the two copies of Raye's packages, the base system's servers, Mozilla's for Firefox, and the firmware service for BIOS and device updates. The Store asks Flathub. The system also checks that the Internet answers, to spot a hotel network that wants you to sign in, and sets its clock from a time server. Firefox opens rayelinux.com when it starts, with no ads and no “managed by your organization” banner.\n\nTwo things only go out if you agreed to them: your location, when an app asks for it and you say yes, and anonymous usage statistics, a box left unticked on the installer's Privacy page.\n\nThis list comes from what I know of the code. I haven't yet watched a fresh install for an hour to check it address by address; once that's done, the record will be on this page.\n\nThis website sets no cookies and loads nothing from another site; its privacy policy says what it keeps.",
    "title": "What Raye sends over the Internet",
@@ -1060,7 +1123,7 @@
   {
    "id": "desktops:en:0.0",
    "lang": "en",
-   "text": "Raye's desktop keeps the Windows 11 layout: centered taskbar, Start, windows you drag and snap. It's the one you get after installing.\n\nHyprland is a desktop where windows line up side by side without you placing them, and where you do almost everything with the keyboard. It's for people who already know it, or want to learn it. Raye gives it its bar, its theme and its apps, and the installer offers Hyprland if you want it.\n\nYou choose in Settings > Personalization > Desktop environment, or on the sign-in screen, with the Desktop button at the bottom right. Switching reopens File Explorer and Settings on the new desktop.",
+   "text": "Raye's desktop keeps the Windows 11 layout: centered taskbar, Start, windows you drag and snap. It's the one you get after installing.\n\nHyprland is a desktop where windows line up side by side without you placing them, and where you do almost everything with the keyboard. It's for people who already know it, or want to learn it. Raye gives it its bar, its theme and its apps, and the installer offers Hyprland if you want it.\n\nRaye Linux 1.0 · November 26, 2026\n\nYou choose in Settings > Personalization > Desktop environment, or on the sign-in screen, with the Desktop button at the bottom right. Switching reopens File Explorer and Settings on the new desktop.",
    "title": "Choosing",
    "url": "/en/two-desktops/#choose"
   },
@@ -1088,14 +1151,14 @@
   {
    "id": "desktop:en:0.0",
    "lang": "en",
-   "text": "The taskbar is centered: Start, search, your pinned apps, then the clock on the right. With two screens each one gets its own taskbar and clock; the notification icons stay on the main screen, as in Windows 11. A minimized window keeps its button.\n\nStart shows your pinned apps, then “All apps” as categories, a grid or a list. The apps carry their Windows names: Calculator, Paint, Photos, Media Player, Task Manager.\n\nWhat is still missing\n\nThe search field and the Recommended section are not yet the Windows 11 ones.\n\nStart and some menus open with a lag, and their animations are not yet the Windows 11 ones.",
+   "text": "By default, the taskbar is centered: Start, search, your pinned apps, then the clock on the right. With two screens each one gets its own taskbar and clock; the notification icons stay on the main screen, as in Windows 11. A minimized window keeps its button.\n\nStart shows your pinned apps, then “All apps” as categories, a grid or a list. The apps carry their Windows names: Calculator, Paint, Photos, Media Player, Task Manager.\n\nWhat is still missing\n\nThe search field and the Recommended section are not yet the Windows 11 ones.\n\nStart and some menus open with a lag, and their animations are not yet the Windows 11 ones.\n\nIn Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.\n\nIn Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.\n\nRaye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.",
    "title": "The taskbar and Start",
    "url": "/en/desktop/#taskbar"
   },
   {
    "id": "desktop:en:1.0",
    "lang": "en",
-   "text": "These were tried one by one. The Win+X menu also opens with a right-click on Start, on the screen where the mouse is.\n\nCtrl+Shift+Esc\n\nTask Manager\n\nWin+E\n\nFile Explorer\n\nWin+R\n\nRun: control, regedit, and notepad, which opens the text editor\n\nWin+X\n\nQuick links: installed apps, disk management, terminal, shut down…",
+   "text": "These were tried one by one. The Win+X menu also opens with a right-click on Start, on the screen where the mouse is.\n\nCtrl+Shift+Esc\n\nTask Manager\n\nWin+E\n\nFile Explorer\n\nWin+R\n\nRun: control, regedit, and notepad, which opens the text editor\n\nWin+X\n\nQuick links: installed apps, disk management, terminal, shut down…\n\nRaye Linux 1.0 · November 26, 2026",
    "title": "The shortcuts",
    "url": "/en/desktop/#keys"
   },
@@ -1109,7 +1172,7 @@
   {
    "id": "desktop:en:3.0",
    "lang": "en",
-   "text": "A click on the right of the taskbar opens network, sound and, on a laptop, brightness. A click in the middle of a tile turns it on or off; its arrow opens a small page in the panel; a right-click leads to Settings. With a cable plugged in, the tile is called Ethernet.",
+   "text": "A click on the right of the taskbar opens network, sound and, on a laptop, brightness. A click in the middle of a tile turns it on or off; its arrow opens a small page in the panel; a right-click leads to Settings. With a cable plugged in, the tile is called Ethernet.\n\nRaye Linux 1.0 · November 26, 2026",
    "title": "Quick settings",
    "url": "/en/desktop/#quick"
   },
@@ -1123,47 +1186,54 @@
   {
    "id": "desktop:en:5.0",
    "lang": "en",
-   "text": "Ctrl+Shift+Esc opens it on Processes. It also has Performance, Startup apps, Users, Details and Services, with the services running on your PC.\n\nWhat is still missing\n\nThe first start takes several seconds.\n\nI have only seen the pages other than Processes on a virtual screen, not yet in a signed-in session.\n\n“Run as administrator” doesn't start a program that has a window, and says nothing.\n\nFour confirmation messages stay in English in a French session.\n\nThe Users page has no “Sign out” button.\n\nStarting or stopping a service from the Services page has not been tried all the way yet.",
+   "text": "Ctrl+Shift+Esc opens it on Processes. It also has Performance, Startup apps, Users, Details and Services, with the services running on your PC.\n\nRaye Linux 1.0 · November 26, 2026\n\nWhat is still missing\n\nThe first start takes several seconds.\n\nI have only seen the pages other than Processes on a virtual screen, not yet in a signed-in session.\n\n“Run as administrator” doesn't start a program that has a window, and says nothing.\n\nFour confirmation messages stay in English in a French session.\n\nThe Users page has no “Sign out” button.\n\nStarting or stopping a service from the Services page has not been tried all the way yet.",
    "title": "Task Manager",
    "url": "/en/desktop/#taskmgr"
   },
   {
    "id": "desktop:en:6.0",
    "lang": "en",
-   "text": "One window, the list of categories on the left. That's where you pick the main screen, updates, drivers. When a Windows page has no counterpart in Raye, it says so and points to the handbook instead of staying empty.\n\nWhat is still missing\n\nIn Installed apps, the “…” menu shows up see-through.\n\nSeveral pages are not finished.",
+   "text": "One window, the list of categories on the left. That's where you pick the main screen, updates, drivers. When a Windows page has no counterpart in Raye, it says so and points to the handbook instead of staying empty.\n\nRaye Linux 1.0 · November 26, 2026\n\nWhat is still missing\n\nIn Installed apps, the “…” menu shows up see-through.\n\nSeveral pages are not finished.",
    "title": "Settings",
    "url": "/en/desktop/#settings"
   },
   {
    "id": "desktop:en:7.0",
    "lang": "en",
-   "text": "Win+R, control: Control Panel, by category. “Change the background” opens the right page of Settings.\n\nWin+R, regedit: the Raye Registry Editor. Raye has no registry; the editor shows its real settings files as a tree, HKEY_CURRENT_USER for yours, HKEY_LOCAL_MACHINE for the system's. Writing to the system asks for your password, a copy is made before every write, and Edit, Undo puts the file back exactly as it was.\n\nWhat is still missing\n\nCtrl+Z does nothing yet: use the Edit menu.\n\nOnce you've typed your password, the editor can write to the system for five minutes without asking again.\n\nA settings file of a Raye app changed here is no longer replaced by that app's later updates.",
+   "text": "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.",
+   "title": "Custom resolution",
+   "url": "/en/desktop/#display"
+  },
+  {
+   "id": "desktop:en:8.0",
+   "lang": "en",
+   "text": "Win+R, control: Control Panel, by category. “Change the background” opens the right page of Settings.\n\nRaye Linux 1.0 · November 26, 2026\n\nWin+R, regedit: the Raye Registry Editor. Raye has no registry; the editor shows its real settings files as a tree, HKEY_CURRENT_USER for yours, HKEY_LOCAL_MACHINE for the system's. Writing to the system asks for your password, a copy is made before every write, and Edit, Undo puts the file back exactly as it was.\n\nWhat is still missing\n\nCtrl+Z does nothing yet: use the Edit menu.\n\nOnce you've typed your password, the editor can write to the system for five minutes without asking again.\n\nA settings file of a Raye app changed here is no longer replaced by that app's later updates.",
    "title": "Control Panel and the Registry Editor",
    "url": "/en/desktop/#control"
   },
   {
-   "id": "desktop:en:8.0",
+   "id": "desktop:en:9.0",
    "lang": "en",
    "text": "Create an event, close the window: between two reminders, no Calendar program is running. The reminder still arrives on time, with “Later” and “Dismiss”. The taskbar clock shows the day's events. Everything lives in one .ics file on your PC, which you can import and export.\n\nWhat is still missing\n\nYou can't drag an event yet, change a single occurrence of a series, or show week numbers.\n\nIn English, dates are still in the French order, and reminder times on a 24-hour clock.",
    "title": "Calendar",
    "url": "/en/desktop/#calendar"
   },
   {
-   "id": "desktop:en:9.0",
+   "id": "desktop:en:10.0",
    "lang": "en",
    "text": "Apps from Flathub and Raye's own, in one place. While an app installs you see the progress and can cancel; afterwards, Open and Uninstall. An app offered by two sources shows up once.",
    "title": "The Raye Store",
    "url": "/en/desktop/#store"
   },
   {
-   "id": "desktop:en:10.0",
+   "id": "desktop:en:11.0",
    "lang": "en",
-   "text": "The password field shows on the screen where the mouse is. Shut down and Restart work from the sign-in screen.\n\nWhat is still missing\n\nThe account picture is not the same at sign-in and on the lock screen.",
+   "text": "The password field shows on the screen where the mouse is. Shut down and Restart work from the sign-in screen.\n\nRaye Linux 1.0 · November 26, 2026\n\nWhat is still missing\n\nThe account picture is not the same at sign-in and on the lock screen.",
    "title": "Lock and sign-in",
    "url": "/en/desktop/#lock"
   },
   {
-   "id": "desktop:en:11.0",
+   "id": "desktop:en:12.0",
    "lang": "en",
    "text": "The terminal, the screenshot tool and a few dialogs wear Raye's colors, but not its shape yet. There is no Notepad app: notepad opens the text editor.",
    "title": "What doesn't have Raye's shape yet",
@@ -1172,44 +1242,44 @@
   {
    "id": "v1:en:0.0",
    "lang": "en",
-   "text": "The USB stick starts on the Raye trial, with an Install icon on the desktop. The installer opens full screen. Details are on the Install page.\n\nThe startup menu is in English only, and several installer flaws are fixed: the misplaced Accessibility button, the Wi-Fi field, the copy window that stayed on “Finishing writing”.\n\nA Raye kernel, which replaces the base system's: community patches for responsiveness, memory and sleep, plus Raye's own tuning. Switching from one to the other asks you to enroll a key once, on a blue screen at restart (Install page).",
-   "title": "Installing and starting",
-   "url": "/en/whats-new/#install"
+   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password.",
+   "title": "Sign-in and recovery",
+   "url": "/en/whats-new/#signin"
   },
   {
    "id": "v1:en:1.0",
    "lang": "en",
-   "text": "Steam sees your other drives: whatever is mounted under /media, /run/media and /mnt. Proved in the test machine, for Steam installed from the Store.\n\nA fix for older AMD cards (RX 400 and 500), which stayed in low resolution or on a black screen, and one for the black flicker of NVIDIA cards on a 144 Hz screen.\n\nRaye is ready for Easy Anti-Cheat v2: its kernel's key was sent to Epic. It's all on the Games page.",
-   "title": "Games and graphics cards",
-   "url": "/en/whats-new/#games"
+   "text": "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.\n\nIn Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.\n\nRaye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.\n\nEach Steam game gets its own taskbar icon. You can also choose KDE Plasma (standard). Each desktop starts its own components, and switching back to Raye no longer opens the welcome screen.",
+   "title": "Desktop and shortcuts",
+   "url": "/en/whats-new/#desktop"
   },
   {
    "id": "v1:en:2.0",
    "lang": "en",
-   "text": "The same memory at idle on every PC, about 850 MB, even with a lot of RAM. Before, the kernel reserved more of it the more the machine had.\n\nNo more freezes when memory runs out: the PC slows down a little instead.\n\nUnneeded services removed and background tuning, for a lighter and more stable Raye.\n\nThe Electron apps that crashed on start (Qoder, among others) start.",
-   "title": "Memory and stability",
-   "url": "/en/whats-new/#memory"
+   "text": "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.\n\nTo fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.\n\nIn FL Studio, Raye ASIO opens at 44.1 kHz and maximized windows stay in place.",
+   "title": "Display and games",
+   "url": "/en/whats-new/#display"
   },
   {
    "id": "v1:en:3.0",
    "lang": "en",
-   "text": "File Explorer opens right away, even when a network drive doesn't answer.\n\nThe copy window to a USB stick shows the real speed, with its Minimize and Close buttons.\n\nThe Wi-Fi password field in quick settings keeps the cursor while the list of networks refreshes.\n\nA WireGuard VPN in one click: import a file, turn it on from quick settings.\n\nInfo Center opens Raye's Task Manager and takes its look.\n\nThe Windows programs page also lists the ones installed from the Store.\n\nThe Store takes APT packages first, Flatpak only when there is no APT one, and accepts AppImage. The apps you have as Flatpak move to APT once, with nothing lost.",
-   "title": "Files, network and apps",
-   "url": "/en/whats-new/#apps"
+   "text": "Background tasks run at idle priority. There are fewer stutters, and Raye keeps apps open while swap space is available. On AC power the processor keeps its performance setting.\n\nHeadsets no longer pop when audio resumes. Raye picks faster update mirrors and explains update errors more clearly. File Explorer keeps what you type during a search. New text is available in Ukrainian and Russian.",
+   "title": "Performance, audio and updates",
+   "url": "/en/whats-new/#speed"
   },
   {
    "id": "v1:en:4.0",
    "lang": "en",
-   "text": "Raye's new logo, in the system, the installer, the website and Discord, with a new startup animation.\n\nTaskbar settings: left or center, icon size, height, auto-hide.\n\nWindows that wobble when you move them, with a switch in Settings.",
-   "title": "The desktop and its look",
-   "url": "/en/whats-new/#look"
+   "text": "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.\n\nWarning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.\n\nThe next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with /usr/libexec/raye-apt-v3 status. If your processor supports it and you accept these limits, run sudo /usr/libexec/raye-apt-v3 enable --yes.",
+   "title": "Optional packages for x86-64-v3 processors",
+   "url": "/en/whats-new/#v3"
   },
   {
    "id": "v1:en:5.0",
    "lang": "en",
-   "text": "A smoother Hyprland session, Settings and Raye apps that work on it, and a complete guide. It's all on the Two desktops page.\n\nWhat is still missing\n\nPart of V1 is still in progress and isn't listed above: the Raye account and the Raye Community beta, Raye Proton, more hardware that works out of the box, the Printers & scanners page, the encrypted-disk unlock screen, the complete Windows bridge, the taskbar on top or on the side. Each line moves here when it is done; the roadmap says where they stand.\n\nThe fixes for older AMD cards and for NVIDIA cards were not tried on a real card: the test machine has no graphics card.\n\nOlder PCs (BIOS-mode start, processors such as the Core 2 Duo, 2 to 4 GB of memory) are still being tried. See the Older PCs page.\n\nRaye's kernel hasn't yet been tried on a real PC with Secure Boot, or with a real NVIDIA card, and hibernation is blocked while Secure Boot is on.\n\nI'm still going through every screen in French, installer included.\n\nThe WireGuard VPN and the taskbar settings were seen in the test machine; I haven't seen the wobbling windows yet, which the test machine's rendering can't show.",
-   "title": "Hyprland",
-   "url": "/en/whats-new/#hypr"
+   "text": "In FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz.\n\nWhat is still missing\n\nTikTok LIVE Studio still needs testing on a physical graphics card. Use OBS Studio to stream for now.\n\nIf your PC previously failed to display Ukrainian, open Settings → Time & language → Language once after updating.\n\nWith Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired.\n\nIn a virtual machine with VirtIO GPU, the screen can stay black after sleep. Save your work and shut the machine down before you leave it.\n\nFor a new PC, download Raye Linux 3.0.",
+   "title": "Known issues",
+   "url": "/en/whats-new/#known"
   },
   {
    "id": "handbook:fr:01-installer:0",
@@ -1221,7 +1291,7 @@
   {
    "id": "handbook:fr:01-installer:1",
    "lang": "fr",
-   "text": "Téléchargez l'image de Raye (le fichier `.iso`, environ 2,9 Go) sur\nrayelinux.com. Pour être sûr que le téléchargement est complet, sa taille\ndoit correspondre à celle de la page de téléchargement, et son SHA-256 à\ncelui qui y est indiqué.",
+   "text": "Téléchargez l'image de Raye (le fichier `.iso`, environ 3,23 Go) sur\nrayelinux.com. Pour être sûr que le téléchargement est complet, sa taille\ndoit correspondre à celle de la page de téléchargement, et son SHA-256 à\ncelui qui y est indiqué.",
    "title": "Installer Raye Linux › 1. Télécharger l'image",
    "url": null
   },
@@ -1242,7 +1312,7 @@
   {
    "id": "handbook:fr:01-installer:4",
    "lang": "fr",
-   "text": "1. **Région** : votre langue et votre clavier.\n2. **Réseau** : si l'ordinateur n'est pas branché par câble, choisissez votre\n Wi-Fi. Raye s'en sert pour régler l'heure et le fuseau tout seul.\n3. **Disque** : choisissez le disque, puis comment Raye l'utilise.\n - **Installer à côté de Windows** : Raye prend une partie de l'espace\n libre et garde Windows. À chaque démarrage, vous choisissez lequel.\n - **Effacer ce disque** : Raye est seul sur ce disque. Tout ce qu'il\n contient est supprimé.\n - **Chiffrer Raye avec un mot de passe** protège vos fichiers si\n l'ordinateur est volé.\n Lisez le résumé en bas : il montre ce que chaque système obtiendra.\n4. **Compte** : votre nom, un identifiant et un mot de passe. Vous pouvez\n aussi vous connecter à un compte Raye (facultatif) pour synchroniser vos\n réglages.\n5. **Confidentialité** : vos choix, tous désactivés par défaut.\n6. **Installation** : une dizaine de minutes.\n\nÀ la fin, redémarrez et retirez la clé quand l'écran vous le demande.\nL'ordinateur démarre alors sur Raye.",
+   "text": "1. **Région** : votre langue et votre clavier.\n2. **Réseau** : si l'ordinateur n'est pas branché par câble, choisissez votre\n Wi-Fi. Raye s'en sert pour régler l'heure et le fuseau tout seul.\n3. **Disque** : choisissez le disque, puis comment Raye l'utilise.\n - **Installer à côté de Windows** : Raye prend une partie de l'espace\n libre et garde Windows. À chaque démarrage, vous choisissez lequel.\n - **Effacer ce disque** : Raye est seul sur ce disque. Tout ce qu'il\n contient est supprimé.\n - **Chiffrer Raye avec un mot de passe** protège vos fichiers si\n l'ordinateur est volé.\n Lisez le résumé en bas : il montre ce que chaque système obtiendra.\n4. **Compte** : votre nom, un identifiant et un mot de passe. Vous pouvez\n aussi vous connecter à un compte Raye (facultatif) pour synchroniser vos\n réglages.\n Choisissez ensuite le code PIN ou le mot de passe pour ouvrir la session.\n Configurez les questions de sécurité pour récupérer l’accès depuis\n l’écran de connexion.\n5. **Confidentialité** : vos choix, tous désactivés par défaut.\n6. **Installation** : une dizaine de minutes.\n\nÀ la fin, redémarrez et retirez la clé quand l'écran vous le demande.\nL'ordinateur démarre alors sur Raye.",
    "title": "Installer Raye Linux › 4. Les étapes de l'installation",
    "url": null
   },
@@ -1256,26 +1326,33 @@
   {
    "id": "handbook:fr:02-premiers-pas:0",
    "lang": "fr",
-   "text": "La barre du bas fonctionne comme celle que vous connaissez : le bouton\navec l'œil Raye ouvre le menu Démarrer, vos applications ouvertes sont au\nmilieu, l'heure, le réseau et le son à droite.",
+   "text": "La barre du bas fonctionne comme celle que vous connaissez : le bouton\navec l'œil Raye ouvre le menu Démarrer, vos applications ouvertes sont au\nmilieu, l'heure, le réseau et le son à droite.\n\nDans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la\nbarre des tâches à gauche, les tuiles de Démarrer et le centre de\nnotifications. Choisissez Windows 11 pour revenir aux icônes centrées.\n\nDans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au\nbureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer\nautomatiquement des raccourcis pour les nouvelles applis.\n\nRaye Community est installé et épinglé à la barre des tâches. Ouvrez-le et\nconnectez-vous avec votre compte Raye pour discuter avec les autres\nutilisateurs.",
    "title": "Premiers pas › Le bureau",
    "url": null
   },
   {
    "id": "handbook:fr:02-premiers-pas:1",
    "lang": "fr",
+   "text": "Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis\nRésolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de\nrafraîchissement. Cette option fonctionne aussi sous Hyprland.\n\nPour jouer à une résolution plus basse en plein écran, ouvrez Paramètres →\nJeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse,\nnet ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande\naffichée dans les options de lancement.",
+   "title": "Premiers pas › Affichage et jeux",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:02-premiers-pas:2",
+   "lang": "fr",
    "text": "| Touches | Ce que ça fait |\n|---|---|\n| ⊞ | Ouvrir le menu Démarrer |\n| ⊞ + E | Ouvrir l'explorateur de fichiers |\n| ⊞ + I | Ouvrir les Paramètres |\n| ⊞ + L | Verrouiller l'écran |\n| ⊞ + D | Afficher le bureau |\n| ⊞ + V | Historique du presse-papiers |\n| ⊞ + . | Emojis |\n| ⊞ + Maj + S | Capture d'une partie de l'écran |\n| ⊞ + Tab | Voir toutes les fenêtres |\n| ⊞ + flèches | Coller une fenêtre à un bord |\n| Ctrl + Maj + Échap | Gestionnaire des tâches |",
    "title": "Premiers pas › Les raccourcis",
    "url": null
   },
   {
-   "id": "handbook:fr:02-premiers-pas:2",
+   "id": "handbook:fr:02-premiers-pas:3",
    "lang": "fr",
    "text": "L'Explorateur de fichiers ouvre les archives ZIP, 7z, RAR, tar et\nd'autres comme des dossiers, même un fichier qui a perdu son extension.\nClic droit dessus pour **Extraire tout…**, **Extraire ici** ou\n**Extraire dans un nouveau dossier**.\n\nPour en créer une, sélectionnez vos fichiers, clic droit, puis\n**Compresser en** et choisissez ZIP, 7z ou tar.zst.\n**Options supplémentaires…** ouvre la fenêtre **Ajouter à l'archive** :\nniveau de compression, mot de passe, découpage en plusieurs parties.\nLes fichiers RAR s'ouvrent mais ne peuvent pas être créés, le format\nétant fermé : créez plutôt un 7z.",
    "title": "Premiers pas › Les archives",
    "url": null
   },
   {
-   "id": "handbook:fr:02-premiers-pas:3",
+   "id": "handbook:fr:02-premiers-pas:4",
    "lang": "fr",
    "text": "La plupart des mises à jour s'installent toutes seules, pendant que vous\ntravaillez. Celles qui demandent un redémarrage l'attendent, et le\ndisent. Avant chaque mise à jour, Raye garde une copie du système : si\nune mise à jour pose problème, on peut revenir en arrière. Voir\nLes mises à jour.",
    "title": "Premiers pas › Les mises à jour",
@@ -1296,9 +1373,16 @@
    "url": null
   },
   {
+   "id": "handbook:fr:03-mises-a-jour:2",
+   "lang": "fr",
+   "text": "Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau\nRaye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre\nen priorité. Le noyau générique reste dans le menu de démarrage.\n\n**Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il\nne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver\nl’option arrête les nouvelles installations amd64v3, mais laisse les paquets\ndéjà installés en place. En cas de doute, laissez l’option désactivée.**\n\nLa prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez `/usr/libexec/raye-apt-v3 status`. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
+   "title": "Les mises à jour › En option sur les processeurs x86-64-v3",
+   "url": null
+  },
+  {
    "id": "handbook:fr:04-programmes-windows:0",
    "lang": "fr",
-   "text": "Double-cliquez sur un fichier **.exe** ou **.msi** : il s'ouvre, comme sous\nWindows. Rien à installer avant, aucune question.\n\n- Chaque programme a **son propre espace** : un programme qui se comporte\n mal ne peut pas abîmer les autres.\n- Deux minutes après votre première connexion, Raye prépare cet espace en\n arrière-plan : les couleurs de Raye, Inter à la place de Segoe UI,\n l'échelle de l'affichage, et vos propres dossiers Documents, Images,\n Musique, Vidéos et Téléchargements. Le raccourci qu'un programme pose\n sur le bureau atterrit dans l'espace, pas sur votre bureau : Raye lui\n fabrique son propre lanceur. Ensuite, un programme s'ouvre en une\n seconde ou deux.\n- Un programme installé a son entrée dans Démarrer, et se désinstalle\n depuis **Paramètres → Applications → Applications installées**, comme\n n'importe quelle application.\n- Quand un programme existe aussi pour Raye (Steam, Discord, OBS\n Studio…), Raye vous propose d'abord cette version : elle s'intègre mieux.\n- Les polices et les bibliothèques Visual C++ de Microsoft sont\n téléchargées en arrière-plan dès que le PC est en ligne ; avant cela,\n certains textes s'affichent dans une autre police. Voir\n Ce que cette bêta fait encore mal.",
+   "text": "Double-cliquez sur un fichier **.exe** ou **.msi** : il s'ouvre, comme sous\nWindows. Rien à installer avant, aucune question.\n\n- Chaque programme a **son propre espace** : un programme qui se comporte\n mal ne peut pas abîmer les autres.\n- Deux minutes après votre première connexion, Raye prépare cet espace en\n arrière-plan : les couleurs de Raye, Inter à la place de Segoe UI,\n l'échelle de l'affichage, et vos propres dossiers Documents, Images,\n Musique, Vidéos et Téléchargements. Le raccourci qu'un programme pose\n sur le bureau atterrit dans l'espace, pas sur votre bureau : Raye lui\n fabrique son propre lanceur. Ensuite, un programme s'ouvre en une\n seconde ou deux.\n- Un programme installé a son entrée dans Démarrer, et se désinstalle\n depuis **Paramètres → Applications → Applications installées**, comme\n n'importe quelle application.\n- Quand un programme existe aussi pour Raye (Steam, Discord, OBS\n Studio…), Raye vous propose d'abord cette version : elle s'intègre mieux.\n- Les polices et les bibliothèques Visual C++ de Microsoft sont\n téléchargées en arrière-plan dès que le PC est en ligne ; avant cela,\n certains textes s'affichent dans une autre police. Voir\n Problèmes connus.",
    "title": "Les programmes Windows",
    "url": null
   },
@@ -1312,47 +1396,54 @@
   {
    "id": "handbook:fr:05-securite:0",
    "lang": "fr",
-   "text": "Si vous avez coché **Chiffrer le système** à l'installation, tout le disque\nest chiffré : sans le mot de passe, un ordinateur volé ne livre rien.\n\nSur la plupart des ordinateurs récents, la **puce de sécurité** (TPM) ouvre\nle disque toute seule au démarrage, et vous n'entrez que votre mot de passe\nde session. Si la puce ne répond pas (mise à jour du micrologiciel, disque\ndéplacé dans un autre ordinateur), l'écran de démarrage demande le mot de\npasse du disque.",
-   "title": "Sécurité : chiffrement, clé de récupération, démarrage › Le disque chiffré",
+   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe\net configurez vos questions de sécurité. Vous pourrez modifier vos choix dans\nParamètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe\nfonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le\nlien sous le champ de connexion ou de déverrouillage. Répondez aux questions\nque vous avez configurées pour choisir un nouveau code ou mot de passe.\n\nLe disque chiffré a son propre mot de passe. Gardez aussi sa clé de\nrécupération en lieu sûr.",
+   "title": "Sécurité : chiffrement, clé de récupération, démarrage › Connexion et récupération",
    "url": null
   },
   {
    "id": "handbook:fr:05-securite:1",
+   "lang": "fr",
+   "text": "Si vous avez coché **Chiffrer le système** à l'installation, tout le disque\nest chiffré : sans le mot de passe, un ordinateur volé ne livre rien.\n\nSur la plupart des ordinateurs récents, la **puce de sécurité** (TPM) ouvre\nle disque toute seule au démarrage, puis vous ouvrez votre session avec votre\ncode PIN ou votre mot de passe. Si la puce ne répond pas (mise à jour du micrologiciel, disque\ndéplacé dans un autre ordinateur), l'écran de démarrage demande le mot de\npasse du disque.",
+   "title": "Sécurité : chiffrement, clé de récupération, démarrage › Le disque chiffré",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:05-securite:2",
    "lang": "fr",
    "text": "L'installation crée une **clé de récupération** : huit groupes de six\nchiffres, affichés par la fenêtre qui s'ouvre à votre première connexion.\nRaye la garde dans **.local/share/raye/recovery-key**, dans votre dossier\npersonnel. Elle ouvre le disque si vous oubliez son mot de passe : tapez-la\nà la place du mot de passe, à l'écran de démarrage.\n\n**Notez-la** sur papier ou dans un gestionnaire de mots de passe, rangez-la\nailleurs que dans l'ordinateur, puis **supprimez le fichier**.\n**Paramètres → Confidentialité et sécurité → Sécurité de l'appareil** vous\nle rappelle tant que le fichier est là.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › La clé de récupération",
    "url": null
   },
   {
-   "id": "handbook:fr:05-securite:2",
+   "id": "handbook:fr:05-securite:3",
    "lang": "fr",
    "text": "L'écran devient violet et l'œil Raye s'affiche : vos fichiers sont en\nsécurité et l'ordinateur redémarre seul après 30 secondes.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › Si l'ordinateur plante",
    "url": null
   },
   {
-   "id": "handbook:fr:05-securite:3",
+   "id": "handbook:fr:05-securite:4",
    "lang": "fr",
    "text": "**Paramètres → Pilotes → Noyau Raye** propose le même noyau, avec l'écran de\nplantage Raye. Avec le démarrage sécurisé, il faut enregistrer la clé Raye\nune fois : au redémarrage, un écran bleu apparaît. Appuyez sur une touche\n**dans les 10 secondes**, choisissez **Enroll MOK**, **Continue**, **Yes**,\ntapez le code à 6 chiffres affiché par Paramètres, puis **Reboot**. Le noyau\nd'origine reste installé en secours.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › Le noyau Raye (facultatif)",
    "url": null
   },
   {
-   "id": "handbook:fr:05-securite:4",
+   "id": "handbook:fr:05-securite:5",
    "lang": "fr",
    "text": "Avec Secure Boot activé, un démarrage qui s'arrête sur\n`error: bad shim lock signature` / `you need to load the kernel first`\nveut dire que le firmware ne connaît pas la clé Raye : le noyau Raye est\nsigné, mais sa clé doit être enrôlée une fois (un MOK). Cela arrive\nquand Secure Boot était désactivé pendant la mise en place du noyau Raye\npuis est activé ensuite, ou quand les clés du firmware ont été\nréinitialisées.\n\n1. Redémarrez, ouvrez la configuration du firmware et **désactivez**\n Secure Boot.\n2. Démarrez Raye, ouvrez **Paramètres → Pilotes → Noyau Raye** et\n enrôlez la clé comme décrit plus haut (ou, dans un terminal :\n `sudo mokutil --import /usr/share/raye/kernel/raye-boot.der`, choisissez\n un mot de passe à usage unique, redémarrez, puis **Enroll MOK** et\n saisissez ce mot de passe).\n3. Redémarrez encore une fois, puis **réactivez** Secure Boot.\n\nDésormais Raye garde le noyau signé d'Ubuntu en secours tant que la clé\nn'est pas réellement enrôlée. La clé (partie publique) est aussi sur\nhttps://dl.rayelinux.com/keys/ ; le noyau et ses modules sont toujours\nsignés, rien n'a besoin d'être laissé non signé.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › « bad shim lock signature » au démarrage",
    "url": null
   },
   {
-   "id": "handbook:fr:05-securite:5",
+   "id": "handbook:fr:05-securite:6",
    "lang": "fr",
    "text": "Si Windows est installé à côté, **Redémarrer sur Windows** dans le menu\nredémarre directement dessus, une seule fois.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › Démarrer sur Windows",
    "url": null
   },
   {
-   "id": "handbook:fr:05-securite:6",
+   "id": "handbook:fr:05-securite:7",
    "lang": "fr",
    "text": "Les changements qui touchent tout le système (installer pour tout le\nmonde, le pare-feu, le menu de démarrage) s'exécutent en tant que\n**root**, le compte du système. Raye demande d'abord : une fenêtre nomme\nle programme et demande un mot de passe.\n\n- Un **utilisateur sudo** tape son propre mot de passe. Le compte créé à\n l'installation en est un.\n- Un **utilisateur standard** ne peut pas faire ces changements seul : la\n fenêtre demande le mot de passe d'un utilisateur sudo du PC.\n\n**Paramètres → Comptes → Autres utilisateurs → Type de compte** passe de\nl'un à l'autre.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › Root et sudo",
@@ -1361,7 +1452,7 @@
   {
    "id": "handbook:fr:06-signaler-un-probleme:0",
    "lang": "fr",
-   "text": "C'est une version bêta : la chose la plus utile que vous puissiez en\nfaire, c'est dire ce qui a mal tourné. Deux portes, lues toutes les deux :\n\n- un ticket sur **https://github.com/Raye-Linux/releases/issues**\n- un courriel à **bonjour@rayelinux.com**",
+   "text": "Décrivez le problème et indiquez comment le reproduire. Choisissez le moyen qui vous convient.\n\n- un ticket sur **https://github.com/Raye-Linux/iso/issues**\n- un courriel à **bonjour@rayelinux.com**",
    "title": "Signaler un problème",
    "url": null
   },
@@ -1403,8 +1494,15 @@
   {
    "id": "handbook:fr:07-cette-beta:0",
    "lang": "fr",
-   "text": "La liste ci-dessous est la liste complète, dans l'ordre où les notes de\nversion la donnent. Elle est ici parce que c'est la page qu'on ouvre quand\nquelque chose ne marche pas, et trouver son problème déjà écrit est plus\nrapide que de le signaler.\n\n<a id=\"known-1\"></a>\n**Les anciennes cartes AMD peuvent démarrer en basse résolution.** Certaines\ncartes des séries RX 400 et 500 affichent une basse résolution avec peu\nd'images par seconde sur certains PC. Quand le bureau ne s'affiche pas deux\nfois de suite, Raye passe tout seul à un mode d'affichage plus simple, ce qui\naide certaines cartes mais pas toutes. Si cela vous arrive, dites-le dans\n#bugs sur Discord : l'équipe y travaille encore.\n\n<a id=\"known-2\"></a>\n**Pas de noyau Raye avec le pilote NVIDIA.** Les modules précompilés de\nNVIDIA ne se chargent qu'avec le noyau standard : Paramètres ne propose donc\npas le noyau Raye sur un PC qui les utilise, et dit pourquoi.\n\n<a id=\"known-3\"></a>\n**L'appli Carte graphique est nouvelle.** Sa courbe de ventilateur et sa\nlimite de puissance ont été vérifiées sur des données de test, pas encore\nsur chaque génération de carte AMD. Rétablir les valeurs par défaut remet\nla carte comme elle était.\n\n<a id=\"known-4\"></a>\n**Tous les programmes Windows ne fonctionnent pas.** Les applis faites\nuniquement pour le Microsoft Store ne peuvent pas fonctionner du tout. Les\nprogrammes qui existent aussi pour Raye (Discord, Steam) s'installent mieux\ndepuis le Raye Store.\n\n<a id=\"known-5\"></a>\n**Les alarmes ne sonnent que lorsque le PC est allumé.** Horloge ne peut pas\nencore sortir le PC de la veille : une alarme manquée pendant la veille\ns'affiche comme manquée au réveil.",
-   "title": "Ce que cette bêta fait encore mal",
+   "text": "<a id=\"known-1\"></a>\nDans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.\n\n<a id=\"known-2\"></a>\nTikTok LIVE Studio reste à tester sur une carte graphique physique. Pour\ndiffuser dès maintenant, utilisez OBS Studio.\n\n<a id=\"known-3\"></a>\nSi votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres →\nHeure et langue → Langue après la mise à jour.\n\n<a id=\"known-4\"></a>\nSous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé,\nutilisez le nouveau code affiché au démarrage suivant. Le code de\nl’installateur a expiré.\n\n<a id=\"known-5\"></a>\nDans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la\nmise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la\nmettre en veille.",
+   "title": "Problèmes connus",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:07-cette-beta:1",
+   "lang": "fr",
+   "text": "**Les anciennes cartes AMD peuvent démarrer en basse résolution.** Certaines\ncartes des séries RX 400 et 500 affichent une basse résolution avec peu\nd'images par seconde sur certains PC. Quand le bureau ne s'affiche pas deux\nfois de suite, Raye passe tout seul à un mode d'affichage plus simple, ce qui\naide certaines cartes mais pas toutes. Si cela vous arrive, dites-le dans\n#bugs sur Discord : l'équipe y travaille encore.\n\n**Pas de noyau Raye avec le pilote NVIDIA.** Les modules précompilés de\nNVIDIA ne se chargent qu'avec le noyau standard : Paramètres ne propose donc\npas le noyau Raye sur un PC qui les utilise, et dit pourquoi.\n\n**L'appli Carte graphique est nouvelle.** Sa courbe de ventilateur et sa\nlimite de puissance ont été vérifiées sur des données de test, pas encore\nsur chaque génération de carte AMD. Rétablir les valeurs par défaut remet\nla carte comme elle était.\n\n**Tous les programmes Windows ne fonctionnent pas.** Les applis faites\nuniquement pour le Microsoft Store ne peuvent pas fonctionner du tout. Les\nprogrammes qui existent aussi pour Raye (Discord, Steam) s'installent mieux\ndepuis le Raye Store.\n\n**Les alarmes ne sonnent que lorsque le PC est allumé.** Horloge ne peut pas\nencore sortir le PC de la veille : une alarme manquée pendant la veille\ns'affiche comme manquée au réveil.",
+   "title": "Problèmes connus › Autres limites à connaître",
    "url": null
   },
   {
@@ -1893,7 +1991,7 @@
   {
    "id": "handbook:fr:24-guide-testeur:3",
    "lang": "fr",
-   "text": "- Ne testez pas sur un PC contenant des données que vous ne pouvez pas perdre\n sans sauvegarde.\n- Ne partagez pas de données privées dans un rapport : retirez les noms, les\n adresses et les jetons des captures d'écran.\n- Ne signalez pas un problème déjà listé dans **Ce que cette bêta fait encore\n mal**.",
+   "text": "- Ne testez pas sur un PC contenant des données que vous ne pouvez pas perdre\n sans sauvegarde.\n- Ne partagez pas de données privées dans un rapport : retirez les noms, les\n adresses et les jetons des captures d'écran.\n- Ne signalez pas un problème déjà listé dans **Problèmes connus**.",
    "title": "Guide du testeur › Ce qu'il ne faut pas faire",
    "url": null
   },
@@ -1956,7 +2054,7 @@
   {
    "id": "handbook:fr:26-guide-support:2",
    "lang": "fr",
-   "text": "- **Signaler un problème** et **Ce que cette bêta fait encore mal** : la réponse\n est peut-être déjà écrite.\n- **Mises à jour**, **Installer**, **Programmes Windows** : les trois sujets sur\n lesquels les gens posent le plus de questions.\n- Le Raye Assistant, dans le salon d'aide, répond aux questions courantes : vous\n pouvez le corriger quand il se trompe.",
+   "text": "- **Signaler un problème** et **Problèmes connus** : la réponse\n est peut-être déjà écrite.\n- **Mises à jour**, **Installer**, **Programmes Windows** : les trois sujets sur\n lesquels les gens posent le plus de questions.\n- Le Raye Assistant, dans le salon d'aide, répond aux questions courantes : vous\n pouvez le corriger quand il se trompe.",
    "title": "Guide du support › Où chercher en premier",
    "url": null
   },
@@ -2061,7 +2159,7 @@
   {
    "id": "handbook:en:01-installing:1",
    "lang": "en",
-   "text": "Download the Raye image (the `.iso` file, about 2.9 GB) from\nrayelinux.com. To be sure the download is complete, its size must match the\none on the download page, and its SHA-256 must match the one shown there.",
+   "text": "Download the Raye image (the `.iso` file, about 3.23 GB) from\nrayelinux.com. To be sure the download is complete, its size must match the\none on the download page, and its SHA-256 must match the one shown there.",
    "title": "Installing Raye Linux › 1. Download the image",
    "url": null
   },
@@ -2082,7 +2180,7 @@
   {
    "id": "handbook:en:01-installing:4",
    "lang": "en",
-   "text": "1. **Region**: your language and keyboard.\n2. **Network**: if the computer has no cable, pick your Wi-Fi. Raye uses it\n to set the clock and the time zone by itself.\n3. **Disk**: pick the disk, then how Raye uses it.\n - **Install next to Windows**: Raye takes part of the free space and keeps\n Windows. At each start you choose which one to use.\n - **Erase this disk**: Raye is alone on that disk. Everything on it is\n deleted.\n - **Encrypt Raye with a password** protects your files if the computer\n is stolen.\n Read the summary at the bottom: it shows what each system will get.\n4. **Account**: your name, a login and a password. You can also sign in to a\n Raye account (optional) to sync your settings.\n5. **Privacy**: your choices, all off by default.\n6. **Install**: it takes about ten minutes.\n\nWhen it is done, restart and take the stick out when the screen asks. The\ncomputer then starts on Raye.",
+   "text": "1. **Region**: your language and keyboard.\n2. **Network**: if the computer has no cable, pick your Wi-Fi. Raye uses it\n to set the clock and the time zone by itself.\n3. **Disk**: pick the disk, then how Raye uses it.\n - **Install next to Windows**: Raye takes part of the free space and keeps\n Windows. At each start you choose which one to use.\n - **Erase this disk**: Raye is alone on that disk. Everything on it is\n deleted.\n - **Encrypt Raye with a password** protects your files if the computer\n is stolen.\n Read the summary at the bottom: it shows what each system will get.\n4. **Account**: your name, a login and a password. You can also sign in to a\n Raye account (optional) to sync your settings.\n Then choose a PIN or password for sign-in. Set up security questions so\n you can recover access from the sign-in screen.\n5. **Privacy**: your choices, all off by default.\n6. **Install**: it takes about ten minutes.\n\nWhen it is done, restart and take the stick out when the screen asks. The\ncomputer then starts on Raye.",
    "title": "Installing Raye Linux › 4. The installer, step by step",
    "url": null
   },
@@ -2096,26 +2194,33 @@
   {
    "id": "handbook:en:02-first-steps:0",
    "lang": "en",
-   "text": "The bottom bar works like the one you know: the button with the Raye eye\nopens the Start menu, open apps sit in the middle, the clock, network and\nsound on the right.",
+   "text": "The bottom bar works like the one you know: the button with the Raye eye\nopens the Start menu, open apps sit in the middle, the clock, network and\nsound on the right.\n\nIn Settings → Personalization, choose Windows 10 for a left-aligned taskbar,\nStart tiles and Action Center. Choose Windows 11 to center the icons again.\n\nIn Start, right-click an app and choose Add to desktop, or drag it onto the\ndesktop. You can also have Raye create shortcuts for newly installed apps.\n\nRaye Community comes installed and pinned to the taskbar. Open it and sign in\nwith your Raye account to chat with other users.",
    "title": "First steps › The desktop",
    "url": null
   },
   {
    "id": "handbook:en:02-first-steps:1",
    "lang": "en",
+   "text": "In Settings → System → Display, select your monitor and choose Custom\nresolution. Enter the width, height and refresh rate. This also works on\nHyprland.\n\nTo fill the screen while playing at a lower resolution, open Settings → Gaming\n→ Stretched resolution. Choose the game resolution and smooth, sharp or FSR\nscaling. In Steam, open the game’s properties and paste the command shown into\nLaunch Options.",
+   "title": "First steps › Display and games",
+   "url": null
+  },
+  {
+   "id": "handbook:en:02-first-steps:2",
+   "lang": "en",
    "text": "| Keys | What it does |\n|---|---|\n| ⊞ | Open the Start menu |\n| ⊞ + E | Open the file explorer |\n| ⊞ + I | Open Settings |\n| ⊞ + L | Lock the screen |\n| ⊞ + D | Show the desktop |\n| ⊞ + V | Clipboard history |\n| ⊞ + . | Emoji |\n| ⊞ + Shift + S | Screenshot of part of the screen |\n| ⊞ + Tab | See all windows |\n| ⊞ + arrows | Snap a window to an edge |\n| Ctrl + Shift + Esc | Task Manager |",
    "title": "First steps › Shortcuts",
    "url": null
   },
   {
-   "id": "handbook:en:02-first-steps:2",
+   "id": "handbook:en:02-first-steps:3",
    "lang": "en",
    "text": "File Explorer opens ZIP, 7z, RAR, tar and other archives like folders,\neven a file that has lost its extension. Right-click one for\n**Extract all…**, **Extract here** or **Extract to a new folder**.\n\nTo make one, select your files, right-click, then **Compress to** and\npick ZIP, 7z or tar.zst. **Additional options…** opens the\n**Add to archive** window: compression level, a password, split parts.\nRAR files open but cannot be made, since the format is closed: make a 7z\ninstead.",
    "title": "First steps › Archives",
    "url": null
   },
   {
-   "id": "handbook:en:02-first-steps:3",
+   "id": "handbook:en:02-first-steps:4",
    "lang": "en",
    "text": "Most updates install by themselves, while you work. The ones that need a\nrestart wait for one, and say so. Before each update Raye keeps a copy of\nthe system: if an update causes trouble, it can be rolled back. See\nUpdates.",
    "title": "First steps › Updates",
@@ -2136,9 +2241,16 @@
    "url": null
   },
   {
+   "id": "handbook:en:03-updates:2",
+   "lang": "en",
+   "text": "The amd64v3 packages are off by default. On a PC running the Raye kernel,\nenabling them also installs the Raye v3 kernel. It starts first on the next\nboot. The generic kernel stays in the boot menu.\n\n**Warning! After the switch, this disk requires an x86-64-v3 processor. It will\nno longer boot on a PC or virtual machine without that support. Disabling the\noption stops new amd64v3 installations and leaves existing packages in place.\nIf in doubt, leave it off.**\n\nThe next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with `/usr/libexec/raye-apt-v3 status`. If your processor supports it and you accept these limits, run `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
+   "title": "Updates › Optional packages for x86-64-v3 processors",
+   "url": null
+  },
+  {
    "id": "handbook:en:04-windows-programs:0",
    "lang": "en",
-   "text": "Double-click an **.exe** or **.msi** file: it opens, like on Windows.\nNothing to install first, no questions.\n\n- Each program gets **its own space**, so one that misbehaves cannot\n break the others.\n- A couple of minutes after your first login, Raye prepares that space in\n the background: Raye's colors, Inter in place of Segoe UI, the display\n scale, and your own Documents, Pictures, Music, Videos and Downloads. A\n program's desktop shortcut lands inside the space, not on your desktop:\n Raye makes its own launcher for it. From then on a program opens in a\n second or two.\n- An installed program gets its entry in Start, and you remove it from\n **Settings → Apps → Installed apps**, like any other app.\n- When a program also exists for Raye (Steam, Discord, OBS Studio...),\n Raye offers that version first: it fits in better.\n- Microsoft's fonts and Visual C++ runtimes are fetched in the background\n once the PC is online; until then some text comes out in another\n typeface. See What this beta still gets wrong.",
+   "text": "Double-click an **.exe** or **.msi** file: it opens, like on Windows.\nNothing to install first, no questions.\n\n- Each program gets **its own space**, so one that misbehaves cannot\n break the others.\n- A couple of minutes after your first login, Raye prepares that space in\n the background: Raye's colors, Inter in place of Segoe UI, the display\n scale, and your own Documents, Pictures, Music, Videos and Downloads. A\n program's desktop shortcut lands inside the space, not on your desktop:\n Raye makes its own launcher for it. From then on a program opens in a\n second or two.\n- An installed program gets its entry in Start, and you remove it from\n **Settings → Apps → Installed apps**, like any other app.\n- When a program also exists for Raye (Steam, Discord, OBS Studio...),\n Raye offers that version first: it fits in better.\n- Microsoft's fonts and Visual C++ runtimes are fetched in the background\n once the PC is online; until then some text comes out in another\n typeface. See Known issues.",
    "title": "Windows programs",
    "url": null
   },
@@ -2152,47 +2264,54 @@
   {
    "id": "handbook:en:05-security:0",
    "lang": "en",
-   "text": "If you ticked **Encrypt the system** when installing, the whole disk is\nencrypted: a stolen computer gives nothing away without the password.\n\nOn most recent computers the **security chip** (TPM) opens the disk by\nitself at startup, and you only type your account password. If the chip\ndoes not answer (firmware update, disk moved to another computer), the\nstartup screen asks for the disk password.",
-   "title": "Security: encryption, recovery key, startup › The encrypted disk",
+   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security\nquestions. To change your choices later, open Settings → Accounts → Sign-in\noptions.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and\nsudo still requires it. If you forget your PIN or password, follow the link on\nthe sign-in or lock screen. Answer the questions you set up to choose a new\nPIN or password.\n\nAn encrypted disk has its own password. Keep its recovery key in a safe place\ntoo.",
+   "title": "Security: encryption, recovery key, startup › Sign-in and recovery",
    "url": null
   },
   {
    "id": "handbook:en:05-security:1",
+   "lang": "en",
+   "text": "If you ticked **Encrypt the system** when installing, the whole disk is\nencrypted: a stolen computer gives nothing away without the password.\n\nOn most recent computers the **security chip** (TPM) opens the disk by\nitself at startup, and you sign in with your PIN or password. If the chip\ndoes not answer (firmware update, disk moved to another computer), the\nstartup screen asks for the disk password.",
+   "title": "Security: encryption, recovery key, startup › The encrypted disk",
+   "url": null
+  },
+  {
+   "id": "handbook:en:05-security:2",
    "lang": "en",
    "text": "Installing creates a **recovery key**: eight groups of six digits, shown by the\nwindow that opens the first time you sign in. Raye keeps it in\n**.local/share/raye/recovery-key**, in your home folder. It opens the disk if\nyou forget its password: type it instead of the password at startup.\n\n**Write it down** on paper or in a password manager, keep it somewhere\nother than the computer, then **delete the file**. **Settings → Privacy &\nsecurity → Device security** reminds you while the file is there.",
    "title": "Security: encryption, recovery key, startup › The recovery key",
    "url": null
   },
   {
-   "id": "handbook:en:05-security:2",
+   "id": "handbook:en:05-security:3",
    "lang": "en",
    "text": "The screen turns violet and shows the Raye eye: your files are safe and the\ncomputer restarts by itself after 30 seconds.",
    "title": "Security: encryption, recovery key, startup › If the computer crashes",
    "url": null
   },
   {
-   "id": "handbook:en:05-security:3",
+   "id": "handbook:en:05-security:4",
    "lang": "en",
    "text": "**Settings → Drivers → Raye kernel** offers the same kernel with the Raye\ncrash screen. With Secure Boot, the Raye key has to be enrolled once: at\nthe restart a blue screen shows. Press a key **within 10 seconds**, choose\n**Enroll MOK**, **Continue**, **Yes**, type the six-digit code Settings\nshowed, then **Reboot**. The original kernel stays installed as a fallback.",
    "title": "Security: encryption, recovery key, startup › The Raye kernel (optional)",
    "url": null
   },
   {
-   "id": "handbook:en:05-security:4",
+   "id": "handbook:en:05-security:5",
    "lang": "en",
    "text": "With Secure Boot on, a startup that stops on `error: bad shim lock\nsignature` / `you need to load the kernel first` means the firmware does\nnot know the Raye key: the Raye kernel is signed, but its key has to be\nenrolled once (a MOK). It happens when Secure Boot was off while the\nRaye kernel was set up and is turned on afterwards, or when the firmware's\nkeys were reset.\n\n1. Restart, open the firmware setup and turn Secure Boot **off**.\n2. Start Raye, open **Settings → Drivers → Raye kernel** and enroll the\n key as described above (or, in a terminal:\n `sudo mokutil --import /usr/share/raye/kernel/raye-boot.der`, choose a\n one-time password, restart, then **Enroll MOK** and type that password).\n3. Restart once more, turn Secure Boot back **on**.\n\nFrom now on Raye keeps Ubuntu's signed kernel as a fallback until the key\nis really enrolled. The key (public part) is also at\nhttps://dl.rayelinux.com/keys/ ; the kernel and its modules are always\nsigned, so nothing needs to be left unsigned.",
    "title": "Security: encryption, recovery key, startup › \"bad shim lock signature\" at startup",
    "url": null
   },
   {
-   "id": "handbook:en:05-security:5",
+   "id": "handbook:en:05-security:6",
    "lang": "en",
    "text": "If Windows is installed alongside, **Restart to Windows** in the menu\nrestarts straight into it, once.",
    "title": "Security: encryption, recovery key, startup › Starting Windows",
    "url": null
   },
   {
-   "id": "handbook:en:05-security:6",
+   "id": "handbook:en:05-security:7",
    "lang": "en",
    "text": "Changes to the whole system (installing for everyone, the firewall, the\nstart-up menu) run as **root**, the system account. Raye asks first: a\nwindow names the program and asks for a password.\n\n- A **sudo user** types their own password. The account made when\n installing is one.\n- A **standard user** cannot make these changes alone: the window asks\n for the password of a sudo user of the PC.\n\n**Settings → Accounts → Other users → Account type** switches between\nthe two.",
    "title": "Security: encryption, recovery key, startup › Root and sudo",
@@ -2201,7 +2320,7 @@
   {
    "id": "handbook:en:06-report-a-bug:0",
    "lang": "en",
-   "text": "This is a beta, so the most useful thing you can do with it is say what\nwent wrong. Two doors, both read:\n\n- an issue at **https://github.com/Raye-Linux/releases/issues**\n- an e-mail to **bonjour@rayelinux.com**",
+   "text": "Tell us what happened and how to reproduce it. You can use either channel.\n\n- an issue at **https://github.com/Raye-Linux/iso/issues**\n- an e-mail to **bonjour@rayelinux.com**",
    "title": "Reporting a problem",
    "url": null
   },
@@ -2243,8 +2362,15 @@
   {
    "id": "handbook:en:07-this-beta:0",
    "lang": "en",
-   "text": "The list below is the whole list, in the order the release notes give it.\nIt is here because this is the page you open when something does not work,\nand finding your problem already written down is faster than reporting it.\n\n<a id=\"known-1\"></a>\n**Older AMD cards can start at a low resolution.** Some RX 400 and 500\nseries cards show a low resolution with low frame rates on some PCs. When\nthe desktop fails to show twice in a row, Raye switches to a simpler display\nmode by itself, which helps some cards but not all. If it happens to you,\nsay so in #bugs on Discord: the team is still working on it.\n\n<a id=\"known-2\"></a>\n**No Raye kernel with NVIDIA's driver.** NVIDIA's prebuilt modules only\nload on the standard kernel, so Settings does not offer the Raye kernel on\na PC that uses them, and says why.\n\n<a id=\"known-3\"></a>\n**The Graphics Card panel is new.** Its fan curve and power limit have been\nchecked on test data, not yet on every generation of AMD card. Restore\ndefaults puts the card back the way it came.\n\n<a id=\"known-4\"></a>\n**Not every Windows program runs.** Apps built only for the Microsoft Store\ncannot run at all. Programs that also exist for Raye (Discord, Steam) are\nbetter installed from the Raye Store.\n\n<a id=\"known-5\"></a>\n**Alarms ring only while the PC is on.** Clock cannot wake the PC from\nsleep yet: an alarm missed while it slept shows as missed when it wakes.",
-   "title": "What this beta still gets wrong",
+   "text": "<a id=\"known-1\"></a>\nIn FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz.\n\n<a id=\"known-2\"></a>\nTikTok LIVE Studio still needs testing on a physical graphics card. Use OBS\nStudio to stream for now.\n\n<a id=\"known-3\"></a>\nIf your PC previously failed to display Ukrainian, open Settings → Time &\nlanguage → Language once after updating.\n\n<a id=\"known-4\"></a>\nWith Secure Boot, if you miss the blue key enrollment screen, use the new code\nshown at the next startup. The code from Setup has expired.\n\n<a id=\"known-5\"></a>\nIn a virtual machine with VirtIO GPU, the screen can stay black after sleep.\nSave your work and shut the machine down before you leave it.",
+   "title": "Known issues",
+   "url": null
+  },
+  {
+   "id": "handbook:en:07-this-beta:1",
+   "lang": "en",
+   "text": "**Older AMD cards can start at a low resolution.** Some RX 400 and 500\nseries cards show a low resolution with low frame rates on some PCs. When\nthe desktop fails to show twice in a row, Raye switches to a simpler display\nmode by itself, which helps some cards but not all. If it happens to you,\nsay so in #bugs on Discord: the team is still working on it.\n\n**No Raye kernel with NVIDIA's driver.** NVIDIA's prebuilt modules only\nload on the standard kernel, so Settings does not offer the Raye kernel on\na PC that uses them, and says why.\n\n**The Graphics Card panel is new.** Its fan curve and power limit have been\nchecked on test data, not yet on every generation of AMD card. Restore\ndefaults puts the card back the way it came.\n\n**Not every Windows program runs.** Apps built only for the Microsoft Store\ncannot run at all. Programs that also exist for Raye (Discord, Steam) are\nbetter installed from the Raye Store.\n\n**Alarms ring only while the PC is on.** Clock cannot wake the PC from\nsleep yet: an alarm missed while it slept shows as missed when it wakes.",
+   "title": "Known issues › Other limitations",
    "url": null
   },
   {
@@ -2733,7 +2859,7 @@
   {
    "id": "handbook:en:24-tester-guide:3",
    "lang": "en",
-   "text": "- Do not test on a PC with data you cannot lose without a backup.\n- Do not share private data in a report: remove names, addresses and\n tokens from screenshots.\n- Do not report a problem that is already listed in **What this beta still\n gets wrong**.",
+   "text": "- Do not test on a PC with data you cannot lose without a backup.\n- Do not share private data in a report: remove names, addresses and\n tokens from screenshots.\n- Do not report a problem that is already listed in **Known issues**.",
    "title": "Tester guide › What not to do",
    "url": null
   },
@@ -2796,7 +2922,7 @@
   {
    "id": "handbook:en:26-support-guide:2",
    "lang": "en",
-   "text": "- **Reporting a problem** and **What this beta still gets wrong**: the answer\n may be written down already.\n- **Updates**, **Installing**, **Windows programs**: the three subjects most\n people ask about.\n- The Raye Assistant in the help channel answers the common questions: you can\n correct it when it is wrong.",
+   "text": "- **Reporting a problem** and **Known issues**: the answer\n may be written down already.\n- **Updates**, **Installing**, **Windows programs**: the three subjects most\n people ask about.\n- The Raye Assistant in the help channel answers the common questions: you can\n correct it when it is wrong.",
    "title": "Support guide › Where to look first",
    "url": null
   },
@@ -2887,85 +3013,113 @@
   {
    "id": "notes:en:0",
    "lang": "en",
-   "text": "Raye Linux 2.0 is out, December 11, 2026. It brings a newer Raye kernel,\nKDE Plasma as a third desktop, smoother games, Windows games on older\ngraphics chips, a volume display that stays out of the way, an on-screen\nkeyboard that works, and many fixes.\n\nFrançais : https://dl.rayelinux.com/iso/2.0/release-notes-2.0.fr.md",
-   "title": "Raye Linux 2.0",
+   "text": "December 19, 2026\n\nAlready using Raye? Open Settings → Raye Update → Check for updates. If Raye\nasks you to restart, use the button in Raye Update. You can keep your current\ninstallation.\n\nFor a new installation, download the image and prepare a USB stick of 8 GB or more.",
+   "title": "Raye Linux 3.0",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:1",
    "lang": "en",
-   "text": "- **Already on Raye 1.0?** You don't need the new download. Raye Update\n brings 2.0 by itself. To get it now, open Settings > Raye Update and click\n Check for updates, then restart when it asks. Nothing you installed is\n removed.\n- **New install:** download the image from https://rayelinux.com/en/download/,\n check it, and write it to a USB stick of 8 GB or more with Rufus (DD Image\n mode), balenaEtcher or Ventoy. Start the computer from the stick (often\n F12, F11, F8 or Esc at power on).",
-   "title": "Raye Linux 2.0 › Update or install",
+   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password.",
+   "title": "Raye Linux 3.0 › Sign-in and recovery",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:2",
    "lang": "en",
-   "text": "Raye 2.0 moves to the Raye kernel 7.3.8. It closes a security hole of the\n7.0 kernel and brings BBRv3 for faster networking. We tested it on virtual\nmachines, with Raye, KDE Plasma and Hyprland, but **not yet on real PCs**.\n\n- **Updating from 1.0:** the 7.0 kernel stays installed. If your PC does\n not start or something misbehaves, choose **Advanced options for Raye\n Linux** in the boot menu, then the line with 7.0, and tell us.\n- **New install from the 2.0 image:** it has the 7.3.8 kernel only. If the\n stick does not start on your PC, tell us, and use the 1.0 image meanwhile.",
-   "title": "Raye Linux 2.0 › Please read: the new kernel",
+   "text": "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.\n\nIn Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.\n\nRaye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.\n\nEach Steam game gets its own taskbar icon. You can also choose KDE Plasma (standard). Each desktop starts its own components, and switching back to Raye no longer opens the welcome screen.",
+   "title": "Raye Linux 3.0 › Desktop and shortcuts",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:3",
    "lang": "en",
-   "text": "- **KDE Plasma (standard).** A third desktop next to Raye and Raye on\n Hyprland: KDE Plasma as KDE makes it, with KDE's own Dolphin and System\n Settings, on the same Raye system. Turn it on in Settings >\n Personalization > Desktop environment, then pick it on the sign-in screen.\n Your Raye desktop is kept as it was.\n- **Games.** Game mode keeps the game scheduler on performance for the whole\n game, the pointer no longer grows when you flick the mouse in a game, and\n Raye Update waits for the end of your game before it downloads, installs\n or restarts.\n- **Windows games on older graphics chips.** Where DXVK cannot run (for\n example Intel HD Graphics 5500), Raye WinLayer and Raye Proton now draw\n Direct3D with OpenGL instead of stopping. Newer chips keep Vulkan. A\n program can choose with `direct3d=opengl` or `direct3d=vulkan`.\n- **Volume display.** The volume, brightness and microphone display now\n sits just above the taskbar, centred, on Raye, KDE Plasma and Hyprland.\n- **On-screen keyboard.** It types on the sign-in screen, opens from a tray\n button on the desktop, and has a bar button on Hyprland.\n- **Windows open at the right size.** Settings shows its whole home page;\n on a small screen Settings, the Store and Raye's apps open maximized.\n- **Boot menu.** Other Linux systems on the PC are listed again, even on\n btrfs (Fedora, openSUSE, another Raye).\n- **Installer.** Reinstalling over Raye reuses the EFI partition instead of\n adding a second one, and the slideshow shows the real system. A USB stick\n copy that is incomplete or damaged (for example with Ventoy) now says so\n in plain words instead of \"invalid magic number\".\n- **Store.** Raye Community is offered in the Store instead of being\n installed on every PC, and a removal that would take Raye or the desktop\n with it is refused.\n- **Quieter updates.** apt no longer warns about i386 for Firefox's source.\n- **More.** New folder icons (thanks Mr-Kotlet), Russian and Ukrainian\n translations (thanks ezzyqq), the first restore point is really made on a\n new install, screen recordings are MP4 and finish fast, and failed sleep\n is detected better.",
-   "title": "Raye Linux 2.0 › New in Raye Linux 2.0",
+   "text": "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.\n\nTo fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.\n\nIn FL Studio, Raye ASIO opens at 44.1 kHz and maximized windows stay in place.",
+   "title": "Raye Linux 3.0 › Display and games",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:4",
    "lang": "en",
-   "text": "- The new kernel has not been tested on real PCs yet (see above).\n- Russian is not complete yet in Settings and the Store.\n- In the light theme, the small folder icons in File Explorer are black.",
-   "title": "Raye Linux 2.0 › Known issues",
+   "text": "Background tasks run at idle priority. There are fewer stutters, and Raye keeps apps open while swap space is available. On AC power the processor keeps its performance setting.\n\nHeadsets no longer pop when audio resumes. Raye picks faster Ubuntu mirrors and explains update errors more clearly. File Explorer keeps what you type during a search. New text is available in Ukrainian and Russian.",
+   "title": "Raye Linux 3.0 › Performance, audio and updates",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:5",
    "lang": "en",
-   "text": "Tell us on Discord, https://discord.gg/rayelinux, or write to\nbonjour@rayelinux.com. Say what computer you have, what you did, what you\nexpected and what happened. A photo of the screen helps.\n\nRaye Linux is based on Ubuntu. It is not affiliated with or endorsed by\nCanonical Ltd.",
-   "title": "Raye Linux 2.0 › Report a problem",
+   "text": "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.\n\n**Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.**\n\nThe next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with `/usr/libexec/raye-apt-v3 status`. If your processor supports it and you accept these limits, run `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
+   "title": "Raye Linux 3.0 › Optional packages for x86-64-v3 processors",
+   "url": "/en/download/"
+  },
+  {
+   "id": "notes:en:6",
+   "lang": "en",
+   "text": "- In FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz.\n- TikTok LIVE Studio still needs testing on a physical graphics card. Use OBS Studio to stream for now.\n- If your PC previously failed to display Ukrainian, open Settings → Time & language → Language once after updating.\n- With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired.\n- In a virtual machine with VirtIO GPU, the screen can stay black after sleep. Save your work and shut the machine down before you leave it.",
+   "title": "Raye Linux 3.0 › Known issues",
+   "url": "/en/download/"
+  },
+  {
+   "id": "notes:en:7",
+   "lang": "en",
+   "text": "https://github.com/Raye-Linux/iso/issues\nor write to bonjour@rayelinux.com.",
+   "title": "Raye Linux 3.0 › Report a problem",
    "url": "/en/download/"
   },
   {
    "id": "notes:fr:0",
    "lang": "fr",
-   "text": "Raye Linux 2.0 est sortie le 11 décembre 2026. Elle apporte un noyau Raye\nplus récent, KDE Plasma comme troisième bureau, des jeux plus fluides, les\njeux Windows sur les puces graphiques anciennes, un affichage du volume qui\nne gêne plus, un clavier à l'écran qui fonctionne, et de nombreuses\ncorrections.\n\nEnglish: https://dl.rayelinux.com/iso/2.0/release-notes-2.0.md",
-   "title": "Raye Linux 2.0",
+   "text": "19 décembre 2026\n\nVous avez déjà Raye ? Ouvrez Paramètres → Raye Update → Rechercher des mises à\njour. Si Raye vous demande de redémarrer, faites-le depuis Raye Update. Vous\npouvez garder votre installation.\n\nPour une nouvelle installation, téléchargez l’image et préparez une clé USB de 8 Go ou plus.",
+   "title": "Raye Linux 3.0",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:1",
    "lang": "fr",
-   "text": "- **Déjà sur Raye 1.0 ?** Pas besoin du nouveau téléchargement : Raye Update\n apporte la 2.0 tout seul. Pour l'avoir tout de suite, ouvrez Paramètres >\n Raye Update, cliquez sur Rechercher des mises à jour, puis redémarrez\n quand il le demande. Rien de ce que vous avez installé n'est retiré.\n- **Nouvelle installation :** téléchargez l'image sur\n https://rayelinux.com/fr/download/, vérifiez-la et écrivez-la sur une clé\n USB de 8 Go ou plus avec Rufus (mode DD Image), balenaEtcher ou Ventoy.\n Démarrez l'ordinateur sur la clé (souvent F12, F11, F8 ou Échap à\n l'allumage).",
-   "title": "Raye Linux 2.0 › Mettre à jour ou installer",
+   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+   "title": "Raye Linux 3.0 › Connexion et récupération",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:2",
    "lang": "fr",
-   "text": "Raye 2.0 passe au noyau Raye 7.3.8. Il corrige une faille de sécurité du\nnoyau 7.0 et apporte BBRv3 pour un réseau plus rapide. Nous l'avons testé\nsur des machines virtuelles, avec Raye, KDE Plasma et Hyprland, mais **pas\nencore sur de vrais PC**.\n\n- **Mise à jour depuis la 1.0 :** le noyau 7.0 reste installé. Si votre PC\n ne démarre pas ou se comporte mal, choisissez **Options avancées pour Raye\n Linux** dans le menu de démarrage, puis la ligne avec 7.0, et dites-le-nous.\n- **Nouvelle installation depuis l'image 2.0 :** elle n'a que le noyau\n 7.3.8. Si la clé ne démarre pas sur votre PC, dites-le-nous et utilisez\n l'image 1.0 en attendant.",
-   "title": "Raye Linux 2.0 › À lire : le nouveau noyau",
+   "text": "Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.\n\nDans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.\n\nRaye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.\n\nChaque jeu Steam a son icône dans la barre des tâches. Vous pouvez aussi choisir KDE Plasma (standard). Chaque bureau lance ses propres composants et le retour à Raye ne rouvre plus l’accueil.",
+   "title": "Raye Linux 3.0 › Le bureau et les raccourcis",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:3",
    "lang": "fr",
-   "text": "- **KDE Plasma (standard).** Un troisième bureau à côté de Raye et de Raye\n sur Hyprland : KDE Plasma tel que KDE le fait, avec son Dolphin et sa\n Configuration du système, sur le même système Raye. Activez-le dans\n Paramètres > Personnalisation > Environnement de bureau, puis choisissez-le\n sur l'écran de connexion. Votre bureau Raye est gardé tel quel.\n- **Jeux.** Le mode jeu garde l'ordonnanceur en mode performance pendant\n toute la partie, le pointeur ne grossit plus quand vous donnez un coup de\n souris en jeu, et Raye Update attend la fin de la partie pour télécharger,\n installer ou redémarrer.\n- **Jeux Windows sur les puces graphiques anciennes.** Là où DXVK ne peut\n pas tourner (par exemple Intel HD Graphics 5500), Raye WinLayer et Raye\n Proton dessinent maintenant Direct3D avec OpenGL au lieu de s'arrêter. Les\n puces récentes gardent Vulkan. Un programme peut choisir avec\n `direct3d=opengl` ou `direct3d=vulkan`.\n- **Affichage du volume.** L'affichage du volume, de la luminosité et du\n micro se place juste au-dessus de la barre des tâches, centré, sur Raye,\n KDE Plasma et Hyprland.\n- **Clavier à l'écran.** Il tape sur l'écran de connexion, s'ouvre depuis un\n bouton de la zone de notification, et a un bouton dans la barre d'Hyprland.\n- **Des fenêtres à la bonne taille.** Les Paramètres montrent toute leur page\n d'accueil ; sur un petit écran, les Paramètres, le Store et les applis Raye\n s'ouvrent agrandis.\n- **Menu de démarrage.** Les autres systèmes Linux du PC sont de nouveau\n listés, même sur btrfs (Fedora, openSUSE, un autre Raye).\n- **Installateur.** Réinstaller par-dessus Raye réutilise la partition EFI au\n lieu d'en ajouter une deuxième, et le diaporama montre le vrai système. Une\n copie de la clé incomplète ou abîmée (par exemple avec Ventoy) le dit\n maintenant en clair au lieu de « invalid magic number ».\n- **Store.** Raye Community est proposée dans le Store au lieu d'être\n installée sur chaque PC, et une suppression qui emporterait Raye ou le\n bureau est refusée.\n- **Mises à jour plus calmes.** apt n'avertit plus pour i386 sur la source de\n Firefox.\n- **Et aussi.** Nouvelles icônes de dossiers (merci Mr-Kotlet), traductions\n russe et ukrainienne (merci ezzyqq), le premier point de restauration est\n vraiment créé sur une nouvelle installation, les enregistrements d'écran\n sont en MP4 et se terminent vite, et une mise en veille ratée est mieux\n détectée.",
-   "title": "Raye Linux 2.0 › Nouveau dans Raye Linux 2.0",
+   "text": "Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.\n\nPour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.\n\nDans FL Studio, Raye ASIO s’ouvre à 44,1 kHz et les fenêtres agrandies restent à leur place.",
+   "title": "Raye Linux 3.0 › Affichage et jeux",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:4",
    "lang": "fr",
-   "text": "- Le nouveau noyau n'a pas encore été testé sur de vrais PC (voir plus haut).\n- Le russe n'est pas encore complet dans les Paramètres et le Store.\n- Avec le thème clair, les petites icônes de dossiers de l'Explorateur sont\n noires.",
-   "title": "Raye Linux 2.0 › Problèmes connus",
+   "text": "Les tâches de fond attendent que le processeur soit disponible. Les à-coups sont moins fréquents et Raye garde les applis ouvertes tant qu’il reste de la mémoire d’échange. Sur secteur, le processeur conserve son réglage de performance.\n\nLe casque ne craque plus quand le son reprend. Raye choisit des miroirs Ubuntu plus rapides et explique mieux les erreurs de mise à jour. La recherche de l’Explorateur garde votre saisie. Les nouveaux textes sont disponibles en ukrainien et en russe.",
+   "title": "Raye Linux 3.0 › Réactivité, son et mises à jour",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:5",
    "lang": "fr",
-   "text": "Dites-le-nous sur Discord, https://discord.gg/rayelinux, ou écrivez à\nbonjour@rayelinux.com. Précisez votre ordinateur, ce que vous avez fait, ce\nque vous attendiez et ce qui s'est passé. Une photo de l'écran aide.\n\nRaye Linux est basée sur Ubuntu. Elle n'est ni affiliée à Canonical Ltd. ni\napprouvée par elle.",
-   "title": "Raye Linux 2.0 › Signaler un problème",
+   "text": "Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.\n\n**Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.**\n\nLa prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez `/usr/libexec/raye-apt-v3 status`. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
+   "title": "Raye Linux 3.0 › En option sur les processeurs x86-64-v3",
+   "url": "/telecharger/"
+  },
+  {
+   "id": "notes:fr:6",
+   "lang": "fr",
+   "text": "- Dans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.\n- TikTok LIVE Studio reste à tester sur une carte graphique physique. Pour diffuser dès maintenant, utilisez OBS Studio.\n- Si votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres → Heure et langue → Langue après la mise à jour.\n- Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.\n- Dans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la mise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la mettre en veille.",
+   "title": "Raye Linux 3.0 › Problèmes connus",
+   "url": "/telecharger/"
+  },
+  {
+   "id": "notes:fr:7",
+   "lang": "fr",
+   "text": "https://github.com/Raye-Linux/iso/issues\nou écrivez à bonjour@rayelinux.com.",
+   "title": "Raye Linux 3.0 › Signaler un problème",
    "url": "/telecharger/"
   },
   {
@@ -3109,21 +3263,21 @@
    "url": null
   }
  ],
- "release": "Raye Linux 2.0",
+ "release": "Raye Linux 3.0",
  "site": "https://rayelinux.com",
  "sources": {
-  "2.0/release-notes-2.0.fr.md": "7d39f0886a9d7a86",
-  "2.0/release-notes-2.0.md": "10c60b331cca5bee",
-  "bureau/index.html": "ceb33090c93835a4",
-  "deux-bureaux/index.html": "1a7aaa41965dcde3",
+  "3.0/release-notes-3.0.fr.md": "fedd8f94fd1b6ff3",
+  "3.0/release-notes-3.0.md": "41b94fea017e1796",
+  "bureau/index.html": "847d0d86924c2b71",
+  "deux-bureaux/index.html": "79db6742f547d61d",
   "discord/texts.py": "5bff52e13c468251",
-  "en/01-installing.md": "f312e3820c4e4761",
-  "en/02-first-steps.md": "327774439b2c0c38",
-  "en/03-updates.md": "55e63fd65d21506a",
-  "en/04-windows-programs.md": "566dc5bf7cd9c6aa",
-  "en/05-security.md": "f0d44bb818245f36",
-  "en/06-report-a-bug.md": "0e3b630da0a09162",
-  "en/07-this-beta.md": "6e340d4396bd25ed",
+  "en/01-installing.md": "6fe679e1f196397a",
+  "en/02-first-steps.md": "e5628e6ffa06fcf6",
+  "en/03-updates.md": "36d9af561aa5cabf",
+  "en/04-windows-programs.md": "58e1df6ae4ac3c82",
+  "en/05-security.md": "fa3b218d143c253f",
+  "en/06-report-a-bug.md": "a1c159e924edbdc5",
+  "en/07-this-beta.md": "825ec63b46dfd0ea",
   "en/08-not-in-raye.md": "1225d088730e8bea",
   "en/09-windows-alongside.md": "4378c466bd1baa82",
   "en/10-for-developers.md": "53a32eb41ce34dbd",
@@ -3134,30 +3288,30 @@
   "en/21-moderator-guide.md": "254a79a67e87c8ff",
   "en/22-developer-guide.md": "0efdf5f8adb1f2eb",
   "en/23-translator-guide.md": "6922527a48036155",
-  "en/24-tester-guide.md": "42e5ce6d3c478748",
+  "en/24-tester-guide.md": "531592e5c43d74d1",
   "en/25-designer-guide.md": "cf2b457e23f5bfa8",
-  "en/26-support-guide.md": "98d866161fdb1851",
+  "en/26-support-guide.md": "6f85ea60a9486b69",
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
   "en/28-team-roles.md": "a3eb35e7c9f29665",
-  "en/desktop/index.html": "67b84ffd071da66b",
-  "en/download/index.html": "9f73f011debc1db2",
-  "en/games/index.html": "e7332c234f0188d8",
-  "en/hardware/index.html": "258a227ff8c9e334",
-  "en/install/index.html": "69083f3c3b7be53c",
-  "en/old-pcs/index.html": "26d202c35dc28133",
-  "en/questions/index.html": "83ccfa8da957bf18",
-  "en/security/index.html": "e6c9c83d26d02a31",
-  "en/two-desktops/index.html": "671122e04f6f055c",
-  "en/updates/index.html": "f7615614342def25",
-  "en/whats-new/index.html": "b58d6cfb2c3c75f7",
-  "en/windows-programs/index.html": "5debf2bbcd7a8417",
-  "fr/01-installer.md": "a942f3790e35c51b",
-  "fr/02-premiers-pas.md": "e2de18c9ed2d16cf",
-  "fr/03-mises-a-jour.md": "3a87ba7037178d8a",
-  "fr/04-programmes-windows.md": "8fea29e8a0806a07",
-  "fr/05-securite.md": "7e2cbe3171600625",
-  "fr/06-signaler-un-probleme.md": "5400dba1478cf2a8",
-  "fr/07-cette-beta.md": "ded0830be766c3b3",
+  "en/desktop/index.html": "213e5b4831d4e4a1",
+  "en/download/index.html": "492914e7dddd9e21",
+  "en/games/index.html": "a6318aabdafb27ef",
+  "en/hardware/index.html": "039f72b9d23a01f4",
+  "en/install/index.html": "eaf6b3311535e9e3",
+  "en/old-pcs/index.html": "2d4d8dcb4237222f",
+  "en/questions/index.html": "3b964fee4cfcffbb",
+  "en/security/index.html": "21871d1c81a8b93b",
+  "en/two-desktops/index.html": "c7e75fb9ae0235f4",
+  "en/updates/index.html": "de25c1d4e6d2d52e",
+  "en/whats-new/index.html": "a91e82e3271b90d6",
+  "en/windows-programs/index.html": "a8f30160449f683c",
+  "fr/01-installer.md": "724e2ba23ec926aa",
+  "fr/02-premiers-pas.md": "b8dfd26bb3ee7ff0",
+  "fr/03-mises-a-jour.md": "dffff5a2c751effd",
+  "fr/04-programmes-windows.md": "2cb2fe621afea8b8",
+  "fr/05-securite.md": "aab80684d1c5e217",
+  "fr/06-signaler-un-probleme.md": "e02d67b9a3cd5b65",
+  "fr/07-cette-beta.md": "dd07cf0f55813b0a",
   "fr/08-not-in-raye.md": "7d7869d5dc502398",
   "fr/09-windows-a-cote.md": "ab889732288946c1",
   "fr/10-pour-les-developpeurs.md": "107a3c65b7a3b576",
@@ -3168,20 +3322,20 @@
   "fr/21-guide-moderateur.md": "a1985340b2483080",
   "fr/22-guide-developpeur.md": "c6789875b22c3227",
   "fr/23-guide-traducteur.md": "128250ce0eb71096",
-  "fr/24-guide-testeur.md": "90a010f63a5676f2",
+  "fr/24-guide-testeur.md": "d3845be28f0c0ee0",
   "fr/25-guide-designer.md": "2e8d127ae48aee33",
-  "fr/26-guide-support.md": "3ca7b463d512c79f",
+  "fr/26-guide-support.md": "df976e72b1fdc2f4",
   "fr/27-guide-senior-admin.md": "3c647b9a03368e8b",
   "fr/28-roles-equipe.md": "5d496057a0f6e140",
-  "installer/index.html": "bbc840610a0699fb",
-  "jeux/index.html": "01fa6f113f8c2b45",
-  "materiel/index.html": "55e3fba3365ff5f7",
-  "mises-a-jour/index.html": "ac26d4d7bc2eaf5e",
-  "nouveautes/index.html": "ac0e29de28f4eec6",
-  "programmes-windows/index.html": "abd2fd29d7c7e32c",
-  "questions/index.html": "29ea5aff05286415",
-  "securite/index.html": "6883225b7650107c",
-  "telecharger/index.html": "b238bce33c3c69ec",
-  "vieux-pc/index.html": "4eaaae3eb48c0097"
+  "installer/index.html": "3ab9b9c4ffa1cf57",
+  "jeux/index.html": "7be9bc8fef049870",
+  "materiel/index.html": "91392794b5b4b7cd",
+  "mises-a-jour/index.html": "adc5b7e4d960009f",
+  "nouveautes/index.html": "7fd31e27dbee279d",
+  "programmes-windows/index.html": "067ba79de328877a",
+  "questions/index.html": "9a269fed6b8cd143",
+  "securite/index.html": "18913822de436e1c",
+  "telecharger/index.html": "70d764f0b7a83925",
+  "vieux-pc/index.html": "9221fca49088e8c8"
  }
 }

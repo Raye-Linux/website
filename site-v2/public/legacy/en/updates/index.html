@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mises-a-jour/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
+<link rel="stylesheet" href="/assets/v1.css?v=f99d1ce322">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Updates · Raye Linux">
@@ -112,6 +112,10 @@
 <li>You can't yet start from an earlier state through the startup menu.</li>
 </ul>
 </aside>
+<h2 id="v3">Optional packages for x86-64-v3 processors</h2>
+<p>The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.</p>
+<p><strong>Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.</strong></p>
+<p>The next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with <code>/usr/libexec/raye-apt-v3 status</code>. If your processor supports it and you accept these limits, run <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.</p>
 <h2 id="source">Where updates come from</h2>
 <p>Raye's packages come from <code>dl.rayelinux.com</code> and <code>raye-linux.github.io/packages</code>, two copies identical file by file, signed by the key whose fingerprint is <code>EA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E</code>. Firefox comes from Mozilla, and the rest of the system from the base system's servers; if the main one stops answering, Raye moves to two others by itself.</p>
 <aside class="limits" aria-labelledby="limits-source source">
@@ -137,7 +141,7 @@
 <h2>Look around</h2>
 <ul>
 <li><a href="/en/desktop/">The desktop</a></li>
-<li><a href="/en/two-desktops/">Two desktops</a></li>
+<li><a href="/en/two-desktops/">Desktops</a></li>
 <li><a href="/en/windows-programs/">Windows programs</a></li>
 <li><a href="/en/games/">Games</a></li>
 <li><a href="/en/updates/">Updates</a></li>
@@ -156,7 +160,7 @@
 <div>
 <h2>The project</h2>
 <ul>
-<li><a href="/en/whats-new/">What's in V1</a></li>
+<li><a href="/en/whats-new/">What's new</a></li>
 <li><a href="/en/releases/">Releases</a></li>
 <li><a href="/en/questions/">Questions</a></li>
 <li><a href="/en/about/">About</a></li>

@@ -124,6 +124,15 @@ def gpg_grouping(fpr):
     return half(0, 20) + "  " + half(20, 40)
 
 
+def public_page_file(route):
+    """Native Next.js pages have no index.html in the legacy snapshot."""
+    if route in ("/partenaires/", "/en/partners/"):
+        group = "(en)" if route.startswith("/en/") else "(fr)"
+        return os.path.join(ROOT, "..", "site-v2", "src", "app", group,
+                            route.strip("/"), "page.tsx")
+    return os.path.join(ROOT, route.lstrip("/"), "index.html")
+
+
 def release_json():
     with open(RELEASE_JSON, encoding="utf-8") as f:
         return json.load(f)

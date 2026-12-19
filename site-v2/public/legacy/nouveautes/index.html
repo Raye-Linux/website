@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ce que contient la version 2.0 · Raye Linux</title>
-<meta name="description" content="La liste de ce que la V1 de Raye Linux apporte : installation, jeux, mémoire, Hyprland, applis, et ce qui reste en cours.">
+<title>Les nouveautés de Raye 3.0 · Raye Linux</title>
+<meta name="description" content="Raye Linux 3.0 apporte le code PIN, les tuiles de Démarrer et les résolutions personnalisées.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/nouveautes/">
@@ -13,11 +13,11 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/nouveautes/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
+<link rel="stylesheet" href="/assets/v1.css?v=f99d1ce322">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
-<meta property="og:title" content="Ce que contient la version 2.0 · Raye Linux">
-<meta property="og:description" content="La liste de ce que la V1 de Raye Linux apporte : installation, jeux, mémoire, Hyprland, applis, et ce qui reste en cours.">
+<meta property="og:title" content="Les nouveautés de Raye 3.0 · Raye Linux">
+<meta property="og:description" content="Raye Linux 3.0 apporte le code PIN, les tuiles de Démarrer et les résolutions personnalisées.">
 <meta property="og:url" content="https://www.rayelinux.com/nouveautes/">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-fr-1600.jpg?v=1f60029020">
@@ -41,7 +41,7 @@
   {
    "@type": "ListItem",
    "position": 2,
-   "name": "Dans la V1",
+   "name": "Nouveautés",
    "item": "https://www.rayelinux.com/nouveautes/"
   }
  ]
@@ -73,61 +73,42 @@
 </header>
 <main id="main">
 <header class="page-head">
-<p class="eyebrow">Le projet</p>
-<h1>Ce que contient la version 2.0</h1>
-<p class="lede">Cette page suit la feuille de route : chaque ligne vient de sa section V1, que je tiens à jour. Une ligne est écrite ici quand le changement est fait ; ce que je n'ai pas pu essayer sur un vrai PC est dit à part, en bas.</p>
+<p class="eyebrow">19 décembre 2026</p>
+<h1>Les nouveautés de Raye 3.0</h1>
+<p class="lede">Vous avez déjà Raye ? Ouvrez Paramètres → Raye Update → Rechercher des mises à jour. Si Raye vous demande de redémarrer, faites-le depuis Raye Update. Vous pouvez garder votre installation.</p>
 </header>
 <div class="article">
-<h2 id="install">Installer et démarrer</h2>
-<ul class="text-list">
-<li>La clé USB démarre sur l'essai de Raye, avec une icône Installer sur le bureau. L'installateur s'ouvre en plein écran. Détails sur la page <a href="/installer/">Installer</a>.</li>
-<li>Le menu de démarrage est en anglais seulement, et plusieurs défauts de l'installateur sont corrigés : le bouton Accessibilité décalé, le champ du Wi-Fi, la fenêtre de copie qui restait sur « Finishing writing ».</li>
-<li>Un noyau Raye, qui remplace celui du système de base : des correctifs de la communauté pour la réactivité, la mémoire et la veille, plus les réglages de Raye. Le passage de l'un à l'autre demande d'inscrire une clé une seule fois, sur un écran bleu au redémarrage (page <a href="/installer/">Installer</a>).</li>
-</ul>
-<h2 id="games">Jeux et cartes graphiques</h2>
-<ul class="text-list">
-<li>Steam voit vos autres disques : ce qui est monté sous <code>/media</code>, <code>/run/media</code> et <code>/mnt</code>. Prouvé dans la machine de test, pour Steam installé par le Store.</li>
-<li>Un correctif pour les anciennes cartes AMD (RX 400 et 500), qui restaient en basse résolution ou sur un écran noir, et un pour le clignotement noir des cartes NVIDIA sur un écran à 144 Hz.</li>
-<li>Raye est prêt pour Easy Anti-Cheat v2 : la clé de son noyau a été demandée à Epic. Tout est sur la page <a href="/jeux/">Jeux</a>.</li>
-</ul>
-<h2 id="memory">Mémoire et stabilité</h2>
-<ul class="text-list">
-<li>La même mémoire au repos sur tous les PC, environ 850 Mo, même avec beaucoup de RAM. Avant, le noyau en réservait d'autant plus que la machine en avait.</li>
-<li>Plus de gel quand la mémoire manque : le PC ralentit un peu.</li>
-<li>Des services inutiles retirés et des réglages de fond, pour un Raye plus léger et plus stable.</li>
-<li>Les applis Electron qui plantaient au lancement (Qoder, entre autres) démarrent.</li>
-</ul>
-<h2 id="apps">Fichiers, réseau et applis</h2>
-<ul class="text-list">
-<li>L'Explorateur s'ouvre tout de suite, même quand un disque réseau ne répond pas.</li>
-<li>La fenêtre de copie vers une clé USB montre la vraie vitesse, avec ses boutons Réduire et Fermer.</li>
-<li>Le champ du mot de passe Wi-Fi des paramètres rapides garde le curseur pendant que la liste des réseaux se rafraîchit.</li>
-<li>Un VPN WireGuard en un clic : importez un fichier, allumez-le depuis les paramètres rapides.</li>
-<li>Le Centre d'information ouvre le Gestionnaire des tâches de Raye et en prend l'allure.</li>
-<li>La page Programmes Windows liste aussi ceux installés depuis le Store.</li>
-<li>Le Store prend les paquets APT d'abord, Flatpak seulement quand il n'y a pas d'APT, et accepte les AppImage. Les applis que vous avez en Flatpak passent en APT une seule fois, sans rien perdre.</li>
-</ul>
-<h2 id="look">Le bureau et son allure</h2>
-<ul class="text-list">
-<li>Le nouveau logo de Raye, dans le système, l'installateur, le site et Discord, avec une nouvelle animation de démarrage.</li>
-<li>Paramètres de la barre des tâches : à gauche ou au centre, taille des icônes, hauteur, masquage automatique.</li>
-<li>Des fenêtres qui ondulent quand on les déplace, avec un interrupteur dans les Paramètres.</li>
-</ul>
-<h2 id="hypr">Hyprland</h2>
-<ul class="text-list">
-<li>Une session Hyprland plus souple, des Paramètres et des applis de Raye qui marchent dessus, et un guide complet. Tout est sur la page <a href="/deux-bureaux/">Deux bureaux</a>.</li>
-</ul>
-<aside class="limits" aria-labelledby="limits-hypr hypr">
-<p class="limits-title" id="limits-hypr">Ce qui manque encore</p>
+<h2 id="signin">Connexion et récupération</h2>
+<p>Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.</p>
+<p>Votre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.</p>
+<h2 id="desktop">Le bureau et les raccourcis</h2>
+<p>Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.</p>
+<p>Dans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.</p>
+<p>Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.</p>
+<p>Chaque jeu Steam a son icône dans la barre des tâches. Vous pouvez aussi choisir KDE Plasma (standard). Chaque bureau lance ses propres composants et le retour à Raye ne rouvre plus l’accueil.</p>
+<h2 id="display">Affichage et jeux</h2>
+<p>Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.</p>
+<p>Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.</p>
+<p>Dans FL Studio, Raye ASIO s’ouvre à 44,1 kHz et les fenêtres agrandies restent à leur place.</p>
+<h2 id="speed">Réactivité, son et mises à jour</h2>
+<p>Les tâches de fond attendent que le processeur soit disponible. Les à-coups sont moins fréquents et Raye garde les applis ouvertes tant qu’il reste de la mémoire d’échange. Sur secteur, le processeur conserve son réglage de performance.</p>
+<p>Le casque ne craque plus quand le son reprend. Raye choisit des miroirs plus rapides pour les mises à jour et explique mieux les erreurs de mise à jour. La recherche de l’Explorateur garde votre saisie. Les nouveaux textes sont disponibles en ukrainien et en russe.</p>
+<h2 id="v3">En option sur les processeurs x86-64-v3</h2>
+<p>Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.</p>
+<p><strong>Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.</strong></p>
+<p>La prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez <code>/usr/libexec/raye-apt-v3 status</code>. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.</p>
+<h2 id="known">Problèmes connus</h2>
+<p>Dans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.</p>
+<aside class="limits" aria-labelledby="limits-known known">
+<p class="limits-title" id="limits-known">Ce qui manque encore</p>
 <ul>
-<li>Une partie de la V1 est encore en cours et n'est pas listée plus haut : le compte Raye et Raye Community en bêta, Raye Proton, plus de matériel qui marche d'emblée, la page Imprimantes et scanners, l'écran de déverrouillage du disque chiffré, le pont complet avec Windows, la barre des tâches en haut ou sur le côté. Chaque ligne passe ici quand elle est faite ; la feuille de route dit où elles en sont.</li>
-<li>Les correctifs pour les anciennes cartes AMD et pour les cartes NVIDIA n'ont pas été essayés sur une vraie carte : la machine de test n'a pas de carte graphique.</li>
-<li>Les PC anciens (démarrage en mode BIOS, processeurs comme le Core 2 Duo, 2 à 4 Go de mémoire) sont encore en cours d'essai. Voir la page <a href="/vieux-pc/">Vieux PC</a>.</li>
-<li>Le noyau de Raye n'a pas encore été essayé sur un vrai PC avec Secure Boot, ni avec une vraie carte NVIDIA, et l'hibernation est bloquée quand Secure Boot est actif.</li>
-<li>Je repasse encore chaque écran en français, installateur compris.</li>
-<li>Le VPN WireGuard et les réglages de la barre ont été vus dans la machine de test ; je n'ai pas encore vu l'ondulation des fenêtres, que le rendu de la machine de test ne peut pas montrer.</li>
+<li>TikTok LIVE Studio reste à tester sur une carte graphique physique. Pour diffuser dès maintenant, utilisez OBS Studio.</li>
 </ul>
 </aside>
+<p>Si votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres → Heure et langue → Langue après la mise à jour.</p>
+<p>Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.</p>
+<p>Dans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la mise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la mettre en veille.</p>
+<p>Pour un nouveau PC, <a href="/telecharger/">téléchargez Raye Linux 3.0</a>.</p>
 </div>
 <nav class="next wrap" aria-label="La suite">
 <a href="/versions/"><span>La suite</span><strong>Versions</strong></a>
@@ -145,7 +126,7 @@
 <h2>Découvrir</h2>
 <ul>
 <li><a href="/bureau/">Le bureau</a></li>
-<li><a href="/deux-bureaux/">Deux bureaux</a></li>
+<li><a href="/deux-bureaux/">Les bureaux</a></li>
 <li><a href="/programmes-windows/">Programmes Windows</a></li>
 <li><a href="/jeux/">Jeux</a></li>
 <li><a href="/mises-a-jour/">Mises à jour</a></li>
@@ -164,7 +145,7 @@
 <div>
 <h2>Le projet</h2>
 <ul>
-<li><a href="/nouveautes/">Dans la V1</a></li>
+<li><a href="/nouveautes/">Nouveautés</a></li>
 <li><a href="/versions/">Versions</a></li>
 <li><a href="/questions/">Questions</a></li>
 <li><a href="/a-propos/">À propos</a></li>

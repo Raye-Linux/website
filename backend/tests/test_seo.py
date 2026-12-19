@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 
 from test_site import (FORBIDDEN, ROOT, TOOLS, V1_LIVE, V1_DOWNLOAD, V1_TEXT,  # noqa: E402
-                       builder, coming_soon_only, read)
+                       builder, coming_soon_only, read, public_page_file)
 
 URL = "https://www.rayelinux.com"
 SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -24,6 +24,7 @@ PUBLIC = {lang: [p for p in builder().PATHS[lang].values()] for lang in ("fr", "
 if V1_LIVE:
     # the V1 site: every page of tools/site_v1_text.PAGES, French home at /
     PUBLIC = {lang: [p["path"][lang] for p in V1_TEXT.PAGES.values()] for lang in ("fr", "en")}
+NATIVE = {"/partenaires/", "/en/partners/"} if V1_LIVE else set()
 HOME_FILES = (("en/index.html", "index.html") if V1_LIVE else ("en/index.html", "fr/index.html"))
 # the coming-soon wording the pages wore before the beta came out
 STALE = re.compile(r"(is coming|arrive\s*:|sign up|inscrivez|when it launches|du lancement)", re.I)
@@ -76,14 +77,13 @@ class SitemapTests(unittest.TestCase):
             self.assertRegex(u.find(SM + "lastmod").text, r"^\d{4}-\d{2}-\d{2}$")
             urls[loc] = {l.get("hreflang"): l.get("href") for l in u.findall(XHTML + "link")}
         want = {URL + p for lang in PUBLIC for p in PUBLIC[lang]}
-        self.assertEqual(set(urls), want)
+        self.assertEqual(set(urls), want | {URL + p for p in NATIVE})
         for loc, alts in urls.items():
             with self.subTest(loc=loc):
                 self.assertEqual(set(alts), {"fr", "en", "x-default"})
                 self.assertIn(loc, alts.values())
                 for href in alts.values():
-                    self.assertTrue(os.path.isfile(os.path.join(
-                        ROOT, href[len(URL):].lstrip("/") or ".", "index.html")), href)
+                    self.assertTrue(os.path.isfile(public_page_file(href[len(URL):])), href)
 
     def test_robots_txt_names_the_sitemap_and_allows_everything(self):
         text = read("robots.txt")
@@ -268,7 +268,7 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual(body["host"], "www.rayelinux.com")
         self.assertEqual(body["key"], key)
         self.assertEqual(body["keyLocation"], f"{URL}/{key}.txt")
-        self.assertEqual(len(body["urlList"]), sum(len(v) for v in PUBLIC.values()))
+        self.assertEqual(len(body["urlList"]), sum(len(v) for v in PUBLIC.values()) + len(NATIVE))
         with self.assertRaises(SystemExit):
             indexnow.payload(["https://example.com/x"])
 

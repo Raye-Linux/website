@@ -23,7 +23,7 @@ def L(fr, en):
 
 # The version the site speaks for. The download page reads its own from
 # tools/release.json; this one is for the text.
-VERSION = "2.0"
+VERSION = "3.0"
 
 # Every figure the site prints. `version` is the Raye version measured;
 # at launch test_site_v1.py refuses anything that was not measured on 1.0.
@@ -98,9 +98,9 @@ PAGES = {
     "download": {"path": L("/telecharger/", "/en/download/"), "name": L("Télécharger", "Download")},
     "games": {"path": L("/jeux/", "/en/games/"), "name": L("Jeux", "Games")},
     "desktops": {"path": L("/deux-bureaux/", "/en/two-desktops/"),
-                 "name": L("Deux bureaux", "Two desktops")},
+                 "name": L("Les bureaux", "Desktops")},
     "oldpcs": {"path": L("/vieux-pc/", "/en/old-pcs/"), "name": L("Vieux PC", "Older PCs")},
-    "v1": {"path": L("/nouveautes/", "/en/whats-new/"), "name": L("Dans la V1", "What's in V1")},
+    "v1": {"path": L("/nouveautes/", "/en/whats-new/"), "name": L("Nouveautés", "What's new")},
     "insider": {"path": L("/insider/", "/en/insider/"), "name": L("Raye Insider", "Raye Insider")},
 }
 
@@ -110,6 +110,11 @@ from site_v1_join_text import PAGES as _MORE  # noqa: E402
 
 PAGES.update(_MORE)
 
+# These routes are served by Next.js and have no static copies.
+NATIVE = {
+    "partners": {"path": L("/partenaires/", "/en/partners/"), "name": L("Partenaires", "Partners")},
+}
+
 NAV = ["desktop", "windows", "games", "install", "questions", "community"]
 FOOTER = [
     (L("Découvrir", "Look around"), ["desktop", "desktops", "windows", "games", "updates",
@@ -118,7 +123,7 @@ FOOTER = [
                                                     "download"]),
     (L("Le projet", "The project"), ["v1", "releases", "questions", "about",
                                       "source"]),
-    (L("Communauté", "Community"), ["community", "insider", "join", "team", "rules"]),
+    (L("Communauté", "Community"), ["community", "partners", "insider", "join", "team", "rules"]),
     (L("Légal", "Legal"), ["privacy", "terms", "cookies", "betaterms", "notice", "licenses"]),
 ]
 
@@ -416,11 +421,11 @@ DESKTOP = {
     "next": "windows",
     "blocks": [
         H("taskbar", "La barre des tâches et Démarrer", "The taskbar and Start"),
-        P("La barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à "
+        P("Par défaut, la barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à "
           "droite. Avec deux écrans, chacun a sa barre et son horloge ; les icônes de "
           "notification restent sur l'écran principal, comme sous Windows 11. Une fenêtre "
           "réduite garde son bouton.",
-          "The taskbar is centered: Start, search, your pinned apps, then the clock on the right. "
+          "By default, the taskbar is centered: Start, search, your pinned apps, then the clock on the right. "
           "With two screens each one gets its own taskbar and clock; the notification icons stay "
           "on the main screen, as in Windows 11. A minimized window keeps its button."),
         P("Démarrer montre vos applis épinglées, puis « Toutes les applications » en catégories, "
@@ -438,6 +443,12 @@ DESKTOP = {
                  "animations ne sont pas encore celles de Windows 11.",
                  "Start and some menus open with a lag, and their animations are not yet the "
                  "Windows 11 ones.")),
+        P("Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.",
+          "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again."),
+        P("Dans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.",
+          "In Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps."),
+        P("Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.",
+          "Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users."),
         H("keys", "Les raccourcis", "The shortcuts"),
         P("Ceux-ci ont été essayés un par un. Le menu de <kbd>Win</kbd>+<kbd>X</kbd> s'ouvre "
           "aussi d'un clic droit sur Démarrer, sur l'écran où est la souris.",
@@ -533,6 +544,9 @@ DESKTOP = {
                  "In Installed apps, the “…” menu shows up see-through."),
                L("Plusieurs pages ne sont pas finies.",
                  "Several pages are not finished.")),
+        H("display", "Résolution personnalisée", "Custom resolution"),
+        P("Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.",
+          "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland."),
         H("control", "Le Panneau de configuration et l'Éditeur du Registre",
           "Control Panel and the Registry Editor"),
         P("<kbd>Win</kbd>+<kbd>R</kbd>, <code>control</code> : le Panneau de configuration, par "
@@ -793,6 +807,13 @@ UPDATES = {
                L("On ne peut pas encore démarrer sur un état précédent depuis le menu de "
                  "démarrage.",
                  "You can't yet start from an earlier state through the startup menu.")),
+        H("v3", "En option sur les processeurs x86-64-v3", "Optional packages for x86-64-v3 processors"),
+        P("Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.",
+          "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu."),
+        P("<strong>Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.</strong>",
+          "<strong>Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.</strong>"),
+        P("La prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez <code>/usr/libexec/raye-apt-v3 status</code>. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.",
+          "The next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with <code>/usr/libexec/raye-apt-v3 status</code>. If your processor supports it and you accept these limits, run <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>."),
         H("source", "D'où viennent les mises à jour", "Where updates come from"),
         P("Les paquets de Raye viennent de <code>dl.rayelinux.com</code> et de "
           "<code>raye-linux.github.io/packages</code>, deux copies identiques fichier par "
@@ -821,14 +842,15 @@ SECURITY = {
                      "Internet.",
                      "Secure Boot, the encrypted disk opened by the TPM chip, the recovery key, "
                      "the password prompt, and what Raye Linux sends over the Internet."),
-    "lede": L("Sur un PC qui a une puce TPM, vous ne tapez qu'un mot de passe au démarrage, celui "
-              "de votre compte, et pourtant le disque est chiffré. Voici ce que ça protège, et ce "
-              "que ça ne protège pas.",
-              "On a PC with a TPM chip, you type only one password at startup, your account's, "
-              "and yet the disk is encrypted. Here is what that protects, and what it "
-              "doesn't."),
+    "lede": L("Le code PIN et le mot de passe vous permettent d’ouvrir votre session. Le disque chiffré a son propre mot de passe et sa clé de récupération.",
+              "You can sign in with a PIN or password. An encrypted disk has its own password and recovery key."),
     "next": "hardware",
     "blocks": [
+        H("signin", "Connexion et récupération", "Sign-in and recovery"),
+        P("Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.",
+          "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options."),
+        P("Votre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+          "Use your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password."),
         H("secureboot", "Secure Boot", "Secure Boot"),
         P("Raye démarre avec Secure Boot activé et les clés que la plupart des PC ont d'usine : "
           "sur la machine de test, je n'ai rien eu à changer dans le micrologiciel. Certains PC, "
@@ -1048,7 +1070,7 @@ HARDWARE = {
 
 INSTALL = {
     "eyebrow": L("Avant d'installer", "Before you install"),
-    "h1": L("Installer Raye, étape par étape", "Installing Raye, step by step"),
+    "h1": L("Installer Raye {v}, étape par étape", "Installing Raye {v}, step by step"),
     "description": L("Préparer la clé USB, l'installateur étape par étape, garder Windows à côté, "
                      "et ce que l'installateur ne fait pas.",
                      "Making the USB stick, the installer step by step, keeping Windows "
@@ -1133,9 +1155,9 @@ INSTALL = {
                "system” box is on the same page: ticked, it has you pick a disk password. With "
                "a TPM chip, you won't have to type it at startup.")),
             (L("Compte", "Account"),
-             L("Le nom du PC, puis votre nom et votre mot de passe. La page du compte Raye se "
+             L("Le nom du PC, votre nom et votre mot de passe. Choisissez ensuite votre mode de connexion et configurez vos questions de sécurité. La page du compte Raye se "
                "passe avec « Utiliser plutôt un compte local ».",
-               "The PC's name, then your name and your password. The Raye account page can be "
+               "The PC’s name, your name and your password. Choose how to sign in and set your security questions. The Raye account page can be "
                "skipped with “Use a local account instead”.")),
             (L("Confidentialité", "Privacy"),
              L("La position et les statistiques d'usage, que vous pourrez changer plus tard "
@@ -1224,14 +1246,16 @@ INSTALL = {
                  "essayer Raye.",
                  "The trial USB stick keeps the original signed kernel: nothing is enrolled just "
                  "to try Raye.")),
+        P("Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.",
+          "With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired."),
         H("after", "Après", "Afterwards"),
         P("Au premier démarrage, si vous avez chiffré le disque, la puce TPM l'ouvre (sans puce, "
-          "Raye demande le mot de passe du disque), puis vous tapez le mot de passe de votre "
+          "Raye demande le mot de passe du disque), puis vous ouvrez la session avec votre code PIN ou le mot de passe de votre "
           "compte. La clé de récupération s'affiche à la première connexion (voir "
           "<a href=\"{p:security}\">Sécurité</a>). Deux minutes plus tard, Raye prépare "
           "l'espace des programmes Windows en arrière-plan.",
           "At first startup, if you encrypted the disk, the TPM chip opens it (without a chip, "
-          "Raye asks for the disk password), then you type your account password. The recovery "
+          "Raye asks for the disk password), then you sign in with your PIN or password. The recovery "
           "key shows at your first sign-in (see <a href=\"{p:security}\">Security</a>). Two "
           "minutes later, Raye prepares the space for Windows programs in the background."),
         limits(L("Sans chiffrement, le menu de démarrage reste affiché 5 secondes à chaque "
@@ -1327,12 +1351,8 @@ QUESTIONS = {
                "page.")),
             (L("Y a-t-il un autre bureau que celui qui ressemble à Windows ?",
                "Is there another desktop besides the one that looks like Windows?"),
-             L("Oui : Hyprland, où les fenêtres se rangent côte à côte et où l'on fait presque "
-               "tout au clavier. Les deux sont dans la même installation. Voir "
-               "<a href=\"{p:desktops}\">Deux bureaux</a>.",
-               "Yes: Hyprland, where windows line up side by side and you do almost everything "
-               "with the keyboard. Both are in the same install. See "
-               "<a href=\"{p:desktops}\">Two desktops</a>.")),
+             L('Oui. Vous pouvez choisir <a href="{p:desktops}">KDE Plasma (standard) ou Hyprland</a>.',
+               'Yes. You can choose <a href="{p:desktops}">KDE Plasma (standard) or Hyprland</a>.')),
             (L("Puis-je garder Windows ?", "Can I keep Windows?"),
              L("Oui, Raye peut s'installer à côté. Si Windows est chiffré par BitLocker, il faut "
                "d'abord désactiver ce chiffrement dans Windows. Lisez la mise en garde de la page "
@@ -1451,16 +1471,18 @@ RELEASES = {
     "h1": L("Les versions, de la 0.1 à la {v}", "The releases, from 0.1 to {v}"),
     "description": L("L'histoire de Raye Linux version par version, avec les dates.",
                      "The history of Raye Linux release by release, with the dates."),
-    "lede": L("Avant la {v}, Raye n'a tourné que sur mes machines de test : aucune image n'a été "
-              "publiée, et les bêtas leur sont arrivées par Raye Update, comme les mises à jour "
-              "arriveront chez vous. Voici ce que chacune a apporté.",
-              "Before {v}, Raye only ran on my test machines: no image was published, and the "
-              "betas reached them through Raye Update, the way updates will reach you. Here is "
-              "what each one brought."),
+    "lede": L("Les versions de Raye, de la plus récente à la première image de travail.",
+              "Raye releases, from the latest update back to the first working image."),
     "next": "about",
     "blocks": [
         ("timeline", [
-            ("", L("{v}", "{v}"),
+            ("2026-12-19", L("{v}", "{v}"),
+             L('Connexion par code PIN, style Windows 10, raccourcis sur le bureau et résolutions personnalisées. <a href="{p:v1}">Les nouveautés de Raye {v}</a>.',
+               'PIN sign-in, the Windows 10 look, desktop shortcuts and custom resolutions. <a href="{p:v1}">What’s new in Raye {v}</a>.')),
+            ("2026-12-11", L("2.0", "2.0"),
+             L("Le noyau Raye 7.3.8, KDE Plasma (standard), le clavier à l’écran et les jeux Windows sur des puces graphiques plus anciennes.",
+               "Raye kernel 7.3.8, KDE Plasma (standard), the on-screen keyboard and Windows games on older graphics chips.")),
+            ("2026-11-26", L("1.0", "1.0"),
              L("Les applis Horloge et Carte graphique, des avis dans le Raye Store, le mode Essayer "
                "Raye sans l'installer, une installation qui garde vos fichiers, et Raye Update plus "
                "fiable.",
@@ -1528,6 +1550,8 @@ ABOUT = {
               "October 30, 2026."),
     "next": "home",
     "blocks": [
+        P("La version stable est <a href=\"{p:v1}\">Raye Linux {v}</a>.",
+          "The current stable release is <a href=\"{p:v1}\">Raye Linux {v}</a>."),
         H("why", "Pourquoi", "Why"),
         P("Je fais Raye pour quelqu'un qui connaît Windows 11 et qui veut changer de système "
           "sans réapprendre où sont les choses : la barre des tâches, Démarrer, les raccourcis, "
@@ -1605,6 +1629,7 @@ CONTENT = {
     "desktop": DESKTOP, "windows": WINDOWS, "updates": UPDATES, "security": SECURITY,
     "hardware": HARDWARE, "install": INSTALL, "questions": QUESTIONS,
     "releases": RELEASES, "about": ABOUT,
+
 }
 
 # the pages added for the launch (what is in V1, what comes next, games, the two

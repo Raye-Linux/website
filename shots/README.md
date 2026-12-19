@@ -20,3 +20,8 @@ shows, one entry per `<id>-<lang>`:
 
 At launch, `test_site_v1.py` refuses a screenshot whose entry is missing or
 is not of the version the site speaks for.
+
+
+The original 1.0 captures carry a visible version and date in the article.
+Their archive_sha256 covers the 1600 JPG, 1600 WebP and 800 WebP in that order.
+Replace the manifest entry when taking a new capture on the current release.

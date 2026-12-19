@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mises-a-jour/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=09d7bb83f7">
+<link rel="stylesheet" href="/assets/v1.css?v=f99d1ce322">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
 <meta property="og:title" content="Les mises à jour · Raye Linux">
@@ -112,6 +112,10 @@
 <li>On ne peut pas encore démarrer sur un état précédent depuis le menu de démarrage.</li>
 </ul>
 </aside>
+<h2 id="v3">En option sur les processeurs x86-64-v3</h2>
+<p>Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.</p>
+<p><strong>Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.</strong></p>
+<p>La prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez <code>/usr/libexec/raye-apt-v3 status</code>. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.</p>
 <h2 id="source">D'où viennent les mises à jour</h2>
 <p>Les paquets de Raye viennent de <code>dl.rayelinux.com</code> et de <code>raye-linux.github.io/packages</code>, deux copies identiques fichier par fichier, signées par la clé dont l'empreinte est <code>EA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E</code>. Firefox vient de Mozilla, et le reste du système des serveurs du système de base ; si le principal ne répond plus, Raye passe tout seul à deux autres.</p>
 <aside class="limits" aria-labelledby="limits-source source">
@@ -137,7 +141,7 @@
 <h2>Découvrir</h2>
 <ul>
 <li><a href="/bureau/">Le bureau</a></li>
-<li><a href="/deux-bureaux/">Deux bureaux</a></li>
+<li><a href="/deux-bureaux/">Les bureaux</a></li>
 <li><a href="/programmes-windows/">Programmes Windows</a></li>
 <li><a href="/jeux/">Jeux</a></li>
 <li><a href="/mises-a-jour/">Mises à jour</a></li>
@@ -156,7 +160,7 @@
 <div>
 <h2>Le projet</h2>
 <ul>
-<li><a href="/nouveautes/">Dans la V1</a></li>
+<li><a href="/nouveautes/">Nouveautés</a></li>
 <li><a href="/versions/">Versions</a></li>
 <li><a href="/questions/">Questions</a></li>
 <li><a href="/a-propos/">À propos</a></li>
