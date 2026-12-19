@@ -139,7 +139,9 @@ JS = r"""
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
   var PROBATION_ROLES = ['moderator'];
   var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
+  var NO_CONTACT = 'Cannot accept: this person has no Discord linked and no Raye Community account, so the team cannot reach them in chat. Ask them to connect Discord or sign in to community.rayelinux.com with their Raye account, then accept again.';
   var ERRORS = {
+    no_contact: NO_CONTACT,
     owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.', role_full: 'Admin is full: nobody new can get it.',
     bad_request: 'One of the values is not valid.', note: 'The note is empty or too long.',
     forbidden: 'You cannot do this.', send_failed: 'The email could not be sent. Try again later.',
@@ -175,6 +177,15 @@ JS = r"""
     return s;
   }
   function when(ts) { return ts ? new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : ''; }
+  // a person without Discord is keyed by a placeholder: show a readable name
+  function nameOf(x) {
+    return x.discord_linked === false ? 'No Discord #' + String(x.discord).slice(-4) : x.discord;
+  }
+  function reach(x) {
+    var d = x.discord_linked ? 'Discord \u2713' : 'Discord: not linked';
+    var c = x.community ? 'Raye Community \u2713' : (x.community_known === false ? 'Raye Community: unknown' : 'Raye Community: no account');
+    return d + ' \u00b7 ' + c;
+  }
   function facts(pairs) {
     var dl = el('dl');
     pairs.forEach(function (p) { if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1])); });
@@ -383,8 +394,9 @@ JS = r"""
     api('GET', 'applications?state=' + state).then(function (j) {
       if (section !== 'applications') return;
       fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
-        function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + a.discord,
+        function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + nameOf(a),
           a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)
+          + (a.discord_linked || a.community ? '' : ', no way to reach')
           + (a.flag ? ' \u2014 ' + (a.state === 'blocked' ? '' : 'flagged: ') + a.flag : '')]; },
         function (a) { return a.ref; }, function (a) { openApp(a.ref); },
         function (a) { return a.start_score; });
@@ -431,7 +443,7 @@ JS = r"""
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'), area = el('div', null, 'ask');
     if (msg) box.appendChild(el('p', msg, 'done'));
-    box.appendChild(el('h2', a.discord));
+    box.appendChild(el('h2', nameOf(a)));
     box.appendChild(el('p', a.role + ' application, ' + a.state.replace('_', ' '), 'meta'));
     if (a.state === 'blocked') box.appendChild(el('p', 'Blocked by the automated moderation: ' + (a.moderation_reason || '')
       + '. It was never in New nor posted to Discord; the person was only told it could not be accepted.', 'error'));
@@ -446,7 +458,8 @@ JS = r"""
       ['Email', a.email || (a.account ? 'Raye account' : '')],
       ['Raye account', a.account ? 'Linked (verified)' : 'Not linked'],
       ['Raye Linux', a.account ? rayeOsText : ''],
-      ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : 'not linked (applied before the Discord link)'],
+      ['Contact', reach(a)], ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : ''],
+      ['Raye Community profile', a.community_url || ''],
       ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
       ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
       ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
@@ -460,14 +473,14 @@ JS = r"""
     function move(action) {
       api('POST', 'applications/' + a.ref + '/state', { action: action, note: '' }).then(function (j) {
         refreshCounts(); loadApps();
-        openApp(a.ref, j.ok ? null : (j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
+        openApp(a.ref, j.ok ? null : (j.error === 'no_contact' ? NO_CONTACT : j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
       });
     }
     function decide(action, label) {
-      ask(area, { title: label + ' ' + a.discord, ok: label, danger: action === 'declined',
+      ask(area, { title: label + ' ' + nameOf(a), ok: label, danger: action === 'declined',
         fields: [{ name: 'note', label: 'Note for the record (optional)', input: input('textarea', '', { maxlength: '1000' }) }],
         path: 'applications/' + a.ref + '/state', body: function (v) { return { action: action, note: v.note }; },
-        errors: { cannot: 'It cannot move that way now.' },
+        errors: { cannot: 'It cannot move that way now.', no_contact: NO_CONTACT },
         done: function () { refreshCounts(); loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
     }
     if (a.state === 'new') row.appendChild(button('Start review', 'plain', function () { move('in_review'); }));
@@ -524,8 +537,8 @@ JS = r"""
           var acctNote = m.account_status === 'overdue'
             ? ', Raye account overdue (' + m.account_overdue_days + 'd)'
             : (m.account_status === 'pending' ? ', Raye account pending' : '');
-          return [warn + m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
-            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') + acctNote];
+          return [warn + nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') + acctNote + (m.discord_linked ? '' : ', Discord not linked')];
         },
         function (m) { return m.discord; }, function (m) { openMember(m.discord); },
         function (m) { return m.score; });
@@ -563,7 +576,7 @@ JS = r"""
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'), area = el('div', null, 'ask');
     if (msg) box.appendChild(el('p', msg, 'done'));
-    box.appendChild(el('h2', m.discord));
+    box.appendChild(el('h2', nameOf(m)));
     box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
     if (m.account_status === 'overdue') {
       box.appendChild(el('p', '\u26a0 Mandatory Raye account overdue by ' + m.account_overdue_days + ' day(s). Staff review needed.', 'error'));
@@ -579,7 +592,9 @@ JS = r"""
     }
     box.appendChild(facts([
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
-      ['Raye account', acctLabel], ['Raye Linux', osLabel],
+      ['Raye account', acctLabel], ['Discord', m.discord_linked ? 'linked' : 'not linked'],
+      ['Raye Community', m.community ? 'account' + (m.community_url ? ': ' + m.community_url : '') : (m.community_known === false ? 'unknown' : 'no account')],
+      ['Raye Linux', osLabel],
       ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
       ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],

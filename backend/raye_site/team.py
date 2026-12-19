@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import identity
 from . import inactivity as ia
 
 log = logging.getLogger(__name__)
@@ -447,6 +448,7 @@ class Team:
 
     def _enrich_member(self, m):
         now = self.clock()
+        m["discord_linked"] = identity.has_discord(m)
         due = m.get("account_due_at")
         if m.get("account_id"):
             m["account_status"] = "linked"
@@ -520,7 +522,7 @@ class Team:
         with closing(self._connect()) as conn:
             return conn.execute(
                 "SELECT discord, discord_id, roles, probation FROM members"
-                " WHERE status = 'active' ORDER BY joined_at DESC, discord").fetchall()
+                " WHERE status = 'active' AND discord NOT LIKE 'nodiscord.%' ORDER BY joined_at DESC, discord").fetchall()
 
     # acting
 
@@ -1022,6 +1024,46 @@ class Team:
             return [dict(r) for r in conn.execute(
                 "SELECT discord, account_id FROM members WHERE status = 'active'"
                 " AND account_id IS NOT NULL")]
+
+    def link_discord(self, account_id, username, discord_id):
+        """A member without Discord links it later (Discord OAuth). Sets
+        members.discord_id, replaces the placeholder name by the Discord
+        username everywhere, and queues again the Discord role grants that
+        were skipped. Returns the member's name, or None when it cannot be
+        done (no such member, the Discord is another member's)."""
+        from .applications import discord_name
+        username = discord_name(username)
+        if not account_id or not username or not discord_id:
+            return None
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT discord, discord_id FROM members WHERE account_id = ?"
+                               " AND status = 'active'", (account_id,)).fetchone()
+            if row is None:
+                return None
+            old = row["discord"]
+            if conn.execute("SELECT 1 FROM members WHERE discord_id = ? AND discord != ?",
+                            (str(discord_id), old)).fetchone():
+                return None
+            name = old
+            if identity.is_placeholder(old):
+                if conn.execute("SELECT 1 FROM members WHERE discord = ?", (username,)).fetchone():
+                    return None
+                name = username
+                tables = [r[0] for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'")]
+                for table in tables:
+                    cols = [c[1] for c in conn.execute('PRAGMA table_info("%s")' % table)]
+                    if "discord" in cols:
+                        conn.execute('UPDATE "%s" SET discord = ? WHERE discord = ?' % table,
+                                     (name, old))
+            conn.execute("UPDATE members SET discord_id = ? WHERE discord = ?",
+                         (str(discord_id), name))
+            conn.execute("UPDATE grants SET state = 'pending', error = NULL, tries = 0,"
+                         " done_at = NULL WHERE discord = ? AND kind = 'discord'"
+                         " AND state = 'done' AND error LIKE 'skipped:%'", (name,))
+            self._event(conn, name, 0, "Discord linked", "discord")
+        return name
 
     def link_account(self, discord, account_id, email=None, by="data-01"):
         if not isinstance(account_id, str) or not re.fullmatch(r"[0-9a-fA-F-]{32,40}", account_id):
