@@ -133,7 +133,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['reviews', 'Reviews'], ['email', 'Email'], ['log', 'Log']];
   var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
@@ -142,9 +142,10 @@ JS = r"""
   var ERRORS = {
     owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.', role_full: 'Admin is full: nobody new can get it.',
     bad_request: 'One of the values is not valid.', note: 'The note is empty or too long.',
-    denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
+    forbidden: 'You cannot do this.', send_failed: 'The email could not be sent. Try again later.',
+    not_found: 'Not found.', denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
   };
-  var creds = null, owner = false, counts = {}, section = 'applications', state = 'new', current = null;
+  var emailLevel = null, replies = false, creds = null, owner = false, counts = {}, section = 'applications', state = 'new', current = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -291,7 +292,7 @@ JS = r"""
       $('login-error').textContent = '';
       $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
       setupNotify();
-      owner = !!j.owner; counts = j.counts || {};
+      owner = !!j.owner; counts = j.counts || {}; emailLevel = j.email || null; replies = !!j.replies;
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
       go(section);
     });
@@ -302,7 +303,7 @@ JS = r"""
   function go(name) {
     section = name; current = null;
     var nav = $('tabs'); nav.textContent = '';
-    SECTIONS.forEach(function (s) {
+    SECTIONS.filter(function (s) { return s[0] !== 'email' || emailLevel; }).forEach(function (s) {
       var b = button(s[1], null, function () { go(s[0]); });
       if (s[0] === section) b.setAttribute('aria-current', 'page');
       nav.appendChild(b);
@@ -314,6 +315,7 @@ JS = r"""
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
     if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
     if (section === 'reviews') { loadReviews(); blank('Pick a review.'); }
+    if (section === 'email') { loadEmail(); }
     if (section === 'log') loadLog();
   }
 
@@ -579,7 +581,7 @@ JS = r"""
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
       ['Raye account', acctLabel], ['Raye Linux', osLabel],
       ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
-      ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
+      ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
       ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
       ['Away until', m.away_until ? when(m.away_until) + (m.away_reason ? ', ' + m.away_reason : '') : ''],
@@ -605,6 +607,9 @@ JS = r"""
       opts.path = base + opts.path; opts.done = opts.done || saved;
       row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
     }
+    if (m.status === 'active' && m.has_email && emailLevel) {
+      row.appendChild(button('Email this member', null, function () { composeMail(area, m.discord, null, '', function () { showMember(m, 'Email sent.'); }); }));
+    }
     if (m.status === 'active') {
       var have = m.roles.filter(function (r) { return r.indexOf('site:') === 0; }).map(function (r) { return r.slice(5); });
       act('Change score', { title: 'Change the score', ok: 'Save', path: 'event',
@@ -629,7 +634,7 @@ JS = r"""
       if (take.length) act('Take role', { title: 'Take a role', ok: 'Take', path: 'role',
         fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }].concat(bugFields()),
         body: function (v) { return { role: v.role, add: false, note: v.note, bug: v.bug === true }; } });
-      if (!m.email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
+      if (!m.has_email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
         text: 'They get a link to create their Raye account, already signed in.',
         fields: [{ name: 'email', label: 'Email', input: input('email', '', { required: '' }) }],
         body: function (v) { return { email: v.email }; } });
@@ -935,6 +940,85 @@ JS = r"""
     box.appendChild(row);
     box.appendChild(area);
     d.appendChild(box);
+  }
+
+  // ---- email (the server decides who may do what; the page only follows)
+
+  function composeMail(box, member, thread, subject, done) {
+    api('GET', 'email/template?member=' + encodeURIComponent(member)).then(function (j) {
+      if (!j.ok) { box.textContent = ''; box.appendChild(el('p', ERRORS[j.error] || 'Cannot write to this member.', 'error')); return; }
+      var lang = choice([['en', 'English'], ['fr', 'Fran\u00e7ais']], j.template.lang);
+      var subj = input('text', thread ? subject : j.template.subject, { required: '', maxlength: '150' });
+      var text = input('textarea', '', { required: '', maxlength: '5000', rows: '8' });
+      ask(box, { title: (thread ? 'Reply to ' : 'Email ') + member, ok: 'Send', path: 'email/send',
+        text: 'Sent from bonjour@rayelinux.com. The address stays hidden. A greeting and a signature are added; the language sets them.',
+        fields: [{ name: 'lang', label: 'Language of the greeting', input: lang },
+                 { name: 'subject', label: 'Subject', input: subj }, { name: 'text', label: 'Message', input: text }],
+        body: function (v) { return { member: member, subject: v.subject, text: v.text, lang: v.lang, thread: thread }; },
+        done: done });
+    });
+  }
+
+  function loadEmail() {
+    var d = $('detail');
+    api('GET', 'email/threads').then(function (j) {
+      if (section !== 'email') return;
+      if (!j.ok) { fill(null, 'Cannot load the conversations.', '', null, null, null); return; }
+      replies = !!j.replies;
+      $('tools').textContent = '';
+      var sync = button('Check for replies', 'plain', function () {
+        sync.disabled = true;
+        api('POST', 'email/sync', {}).then(function () { sync.disabled = false; loadEmail(); });
+      });
+      if (replies) $('tools').appendChild(sync);
+      fill(j.threads, 'Cannot load the conversations.',
+        emailLevel === 'team' ? 'No conversation yet. Write to a member from their card.' : 'You have not written to anyone yet. Use \u201cEmail this member\u201d on a member\u2019s card.',
+        function (t) { return [t.member, t.subject + ' \u00b7 ' + when(t.last_at)]; },
+        function (t) { return t.id; }, function (t) { openThread(t.id); });
+      d.textContent = '';
+      var box = el('div', null, 'box');
+      box.appendChild(el('h2', emailLevel === 'team' ? 'Everything sent from the panel' : 'What you sent'));
+      if (!replies) box.appendChild(el('p', 'Replies are not connected yet: only the emails sent from here are shown.', 'notice'));
+      else if (j.error) box.appendChild(el('p', 'The mailbox could not be read at the last try (' + j.error + ').', 'error'));
+      d.appendChild(box);
+      api('GET', 'email/log').then(function (l) {
+        if (section !== 'email' || !l.ok) return;
+        if (!l.log.length) { box.appendChild(el('p', 'Nothing sent yet.', 'muted')); return; }
+        var table = el('table'), head = el('tr');
+        ['When', 'Who', 'To', 'Subject'].forEach(function (h) { head.appendChild(el('th', h)); });
+        table.appendChild(head);
+        l.log.forEach(function (r) {
+          var tr = el('tr');
+          [when(r.at), r.staff.replace(/^[a-z]+:/, ''), r.member, r.subject].forEach(function (c) { tr.appendChild(el('td', c)); });
+          table.appendChild(tr);
+        });
+        box.appendChild(table);
+      });
+    });
+  }
+
+  function openThread(id, msg) {
+    api('GET', 'email/threads/' + id).then(function (j) {
+      var d = $('detail'); d.textContent = '';
+      if (!j.ok) { blank('Cannot open this conversation.'); return; }
+      var t = j.thread, box = el('div', null, 'box'), area = el('div', null, 'ask');
+      if (msg) box.appendChild(el('p', msg, 'done'));
+      box.appendChild(el('h2', t.member));
+      box.appendChild(el('p', t.subject, 'meta'));
+      t.messages.forEach(function (m) {
+        var one = el('div', null, 'box');
+        one.appendChild(el('p', (m.direction === 'out' ? 'Sent' : 'Received') + ' \u00b7 ' + when(m.at) +
+          (m.direction === 'out' && m.staff ? ' \u00b7 ' + m.staff.replace(/^[a-z]+:/, '') : ''), 'meta'));
+        var body = el('p', m.body); body.style.whiteSpace = 'pre-wrap';
+        one.appendChild(body); box.appendChild(one);
+      });
+      var row = el('div', null, 'row');
+      row.appendChild(button('Reply', null, function () {
+        composeMail(area, t.member, t.id, t.subject, function () { openThread(id, 'Email sent.'); });
+      }));
+      box.appendChild(row); box.appendChild(area);
+      d.appendChild(box);
+    });
   }
 
   // ---- log
