@@ -144,7 +144,7 @@
 
     var signedIn = false;
     var requireAccount = true;
-    var discordReady = false;
+    var discordReady = true;
     var lastChecked = "";
     var debounceTimer = null;
     var checkSeq = 0;

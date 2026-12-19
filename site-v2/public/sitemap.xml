@@ -477,4 +477,16 @@
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/source/"/>
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/code-source/"/>
 </url>
+<url>
+<loc>https://www.rayelinux.com/partenaires/</loc>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/partners/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/partenaires/"/>
+</url>
+<url>
+<loc>https://www.rayelinux.com/en/partners/</loc>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/partners/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/partenaires/"/>
+</url>
 </urlset>

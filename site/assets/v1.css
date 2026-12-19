@@ -750,3 +750,37 @@ html { scroll-padding-top: 5rem; }
   background: var(--bg-card);
   object-fit: cover;
 }
+
+/* Raye Linux Security, announced on the download page */
+.v1 .sec-edition { padding: 1.75rem; margin-bottom: 1.5rem; scroll-margin-top: 6rem; }
+.sec-edition-head { display: flex; align-items: center; gap: 1.25rem; }
+.sec-edition-head img { flex: none; border-radius: 22%; }
+.v1 .sec-edition .sec-edition-badge {
+  display: inline-block; margin: 0; padding: 0.15rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent-text)) 45%, transparent); border-radius: 999px;
+  color: var(--sec-accent, var(--accent-text)); font-size: 0.8125rem; font-weight: 600; line-height: 1.6;
+}
+.v1 .sec-edition h2 { margin: 0.5rem 0 0; font-size: 1.6rem; line-height: 1.2; }
+.v1 .sec-edition .sec-edition-tagline { margin: 0.35rem 0 0; color: var(--text-secondary); }
+.v1 .sec-edition-points {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem;
+  margin: 1.5rem 0 0; padding: 0; list-style: none;
+}
+.v1 .sec-edition-points li {
+  display: flex; align-items: flex-start; gap: 0.7rem; margin: 0; padding: 0.9rem 1rem;
+  border: 1px solid var(--stroke-surface); border-radius: var(--radius-card);
+  background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem; line-height: 1.5;
+}
+.sec-edition-points svg { flex: none; margin-top: 0.1rem; color: var(--sec-accent, var(--accent-text)); }
+.sec-edition-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--stroke-divider);
+}
+.v1 .sec-edition-foot p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; }
+.v1 .sec-edition-foot .btn { margin: 0; }
+@media (max-width: 760px) {
+  .v1 .sec-edition { padding: 1.25rem; }
+  .v1 .sec-edition-points { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .sec-edition-head img { width: 56px; height: 56px; }
+  .v1 .sec-edition-foot .btn { width: 100%; text-align: center; }
+}

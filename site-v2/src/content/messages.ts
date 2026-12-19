@@ -79,8 +79,6 @@ export type Messages = {
     title: string;
     body: string;
     link: string;
-    securityBody: string;
-    securityLink: string;
     logoAlt: string;
   };
   stats: {
@@ -224,11 +222,9 @@ const fr: Messages = {
     source: "Code source sur GitHub",
   },
   partners: {
-    title: "Partenaires et Raye Linux Security",
-    body: "Schedule est notre partenaire : une communauté autour de la technologie, du développement et de la cybersécurité, dirigée par l'équipe derrière Raye Linux Security.",
+    title: "Partenaires",
+    body: "Schedule, une communauté autour de la technologie, du développement et de la cybersécurité. Et bientôt Raye Linux Security, l'édition cybersécurité de Raye.",
     link: "Voir nos partenaires",
-    securityBody: "Raye Linux Security, bientôt : l'édition cybersécurité de Raye Linux, faite par vivihi, développeur de la Raye Team, en collaboration avec Raye.",
-    securityLink: "En savoir plus",
     logoAlt: "Logo de Raye Linux Security",
   },
   stats: {
@@ -410,11 +406,9 @@ const en: Messages = {
     source: "Source code on GitHub",
   },
   partners: {
-    title: "Partners and Raye Linux Security",
-    body: "Schedule is our partner: a community around technology, development and cybersecurity, run by the team behind Raye Linux Security.",
+    title: "Partners",
+    body: "Schedule, a community for technology, development and cybersecurity. And soon Raye Linux Security, the cybersecurity edition of Raye.",
     link: "See our partners",
-    securityBody: "Raye Linux Security, coming soon: the cybersecurity edition of Raye Linux, made by vivihi, a developer on the Raye Team, in collaboration with Raye.",
-    securityLink: "Learn more",
     logoAlt: "Raye Linux Security logo",
   },
   stats: {

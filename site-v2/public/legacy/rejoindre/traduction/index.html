@@ -27,7 +27,7 @@
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
 <script src="/assets/support.js?v=4cc97a9ac9" defer></script>
-<script src="/assets/v1.js?v=37dc86517f" defer></script>
+<script src="/assets/v1.js?v=011905b4c8" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -118,11 +118,11 @@
 <section class="step" aria-labelledby="step-discord">
 <h3 class="step-title" id="step-discord"><span class="step-num" aria-hidden="true">1</span>Discord</h3>
 <div class="field discord-link" data-discord-link>
-<p class="field-label" id="discord-label">Compte Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></p>
-<p class="field-hint" id="discord-link-hint">Le rôle est donné à ce compte. Discord nous transmet seulement son identifiant et votre nom d'utilisateur.</p>
+<p class="field-label" id="discord-label">Compte Discord (facultatif)</p>
+<p class="field-hint" id="discord-link-hint">Facultatif. Avec Discord, le rôle est donné à ce compte ; Discord nous transmet seulement son identifiant et votre nom d'utilisateur. Sans Discord, tout arrive par courriel et sur une page privée du site, et Raye Community est votre salon. Pour être accepté, il faut Discord ou un compte Raye Community.</p>
 <div class="link-row">
 <p class="discord-status" id="discord-status" role="status" aria-live="polite" data-connected="Connecté : {name}" data-none="Pas encore connecté." data-failed="La connexion à Discord n'a pas abouti. Réessayez.">Pas encore connecté.</p>
-<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/traduction/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord</a></p>
+<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/traduction/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord (facultatif)</a></p>
 </div>
 <div data-discord-typed hidden>
 <label class="field-label" for="discord">Nom d'utilisateur Discord</label>
@@ -142,7 +142,7 @@
 <button class="btn btn-quiet btn-small" type="button" id="account-check">Vérifier</button>
 </div>
 <p class="form-note account-note">Un compte Raye vérifié est obligatoire : il protège les candidatures contre les abus, active vos badges d'équipe et compte dans votre Trust Score.</p>
-<p class="account-status" id="account-status" role="status" aria-live="polite" data-none="Compte Raye pas encore lié." data-linked="Compte Raye bien lié : {name} ({email})" data-linked-short="Compte Raye bien lié : {name}" data-checking="Vérification de votre adresse courriel…" data-need-discord="Connectez d'abord votre compte Discord ci-dessus pour détecter automatiquement votre compte Raye, ou utilisez les boutons ci-dessous." data-failed="Impossible de vérifier cette adresse pour le moment. Vous pouvez tout de même vous connecter ou créer un compte ci-dessous.">Compte Raye pas encore lié.</p>
+<p class="account-status" id="account-status" role="status" aria-live="polite" data-none="Compte Raye pas encore lié." data-linked="Compte Raye bien lié : {name} ({email})" data-linked-short="Compte Raye bien lié : {name}" data-checking="Vérification de votre adresse courriel…" data-need-discord="Entrez votre adresse pour détecter votre compte Raye, ou utilisez les boutons ci-dessous." data-failed="Impossible de vérifier cette adresse pour le moment. Vous pouvez tout de même vous connecter ou créer un compte ci-dessous.">Compte Raye pas encore lié.</p>
 <div class="account-prompt" id="account-prompt" data-exists="Un compte Raye existe déjà pour cette adresse. Connectez-le pour le lier à votre candidature : vos réponses déjà remplies restent intactes." data-missing="Aucun compte Raye n'existe encore pour cette adresse. Un compte Raye est obligatoire pour postuler : créez-le maintenant, puis vous reviendrez automatiquement sur ce formulaire avec vos réponses conservées." data-unknown="Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.">
 <p class="account-prompt-msg" id="account-prompt-msg">Connectez votre compte Raye existant, ou créez-en un nouveau. Vos réponses déjà remplies sont conservées.</p>
 <div class="account-actions">
@@ -250,6 +250,7 @@
 <h2>Communauté</h2>
 <ul>
 <li><a href="/communaute/">Communauté</a></li>
+<li><a href="/partenaires/">Partenaires</a></li>
 <li><a href="/insider/">Raye Insider</a></li>
 <li><a href="/rejoindre/">Rejoindre l'équipe</a></li>
 <li><a href="/equipe/">Équipe</a></li>

@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.resolve(root, "../site");
 const destination = path.join(root, "public");
 const pages = [];
-const NATIVE = new Set(["/equipe/", "/en/team/"]);
+const NATIVE = new Set(["/equipe/", "/en/team/", "/partenaires/", "/en/partners/"]);
 const languages = {};
 async function visit(relative = "") {
   for (const entry of await readdir(path.join(source, relative), { withFileTypes: true })) {
