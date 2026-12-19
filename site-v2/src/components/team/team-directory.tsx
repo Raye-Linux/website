@@ -2,9 +2,10 @@ import { teamMessages } from "@/content/team";
 import type { Locale } from "@/lib/locales";
 import type { TeamDirectoryResult } from "@/lib/team/schema";
 import { TeamAvatarsProvider } from "./team-avatars-context";
+import { splitTeamGroups } from "@/lib/team/split";
 import { TeamMemberRow } from "./team-member";
 
-const categoryOrder = ["team", "moderators", "developers", "translators", "contributors", "testers"] as const;
+const categoryOrder = ["raye-team", "admins", "moderators", "developers", "translators", "contributors", "testers"] as const;
 
 export function TeamDirectoryState({ locale, status }: {
   locale: Locale;
@@ -22,7 +23,7 @@ export function TeamDirectoryState({ locale, status }: {
 export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult; locale: Locale }) {
   if (result.status !== "ready") return <TeamDirectoryState locale={locale} status={result.status} />;
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
-  const groups = new Map(result.directory.groups.map((group) => [group.key, group.members]));
+  const groups = splitTeamGroups(result.directory.groups);
   if (!categoryOrder.some((key) => (groups.get(key)?.length ?? 0) > 0)) {
     return <TeamDirectoryState locale={locale} status="empty" />;
   }
