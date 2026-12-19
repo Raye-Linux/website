@@ -108,11 +108,13 @@ APPLICATIONS = S(
        "your <strong>verified Raye account</strong>: its id and your verified "
        "<strong>email address</strong>, to answer you, activate your team badges and stop "
        "ban evasion;"),
-      ("votre <strong>compte Discord</strong>, que vous connectez par Discord : son identifiant "
-       "et votre nom d'utilisateur, pour vous donner le rôle (Discord ne nous donne rien "
-       "d'autre) ;",
-       "your <strong>Discord account</strong>, which you connect through Discord: its id and "
-       "your username, to give you the role (Discord gives us nothing else);"),
+      ("si vous le souhaitez, votre <strong>compte Discord</strong>, que vous connectez par "
+       "Discord : son identifiant et votre nom d'utilisateur, pour vous donner le rôle (Discord "
+       "ne nous donne rien d'autre). C'est facultatif : sans Discord, il faut un compte Raye "
+       "Community pour être accepté ;",
+       "if you wish, your <strong>Discord account</strong>, which you connect through Discord: "
+       "its id and your username, to give you the role (Discord gives us nothing else). It is "
+       "optional: without Discord, you need a Raye Community account to be accepted;"),
       ("ce que vous écrivez : langues, ce que vous savez faire, pourquoi vous voulez aider ;",
        "what you write: languages, what you're good at, why you want to help;"),
       ("la version du texte d'accord que vous avez coché, et les dates : envoi, décision, "

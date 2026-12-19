@@ -7,6 +7,7 @@ import base64
 import contextlib
 import http.client
 import io
+import dataclasses
 import json
 import os
 import sqlite3
@@ -277,12 +278,18 @@ class MandatoryJoinAndCheckTests(BaseHTTPTest):
         self.assertEqual(json.loads(body)["error"], "not_accepted")
         self.assertEqual(self.app.join.store.list(), [])
 
-    def test_account_check_requires_discord_never_tells_who_has_an_account_and_rate_limits(self):
-        # Without Discord -> refused
+    def test_account_check_needs_no_discord_never_tells_who_has_an_account_and_rate_limits(self):
+        # Discord is optional: without it the check still answers
+        st, _, body = self.request("POST", "/api/join/account-check",
+                                   body={"email": "known@example.org", "return": "/en/join/beta/"})
+        self.assertEqual(st, 200)
+        # unless the owner turns "required" back on
+        self.app.config = dataclasses.replace(self.app.config, join_require_discord="1")
         st, _, body = self.request("POST", "/api/join/account-check",
                                    body={"email": "known@example.org", "return": "/en/join/beta/"})
         self.assertEqual(st, 400)
         self.assertEqual(json.loads(body)["error"], "discord_link")
+        self.app.config = dataclasses.replace(self.app.config, join_require_discord="0")
 
         disc_cookie = self.link_discord()
         self.internal_accounts.accounts["known@example.org"] = {"exists": True, "suspended": False}

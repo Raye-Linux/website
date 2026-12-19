@@ -84,9 +84,15 @@ class Config:
     discord_oauth_paths: tuple = ()
     github_oauth_paths: tuple = ()
     oauth_base_url: str | None = None
-    # "Join the team" needs a linked Discord account: "auto" = when the Discord
-    # OAuth client is configured, "1" = always, "0" = never (the typed name is kept)
-    join_require_discord: str = "auto"
+    # Discord is optional on "Join the team": "1" makes it required again; anything
+    # else (default "0") leaves it optional
+    join_require_discord: str = "0"
+    # Raye Community accounts (matrix_users of raye_community on prod-01): a file
+    # with one Raye account id per line, written by a job on prod-01. Optional:
+    # without it "has a Raye Community account" is unknown, so counts as no.
+    community_accounts_path: str = ""
+    # Raye Community profile link; {id} is the Raye account id
+    community_profile_url: str = "https://community.rayelinux.com/#/user/{id}"
     # "Join the team" needs a linked Raye account: "auto" = when SiteAuth is
     # configured (site-ticket.pub present), "1" = always, "0" = never
     join_require_account: str = "auto"
@@ -171,7 +177,10 @@ class Config:
             discord_oauth_paths=tuple(discord_oauth_paths),
             github_oauth_paths=tuple(github_oauth_paths),
             oauth_base_url=oauth_base,
-            join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "auto").strip().lower(),
+            join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "0").strip().lower(),
+            community_accounts_path=(env.get("RAYE_COMMUNITY_ACCOUNTS_FILE") or "").strip(),
+            community_profile_url=(env.get("RAYE_COMMUNITY_PROFILE_URL")
+                                   or "https://community.rayelinux.com/#/user/{id}").strip(),
             join_require_account=(env.get("RAYE_JOIN_REQUIRE_ACCOUNT") or "auto").strip().lower(),
         )
 

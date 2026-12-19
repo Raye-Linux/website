@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
                staff, staff_auth, staff_routes, support, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
-from . import kits, notify, proposals, reviews, verify
+from . import identity, kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -210,6 +210,9 @@ class App:
             join_store, self.team, config, clock,
             reader_factory=lambda: _imap_reader(config))
         self.staff_mail.init()
+        self.staff.community_lookup = (identity.FileCommunityLookup(config.community_accounts_path)
+                                       if config.community_accounts_path else None)
+        self.staff.community_url = config.community_profile_url
         self.member_commands = member_commands.Commands(
             self.tasks, self.proofs, lambda who, action, ref, detail: self.staff.record(who, action, ref, detail))
         self.staff.auth = staff_auth.StaffAuth(
@@ -308,10 +311,8 @@ class App:
 
 
     def require_discord(self):
-        """A linked Discord account is needed to apply (config.join_require_discord)."""
-        switch = getattr(self.config, "join_require_discord", "auto")
-        if switch == "auto":
-            return self.join_oauth.available()["discord"]
+        """Discord is optional; only an explicit config.join_require_discord = "1" requires it."""
+        switch = getattr(self.config, "join_require_discord", "0")
         return switch in ("1", "true", "yes", "on")
 
     def require_account(self):
@@ -581,6 +582,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._link_account_post(fields)
             if path in (member_page.ANSWER_PATH, member_page.PROOF_PATH):
                 return member_page.handle(self, "POST", path, query)
+            if path == "/api/team/link-discord":
+                return self._link_discord()
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/site/") or path in ("/api/reviews", "/api/reviews/delete"):
@@ -838,6 +841,22 @@ class Handler(BaseHTTPRequestHandler):
         state = "confirm" if (acct and acct.get("email")) else "ask"
         body = pages.render_link_account(state, member, acct, member.get("lang"), token)
         return self._send(200, body.encode("utf-8"), "text/html; charset=utf-8", extra)
+
+    def _link_discord(self):
+        """A member without Discord links it later: signed in with the Raye
+        account, and "Connect Discord" (OAuth) done in this browser."""
+        acct = reviews.site_account(self)
+        connected = self.app.join_oauth.connected(join_oauth.parse_cookie(self.headers.get("Cookie")))
+        if not acct:
+            return self._json(401, {"ok": False, "error": "account_link"})
+        if not connected["discord"]:
+            return self._json(400, {"ok": False, "error": "discord_link"})
+        d = connected["discord"]
+        name = self.app.team.link_discord(acct["id"], d["username"], d["id"])
+        if name is None:
+            return self._json(409, {"ok": False, "error": "cannot"})
+        self.app.team_mail.soon()
+        return self._json(200, {"ok": True})
 
     def _link_account_post(self, fields):
         if self._limited():

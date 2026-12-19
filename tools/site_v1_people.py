@@ -104,13 +104,12 @@ def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_
 
 
 def discord_link(lang, return_path):
-    """The Discord account, linked through Discord (the backend refuses an
-    application without it). The typed field stays hidden: the script shows
-    it only when the server has no Discord sign-in configured."""
+    """The Discord account, linked through Discord. Optional: the Raye account
+    is the only required identity. The typed field stays hidden: the script
+    shows it only when the server has no Discord sign-in configured."""
     f = J.FORM
     start = "/api/oauth/discord/start?return=" + return_path
-    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
-           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
+    req = ""
     return (f'<div class="field discord-link" data-discord-link>\n'
             f'<p class="field-label" id="discord-label">{f["discord_account"][lang]}{req}</p>\n'
             f'<p class="field-hint" id="discord-link-hint">{f["discord_link_hint"][lang]}</p>\n'
