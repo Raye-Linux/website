@@ -78,7 +78,7 @@ class StaffAuthTests(unittest.TestCase):
         self.auth.team = Member({"discord": "boss", "probation": 0, "roles": ["site:team"]})
         self.assertEqual(self.auth.who({"role": "member", "name": "x", "sub": "u"}), "staff:boss")
         self.auth.team = Member({"discord": "adm", "probation": 0, "roles": ["site:admin"]})
-        self.assertEqual(self.auth.who({"role": "member", "name": "x", "sub": "u"}), "account:adm")
+        self.assertEqual(self.auth.who({"role": "member", "name": "x", "sub": "u"}), "admin:adm")
         self.auth.team = Member({"discord": "mod.one", "probation": 1, "roles": ["site:moderator"]})
         self.assertIsNone(self.auth.who({"role": "member", "name": "x", "sub": "u"}))
 
