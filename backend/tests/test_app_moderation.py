@@ -246,11 +246,9 @@ class JoinFormTests(unittest.TestCase):
         body.update(over)
         return body
 
-    def test_without_a_linked_discord_the_form_is_refused(self):
+    def test_without_a_linked_discord_the_form_is_taken_now_that_discord_is_optional(self):
         status, _, body = self.request("POST", "/api/join", body=self.form())
-        self.assertEqual(status, 400)
-        self.assertEqual(json.loads(body)["error"], "discord_link")
-        self.assertEqual(self.app.join.store.list(), [])
+        self.assertEqual(status, 200, body)
 
     def test_linked_discord_id_and_name_are_stored(self):
         cookie, _ = self.link_discord()
