@@ -135,7 +135,7 @@ def handle(h, method, path, query):
             m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
             if m:
                 sf.record(who, "view member", None, m["discord"])
-                return ok({"member": _view(m)})
+                return ok({"member": _view(m, sf)})
             return fail(404, "not_found")
         return fail(404, "not_found")
 
@@ -155,6 +155,8 @@ def handle(h, method, path, query):
                 new = sf.act(ref, fields.get("action"), who, note)
             except ValueError:
                 return fail(400, "bad_request")
+            except st.NoContact:
+                return fail(409, "no_contact")
             if new is None:
                 return fail(409, "cannot")
             return ok({"state": new})
@@ -279,7 +281,7 @@ def handle(h, method, path, query):
             return fail(409, "cannot")
         sf.record(who, "member added", None, added)
         sf.on_change()
-        return ok({"member": _view(sf.team.member(added))})
+        return ok({"member": _view(sf.team.member(added), sf)})
     if len(parts) == 3 and parts[0] == "members" and sf.team and apps.discord_name(parts[1]):
         return _member_action(sf, who, apps.discord_name(parts[1]), parts[2], fields, ok, fail)
     return fail(404, "not_found")
@@ -379,7 +381,7 @@ def _member_action(sf, who, name, action, fields, ok, fail):
         return fail(409, "cannot")
     sf.record(who, "member " + action, None, name)
     sf.on_change()
-    return ok({"member": _view(team.member(name))})
+    return ok({"member": _view(team.member(name), sf)})
 
 
 def _verification(v, ref):
@@ -388,10 +390,11 @@ def _verification(v, ref):
             "challenge": v.challenge_row(ref)}
 
 
-def _view(m):
+def _view(m, sf=None):
     """A member for the panel, with the names of the catalog roles."""
     from . import kits
-    return dict(m, catalog=[kits.role_name(r, "en", m.get("specialty")) for r in kits.catalog_roles(m)])
+    contact = sf.contact(m) if hasattr(sf, "contact") else {}
+    return dict(m, **contact, catalog=[kits.role_name(r, "en", m.get("specialty")) for r in kits.catalog_roles(m)])
 
 
 def _auth(h, method, step, sf, fail):

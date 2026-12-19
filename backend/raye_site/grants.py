@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, discord_good, inactivity, member_dm, reviews, sanctions, team_avatars
+from . import discord_activity, discord_good, identity, inactivity, member_dm, reviews, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -102,7 +102,7 @@ def run_once(db_path, conf, discord, clock=time.time):
     from .applications import Store
     from .team import Team
 
-    out = {"done": 0, "waiting": 0, "failed": 0}
+    out = {"done": 0, "waiting": 0, "failed": 0, "skipped": 0}
     role_ids = conf["roles"]
     conn = sqlite3.connect(db_path, timeout=15)
     conn.row_factory = sqlite3.Row
@@ -123,6 +123,10 @@ def run_once(db_path, conf, discord, clock=time.time):
             if processed >= 50:
                 continue
             processed += 1
+            if not g["discord_id"] and identity.is_placeholder(g["discord"]):
+                _mark(conn, g["id"], "done", identity.SKIPPED_NO_DISCORD, clock)
+                out["skipped"] += 1
+                continue
             if g["kind"] == "notice":
                 out[_notice(conn, db_path, g, discord, clock)] += 1
                 continue
@@ -139,7 +143,8 @@ def run_once(db_path, conf, discord, clock=time.time):
             if status in (200, 204) or (status == 404 and g["op"] == "remove"):
                 first = g["op"] == "add" and not conn.execute(
                     "SELECT 1 FROM grants WHERE discord = ? AND kind = 'discord' AND op = 'add'"
-                    " AND state = 'done'", (g["discord"],)).fetchone()
+                    " AND state = 'done' AND COALESCE(error, '') NOT LIKE 'skipped:%'",
+                    (g["discord"],)).fetchone()
                 _mark(conn, g["id"], "done", None, clock)
                 out["done"] += 1
                 if first and conf.get("dm") and not discord.dm(user, WELCOME):
@@ -164,6 +169,8 @@ def follow_names(conn, discord):
     an old name never receives anyone's access."""
     rows = conn.execute("SELECT discord, discord_id FROM members WHERE status = 'active'").fetchall()
     for r in rows:
+        if identity.is_placeholder(r["discord"]) and not r["discord_id"]:
+            continue    # no Discord: nothing to look for
         if not r["discord_id"]:
             user = discord.find(r["discord"])
             if user and not conn.execute("SELECT 1 FROM members WHERE discord_id = ?",

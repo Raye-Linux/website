@@ -6,7 +6,8 @@ PAGES below into its own.
 The role keys ("beta", "public-beta", ...) are the ones the backend
 accepts (backend/raye_site/applications.py, DISCORD_ROLES); a test checks
 that both lists agree. Nothing here promises what is not built: applications
-require both a linked Discord account and a verified Raye account, the testing
+require a verified Raye account (Discord is optional, but to be accepted a person
+needs a linked Discord or a Raye Community account), the testing
 roles' update channels unlock from the badge the team adds to the Raye
 account, and every application is read by a person of the Raye Team."""
 
@@ -88,9 +89,9 @@ JOIN = {
     "how_title": L("Comment ça se passe", "How it works"),
     "how": [
         (L("Vous envoyez le formulaire", "You send the form"),
-         L("Deux minutes : votre compte Discord, votre compte Raye, et quelques phrases "
+         L("Deux minutes : votre compte Raye (Discord est facultatif) et quelques phrases "
            "sur ce que vous voulez faire.",
-           "Two minutes: your Discord account, your Raye account, and a few sentences on "
+           "Two minutes: your Raye account (Discord is optional) and a few sentences on "
            "what you want to do.")),
         (L("La Raye Team la lit", "The Raye Team reads it"),
          L("Une personne de l'équipe lit chaque candidature. Rien n'est accepté automatiquement. "
@@ -98,10 +99,16 @@ JOIN = {
            "A person on the team reads every application. Nothing is accepted automatically. "
            "We try to answer within two weeks.")),
         (L("Vous recevez votre rôle", "You get your role"),
-         L("Si c'est oui, vous recevez le rôle sur notre serveur Discord, avec son salon privé. "
-           "Pour la bêta privée et la bêta Dev, l'équipe ajoute aussi le badge à votre compte "
+         L("Si c'est oui, vous recevez le rôle sur notre serveur Discord, avec son salon privé, "
+           "si vous avez connecté Discord ; sinon tout vous arrive par courriel et sur une page "
+           "privée du site, et Raye Community est votre salon. Pour être accepté, il faut Discord "
+           "ou un compte Raye Community (connexion à community.rayelinux.com avec votre compte "
+           "Raye). Pour la bêta privée et la bêta Dev, l'équipe ajoute aussi le badge à votre compte "
            "Raye : il débloque le canal dans Paramètres › Raye Update › Raye Insider.",
-           "If it's a yes, you get the role on our Discord server, with its private channel. "
+           "If it's a yes, you get the role on our Discord server, with its private channel, "
+           "if you connected Discord; otherwise everything reaches you by email and on a private "
+           "page of the site, and Raye Community is your chat. To be accepted you need Discord or "
+           "a Raye Community account (sign in to community.rayelinux.com with your Raye account). "
            "For the private beta and the Dev beta, the team also adds the badge to your Raye "
            "account: it unlocks the channel in Settings › Raye Update › Raye Insider.")),
         (L("Vous partez quand vous voulez", "You leave whenever you like"),
@@ -416,11 +423,10 @@ FORM = {
                          "réponses déjà remplies sont conservées.",
                          "Sign in with your existing Raye account, or create a new one. "
                          "Everything you have filled in is kept."),
-    "account_need_discord": L("Connectez d'abord votre compte Discord ci-dessus pour détecter "
-                              "automatiquement votre compte Raye, ou utilisez les boutons "
-                              "ci-dessous.",
-                              "Connect your Discord account above first to automatically detect "
-                              "your Raye account, or use the buttons below."),
+    "account_need_discord": L("Entrez votre adresse pour détecter votre compte Raye, ou "
+                              "utilisez les boutons ci-dessous.",
+                              "Enter your address to detect your Raye account, or use the "
+                              "buttons below."),
     "account_check_failed": L("Impossible de vérifier cette adresse pour le moment. Vous pouvez "
                               "tout de même vous connecter ou créer un compte ci-dessous.",
                               "Could not check this address right now. You can still sign in or "
@@ -432,12 +438,18 @@ FORM = {
     "account_change": L("Utiliser un autre compte Raye", "Use another Raye account"),
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
     # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
-    "discord_account": L("Compte Discord", "Discord account"),
-    "discord_link_hint": L("Le rôle est donné à ce compte. Discord nous transmet seulement son "
-                           "identifiant et votre nom d'utilisateur.",
-                           "The role is given to this account. Discord only gives us its id and "
-                           "your username."),
-    "discord_connect": L("Connecter Discord", "Connect Discord"),
+    "discord_account": L("Compte Discord (facultatif)", "Discord account (optional)"),
+    "discord_link_hint": L("Facultatif. Avec Discord, le rôle est donné à ce compte ; Discord nous "
+                           "transmet seulement son identifiant et votre nom d'utilisateur. Sans "
+                           "Discord, tout arrive par courriel et sur une page privée du site, et "
+                           "Raye Community est votre salon. Pour être accepté, il faut Discord ou "
+                           "un compte Raye Community.",
+                           "Optional. With Discord, the role is given to this account; Discord "
+                           "only gives us its id and your username. Without Discord, everything "
+                           "reaches you by email and on a private page of the site, and Raye "
+                           "Community is your chat. To be accepted you need Discord or a Raye "
+                           "Community account."),
+    "discord_connect": L("Connecter Discord (facultatif)", "Connect Discord (optional)"),
     "discord_change": L("Utiliser un autre compte", "Use another account"),
     "discord_connected": L("Connecté : {name}", "Connected: {name}"),
     "discord_none": L("Pas encore connecté.", "Not connected yet."),

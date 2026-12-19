@@ -27,6 +27,7 @@ import secrets
 import time
 from contextlib import closing
 
+from . import identity
 from .ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -73,6 +74,10 @@ def load_token(paths):
 
 class Forbidden(Exception):
     pass
+
+
+class NoContact(Exception):
+    """Accept refused: no Discord and no Raye Community account to reach them."""
 
 
 class Staff:
@@ -140,6 +145,15 @@ class Staff:
             return [{"at": r[0], "staff": r[1], "action": r[2], "ref": r[3], "detail": r[4]}
                     for r in rows.fetchall()]
 
+    # how staff can reach someone (identity.py)
+
+    community_lookup = None
+    community_url = ""
+
+    def contact(self, row):
+        """Discord / Raye Community state of an application or a member row."""
+        return identity.contact_state(self.community_lookup, row, self.community_url)
+
     # reading
 
     @staticmethod
@@ -152,13 +166,17 @@ class Staff:
                 "moderation": row.get("moderation"),
                 "flag": row.get("moderation_reason") if row.get("moderation") in FLAGGED else None}
 
+    def _contact_flags(self, row):
+        c = self.contact(row)
+        return {"discord_linked": c["discord_linked"], "community": c["community"]}
+
     def list(self, state=None, role=None):
         if state is not None and state not in STATES:
             raise ValueError("state")
         status = {"accepted": "approved", "new": "pending", "in_review": "pending",
                   "checking": "pending", "blocked": "declined"}.get(state, state)
         rows = self.store.list(status=status, role=role, limit=500)
-        out = [self._summary(r) for r in rows]
+        out = [dict(self._summary(r), **self._contact_flags(r)) for r in rows]
         if state:
             out = [r for r in out if r["state"] == state]
         return out
@@ -181,6 +199,7 @@ class Staff:
             return None
         self.record(staff, "view", ref)
         data = self._summary(row)
+        data.update(self.contact(row))
         data.update(email=row["email"], account=bool(row["account_id"]),
                     raye_os=json.loads(row["raye_os"]) if row.get("raye_os") else None,
                     languages=row["languages"], skills=row["skills"], why=row["why"],
@@ -212,6 +231,8 @@ class Staff:
                     "UPDATE applications SET in_review_at = ? WHERE id = ? AND status = 'pending'",
                     (now if action == "in_review" else None, ref)).rowcount > 0
         elif action == "accepted":
+            if not self.contact(row)["reachable"]:
+                raise NoContact()
             ok = self.store.decide(ref, "approved", staff, note)
             if ok and self.team:
                 self.team.accept(self.store.get(ref), staff)

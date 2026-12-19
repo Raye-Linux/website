@@ -40,6 +40,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 
+from . import identity
 from .bugs import AGENT, clean, load_webhook
 from .ratelimit import RateLimiter
 from .validate import normalise_email, truthy
@@ -192,9 +193,13 @@ def validate(fields):
         app["email"] = normalise_email(fields.get("email"))
         if app["email"] is None:
             raise ValueError("email")
-    app["discord"] = discord_name(fields.get("discord"))
-    if app["discord"] is None:
-        raise ValueError("discord")
+    raw_discord = fields.get("discord")
+    if isinstance(raw_discord, str) and raw_discord.strip():
+        app["discord"] = discord_name(raw_discord)
+        if app["discord"] is None:
+            raise ValueError("discord")
+    else:
+        app["discord"] = None   # optional: submit() gives a placeholder key
     app["languages"] = _text(fields, "languages", LANGUAGES_MAX)
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
@@ -674,7 +679,8 @@ class Store:
 def staff_message(app):
     """The post for the private staff channel. No email address: it stays
     in the database and the staff panel."""
-    discord_val = app["discord"] + (" (verified)" if app.get("discord_verified") else "")
+    discord_val = ("not linked" if identity.is_placeholder(app["discord"])
+                   else app["discord"] + (" (verified)" if app.get("discord_verified") else ""))
     fields = [{"name": "Discord", "value": discord_val, "inline": True},
               {"name": "Page language", "value": "French" if app["lang"] == "fr" else "English",
                "inline": True},
@@ -781,6 +787,8 @@ class Applications:
                 raise ValueError("account")
             account_id, app["email"] = found
             email_verified = True
+        if not app.get("discord"):
+            app["discord"] = identity.placeholder_name(account_id, app.get("email"))
         if self.store.blocked_person(
             discord_id=app.get("discord_id"),
             discord=app["discord"],
