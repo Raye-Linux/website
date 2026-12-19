@@ -302,6 +302,14 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.team.member("new.one")["probation"], 1)
         self.assertNotIn(("discord", "moderator", "add"), self.grants())
 
+    def test_the_admin_role_is_full_so_nobody_new_gets_it(self):
+        self.team.add_member("new.one", "new@example.org", "moderator", "owner")
+        self.assertFalse(self.team.change_role("new.one", "admin", True, "owner"))
+        roles = self.team.member("new.one")["roles"]
+        self.assertNotIn("site:admin", roles)
+        self.assertNotIn(("discord", "admin", "add"), self.grants())
+        self.assertIsNone(self.team.add_member("other.one", "o@example.org", "admin", "owner"))
+
     def test_a_member_is_linked_to_their_account_by_email(self):
         self.team.add_member("new.one", "new@example.org", "beta", "owner")
         self.assertEqual(self.team.unlinked(), [{"discord": "new.one", "email": "new@example.org"}])

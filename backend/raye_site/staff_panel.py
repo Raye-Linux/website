@@ -140,7 +140,7 @@ JS = r"""
   var PROBATION_ROLES = ['moderator'];
   var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
   var ERRORS = {
-    owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.',
+    owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.', role_full: 'Admin is full: nobody new can get it.',
     bad_request: 'One of the values is not valid.', note: 'The note is empty or too long.',
     denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
   };
