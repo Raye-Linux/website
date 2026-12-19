@@ -58,6 +58,7 @@ class Config:
     # other lab machines (the account server applies Raye account badges)
     team_internal_token_paths: tuple = ()
     team_internal_ips: tuple = ("192.168.8.219",)
+    team_discord_ips: tuple = ("127.0.0.1",)           # the Raye Linux bot on this server (/tasks, /trust)
     team_github_ips: tuple = ("192.168.8.213",)       # the GitHub tool on VM 114
     # public half of the account server's key for Raye Team panel sign-in tickets
     staff_ticket_key_paths: tuple = ("/etc/raye-site/staff-ticket.pub",)

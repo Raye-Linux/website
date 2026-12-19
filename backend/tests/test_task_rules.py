@@ -65,8 +65,8 @@ class RulesTests(Base):
         values = [n["value"] for n in self.notices("task-reminder")]
         self.assertEqual(values, ["task-reminder:%d" % tid] * 2)
         text = tr.notice_text(values[0], self.rules)
-        self.assertIn("Reminder", text)
-        self.assertIn("5 days", text)
+        self.assertIn("reminder", text.lower())
+        self.assertIn("/tasks", text)
 
     def test_a_task_inside_the_week_is_left_alone(self):
         tid = self.take("dev.one")
@@ -102,7 +102,7 @@ class RulesTests(Base):
         notice = self.notices("task-late")
         self.assertEqual([n["discord"] for n in notice], ["dev.one"])
         text = tr.notice_text(notice[0]["value"], self.rules)
-        for part in ("Translate the Store page", "5 points", "7 days"):
+        for part in ("taken off your list", "/tasks", "/trust"):
             self.assertIn(part, text)
 
     def test_the_sweep_runs_once_per_task(self):
@@ -120,7 +120,7 @@ class RulesTests(Base):
         self.assertEqual(sorted(n["discord"] for n in self.notices("task-rules")),
                          ["dev.one", "dev.two"])
         text = tr.notice_text(self.notices("task-rules")[0]["value"], self.rules)
-        for part in ("7 days", "points", "someone else"):
+        for part in ("7 days", "/tasks"):
             self.assertIn(part, text)
 
     def test_a_finished_task_is_posted_in_the_team_chat_once(self):

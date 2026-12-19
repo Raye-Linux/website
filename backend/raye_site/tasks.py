@@ -203,6 +203,31 @@ class Tasks:
             task.update(state="taken", assignee=offer["discord"])
             return "accepted", task, lang
 
+    def answer_offer(self, offer_id, discord, accept):
+        """The same answer as the page, for the member's own offer by id (the bot's
+        buttons). (state, task): accepted, declined, taken, busy, closed or invalid."""
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT 1 FROM task_offers WHERE id = ? AND discord = ?",
+                               (offer_id, discord)).fetchone()
+        if not row:
+            return "invalid", None
+        raw = tokens.new_token()
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE task_offers SET token_hash = ? WHERE id = ?",
+                         (tokens.hash_token(raw), offer_id))
+        state, task, _ = self.answer(raw, accept)
+        return state, task
+
+    def refresh_link(self, task_id, discord):
+        """A fresh page link of the task this member holds (the old one is gone once
+        the offer was sent), or None."""
+        raw = tokens.new_token()
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute(
+                "UPDATE task_offers SET token_hash = ? WHERE task_id = ? AND discord = ?"
+                " AND state = 'accepted'", (tokens.hash_token(raw), task_id, discord)).rowcount
+        return LINK + raw if n else None
+
     # the Discord message (grants.py)
 
     def offer_for_notice(self, value):
@@ -226,41 +251,6 @@ class Tasks:
     def forget_secret(self, offer_id):
         with closing(self._connect()) as conn, conn:
             conn.execute("UPDATE task_offers SET secret = NULL WHERE id = ?", (offer_id,))
-
-
-EMBED_MAX = 4000          # a Discord embed holds 4096 characters
-TEXT_MAX = 1700          # a plain message holds 2000
-
-
-def _cut(text, limit):
-    if len(text) <= limit:
-        return text
-    return text[:limit].rsplit(" ", 1)[0] + "… (the whole description is on the task page)"
-
-
-def notice_text(offer):
-    """The Discord message of an offer, in English like the other notices."""
-    details = _cut(offer["details"].strip(), TEXT_MAX)
-    lines = ["New task for you in the Raye Team: **%s** (%d points)." % (offer["title"],
-                                                                        offer["points"])]
-    if details:
-        lines.append(details)
-    lines.append("Read the whole task on its page, then accept or decline (the first person who "
-                 "accepts takes it). You have 7 days: after that the points are taken off and it "
-                 "goes to someone else: " + offer["link"])
-    return "\n\n".join(lines)
-
-
-def notice_message(offer):
-    """The offer as a Discord embed with a link button (the DM the members get)."""
-    details = _cut(offer["details"].strip(), EMBED_MAX - 100)
-    embed = {"title": offer["title"][:256], "color": 0x7B3CFF,
-             "description": ("New task for you in the Raye Team.\n\n" + details).strip(),
-             "fields": [{"name": "Points", "value": str(offer["points"]), "inline": True},
-                        {"name": "Skill", "value": str(offer.get("skill") or "-"), "inline": True}],
-             "footer": {"text": "Read it all on the page to accept. First to accept takes it. 7 days, then the points go and it moves on."}}
-    button = {"type": 2, "style": 5, "label": "Open the task", "url": offer["link"]}
-    return {"embeds": [embed], "components": [{"type": 1, "components": [button]}]}
 
 
 def _shown(state, task):

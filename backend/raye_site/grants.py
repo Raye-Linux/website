@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, discord_good, inactivity, reviews, sanctions, team_avatars
+from . import discord_activity, discord_good, inactivity, member_dm, reviews, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -188,6 +188,20 @@ def follow_names(conn, discord):
                          (name, "Discord name changed from " + r["discord"]))
 
 
+def _points_text(conn, value):
+    """The one-line DM of a 'points:<event id>' notice, or None."""
+    from .team import source_kind
+    try:
+        event = int(value.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return None
+    row = conn.execute("SELECT at, points, by, source FROM member_events WHERE id = ?",
+                       (event,)).fetchone()
+    if row is None or not row["points"]:
+        return None
+    return member_dm.points(row["points"], source_kind(row["source"], row["by"])[0], row["at"])
+
+
 def _notice(conn, db_path, g, discord, clock):
     """The one Discord message telling a member about the new system. Someone
     not on the server, or with closed messages, is simply skipped."""
@@ -205,14 +219,13 @@ def _notice(conn, db_path, g, discord, clock):
         _mark(conn, g["id"], "done", None if ok else "messages closed or unknown notice", clock)
         return "done"
     if g["value"].startswith("task:"):
-        from .tasks import Tasks, notice_text, notice_message
+        from .tasks import Tasks
         tasks = Tasks(Team(Store(db_path)))
         offer = tasks.offer_for_notice(g["value"])
         if offer is None:               # answered, withdrawn or taken meanwhile
             _mark(conn, g["id"], "done", "offer no longer open", clock)
             return "done"
-        rich = getattr(discord, "dm_rich", None)   # embed + button; plain text with an older client
-        ok = rich(user, "", notice_message(offer)) if rich else discord.dm(user, notice_text(offer))
+        ok = discord.dm(user, member_dm.task_added(g["at"]))
         tasks.forget_secret(offer["id"])
         _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
         return "done"
@@ -220,9 +233,14 @@ def _notice(conn, db_path, g, discord, clock):
         from . import task_rules
         from .tasks import Tasks
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
-        text = task_rules.notice_text(g["value"], rules)
+        text = task_rules.notice_text(g["value"], rules, g["at"])
         ok = bool(text) and discord.dm(user, text)
         _mark(conn, g["id"], "done", None if ok else "messages closed or unknown task", clock)
+        return "done"
+    if g["value"].startswith("points:"):
+        text = _points_text(conn, g["value"])
+        ok = bool(text) and discord.dm(user, text)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown event", clock)
         return "done"
     if g["value"].startswith("kit:"):
         from .kits import Kits

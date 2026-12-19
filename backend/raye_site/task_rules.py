@@ -8,7 +8,7 @@ chat, once, only if it was finished after the first run."""
 
 from contextlib import closing
 
-from . import task_proof
+from . import member_dm, task_proof
 from . import tasks as tk
 
 TASK_DAYS = 7
@@ -147,33 +147,20 @@ class Rules:
         return self.tasks.get(task_id)
 
 
-def notice_text(value, rules):
-    """The Discord message for a 'task-late:<id>' or 'task-rules:<id>' notice, or None."""
+def notice_text(value, rules, at=None):
+    """The one short DM line for a 'task-late', 'task-rules' or 'task-reminder' notice, or
+    None when there is nothing left to say (task gone, or a reminder for a task no longer held)."""
     kind, _, raw = value.partition(":")
     if not raw.isdigit() or kind not in ("task-late", "task-rules", "task-reminder"):
         return None
     task = rules.task(int(raw))
     if task is None:
         return None
+    at = rules.clock() if at is None else at
     if kind == "task-reminder":
         if task.get("state") != "taken" or not task.get("taken_at"):
             return None
-        left = max(0, TASK_DAYS - int((rules.clock() - task["taken_at"]) // DAY))
-        return ("Reminder: your task **%s** is not done yet. You have %s left to finish it; after "
-                "that the points are taken off and the task goes to someone else. When you are "
-                "done, send your proof from the link of the task." % (
-                    task["title"], "less than a day" if left == 0 else
-                    ("1 day" if left == 1 else "%d days" % left)))
+        return member_dm.task_reminder(at)
     if kind == "task-rules":
-        return ("A change in the Raye Team about your task **%s**: a task must be done within "
-                "%d days. After that the points of the task are taken off, the task goes to "
-                "someone else and you cannot take it again. When you are done, send your proof "
-                "from the link of the task." % (task["title"], TASK_DAYS))
-    with closing(rules._connect()) as conn:
-        row = conn.execute("SELECT loss FROM task_flow WHERE task_id = ? AND kind = 'late'"
-                           " ORDER BY at DESC LIMIT 1", (task["id"],)).fetchone()
-    loss = row[0] if row else 0
-    return ("Your task **%s** was not done within %d days, so %d points were taken off and the "
-            "task was given to someone else. You cannot take this task again. If you think this "
-            "is a mistake, tell the staff in the team channels." % (task["title"], TASK_DAYS, loss)
-            ).replace("1 points", "1 point")
+        return member_dm.task_rules(at)
+    return member_dm.task_late(at)

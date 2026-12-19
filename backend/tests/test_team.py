@@ -162,7 +162,8 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.grants(), [])
         self.team.add_event("dev.one", 1, "PR merged", "ci")
         self.senior_turn()
-        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+        self.assertEqual([g for g in self.grants() if g[0] == "discord"],
+                         [("discord", "senior_developer", "add")])
 
     def test_every_track_reaches_its_senior_role_at_70(self):
         from raye_site import team as tm
