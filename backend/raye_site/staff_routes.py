@@ -274,7 +274,7 @@ def handle(h, method, path, query):
     if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and getattr(app, "proofs", None):
         pid, verb = int(parts[1]), parts[2]
         action = {"approve": app.proofs.approve, "reject": app.proofs.reject,
-                  "undo": app.proofs.undo}.get(verb)
+                  "undo": app.proofs.undo, "merge": app.proofs.retry_merge}.get(verb)
         if action is None:
             return fail(404, "not_found")
         if not action(pid, who):

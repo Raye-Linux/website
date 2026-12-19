@@ -803,7 +803,8 @@ JS = r"""
         function (t) {
           if (t.id === current) shown = t;
           return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '') +
-            (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '')];
+            (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '') +
+            (t.proofs.some(function (p) { return p.merge_state === 'failed'; }) ? ', MERGE FAILED' : '')];
         },
         function (t) { return t.id; }, function (t) { showTask(t); });
       if (shown) showTask(shown, msg);
@@ -869,7 +870,9 @@ JS = r"""
       (p.penalty ? ' (' + p.penalty + ' points)' : '') + (p.auto ? ' (automatic)' : p.decided_by ? ' (by ' + p.decided_by + ')' : ''), 'meta'));
     b.appendChild(facts([['Link', p.link || ''], ['Text', p.text],
       ['AI', p.verdict ? p.verdict + ' ' + Math.round(p.confidence * 100) + '%' : 'did not answer'],
-      ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason]]));
+      ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason],
+      ['Merge', p.merge_state === 'failed' ? 'FAILED: ' + p.merge_note : p.merge_state === 'pending' ? 'waiting for the merge job'
+        : p.merge_state === 'merged' ? 'merged. ' + p.merge_note : '']]));
     var area = el('div', null, 'ask'), row = el('div', null, 'row');
     function act(label, verb, text, danger) {
       row.appendChild(button(label, danger ? 'plain' : '', function () {
@@ -885,6 +888,7 @@ JS = r"""
       act('Approve', 'approve', 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
       act('Reject', 'reject', 'Reject this proof? Nothing is removed, they can try again.', true);
     }
+    if (p.merge_state === 'failed') act('Try the merge again', 'merge', 'Ask the merge job to merge this pull request again?');
     if (p.outcome === 'penalized') act('Undo penalty', 'undo', 'Give the ' + p.penalty + ' points back to ' + p.discord + '?');
     b.appendChild(row); b.appendChild(area);
     return b;

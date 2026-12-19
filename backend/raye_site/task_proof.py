@@ -19,6 +19,7 @@ and "done" then needs both AIs to agree."""
 import json
 import logging
 import re
+import time
 import urllib.error
 import urllib.request
 from contextlib import closing
@@ -28,7 +29,9 @@ from . import tokens
 
 log = logging.getLogger(__name__)
 
-AI_TIMEOUT = 40
+AI_TIMEOUT = 90             # a busy GPU can take a while
+AI_TRIES = 2                # asked twice while the member waits, then queued
+AI_RETRY_AGE = 3 * 86400    # the queue keeps asking this long
 SURE = 0.85                 # the AI must be this sure of "done"
 PENALTY_CAP = 10
 ATTEMPTS = 3                # claims per task
@@ -36,6 +39,7 @@ TEXT_MIN, TEXT_MAX, LINK_MAX = 10, 1000, 300
 SHOT_MAX = 2_000_000
 SHOT_TYPES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg"}
 ORG = "raye-linux"
+MERGE_STATES = ("", "pending", "merged", "failed")
 OUTCOMES = ("review", "approved", "rejected", "penalized", "undone")
 
 SCHEMA = """
@@ -56,7 +60,10 @@ CREATE TABLE IF NOT EXISTS task_proofs (
     auto       INTEGER NOT NULL DEFAULT 0,
     penalty    INTEGER NOT NULL DEFAULT 0,
     decided_by TEXT,
-    decided_at REAL
+    decided_at REAL,
+    merge_state TEXT NOT NULL DEFAULT '',
+    merge_note  TEXT NOT NULL DEFAULT '',
+    merge_at    REAL
 );
 CREATE INDEX IF NOT EXISTS task_proofs_task ON task_proofs (task_id);
 """
@@ -128,8 +135,8 @@ def github_evidence(link, member, opener=_open_json):
     owner, repo, kind, ref = m.groups()
     kind_name = "github-" + kind
     out = {"kind": kind_name, "checked": False, "fake": False, "match": False,
-           "title": "", "note": ""}
-    login = (member.get("github") or "").lower()
+           "doubt": False, "title": "", "note": ""}
+    login = (member.get("github") or "").strip().lower()
     if not login:
         out["note"] = "the member has no GitHub account on file"
         return out
@@ -155,7 +162,9 @@ def github_evidence(link, member, opener=_open_json):
         return out
     out.update(checked=True, title=title[:200])
     if author.lower() != login:
-        out.update(fake=True, note="it is the work of %s, not of the member" % author)
+        # the GitHub link on file may be wrong: staff look, nobody is penalized for it
+        out.update(doubt=True, note="it is the work of %s, the member's GitHub account on file is %s"
+                   % (author, login))
     elif not done:
         out["note"] = "the pull request is not merged yet"
     else:
@@ -166,22 +175,25 @@ def github_evidence(link, member, opener=_open_json):
 
 # ---- the local AI ---------------------------------------------------------------------
 
-def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT):
-    """The AI's JSON answer for a proof, or None when it did not answer."""
+def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT, tries=AI_TRIES, pause=time.sleep):
+    """The AI's JSON answer for a proof, or None when it did not answer (asked `tries` times)."""
     if not url:
         return None
     body = json.dumps({"model": model, "stream": False, "format": "json", "think": False,
-                       "options": {"num_predict": 200},
+                       "keep_alive": -1, "options": {"num_predict": 200},
                        "messages": [{"role": "user",
                                      "content": AI_PROMPT + json.dumps(shown)}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            return json.loads(json.loads(r.read(262144))["message"]["content"])
-    except Exception as exc:
-        log.info("proof AI not reached (%s)", type(exc).__name__)
-        return None
+    for attempt in range(max(1, tries)):
+        req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
+                return json.loads(json.loads(r.read(262144))["message"]["content"])
+        except Exception as exc:
+            log.info("proof AI not reached, try %d (%s)", attempt + 1, type(exc).__name__)
+            if attempt + 1 < tries:
+                pause(3)
+    return None
 
 
 SECOND_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -241,6 +253,12 @@ class Proofs:
     def init(self):
         with closing(self._connect()) as conn:
             conn.executescript(SCHEMA)
+            have = {r[1] for r in conn.execute("PRAGMA table_info(task_proofs)")}
+            for col, ddl in (("merge_state", "TEXT NOT NULL DEFAULT ''"),
+                             ("merge_note", "TEXT NOT NULL DEFAULT ''"), ("merge_at", "REAL")):
+                if col not in have:
+                    conn.execute("ALTER TABLE task_proofs ADD COLUMN %s %s" % (col, ddl))
+            conn.commit()
 
     # the member side
 
@@ -264,9 +282,7 @@ class Proofs:
                 raise ValueError("shot")
         task, member, locked = self._claim(raw)
         evidence = self.fetch(link, member) if link else None
-        verdict = None
-        if not (evidence and evidence.get("fake")):
-            verdict = self._ask(task, text, evidence)
+        verdict = self._ask(task, text, evidence)
         pid = self._store(task, member["discord"], link, text, blob, ctype, evidence, verdict)
         action = "review" if locked else decide(verdict, evidence)
         if action == "approve" and self.tasks.set_state(task["id"], "done", "task proof check"):
@@ -336,7 +352,8 @@ class Proofs:
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT id, task_id, discord, link, text, shot IS NOT NULL AS has_shot,"
                                " at, verdict, confidence, reason, evidence, outcome, auto, penalty,"
-                               " decided_by, decided_at FROM task_proofs WHERE id = ?", (pid,)).fetchone()
+                               " decided_by, decided_at, merge_state, merge_note, merge_at"
+                               " FROM task_proofs WHERE id = ?", (pid,)).fetchone()
         return dict(row) if row else None
 
     def shot(self, pid):
@@ -360,7 +377,80 @@ class Proofs:
             return False
         if not self.tasks.set_state(proof["task_id"], "done", by):
             return False
-        return self._finish(pid, "approved", by)
+        if not self._finish(pid, "approved", by):
+            return False
+        self._queue_merge(pid, proof["link"])
+        return True
+
+    # merging the approved pull request: a job on VM 114 does it, the site holds no token
+
+    def _queue_merge(self, pid, link):
+        m = GITHUB.match(link or "")
+        if m and m.group(3) == "pull" and m.group(1).lower() == ORG:
+            self._set_merge(pid, "pending", "")
+
+    def _set_merge(self, pid, state, note):
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE task_proofs SET merge_state = ?, merge_note = ?, merge_at = ? WHERE id = ?",
+                         (state, note[:400], self.clock(), pid))
+
+    def retry_merge(self, pid, by):
+        """Staff ask for the merge again after a failure."""
+        proof = self.get(pid)
+        if not proof or proof["outcome"] != "approved" or proof["merge_state"] != "failed":
+            return False
+        self._set_merge(pid, "pending", "")
+        return True
+
+    def pending_merges(self):
+        """[{id, repo, number}] of approved pull requests waiting for the merge job."""
+        out = []
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT id, link FROM task_proofs WHERE outcome = 'approved'"
+                                " AND merge_state = 'pending' ORDER BY id").fetchall()
+        for pid, link in rows:
+            m = GITHUB.match(link or "")
+            if m and m.group(3) == "pull":
+                out.append({"id": pid, "owner": m.group(1), "repo": m.group(2), "number": int(m.group(4))})
+        return out
+
+    def merge_done(self, pid, state, note=""):
+        """The merge job's answer: merged or failed (the reason is shown on the proof)."""
+        if state not in ("merged", "failed"):
+            raise ValueError(state)
+        self._set_merge(pid, state, note)
+
+    # the AI did not answer: ask again later, so no proof stays without an answer
+
+    def retry_unanswered(self):
+        """Ask the AI again for every waiting proof it never answered; the count of those answered."""
+        floor = self.clock() - AI_RETRY_AGE
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT id, task_id, text, evidence FROM task_proofs WHERE verdict IS NULL"
+                                " AND outcome = 'review' AND at > ? ORDER BY id", (floor,)).fetchall()
+        answered = 0
+        for pid, task_id, text, ev_json in rows:
+            task = self.tasks.get(task_id)
+            if not task:
+                continue
+            evidence = json.loads(ev_json) if ev_json else None
+            verdict = self._ask(task, text, evidence)
+            if verdict is None:
+                continue
+            answered += 1
+            self._answer_late(pid, task, verdict, evidence)
+        return answered
+
+    def _answer_late(self, pid, task, verdict, evidence):
+        with closing(self._connect()) as conn, conn:
+            row = conn.execute("SELECT reason FROM task_proofs WHERE id = ?", (pid,)).fetchone()
+            reason = "; ".join(n for n in (row[0].replace("; the local AI did not answer, staff will look", "")
+                                           .replace("the local AI did not answer, staff will look", ""),
+                                           verdict[2]) if n)
+            conn.execute("UPDATE task_proofs SET verdict = ?, confidence = ?, reason = ? WHERE id = ?"
+                         " AND verdict IS NULL", (verdict[0], verdict[1], reason[:400], pid))
+        if decide(verdict, evidence) == "approve" and self.tasks.set_state(task["id"], "done", "task proof check"):
+            self._finish(pid, "approved", "task proof check", auto=1)
 
     def reject(self, pid, by):
         proof = self.get(pid)
