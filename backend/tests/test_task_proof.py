@@ -168,6 +168,76 @@ class ProofTests(unittest.TestCase):
         self.assertEqual((row["points"], row["source"]), (-5, "task-fake:%d" % out["id"]))
         self.assertIn("someone else", row["reason"])
 
+    def test_the_ai_answers_even_when_the_link_looks_fake(self):
+        env = Env(DONE, FAKE)
+        out = self.submit(self.proofs(env))
+        self.assertIn(("ai", FAKE), env.calls)
+        self.assertEqual(out["outcome"], "review")
+
+    def test_an_authorship_doubt_goes_to_staff_without_a_penalty(self):
+        doubt = dict(GOOD, match=False, doubt=True, note="it is the work of other")
+        out = self.submit(self.proofs(Env({"verdict": "done", "confidence": 0.95, "reason": "ok"}, doubt)))
+        self.assertEqual(out["outcome"], "review")
+        self.assertEqual(self.score(), 40)
+
+    def test_an_unanswered_proof_is_asked_again_and_approved_when_sure(self):
+        env = Env(None, GOOD)
+        p = self.proofs(env)
+        out = self.submit(p)
+        self.assertEqual(out["outcome"], "review")
+        self.assertEqual(p.retry_unanswered(), 0)        # still down: stays queued
+        self.assertEqual(p.get(out["id"])["verdict"], None)
+        env.ai_out = DONE
+        self.assertEqual(p.retry_unanswered(), 1)
+        row = p.get(out["id"])
+        self.assertEqual((row["verdict"], row["outcome"]), ("done", "approved"))
+        self.assertNotIn("did not answer", row["reason"])
+        self.assertEqual(self.score(), 45)
+        self.assertEqual(p.retry_unanswered(), 0)
+
+    def test_the_retry_gives_up_after_three_days(self):
+        env = Env(None, GOOD)
+        p = self.proofs(env)
+        self.submit(p)
+        env.ai_out = DONE
+        self.clock.now += tp.AI_RETRY_AGE + 10
+        self.assertEqual(p.retry_unanswered(), 0)
+
+    def test_the_ai_is_asked_again_before_giving_up(self):
+        calls, pauses = [], []
+
+        class Opener:
+            def open(self, req, timeout):
+                calls.append(timeout)
+                if len(calls) == 1:
+                    raise TimeoutError()
+                import io
+                return io.BytesIO(json.dumps({"message": {"content": json.dumps(DONE)}}).encode())
+
+        out = tp.ai_verdict("http://ai", "m", {}, opener=Opener(), pause=pauses.append)
+        self.assertEqual(out, DONE)
+        self.assertEqual(len(calls), 2)
+        self.assertGreaterEqual(calls[0], 60)
+
+    def test_staff_approval_of_a_pull_request_queues_the_merge(self):
+        p = self.proofs(Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, UNCHECKED))
+        pid = self.submit(p)["id"]
+        self.assertTrue(p.approve(pid, "staff"))
+        self.assertEqual(p.pending_merges(), [{"id": pid, "owner": "Raye-Linux", "repo": "apps", "number": 12}])
+        p.merge_done(pid, "failed", "merge conflict")
+        self.assertEqual(p.pending_merges(), [])
+        self.assertEqual(p.get(pid)["merge_state"], "failed")
+        self.assertTrue(p.retry_merge(pid, "staff"))
+        self.assertEqual(len(p.pending_merges()), 1)
+        p.merge_done(pid, "merged", "abc123")
+        self.assertFalse(p.retry_merge(pid, "staff"))
+
+    def test_a_proof_without_a_pull_request_queues_no_merge(self):
+        p = self.proofs(Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, None))
+        pid = self.submit(p, link="https://example.org/proof")["id"]
+        p.approve(pid, "staff")
+        self.assertEqual(p.pending_merges(), [])
+
     def test_ai_saying_fake_without_checkable_data_goes_to_staff(self):
         p = self.proofs(Env({"verdict": "not_done", "confidence": 0.99, "reason": "x"}, UNCHECKED))
         self.assertEqual(self.submit(p)["outcome"], "review")
@@ -233,9 +303,16 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(ev["checked"] and ev["match"] and not ev["fake"])
         self.assertEqual(self.asked, "https://api.github.com/repos/Raye-Linux/apps/pulls/12")
 
-    def test_someone_elses_pr_is_fake(self):
+    def test_someone_elses_pr_is_a_doubt_for_staff_never_a_fake(self):
         ev = self.fetch(PR, self.MEMBER, {"user": {"login": "other"}, "merged": True, "title": "t"})
-        self.assertTrue(ev["fake"])
+        self.assertTrue(ev["doubt"])
+        self.assertFalse(ev["fake"] or ev["match"])
+        self.assertEqual(tp.decide(("not_done", 0.99, ""), ev), "review")
+
+    def test_github_logins_compare_without_case(self):
+        ev = self.fetch(PR, {"discord": "x", "github": " DEV-one "},
+                        {"user": {"login": "Dev-One"}, "merged": True, "title": "t"})
+        self.assertTrue(ev["match"])
 
     def test_open_pr_is_neither_match_nor_fake(self):
         ev = self.fetch(PR, self.MEMBER, {"user": {"login": "dev-one"}, "merged": False, "title": "t"})

@@ -1223,6 +1223,17 @@ def main() -> int:
 
     threading.Thread(target=retry_staff_channel, daemon=True).start()
 
+    def retry_proofs():
+        # proofs the AI never answered are asked again, every two minutes
+        while True:
+            time.sleep(120)
+            try:
+                httpd.app.proofs.retry_unanswered()
+            except Exception:
+                log.exception("proof AI retry failed")
+
+    threading.Thread(target=retry_proofs, daemon=True).start()
+
     def read_replies():
         # members' replies to bonjour@, every two minutes; off while imap.env is missing
         while True:
