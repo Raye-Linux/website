@@ -16,6 +16,8 @@ DEFAULT_STAFF_TOKEN = "/etc/raye-site/staff-token"
 DEFAULT_DISCORD_OAUTH_ENV = "/etc/raye-site/discord-oauth.env"
 DEFAULT_GITHUB_OAUTH_ENV = "/etc/raye-site/github-oauth.env"
 DEFAULT_IP_HMAC_KEY = "/etc/raye-site/ip-hmac-key"
+# the mailbox bonjour@ is read from, to show members' replies in the staff panel (a secret)
+DEFAULT_IMAP_ENV = "/etc/raye-site/imap.env"
 DEFAULT_DISCORD_INVITE = "rayelinux"
 
 
@@ -37,6 +39,7 @@ class Config:
     smtp_env_paths: tuple = (DEFAULT_SMTP_ENV,)
     smtp_tls_name: str = DEFAULT_TLS_NAME
     smtp_cafile: str | None = None
+    imap_env_paths: tuple = ()
     trusted_proxies: tuple = ("127.0.0.1", "::1")
     # the help bubble: an Ollama server; unset, the bubble answers 503
     support_ollama_url: str | None = None
@@ -110,6 +113,8 @@ class Config:
         if creds:
             paths += [os.path.join(creds, "smtp_smtp.env"), os.path.join(creds, "smtp")]
         paths.append(env.get("RAYE_SITE_SMTP_ENV", DEFAULT_SMTP_ENV))
+        imap_paths = [os.path.join(creds, "smtp_imap.env")] if creds else []
+        imap_paths.append(env.get("RAYE_SITE_IMAP_ENV", DEFAULT_IMAP_ENV))
         bug_paths = [os.path.join(creds, "smtp_bug-webhook")] if creds else []
         bug_paths.append(env.get("RAYE_SITE_BUG_WEBHOOK", DEFAULT_BUG_WEBHOOK))
         review_paths = [os.path.join(creds, "smtp_bug-review-webhook")] if creds else []
@@ -136,6 +141,7 @@ class Config:
             smtp_env_paths=tuple(paths),
             smtp_tls_name=env.get("SMTP_TLS_NAME", DEFAULT_TLS_NAME),
             smtp_cafile=env.get("RAYE_SITE_SMTP_CAFILE") or None,
+            imap_env_paths=tuple(imap_paths),
             support_ollama_url=support_url(env.get("RAYE_SUPPORT_OLLAMA_URL")),
             support_model=env.get("RAYE_SUPPORT_MODEL") or "TechorayeAI:latest",
             vapid_key_path=env.get("RAYE_VAPID_KEY") or "/var/lib/private/raye-site/vapid.pem",
