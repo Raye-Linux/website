@@ -16,6 +16,7 @@ from . import reviews
 from . import task_rules as rules
 
 PATH = "/api/team/me"
+CSS_PATH = "/api/team/me.css"
 ANSWER_PATH = PATH + "/answer"
 PROOF_PATH = PATH + "/proof"
 SIGNIN = "/api/site/auth/start?return=" + PATH
@@ -166,7 +167,7 @@ def _shell(lang, title, body):
 <html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#141318">
 <title>%s · Raye Linux</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/member.css"></head>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/api/team/me.css"></head>
 <body class="page-result"><header class="topbar"><a class="brand" href="%s"><img src="/assets/raye-mark.svg" alt="" width="28" height="28"><span>Raye Linux</span></a></header>
 <main id="main" class="member-page">%s</main></body></html>
 """ % (lang, _e(title), home, body)

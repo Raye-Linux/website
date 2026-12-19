@@ -138,6 +138,11 @@ class AccessTests(Base):
         r, _ = self.request("POST", "/api/team/me/proof", body, headers)
         self.assertEqual(r.status, 401)
 
+    def test_the_page_style_comes_from_the_backend(self):
+        r, body = self.request("GET", "/api/team/me.css")
+        self.assertEqual((r.status, r.getheader("Content-Type").split(";")[0]), (200, "text/css"))
+        self.assertIn(".member-page", body)
+
     def test_an_account_that_is_not_a_member_sees_nothing(self):
         self.make_task()
         cookie = self.sign_in(77)

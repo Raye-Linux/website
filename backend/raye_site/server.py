@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
-               staff, staff_auth, staff_routes, support, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
+               staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
 from . import identity, kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
@@ -503,6 +503,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._reject(exc)
         if path == "/api/health":
             return self._text(200, "ok\n")
+        if path == member_page.CSS_PATH:
+            return self._send(200, member_css.CSS.encode(), "text/css; charset=utf-8",
+                              {"Cache-Control": "public, max-age=3600"})
         if path == member_page.PATH:
             return member_page.handle(self, "GET", path, query)
         if path.startswith("/api/staff/"):
