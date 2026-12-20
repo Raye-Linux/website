@@ -21,12 +21,37 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   assert.ok(html.includes('href="#main"'));
   assert.ok(html.includes('href="https://discord.gg/rayelinux"'), `Discord link: ${path}`);
   assert.ok(html.includes('class="discord-card"'), `Discord card on the home page: ${path}`);
+  assert.ok(!response.headers.get("content-security-policy").includes("hcb.hackclub.com"), path);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.notEqual(response.headers.get("x-robots-tag"), "noindex");
   for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
     targets.add(match[1].replaceAll("&amp;", "&"));
   }
   console.log(`PASS ${path}: language, metadata, navigation, desktop screenshot, fit and reviews sections and main heading`);
+}
+
+for (const [path, lang, twin, label] of [
+  ["/don/", "fr", "/en/donate/", "Faire un don"],
+  ["/en/donate/", "en", "/don/", "Donate"],
+]) {
+  const response = await fetch(new URL(path, origin), { redirect: "manual" });
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  assert.ok(html.includes(`<html lang="${lang}"`), path);
+  assert.ok(html.includes(`class="language-link" href="${twin}"`), path);
+  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer?.includes(`<a href="${path}">${label}</a>`), path);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  const form = "https://hcb.hackclub.com/donations/start/raye-linux";
+  const frame = main?.match(/<iframe\b[^>]*>/)?.[0];
+  assert.ok(frame?.includes(`src="${form}"`) && frame.includes('scrolling="yes"'), path);
+  assert.ok(main.includes(`href="${form}"`), path);
+  assert.ok(main.includes('href="https://hcb.hackclub.com/raye-linux"'), path);
+  assert.match(main, /<img\b[^>]*src="https:\/\/graph\.hcb\.hackclub\.com\/raye-linux"/, path);
+  const policy = response.headers.get("content-security-policy").split(/;\s*/);
+  assert.equal(policy.find((p) => p.startsWith("frame-src ")), "frame-src https://hcb.hackclub.com");
+  assert.equal(policy.find((p) => p.startsWith("img-src ")), "img-src 'self' https://rayelinux.com blob: data: https://graph.hcb.hackclub.com");
+  console.log(`PASS ${path}: HCB form, fallback, graph, ledger, CSP, language switch and footer`);
 }
 
 for (const [path, lang, twin, download, heading] of [

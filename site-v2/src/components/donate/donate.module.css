@@ -1,0 +1,32 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 6vw, 6rem);
+}
+
+.form {
+  width: 100%;
+  height: clamp(40rem, 80svh, 46rem);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.graph {
+  display: grid;
+  align-items: center;
+  min-height: 3rem;
+  margin-top: 2rem;
+  border-radius: 14px;
+  background: #111315;
+}
+
+.graph img {
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+@media (max-width: 56rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
