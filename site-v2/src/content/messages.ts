@@ -9,6 +9,7 @@ export type Messages = {
   nav: {
     label: string;
     download: string;
+    donate: string;
     docs: string;
     whatsNew: string;
     reviews: string;
@@ -120,6 +121,7 @@ const fr: Messages = {
   nav: {
     label: "Navigation principale",
     download: "Télécharger",
+    donate: "Faire un don",
     docs: "Documentation",
     whatsNew: "Nouveautés",
     reviews: "Avis",
@@ -305,6 +307,7 @@ const en: Messages = {
   nav: {
     label: "Main navigation",
     download: "Download",
+    donate: "Donate",
     docs: "Docs",
     whatsNew: "What's new",
     reviews: "Reviews",
