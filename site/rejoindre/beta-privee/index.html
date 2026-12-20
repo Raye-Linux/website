@@ -118,11 +118,11 @@
 <section class="step" aria-labelledby="step-discord">
 <h3 class="step-title" id="step-discord"><span class="step-num" aria-hidden="true">1</span>Discord</h3>
 <div class="field discord-link" data-discord-link>
-<p class="field-label" id="discord-label">Compte Discord (facultatif)</p>
-<p class="field-hint" id="discord-link-hint">Facultatif. Avec Discord, le rôle est donné à ce compte ; Discord nous transmet seulement son identifiant et votre nom d'utilisateur. Sans Discord, tout arrive par courriel et sur une page privée du site, et Raye Community est votre salon. Pour être accepté, il faut Discord ou un compte Raye Community.</p>
+<p class="field-label" id="discord-label">Compte Discord <span class="req-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></p>
+<p class="field-hint" id="discord-link-hint">Obligatoire : connectez votre compte Discord pour postuler. Le rôle est donné à ce compte ; Discord nous transmet seulement son identifiant et votre nom d'utilisateur.</p>
 <div class="link-row">
 <p class="discord-status" id="discord-status" role="status" aria-live="polite" data-connected="Connecté : {name}" data-none="Pas encore connecté." data-failed="La connexion à Discord n'a pas abouti. Réessayez.">Pas encore connecté.</p>
-<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/beta-privee/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord (facultatif)</a></p>
+<p><a class="btn btn-quiet btn-small" id="discord-connect" href="/api/oauth/discord/start?return=/rejoindre/beta-privee/" data-change="Utiliser un autre compte" aria-describedby="discord-link-hint discord-err">Connecter Discord</a></p>
 </div>
 <div data-discord-typed hidden>
 <label class="field-label" for="discord">Nom d'utilisateur Discord</label>
@@ -130,6 +130,12 @@
 <p class="field-hint" id="discord-hint">Le rôle est donné à ce compte. Vous le trouvez dans Discord, sur votre profil, sous votre nom.</p>
 </div>
 <p class="field-err" id="discord-err" data-err-for="discord"></p>
+</div>
+<div class="field">
+<label class="field-label" for="community">Nom d'utilisateur Raye Community (facultatif)</label>
+<p class="field-hint" id="community-hint">Si vous avez un compte sur Raye Community, indiquez son nom d'utilisateur.</p>
+<input class="input" id="community" name="community" aria-describedby="community-hint community-err" type="text" autocomplete="off" maxlength="40" spellcheck="false" autocapitalize="off">
+<p class="field-err" id="community-err" data-err-for="community"></p>
 </div>
 </section>
 <section class="step" aria-labelledby="step-account">

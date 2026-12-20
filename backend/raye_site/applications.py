@@ -142,10 +142,11 @@ FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
           "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
-          "moderation_reason", "verify_consent", "ip_hash", "raye_os")
+          "moderation_reason", "verify_consent", "ip_hash", "raye_os", "community")
 # the staff channel never hears of an application still being moderated, nor of a blocked one
 NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
+COMMUNITY_NAME = re.compile(r"[A-Za-z0-9._-]{2,40}")   # optional Raye Community username
 WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
 
 
@@ -200,6 +201,13 @@ def validate(fields):
             raise ValueError("discord")
     else:
         app["discord"] = None   # optional: submit() gives a placeholder key
+    raw_community = fields.get("community")
+    if isinstance(raw_community, str) and raw_community.strip():
+        app["community"] = raw_community.strip().lstrip("@")
+        if not COMMUNITY_NAME.fullmatch(app["community"]):
+            raise ValueError("community")
+    else:
+        app["community"] = None
     app["languages"] = _text(fields, "languages", LANGUAGES_MAX)
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
@@ -434,7 +442,7 @@ class Store:
                                   ("discord_id", "TEXT"), ("moderation", "TEXT"),
                                   ("moderation_reason", "TEXT"),
                                   ("verify_consent", "INTEGER NOT NULL DEFAULT 0"),
-                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT")):
+                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT"), ("community", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
                 conn.execute("CREATE INDEX IF NOT EXISTS applications_ip_hash ON applications(ip_hash)")
@@ -461,12 +469,13 @@ class Store:
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
                 " skills, why, links, github, consent_version, created_at, discord_id, moderation,"
-                " verify_consent, ip_hash, raye_os)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " verify_consent, ip_hash, raye_os, community)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
                  app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
-                 moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json))
+                 moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json,
+                 app.get("community")))
             return ref, True
 
     # automated moderation (app_moderation.py)

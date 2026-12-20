@@ -438,18 +438,17 @@ FORM = {
     "account_change": L("Utiliser un autre compte Raye", "Use another Raye account"),
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
     # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
-    "discord_account": L("Compte Discord (facultatif)", "Discord account (optional)"),
-    "discord_link_hint": L("Facultatif. Avec Discord, le rôle est donné à ce compte ; Discord nous "
-                           "transmet seulement son identifiant et votre nom d'utilisateur. Sans "
-                           "Discord, tout arrive par courriel et sur une page privée du site, et "
-                           "Raye Community est votre salon. Pour être accepté, il faut Discord ou "
-                           "un compte Raye Community.",
-                           "Optional. With Discord, the role is given to this account; Discord "
-                           "only gives us its id and your username. Without Discord, everything "
-                           "reaches you by email and on a private page of the site, and Raye "
-                           "Community is your chat. To be accepted you need Discord or a Raye "
-                           "Community account."),
-    "discord_connect": L("Connecter Discord (facultatif)", "Connect Discord (optional)"),
+    "discord_account": L("Compte Discord", "Discord account"),
+    "discord_link_hint": L("Obligatoire : connectez votre compte Discord pour postuler. Le rôle est "
+                           "donné à ce compte ; Discord nous transmet seulement son identifiant et "
+                           "votre nom d'utilisateur.",
+                           "Required: connect your Discord account to apply. The role is given to "
+                           "this account; Discord only gives us its id and your username."),
+    "community": L("Nom d'utilisateur Raye Community (facultatif)",
+                   "Raye Community username (optional)"),
+    "community_hint": L("Si vous avez un compte sur Raye Community, indiquez son nom d'utilisateur.",
+                        "If you have a Raye Community account, enter its username."),
+    "discord_connect": L("Connecter Discord", "Connect Discord"),
     "discord_change": L("Utiliser un autre compte", "Use another account"),
     "discord_connected": L("Connecté : {name}", "Connected: {name}"),
     "discord_none": L("Pas encore connecté.", "Not connected yet."),

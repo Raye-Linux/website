@@ -109,7 +109,8 @@ def discord_link(lang, return_path):
     shows it only when the server has no Discord sign-in configured."""
     f = J.FORM
     start = "/api/oauth/discord/start?return=" + return_path
-    req = ""
+    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
+           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
     return (f'<div class="field discord-link" data-discord-link>\n'
             f'<p class="field-label" id="discord-label">{f["discord_account"][lang]}{req}</p>\n'
             f'<p class="field-hint" id="discord-link-hint">{f["discord_link_hint"][lang]}</p>\n'
@@ -190,7 +191,9 @@ def apply_form(site, lang, role):
     parts = [
         f'<input type="hidden" name="role" value="{role}">',
         f'<input type="hidden" name="lang" value="{lang}">',
-        step(1, "discord", f["step_discord"][lang], discord_link(lang, return_path)),
+        step(1, "discord", f["step_discord"][lang], discord_link(lang, return_path) + "\n" +
+             field("community", f["community"][lang], f["community_hint"][lang], lang,
+                   attrs='type="text" autocomplete="off" maxlength="40" spellcheck="false" autocapitalize="off"')),
         step(2, "account", f["step_account"][lang], account_link(lang, return_path)),
         step(3, "about", f["step_about"][lang],
             field("languages", langs_label, f["languages_hint"][lang], lang,
