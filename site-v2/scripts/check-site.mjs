@@ -29,6 +29,24 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   console.log(`PASS ${path}: language, metadata, navigation, desktop screenshot, fit and reviews sections and main heading`);
 }
 
+for (const [path, lang, twin, download, heading] of [
+  ["/merci/", "fr", "/en/thank-you/", "/telecharger/", "Merci pour votre don"],
+  ["/en/thank-you/", "en", "/merci/", "/en/download/", "Thank you for your donation"],
+]) {
+  const response = await fetch(new URL(path, origin), { redirect: "manual" });
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  assert.ok(html.includes(`<html lang="${lang}"`), path);
+  assert.match(html, /<meta name="robots" content="noindex\b/, path);
+  assert.ok(html.includes(`class="language-link" href="${twin}"`), path);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main?.includes(`<h1>${heading}`), path);
+  for (const href of [download, "https://discord.gg/rayelinux", "https://hcb.hackclub.com/raye-linux"]) {
+    assert.ok(main.includes(`href="${href}"`), `${path} links to ${href}`);
+  }
+  console.log(`PASS ${path}: donor thanks, noindex, language switch and links`);
+}
+
 for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/docs/jeux/", "/en/docs/for-developers/"]) {
   const response = await fetch(new URL(docPath, origin));
   assert.equal(response.status, 200, docPath);
