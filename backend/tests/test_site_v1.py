@@ -45,7 +45,9 @@ def forbidden(text):
 # the two forms the law and the trademarks ask for, and nothing else
 ALLOWED = re.compile(r"\b(?:based on|basé sur) Ubuntu 26\.04 LTS\b|"
                      r"marque de Microsoft Corporation|trademark of Microsoft Corporation|"
-                     r"KDE Plasma \(standard\)")
+                     r"KDE Plasma \(standard\)|"
+                     r"(?:[Bb]uilt on|[Bb]asée sur) Arch Linux|"
+                     r"Arch Linux edition|édition Arch Linux")
 # words from an advertisement, not from someone who made the thing
 HOLLOW = re.compile(
     r"\b(seamless\w*|powerful|next[- ]generation|experience\w*|revolution\w*|unleash\w*|"

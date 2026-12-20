@@ -16,11 +16,11 @@ PENDING_FILE = os.path.join(TOOLS, "release-v1.json")
 
 V1_TEXT = {
     "fr": {
-        "description": "Télécharger Raye Linux 3.0 : l'image ISO, comment la vérifier, l'écrire "
+        "description": "Télécharger Raye Linux 3.0.1 : l'image ISO, comment la vérifier, l'écrire "
                        "sur une clé USB, et ce qu'il faut savoir avant.",
         "known": "Ce qu'il faut savoir",
         "status_pending": "En préparation",
-        "status_live": "Version 3.0",
+        "status_live": "Version 3.0.1",
         "lede_pending": "L'image de Raye Linux 3.0 sera ici à la sortie. La taille et la somme "
                         "de contrôle seront inscrites le jour de la publication, pas avant : "
                         "celles d'une autre image ne vérifieraient rien. En attendant, lisez ce "
@@ -66,11 +66,11 @@ V1_TEXT = {
         ],
     },
     "en": {
-        "description": "Download Raye Linux 3.0: the ISO image, how to check it, write it to a "
+        "description": "Download Raye Linux 3.0.1: the ISO image, how to check it, write it to a "
                        "USB stick, and what to know first.",
         "known": "What to know",
         "status_pending": "In preparation",
-        "status_live": "Version 3.0",
+        "status_live": "Version 3.0.1",
         "lede_pending": "The Raye Linux 3.0 image will be here at release. Its size and checksum "
                         "will be filled in on the day it is published, not before: another "
                         "image's checksum would verify nothing. Meanwhile, read what follows.",
@@ -132,6 +132,11 @@ def security_edition(lang):
         return f.read().rstrip()
 
 
+def arch_edition(lang):
+    with open(os.path.join(TOOLS, f"arch-edition.{lang}.html"), encoding="utf-8") as f:
+        return f.read().rstrip()
+
+
 def page(site, lang):
     b = site.b
     import site_v1_text as V
@@ -142,7 +147,8 @@ def page(site, lang):
     urls, iso = info["urls"], info["iso"]
     folder = urls["r2_folder"]
     free = str(V.FREE_GB)
-    head = site.head(lang, "download", t["get_title"] + " Raye Linux " + V.VERSION,
+    dl_ver = info.get("release", V.VERSION) if not pending else V.VERSION
+    head = site.head(lang, "download", t["get_title"] + " Raye Linux " + dl_ver,
                      t["description"])
     parts = " ".join(info.get("parts", []))
     commands = {
@@ -196,7 +202,7 @@ def page(site, lang):
 <main id="main" class="download wrap">
 <header class="dl-head">
 <p class="status"><span class="dot" aria-hidden="true"></span>{status}</p>
-<h1>{t['get_title']} Raye Linux {V.VERSION}</h1>
+<h1>{t['get_title']} Raye Linux {dl_ver}</h1>
 <p class="lede">{lede}</p>
 <p><a href="{site.path('v1', lang)}">{site.name('v1', lang)} · Raye {V.VERSION}</a></p>
 </header>
@@ -219,6 +225,8 @@ def page(site, lang):
 </section>
 
 {security_edition(lang)}
+
+{arch_edition(lang)}
 
 {accept}<div class="dl-grid">
 <section class="card dl-card" aria-labelledby="verify-title">

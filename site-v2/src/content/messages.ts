@@ -225,9 +225,9 @@ const fr: Messages = {
   },
   partners: {
     title: "Partenaires",
-    body: "Schedule, une communauté autour de la technologie, du développement et de la cybersécurité. Et bientôt Raye Linux Security, l'édition cybersécurité de Raye.",
+    body: "Schedule, une communauté autour de la technologie, du développement et de la cybersécurité. Et bientôt Raye Shade, l'édition sécurité de Raye Linux.",
     link: "Voir nos partenaires",
-    logoAlt: "Logo de Raye Linux Security",
+    logoAlt: "Logo de Raye Shade",
   },
   stats: {
     downloads: "téléchargements",
@@ -411,9 +411,9 @@ const en: Messages = {
   },
   partners: {
     title: "Partners",
-    body: "Schedule, a community for technology, development and cybersecurity. And soon Raye Linux Security, the cybersecurity edition of Raye.",
+    body: "Schedule, a community for technology, development and cybersecurity. And soon Raye Shade, the security edition of Raye Linux.",
     link: "See our partners",
-    logoAlt: "Raye Linux Security logo",
+    logoAlt: "Raye Shade logo",
   },
   stats: {
     downloads: "downloads",

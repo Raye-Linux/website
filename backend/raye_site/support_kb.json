@@ -150,54 +150,61 @@
   {
    "id": "download:fr:0.0",
    "lang": "fr",
-   "text": "3,2 Go (3 225 698 304 octets) · ISO 64 bits, démarrage UEFI ou BIOS · 19 décembre 2026\n\nTélécharger l'ISO\n\nSHA-256\n\n6c004097abb51e586836e8924bd2e603d9ec345e9de82120f5fcb82b8411e807\n\nEmpreinte de la clé\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nClé publique\n\nNotes de version\n\nBientôt",
-   "title": "raye-3.0-amd64.iso",
+   "text": "3,2 Go (3 225 722 880 octets) · ISO 64 bits, démarrage UEFI ou BIOS · 20 décembre 2026\n\nTélécharger l'ISO\n\nSHA-256\n\nfad7530dbe41145db9b4c3f76744060de402dda37c64649ce00e607e59423116\n\nEmpreinte de la clé\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nClé publique\n\nNotes de version\n\nBientôt",
+   "title": "raye-3.0.1-amd64.iso",
    "url": "/telecharger/#file-title"
   },
   {
    "id": "download:fr:1.0",
    "lang": "fr",
-   "text": "L'édition cybersécurité de Raye Linux.\n\nDes outils de sécurité et d'audit prêts à l'emploi\n\nDes réglages plus sûrs, faciles à annuler\n\nLe même bureau Raye et Raye Update\n\nFaite par vivihi, développeur de la Raye Team, avec Raye. Pas encore de téléchargement.\nSuivre sur GitHub",
-   "title": "Raye Linux Security",
+   "text": "L'édition sécurité de Raye Linux.\n\nDes outils de sécurité et d'audit prêts à l'emploi\n\nDes réglages plus sûrs, faciles à annuler\n\nLe même bureau Raye et Raye Update\n\nFaite par vivihi, développeur de la Raye Team, avec Raye. Pas encore de téléchargement.\nSuivre sur GitHub\n\nBientôt",
+   "title": "Raye Shade",
    "url": "/telecharger/#sec-title"
   },
   {
    "id": "download:fr:2.0",
+   "lang": "fr",
+   "text": "Une édition de Raye Linux basée sur Arch Linux.\n\nBasée sur Arch Linux avec ses propres paquets et canaux de mise à jour\n\nPartage l'apparence, le thème et les applis de Raye sous licences libres\n\nMaintenue séparément de l'édition principale de Raye Linux\n\nFaite par un membre de la communauté Raye, en cours de développement. Pas encore de téléchargement.\nSuivre sur GitHub",
+   "title": "Raye Linux édition Arch — bientôt",
+   "url": "/telecharger/#arch-title"
+  },
+  {
+   "id": "download:fr:3.0",
    "lang": "fr",
    "text": "Sauvegardez vos fichiers importants avant d'installer : l'installation peut effacer tout le disque choisi.\n\nLe logiciel est fourni « tel quel », sans garantie, comme le prévoient ses licences libres. Dans toute la mesure permise par la loi, Raye Linux et ses contributeurs ne sont pas responsables des dommages ou pertes de données liés à son téléchargement, son installation ou son utilisation.\n\nVous êtes responsable de l'ordinateur sur lequel vous l'installez.\n\nEn téléchargeant, vous acceptez les conditions d'utilisation.\n\n Je confirme avoir lu ces avertissements et avoir sauvegardé mes données.\n\nJ'accepte, télécharger l'ISO\nAnnuler",
    "title": "Avant de télécharger",
    "url": "/telecharger/#accept-title"
   },
   {
-   "id": "download:fr:3.0",
+   "id": "download:fr:4.0",
    "lang": "fr",
    "text": "Vérifiez que la liste des sommes vient bien de Raye Linux. La commande doit afficher « Good signature » :\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nVérifiez l'image. La commande doit afficher « OK » :\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Vérifier le téléchargement",
    "url": "/telecharger/#verify-title"
   },
   {
-   "id": "download:fr:4.0",
+   "id": "download:fr:5.0",
    "lang": "fr",
-   "text": "Rufus : choisissez l'ISO et, quand il le demande, écrivez-la en mode image DD. Le mode ISO donne une clé qui ne démarre pas.\n\nbalenaEtcher : choisissez l'ISO, puis la clé, puis Flash.\n\ndd : remplacez sdX par votre clé et vérifiez deux fois avec lsblk : tout ce qu'elle contient sera effacé.\n\nsudo dd if=raye-3.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nDémarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. Installer.",
+   "text": "Rufus : choisissez l'ISO et, quand il le demande, écrivez-la en mode image DD. Le mode ISO donne une clé qui ne démarre pas.\n\nbalenaEtcher : choisissez l'ISO, puis la clé, puis Flash.\n\ndd : remplacez sdX par votre clé et vérifiez deux fois avec lsblk : tout ce qu'elle contient sera effacé.\n\nsudo dd if=raye-3.0.1-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nDémarrez ensuite l'ordinateur sur la clé, souvent avec F12, F11, F8 ou Échap à l'allumage. Installer.",
    "title": "Créer une clé USB",
    "url": "/telecharger/#usb-title"
   },
   {
-   "id": "download:fr:5.0",
+   "id": "download:fr:6.0",
    "lang": "fr",
    "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
   {
-   "id": "download:fr:6.0",
+   "id": "download:fr:7.0",
    "lang": "fr",
    "text": "Au premier démarrage sous Secure Boot, passer au noyau de Raye demande d'inscrire une clé sur un écran bleu, une seule fois : page Installer.\n\nLes cartes AMD RX 400 et 500 et les cartes NVIDIA à 144 Hz ont des correctifs que je n'ai pas pu essayer sur une vraie carte. Si l'écran reste noir, choisissez « Safe graphics » sur la clé.\n\nLes programmes .exe : le premier lancement prend quelques secondes, et tous ne fonctionnent pas.\n\nHors ligne, les Paramètres indiquent que les mises à jour n'ont pas pu être vérifiées.",
    "title": "Ce qu'il faut savoir",
    "url": "/telecharger/#known-title"
   },
   {
-   "id": "download:fr:7.0",
+   "id": "download:fr:8.0",
    "lang": "fr",
    "text": "Dites-moi quel ordinateur vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran aide beaucoup.\n\nLe signaler sur Discord, dans #bugs · Ou écrivez à\nbonjour@rayelinux.com",
    "title": "Signaler un problème",
@@ -794,54 +801,61 @@
   {
    "id": "download:en:0.0",
    "lang": "en",
-   "text": "3.2 GB (3,225,698,304 bytes) · 64-bit ISO, UEFI or BIOS start · December 19, 2026\n\nDownload the ISO\n\nSHA-256\n\n6c004097abb51e586836e8924bd2e603d9ec345e9de82120f5fcb82b8411e807\n\nKey fingerprint\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nPublic key\n\nRelease notes\n\nComing soon",
-   "title": "raye-3.0-amd64.iso",
+   "text": "3.2 GB (3,225,722,880 bytes) · 64-bit ISO, UEFI or BIOS start · December 20, 2026\n\nDownload the ISO\n\nSHA-256\n\nfad7530dbe41145db9b4c3f76744060de402dda37c64649ce00e607e59423116\n\nKey fingerprint\n\nEA73 69D4 C3A3 10B2 DF3D FC16 D3AA 2E62 5DDE 161E\n\nSHA256SUMS\n\nSignature\n\nPublic key\n\nRelease notes\n\nComing soon",
+   "title": "raye-3.0.1-amd64.iso",
    "url": "/en/download/#file-title"
   },
   {
    "id": "download:en:1.0",
    "lang": "en",
-   "text": "The cybersecurity edition of Raye Linux.\n\nSecurity and audit tools, ready to use\n\nSafer defaults, easy to turn back\n\nThe same Raye desktop and Raye Update\n\nMade by vivihi, Raye Team developer, with Raye. No download yet.\nFollow on GitHub",
-   "title": "Raye Linux Security",
+   "text": "The security edition of Raye Linux.\n\nSecurity and audit tools, ready to use\n\nSafer defaults, easy to turn back\n\nThe same Raye desktop and Raye Update\n\nMade by vivihi, Raye Team developer, with Raye. No download yet.\nFollow on GitHub\n\nComing soon",
+   "title": "Raye Shade",
    "url": "/en/download/#sec-title"
   },
   {
    "id": "download:en:2.0",
+   "lang": "en",
+   "text": "An edition of Raye Linux built on Arch Linux.\n\nBuilt on Arch Linux with its own packages and release channels\n\nShares Raye's desktop look, theme and apps under free licenses\n\nMaintained separately from the main Raye Linux\n\nMade by a member of the Raye community, currently in development. No download yet.\nFollow on GitHub",
+   "title": "Raye Linux Arch edition — coming soon",
+   "url": "/en/download/#arch-title"
+  },
+  {
+   "id": "download:en:3.0",
    "lang": "en",
    "text": "Back up your important files before you install: installing can erase the whole disk you pick.\n\nThe software is provided “as is”, without warranty, as its free licenses say. To the fullest extent the law allows, Raye Linux and its contributors are not liable for any damage or data loss that comes from downloading, installing or using it.\n\nYou are responsible for the computer you install it on.\n\nBy downloading, you accept the terms of use.\n\n I have read these warnings and backed up my data.\n\nI agree, download the ISO\nCancel",
    "title": "Before you download",
    "url": "/en/download/#accept-title"
   },
   {
-   "id": "download:en:3.0",
+   "id": "download:en:4.0",
    "lang": "en",
    "text": "Check that the checksum list really comes from Raye Linux. It must say “Good signature”:\n\ngpg --import raye-archive.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS\n\nCheck the image. It must say “OK”:\n\nsha256sum --check --ignore-missing SHA256SUMS",
    "title": "Check the download",
    "url": "/en/download/#verify-title"
   },
   {
-   "id": "download:en:4.0",
+   "id": "download:en:5.0",
    "lang": "en",
-   "text": "Rufus: choose the ISO and, when asked, write it in DD image mode. ISO mode gives a stick that doesn't start.\n\nbalenaEtcher: choose the ISO, then the stick, then Flash.\n\ndd: replace sdX with your stick and check twice with lsblk: everything on it will be erased.\n\nsudo dd if=raye-3.0-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nThen start the computer from the stick, often with F12, F11, F8 or Esc at power on. Install.",
+   "text": "Rufus: choose the ISO and, when asked, write it in DD image mode. ISO mode gives a stick that doesn't start.\n\nbalenaEtcher: choose the ISO, then the stick, then Flash.\n\ndd: replace sdX with your stick and check twice with lsblk: everything on it will be erased.\n\nsudo dd if=raye-3.0.1-amd64.iso of=/dev/sdX bs=4M conv=fsync status=progress\n\nThen start the computer from the stick, often with F12, F11, F8 or Esc at power on. Install.",
    "title": "Make a USB stick",
    "url": "/en/download/#usb-title"
   },
   {
-   "id": "download:en:5.0",
+   "id": "download:en:6.0",
    "lang": "en",
    "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
   {
-   "id": "download:en:6.0",
+   "id": "download:en:7.0",
    "lang": "en",
    "text": "On the first start under Secure Boot, moving to Raye's kernel asks you to enroll a key on a blue screen, once: Install page.\n\nThe AMD RX 400 and 500 cards and NVIDIA cards at 144 Hz have fixes I couldn't try on a real card. If the screen stays black, pick “Safe graphics” on the stick.\n\n.exe programs: the first launch takes a few seconds, and not all of them work.\n\nOffline, Settings say that updates couldn't be checked.",
    "title": "What to know",
    "url": "/en/download/#known-title"
   },
   {
-   "id": "download:en:7.0",
+   "id": "download:en:8.0",
    "lang": "en",
    "text": "Tell me what computer you have, what you did, what you expected and what happened. A photo of the screen helps a lot.\n\nReport it on Discord, in #bugs · Or write to\nbonjour@rayelinux.com",
    "title": "Report a problem",
@@ -1900,14 +1914,14 @@
   {
    "id": "handbook:fr:22-guide-developpeur:2",
    "lang": "fr",
-   "text": "Tous les dépôts sont dans l'organisation Raye-Linux sur GitHub\n(https://github.com/Raye-Linux) : iso, kernel, settings, theme, store, files,\nupdate, website, handbook et les autres. Les mêmes dépôts sont copiés sur\nCodeberg, GitLab et le Forgejo de Raye.",
+   "text": "Tous les dépôts sont dans l'organisation Raye-Linux sur GitHub\n(https://github.com/Raye-Linux) : iso, kernel, settings, theme, store, files,\nupdate, website, handbook et les autres. Les mêmes dépôts sont copiés sur\nCodeberg, GitLab et le Forgejo de Raye.\nLe dépôt `raye-shade` contient les paquets, la configuration et la documentation de Raye Shade (l'édition sécurité de Raye Linux).",
    "title": "Guide du développeur › Où se trouve le code",
    "url": null
   },
   {
    "id": "handbook:fr:22-guide-developpeur:3",
    "lang": "fr",
-   "text": "1. **Une tâche à la fois.** Prenez une tâche dans la liste des tâches (le bot\n vous envoie une proposition avec un lien). Terminez-la, ou rendez-la, avant\n de prendre la suivante.\n2. **Branche `dev`.** Chaque modification va dans `dev`, jamais dans `main`. Le\n propriétaire fait passer `dev` dans `main` quand c'est prêt.\n3. **Les tests d'abord.** Écrivez le test qui échoue sans votre modification,\n puis la modification. Pas de changement sans test, sauf s'il ne s'agit que de\n texte.\n4. **Pull request.** Ouvrez une pull request vers `dev`. Le titre est une phrase\n courte en anglais. Pas de signature générée ni de mention d'IA dans les\n commits.\n5. **Chaque PR est vérifiée automatiquement**, toutes les quelques minutes, et un\n humain peut la relire. Une PR fusionnée rapporte des points, un build rouge ou\n une PR annulée en fait perdre.\n6. **Vérifiez avant de commencer.** Cherchez dans les PR ouvertes et les commits\n récents du dépôt : si quelqu'un s'en occupe, prenez autre chose.\n7. **La stabilité d'abord.** Chaque modification doit être mesurable et\n réversible, et ne doit jamais risquer le démarrage, les mises à jour ni les\n données des utilisateurs.",
+   "text": "1. **Une tâche à la fois.** Une tâche proposée est facultative : le bot vous\n envoie une proposition avec un lien, et refuser ne coûte rien. Une fois\n acceptée, terminez-la avant son échéance (2 points en moins, une fois, si\n vous la ratez) avant de prendre la suivante.\n2. **Branche `dev`.** Chaque modification va dans `dev`, jamais dans `main`. Le\n propriétaire fait passer `dev` dans `main` quand c'est prêt.\n3. **Les tests d'abord.** Écrivez le test qui échoue sans votre modification,\n puis la modification. Pas de changement sans test, sauf s'il ne s'agit que de\n texte.\n4. **Pull request.** Ouvrez une pull request vers `dev`. Le titre est une phrase\n courte en anglais. Pas de signature générée ni de mention d'IA dans les\n commits.\n5. **Chaque PR est vérifiée automatiquement**, toutes les quelques minutes, et un\n humain peut la relire. Une PR fusionnée rapporte des points, un build rouge ou\n une PR annulée en fait perdre.\n6. **Vérifiez avant de commencer.** Cherchez dans les PR ouvertes et les commits\n récents du dépôt : si quelqu'un s'en occupe, prenez autre chose.\n7. **La stabilité d'abord.** Chaque modification doit être mesurable et\n réversible, et ne doit jamais risquer le démarrage, les mises à jour ni les\n données des utilisateurs.",
    "title": "Guide du développeur › Comment vous travaillez",
    "url": null
   },
@@ -1949,7 +1963,7 @@
   {
    "id": "handbook:fr:23-guide-traducteur:2",
    "lang": "fr",
-   "text": "1. Prenez **une tâche à la fois** dans la liste des tâches (une langue, une\n application, une page).\n2. Travaillez dans les fichiers de traduction du dépôt, sur la branche `dev`,\n et envoyez une pull request vers `dev`.\n3. Gardez les **mêmes termes** que le reste de Raye : regardez ce que disent\n déjà les autres pages et applications avant d'inventer un mot.\n4. Gardez le **même ton** : des mots courts et simples, pour des personnes\n venant de Windows. Pas de jargon quand un mot simple suffit.\n5. **Vérifiez votre texte dans l'interface réelle** : un mot long peut casser un\n bouton. Ne traduisez jamais une commande, un nom de fichier ni une variable.\n6. Ne traduisez pas automatiquement pour envoyer directement. Vous pouvez utiliser\n un outil pour vous aider, mais vous lisez et corrigez chaque ligne.",
+   "text": "1. Votre tâche de traduction vous est **confiée** pour votre ou vos langues :\n elle est obligatoire et a une échéance (voir Tâches dans « Rôles et niveaux »).\n Les autres tâches de la liste sont facultatives : prenez-en **une à la fois**\n (une langue, une application, une page). Besoin de plus de temps ? Dites-le\n sur la page de la tâche.\n2. Travaillez dans les fichiers de traduction du dépôt, sur la branche `dev`,\n et envoyez une pull request vers `dev`.\n3. Gardez les **mêmes termes** que le reste de Raye : regardez ce que disent\n déjà les autres pages et applications avant d'inventer un mot.\n4. Gardez le **même ton** : des mots courts et simples, pour des personnes\n venant de Windows. Pas de jargon quand un mot simple suffit.\n5. **Vérifiez votre texte dans l'interface réelle** : un mot long peut casser un\n bouton. Ne traduisez jamais une commande, un nom de fichier ni une variable.\n6. Ne traduisez pas automatiquement pour envoyer directement. Vous pouvez utiliser\n un outil pour vous aider, mais vous lisez et corrigez chaque ligne.",
    "title": "Guide du traducteur › Comment vous travaillez",
    "url": null
   },
@@ -2138,12 +2152,19 @@
   {
    "id": "handbook:fr:28-roles-equipe:4",
    "lang": "fr",
-   "text": "L'équipe propose des tâches selon les compétences. Vous en acceptez une via le\nlien du message, **une à la fois**. Quand vous terminez, vous envoyez une preuve\n(un lien ou une capture d'écran, et un court texte), et les points sont ajoutés\nune fois la preuve approuvée.",
+   "text": "Il y a deux sortes de tâches, et le message dit toujours laquelle.\n\n**Les tâches proposées** sont trouvées par l'IA locale de Raye dans le backlog\nDiscord. Elles sont **facultatives** : refuser ou ignorer une tâche ne coûte\nrien. Vous acceptez via le lien du message, **une tâche proposée à la fois**.\nUne fois acceptée, terminez-la avant son échéance (7 jours si aucune n'est\nécrite). Si vous la ratez, vous perdez **2 points, une seule fois**, et la\ntâche passe à quelqu'un d'autre. La veille de l'échéance, votre rappel du jour\nvous le dit. Dans le même message, **Accepter toutes les tâches de ce type**\nprend automatiquement toutes les tâches suivantes de la même compétence (tant\nque vous n'avez pas une autre tâche proposée en cours). Vous l'arrêtez à tout\nmoment depuis le lien du message qui vous dit qu'une tâche a été prise pour\nvous, ou en le demandant au staff.\n\n**Les tâches assignées** sont écrites par le propriétaire, le staff ou Claude\n(le coordinateur) et **confiées** à des membres précis : par exemple chaque\ntraducteur reçoit la tâche de traduction de sa ou ses langues. Elles sont\n**obligatoires** : pas de bouton refuser. La tâche affiche son échéance (une\ntâche sans échéance, comme les anciennes chaînes « d'ici Raye 5.0 », n'est\njamais en retard). Pas rendue à l'échéance, vous perdez **la moitié de ses\npoints (2 au minimum), une seule fois**, et la tâche reste à vous. Vous avez\nun rappel 2 jours puis 1 jour avant. Besoin de plus de temps ? Appuyez sur\n**J'ai besoin de plus de temps** sur la page de la tâche : le staff est\nprévenu et peut prolonger l'échéance ou vous excuser.",
    "title": "Rôles et niveaux › Tâches",
    "url": null
   },
   {
    "id": "handbook:fr:28-roles-equipe:5",
+   "lang": "fr",
+   "text": "Si vous avez déclaré une absence, vous n'êtes pas pénalisé pendant qu'elle dure\n(ni le jour qui suit votre retour). Une tâche ratée compte aussi comme une\nfaible activité pour les règles d'inactivité, sans jamais coûter une deuxième\npénalité pour la même tâche.\n\n**Un seul rappel par jour** : si vous avez plusieurs tâches, un seul message\nDiscord les liste toutes, chacune avec son titre, son échéance et un lien vers\nle message où elle vous a été confiée ou proposée.\n\nQuand vous terminez, vous envoyez une preuve (un lien ou une capture d'écran,\net un court texte), et les points sont ajoutés une fois la preuve approuvée.",
+   "title": "Rôles et niveaux › Tâches (2)",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:28-roles-equipe:6",
    "lang": "fr",
    "text": "Demandez dans les salons de l'équipe sur Discord. Pour tout ce qui concerne\nvotre rôle, un admin répond ; pour une décision, c'est le propriétaire.",
    "title": "Rôles et niveaux › À qui demander",
@@ -2768,14 +2789,14 @@
   {
    "id": "handbook:en:22-developer-guide:2",
    "lang": "en",
-   "text": "All the repositories are in the Raye-Linux organisation on GitHub\n(https://github.com/Raye-Linux): iso, kernel, settings, theme, store, files,\nupdate, website, handbook and the others. The same repositories are mirrored\non Codeberg, GitLab and the Raye Forgejo.",
+   "text": "All the repositories are in the Raye-Linux organisation on GitHub\n(https://github.com/Raye-Linux): iso, kernel, settings, theme, store, files,\nupdate, website, handbook and the others. The same repositories are mirrored\non Codeberg, GitLab and the Raye Forgejo.\nThe `raye-shade` repository contains the packages, configuration and documentation for Raye Shade (the security edition of Raye Linux).",
    "title": "Developer guide › Where the code is",
    "url": null
   },
   {
    "id": "handbook:en:22-developer-guide:3",
    "lang": "en",
-   "text": "1. **One task at a time.** Take a task from the Tasks list (the bot sends you\n an offer with a link). Finish it, or give it back, before you take the\n next one.\n2. **Branch `dev`.** Every change goes to `dev`, never to `main`. The owner\n moves `dev` to `main` when it is ready.\n3. **Tests first.** Write the test that fails without your change, then the\n change. No change without a test unless it is only text.\n4. **Pull request.** Open a PR against `dev`. The title is one short English\n sentence. No generated signatures or AI attributions in the commits.\n5. **Every PR is checked automatically**, every few minutes, and a human can\n review it. A merged PR earns points, a red build or a reverted PR costs\n some.\n6. **Check before you start.** Search the open PRs and the recent commits of\n the repository: if someone is on it, take something else.\n7. **Stability first.** Every change must be measurable and reversible, and\n must never risk boot, updates or user data.",
+   "text": "1. **One task at a time.** A proposed task is optional: the bot sends you an\n offer with a link, and declining costs nothing. Once you accept it, finish\n it by its deadline (2 points lost, once, if you miss it) before you take\n the next one.\n2. **Branch `dev`.** Every change goes to `dev`, never to `main`. The owner\n moves `dev` to `main` when it is ready.\n3. **Tests first.** Write the test that fails without your change, then the\n change. No change without a test unless it is only text.\n4. **Pull request.** Open a PR against `dev`. The title is one short English\n sentence. No generated signatures or AI attributions in the commits.\n5. **Every PR is checked automatically**, every few minutes, and a human can\n review it. A merged PR earns points, a red build or a reverted PR costs\n some.\n6. **Check before you start.** Search the open PRs and the recent commits of\n the repository: if someone is on it, take something else.\n7. **Stability first.** Every change must be measurable and reversible, and\n must never risk boot, updates or user data.",
    "title": "Developer guide › How you work",
    "url": null
   },
@@ -2817,7 +2838,7 @@
   {
    "id": "handbook:en:23-translator-guide:2",
    "lang": "en",
-   "text": "1. Take **one task at a time** from the Tasks list (a language, an app, a\n page).\n2. Work in the translation files of the repository, on the `dev` branch, and\n send a pull request against `dev`.\n3. Keep the **same terms** as the rest of Raye: look at what the other pages\n and apps already say before you invent a word.\n4. Keep the **same tone**: short, plain words, for people coming from\n Windows. No jargon where a plain word works.\n5. **Check your text in the real interface**: a long word can break a\n button. Never translate a command, a file name or a variable.\n6. Do not machine-translate and send. You may use a tool to help, but you\n read and fix every line.",
+   "text": "1. Your translation task is **given to you** for your own language(s): it is\n mandatory and has a deadline (see Tasks in \"Roles and levels\"). Other\n tasks from the Tasks list are optional: take **one at a time** (a\n language, an app, a page). Need more time? Say so on the task page.\n2. Work in the translation files of the repository, on the `dev` branch, and\n send a pull request against `dev`.\n3. Keep the **same terms** as the rest of Raye: look at what the other pages\n and apps already say before you invent a word.\n4. Keep the **same tone**: short, plain words, for people coming from\n Windows. No jargon where a plain word works.\n5. **Check your text in the real interface**: a long word can break a\n button. Never translate a command, a file name or a variable.\n6. Do not machine-translate and send. You may use a tool to help, but you\n read and fix every line.",
    "title": "Translator guide › How you work",
    "url": null
   },
@@ -2999,12 +3020,19 @@
   {
    "id": "handbook:en:28-team-roles:3",
    "lang": "en",
-   "text": "The team offers tasks by skill. You accept one from the link in the message,\n**one at a time**. When you finish, you send a proof (a link or a screenshot,\nand a short text) and the points are added once it is approved.",
+   "text": "There are two kinds of task, and the message always says which one.\n\n**Proposed tasks** are found by Raye's local AI in the Discord backlog. They\nare **optional**: declining or ignoring one costs nothing. You accept from the\nlink in the message, **one proposed task at a time**. Once you accepted it,\nfinish it by its deadline (7 days when none is written). If you miss it you\nlose **2 points, once**, and the task goes to someone else. The day before the\ndeadline your daily reminder says so. In the same message you can press\n**Accept all tasks like this** to take every later task of the same skill\nautomatically (only while you hold no other proposed task). You stop it at any\ntime from the link in the message that tells you a task was taken for you, or\nyou ask the staff.\n\n**Assigned tasks** are written by the owner, the staff or Claude (the\ncoordinator) and **given** to named members, for example each translator gets\nthe translation task of their own language. They are **mandatory**: there is no\ndecline button. The task shows its deadline (a task with no deadline, such as\nthe older strings \"by Raye 5.0\", is never late). If it is not done by the\ndeadline you lose **half of its points (2 at least), once**, and the task stays\nyours. You are reminded 2 days and 1 day before. If you need more time press\n**I need more time** on the task page: the staff are told and can extend the\ndeadline or excuse you.\n\nIf you declared an absence you are not penalised while you are away (and for a\nday after you are back). A missed task also counts as low activity for the\ninactivity rules, but never costs a second penalty for the same task.",
    "title": "Roles and levels › Tasks",
    "url": null
   },
   {
    "id": "handbook:en:28-team-roles:4",
+   "lang": "en",
+   "text": "**One reminder a day**: if you hold several tasks, a single Discord message\nlists all of them, each with its title, its deadline and a link to the message\nwhere it was given or offered.\n\nWhen you finish, you send a proof (a link or a screenshot, and a short text)\nand the points are added once it is approved.",
+   "title": "Roles and levels › Tasks (2)",
+   "url": null
+  },
+  {
+   "id": "handbook:en:28-team-roles:5",
    "lang": "en",
    "text": "Ask in the team channels on Discord. For anything about your role, an admin\nanswers; for a decision, the owner.",
    "title": "Roles and levels › Who to ask",
@@ -3013,113 +3041,29 @@
   {
    "id": "notes:en:0",
    "lang": "en",
-   "text": "December 19, 2026\n\nAlready using Raye? Open Settings → Raye Update → Check for updates. If Raye\nasks you to restart, use the button in Raye Update. You can keep your current\ninstallation.\n\nFor a new installation, download the image and prepare a USB stick of 8 GB or more.",
-   "title": "Raye Linux 3.0",
+   "text": "December 20, 2026\n\nRaye Linux 3.0.1 is a point release focused on installation reliability across UEFI and legacy BIOS PCs.\n\nAlready on Raye Linux 3.0? You do not need to reinstall. Open **Settings → Raye Update → Check for updates** to keep your system up to date.\n\nFor a new installation, download the image and write it to a USB stick of 8 GB or more.",
+   "title": "Raye Linux 3.0.1",
    "url": "/en/download/"
   },
   {
    "id": "notes:en:1",
    "lang": "en",
-   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password.",
-   "title": "Raye Linux 3.0 › Sign-in and recovery",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:2",
-   "lang": "en",
-   "text": "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again.\n\nIn Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps.\n\nRaye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users.\n\nEach Steam game gets its own taskbar icon. You can also choose KDE Plasma (standard). Each desktop starts its own components, and switching back to Raye no longer opens the welcome screen.",
-   "title": "Raye Linux 3.0 › Desktop and shortcuts",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:3",
-   "lang": "en",
-   "text": "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.\n\nTo fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.\n\nIn FL Studio, Raye ASIO opens at 44.1 kHz and maximized windows stay in place.",
-   "title": "Raye Linux 3.0 › Display and games",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:4",
-   "lang": "en",
-   "text": "Background tasks run at idle priority. There are fewer stutters, and Raye keeps apps open while swap space is available. On AC power the processor keeps its performance setting.\n\nHeadsets no longer pop when audio resumes. Raye picks faster Ubuntu mirrors and explains update errors more clearly. File Explorer keeps what you type during a search. New text is available in Ukrainian and Russian.",
-   "title": "Raye Linux 3.0 › Performance, audio and updates",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:5",
-   "lang": "en",
-   "text": "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu.\n\n**Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.**\n\nThe next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with `/usr/libexec/raye-apt-v3 status`. If your processor supports it and you accept these limits, run `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
-   "title": "Raye Linux 3.0 › Optional packages for x86-64-v3 processors",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:6",
-   "lang": "en",
-   "text": "- In FL Studio, Raye ASIO stays at 44.1 kHz even if you select 48 kHz.\n- TikTok LIVE Studio still needs testing on a physical graphics card. Use OBS Studio to stream for now.\n- If your PC previously failed to display Ukrainian, open Settings → Time & language → Language once after updating.\n- With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired.\n- In a virtual machine with VirtIO GPU, the screen can stay black after sleep. Save your work and shut the machine down before you leave it.",
-   "title": "Raye Linux 3.0 › Known issues",
-   "url": "/en/download/"
-  },
-  {
-   "id": "notes:en:7",
-   "lang": "en",
-   "text": "https://github.com/Raye-Linux/iso/issues\nor write to bonjour@rayelinux.com.",
-   "title": "Raye Linux 3.0 › Report a problem",
+   "text": "- **UEFI NVRAM fallback:** If a PC's firmware refuses to write a new UEFI boot entry (common on some laptops), the installer now retries automatically using the removable fallback path (`EFI/BOOT/BOOTX64.EFI` with signed shim and GRUB) instead of stopping.\n- **Clearer bootloader error details:** When `grub-install` or `efibootmgr` fails, the installer now records and displays the real command error output instead of only the exit code.\n- **Pre-install bootloader and disk checks:** The installer verifies that all required GRUB and shim packages are present before installing the bootloader, and adds stronger guards so the live USB stick cannot be targeted.\n- **Updated Stable packages:** Built from Raye Linux 3.0 Stable (`resolute`) with `calamares-settings-raye 3.0.2`.\n\nEverything else from Raye Linux 3.0 is included unchanged.",
+   "title": "Raye Linux 3.0.1 › What changed in 3.0.1",
    "url": "/en/download/"
   },
   {
    "id": "notes:fr:0",
    "lang": "fr",
-   "text": "19 décembre 2026\n\nVous avez déjà Raye ? Ouvrez Paramètres → Raye Update → Rechercher des mises à\njour. Si Raye vous demande de redémarrer, faites-le depuis Raye Update. Vous\npouvez garder votre installation.\n\nPour une nouvelle installation, téléchargez l’image et préparez une clé USB de 8 Go ou plus.",
-   "title": "Raye Linux 3.0",
+   "text": "20 décembre 2026\n\nRaye Linux 3.0.1 est une mise à jour corrective qui améliore la fiabilité de l'installation sur les PC UEFI et BIOS hérité.\n\nVous utilisez déjà Raye Linux 3.0 ? Inutile de réinstaller. Ouvrez **Paramètres → Raye Update → Rechercher des mises à jour** pour garder votre système à jour.\n\nPour une nouvelle installation, téléchargez l'image et écrivez-la sur une clé USB de 8 Go ou plus.",
+   "title": "Raye Linux 3.0.1",
    "url": "/telecharger/"
   },
   {
    "id": "notes:fr:1",
    "lang": "fr",
-   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
-   "title": "Raye Linux 3.0 › Connexion et récupération",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:2",
-   "lang": "fr",
-   "text": "Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.\n\nDans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.\n\nRaye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.\n\nChaque jeu Steam a son icône dans la barre des tâches. Vous pouvez aussi choisir KDE Plasma (standard). Chaque bureau lance ses propres composants et le retour à Raye ne rouvre plus l’accueil.",
-   "title": "Raye Linux 3.0 › Le bureau et les raccourcis",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:3",
-   "lang": "fr",
-   "text": "Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.\n\nPour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.\n\nDans FL Studio, Raye ASIO s’ouvre à 44,1 kHz et les fenêtres agrandies restent à leur place.",
-   "title": "Raye Linux 3.0 › Affichage et jeux",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:4",
-   "lang": "fr",
-   "text": "Les tâches de fond attendent que le processeur soit disponible. Les à-coups sont moins fréquents et Raye garde les applis ouvertes tant qu’il reste de la mémoire d’échange. Sur secteur, le processeur conserve son réglage de performance.\n\nLe casque ne craque plus quand le son reprend. Raye choisit des miroirs Ubuntu plus rapides et explique mieux les erreurs de mise à jour. La recherche de l’Explorateur garde votre saisie. Les nouveaux textes sont disponibles en ukrainien et en russe.",
-   "title": "Raye Linux 3.0 › Réactivité, son et mises à jour",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:5",
-   "lang": "fr",
-   "text": "Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.\n\n**Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.**\n\nLa prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez `/usr/libexec/raye-apt-v3 status`. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez `sudo /usr/libexec/raye-apt-v3 enable --yes`.",
-   "title": "Raye Linux 3.0 › En option sur les processeurs x86-64-v3",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:6",
-   "lang": "fr",
-   "text": "- Dans FL Studio, Raye ASIO reste à 44,1 kHz même si vous choisissez 48 kHz.\n- TikTok LIVE Studio reste à tester sur une carte graphique physique. Pour diffuser dès maintenant, utilisez OBS Studio.\n- Si votre PC ne pouvait pas afficher l’ukrainien, ouvrez une fois Paramètres → Heure et langue → Langue après la mise à jour.\n- Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.\n- Dans une machine virtuelle avec VirtIO GPU, l’écran peut rester noir après la mise en veille. Enregistrez votre travail et arrêtez la machine au lieu de la mettre en veille.",
-   "title": "Raye Linux 3.0 › Problèmes connus",
-   "url": "/telecharger/"
-  },
-  {
-   "id": "notes:fr:7",
-   "lang": "fr",
-   "text": "https://github.com/Raye-Linux/iso/issues\nou écrivez à bonjour@rayelinux.com.",
-   "title": "Raye Linux 3.0 › Signaler un problème",
+   "text": "- **Secours NVRAM en mode UEFI :** Si le micrologiciel du PC refuse d'enregistrer une nouvelle entrée de démarrage UEFI (fréquent sur certains portables), l'installateur réessaie automatiquement via le chemin de secours amovible (`EFI/BOOT/BOOTX64.EFI` avec shim signé et GRUB) au lieu de s'arrêter.\n- **Erreurs d'amorçage plus claires :** En cas d'échec de `grub-install` ou `efibootmgr`, l'installateur enregistre et affiche maintenant la vraie sortie d'erreur au lieu du seul code de retour.\n- **Vérifications avant l'amorçage :** L'installateur vérifie que tous les paquets GRUB et shim nécessaires sont présents avant d'installer le chargeur d'amorçage et protège davantage la clé USB live contre toute sélection accidentelle.\n- **Paquets Stable à jour :** Construite à partir de Raye Linux 3.0 Stable (`resolute`) avec `calamares-settings-raye 3.0.2`.\n\nTout le reste de Raye Linux 3.0 est inclus tel quel.",
+   "title": "Raye Linux 3.0.1 › Nouveautés de la version 3.0.1",
    "url": "/telecharger/"
   },
   {
@@ -3263,13 +3207,13 @@
    "url": null
   }
  ],
- "release": "Raye Linux 3.0",
+ "release": "Raye Linux 3.0.1",
  "site": "https://rayelinux.com",
  "sources": {
-  "3.0/release-notes-3.0.fr.md": "fedd8f94fd1b6ff3",
-  "3.0/release-notes-3.0.md": "41b94fea017e1796",
-  "bureau/index.html": "847d0d86924c2b71",
-  "deux-bureaux/index.html": "79db6742f547d61d",
+  "3.0.1/release-notes-3.0.1.fr.md": "afb070b05070f880",
+  "3.0.1/release-notes-3.0.1.md": "f4ca626e7720d847",
+  "bureau/index.html": "221a74868c1293d4",
+  "deux-bureaux/index.html": "1358b833ac4d1611",
   "discord/texts.py": "5bff52e13c468251",
   "en/01-installing.md": "6fe679e1f196397a",
   "en/02-first-steps.md": "e5628e6ffa06fcf6",
@@ -3286,25 +3230,25 @@
   "en/13-go-live-on-tiktok.md": "bd3bd642c2b57370",
   "en/20-team-rules.md": "2319865ba48c40d9",
   "en/21-moderator-guide.md": "254a79a67e87c8ff",
-  "en/22-developer-guide.md": "0efdf5f8adb1f2eb",
-  "en/23-translator-guide.md": "6922527a48036155",
+  "en/22-developer-guide.md": "3b4d8b1325d30e5c",
+  "en/23-translator-guide.md": "1b53934daffd1609",
   "en/24-tester-guide.md": "531592e5c43d74d1",
   "en/25-designer-guide.md": "cf2b457e23f5bfa8",
   "en/26-support-guide.md": "6f85ea60a9486b69",
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
-  "en/28-team-roles.md": "a3eb35e7c9f29665",
-  "en/desktop/index.html": "213e5b4831d4e4a1",
-  "en/download/index.html": "492914e7dddd9e21",
-  "en/games/index.html": "a6318aabdafb27ef",
-  "en/hardware/index.html": "039f72b9d23a01f4",
-  "en/install/index.html": "eaf6b3311535e9e3",
-  "en/old-pcs/index.html": "2d4d8dcb4237222f",
-  "en/questions/index.html": "3b964fee4cfcffbb",
-  "en/security/index.html": "21871d1c81a8b93b",
-  "en/two-desktops/index.html": "c7e75fb9ae0235f4",
-  "en/updates/index.html": "de25c1d4e6d2d52e",
-  "en/whats-new/index.html": "a91e82e3271b90d6",
-  "en/windows-programs/index.html": "a8f30160449f683c",
+  "en/28-team-roles.md": "b0e583ee08a2b953",
+  "en/desktop/index.html": "5c4ab5f023c7284f",
+  "en/download/index.html": "1b15995f48c2f5fb",
+  "en/games/index.html": "b618a60bd6007cd7",
+  "en/hardware/index.html": "a1c59987b8538e41",
+  "en/install/index.html": "95fa10f6b3a76e73",
+  "en/old-pcs/index.html": "054c4b437fe74123",
+  "en/questions/index.html": "adfd4dfcd571630d",
+  "en/security/index.html": "8f9250f6ca1dea48",
+  "en/two-desktops/index.html": "6bf598207eae2d3a",
+  "en/updates/index.html": "52aa11cabc91af16",
+  "en/whats-new/index.html": "03691666a060c8d3",
+  "en/windows-programs/index.html": "89bb62ea492ce070",
   "fr/01-installer.md": "724e2ba23ec926aa",
   "fr/02-premiers-pas.md": "b8dfd26bb3ee7ff0",
   "fr/03-mises-a-jour.md": "dffff5a2c751effd",
@@ -3320,22 +3264,22 @@
   "fr/13-direct-tiktok.md": "adc528ff4a2705a0",
   "fr/20-regles-equipe.md": "be76260a70b9dfb4",
   "fr/21-guide-moderateur.md": "a1985340b2483080",
-  "fr/22-guide-developpeur.md": "c6789875b22c3227",
-  "fr/23-guide-traducteur.md": "128250ce0eb71096",
+  "fr/22-guide-developpeur.md": "1ded9fb9172e0a4f",
+  "fr/23-guide-traducteur.md": "bf5f7ad20ee42bc2",
   "fr/24-guide-testeur.md": "d3845be28f0c0ee0",
   "fr/25-guide-designer.md": "2e8d127ae48aee33",
   "fr/26-guide-support.md": "df976e72b1fdc2f4",
   "fr/27-guide-senior-admin.md": "3c647b9a03368e8b",
-  "fr/28-roles-equipe.md": "5d496057a0f6e140",
-  "installer/index.html": "3ab9b9c4ffa1cf57",
-  "jeux/index.html": "7be9bc8fef049870",
-  "materiel/index.html": "91392794b5b4b7cd",
-  "mises-a-jour/index.html": "adc5b7e4d960009f",
-  "nouveautes/index.html": "7fd31e27dbee279d",
-  "programmes-windows/index.html": "067ba79de328877a",
-  "questions/index.html": "9a269fed6b8cd143",
-  "securite/index.html": "18913822de436e1c",
-  "telecharger/index.html": "70d764f0b7a83925",
-  "vieux-pc/index.html": "9221fca49088e8c8"
+  "fr/28-roles-equipe.md": "d277c835dff5301a",
+  "installer/index.html": "a062c529d2df14ba",
+  "jeux/index.html": "acfe9ee3344330b1",
+  "materiel/index.html": "228ef46de1b65a5e",
+  "mises-a-jour/index.html": "0f7e8be65d41db79",
+  "nouveautes/index.html": "0a6d2328dc2a72e8",
+  "programmes-windows/index.html": "ed70a5fbfba1f4c5",
+  "questions/index.html": "8f92d4df6caa8f60",
+  "securite/index.html": "41ba51d5c7f2e5ff",
+  "telecharger/index.html": "1ab502d7ef171d06",
+  "vieux-pc/index.html": "cbb5271fd81986ea"
  }
 }
