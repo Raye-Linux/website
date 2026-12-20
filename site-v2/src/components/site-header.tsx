@@ -20,6 +20,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     { href: pageHref("team", locale), label: t.nav.team },
     { href: pageHref("community", locale), label: t.nav.community },
     { href: pageHref("download", locale), label: t.nav.download },
+    { href: pageHref("donate", locale), label: t.nav.donate, className: "nav-donate" },
   ];
 
   return (
@@ -30,7 +31,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <Brand locale={locale} label={t.home} />
           <nav className="desktop-nav" aria-label={t.nav.label}>
             {links.map((link) => (
-              <a key={link.href} href={link.href}>
+              <a key={link.href} href={link.href} className={link.className}>
                 {link.label}
               </a>
             ))}
@@ -82,7 +83,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <MobileNav label={t.nav.menu}>
             <nav aria-label={t.nav.label}>
               {links.map((link) => (
-                <a key={link.href} href={link.href}>
+                <a key={link.href} href={link.href} className={link.className}>
                   {link.label}
                 </a>
               ))}

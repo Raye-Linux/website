@@ -18,6 +18,18 @@ for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos
   assert.ok(html.includes(`desktop-${lang}-1600.webp`), `Real desktop screenshot in the hero: ${path}`);
   assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
   assert.ok(html.includes(`id="${lang === "fr" ? "avis" : "reviews"}"`), `Reviews section on the home page: ${path}`);
+  const [download, donate, label] = lang === "fr"
+    ? ["/telecharger/", "/don/", "Faire un don"]
+    : ["/en/download/", "/en/donate/", "Donate"];
+  const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? "";
+  const menus = [...header.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
+  assert.equal(menus.length, 2, "Desktop and mobile navigation");
+  for (const [, menu] of menus) {
+    const links = [...menu.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+    const index = links.findIndex(([, href]) => href === download);
+    assert.ok(index >= 0, "Download in header");
+    assert.deepEqual(links[index + 1]?.slice(1), [donate, label], "Donate after Download");
+  }
   assert.ok(html.includes('href="#main"'));
   assert.ok(html.includes('href="https://discord.gg/rayelinux"'), `Discord link: ${path}`);
   assert.ok(html.includes('class="discord-card"'), `Discord card on the home page: ${path}`);
