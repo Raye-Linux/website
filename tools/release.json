@@ -1,15 +1,15 @@
 {
-  "release": "3.0",
-  "title": "Raye Linux 3.0",
-  "date": "2026-12-19",
-  "iso": "raye-3.0-amd64.iso",
-  "size": 3225698304,
-  "sha256": "6c004097abb51e586836e8924bd2e603d9ec345e9de82120f5fcb82b8411e807",
+  "release": "3.0.1",
+  "title": "Raye Linux 3.0.1",
+  "date": "2026-12-20",
+  "iso": "raye-3.0.1-amd64.iso",
+  "size": 3225722880,
+  "sha256": "fad7530dbe41145db9b4c3f76744060de402dda37c64649ce00e607e59423116",
   "urls": {
-    "r2": "https://dl.rayelinux.com/iso/3.0/raye-3.0-amd64.iso",
-    "r2_folder": "https://dl.rayelinux.com/iso/3.0/",
-    "github": "https://github.com/Raye-Linux/iso/releases/tag/v3.0",
-    "github_download": "https://github.com/Raye-Linux/iso/releases/download/v3.0/",
+    "r2": "https://dl.rayelinux.com/iso/3.0.1/raye-3.0.1-amd64.iso",
+    "r2_folder": "https://dl.rayelinux.com/iso/3.0.1/",
+    "github": "https://github.com/Raye-Linux/iso/releases/tag/v3.0.1",
+    "github_download": "https://github.com/Raye-Linux/iso/releases/download/v3.0.1/",
     "issues": "https://github.com/Raye-Linux/iso/issues"
   },
   "parts": []

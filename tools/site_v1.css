@@ -751,7 +751,7 @@ html { scroll-padding-top: 5rem; }
   object-fit: cover;
 }
 
-/* Raye Linux Security, announced on the download page */
+/* Raye Shade and edition cards, announced on the download page */
 .v1 .sec-edition { padding: 1.75rem; margin-bottom: 1.5rem; scroll-margin-top: 6rem; }
 .sec-edition-head { display: flex; align-items: center; gap: 1.25rem; }
 .sec-edition-head img { flex: none; border-radius: 22%; }

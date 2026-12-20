@@ -8,9 +8,9 @@ export const schedule = {
 };
 
 export const securityEdition = {
-  name: "Raye Linux Security",
+  name: "Raye Shade",
   author: "vivihi",
-  github: "https://github.com/Raye-Linux/security",
+  github: "https://github.com/Raye-Linux/raye-shade",
   logo: "/assets/raye-security-256.webp",
 };
 
@@ -58,7 +58,7 @@ export const partnersMessages = {
     partner: {
       kind: "Communauté partenaire",
       tagline: "Une communauté autour de la technologie, du développement et de la cybersécurité.",
-      logoAlt: "Logo de Raye Linux Security, l'équipe qui dirige Schedule",
+      logoAlt: "Logo de Raye Shade, l'équipe qui dirige Schedule",
       topicsTitle: "On y parle de",
       topics: [
         "Développement et programmation",
@@ -68,14 +68,14 @@ export const partnersMessages = {
         "Aide et collaboration",
       ],
       runBy: "Dirigée par l'équipe derrière",
-      runByLink: "Raye Linux Security",
+      runByLink: "Raye Shade",
       discord: "Rejoindre sur Discord",
       tiktok: "TikTok",
     },
     security: {
       badge: "Bientôt",
-      tagline: "L'édition cybersécurité de Raye Linux.",
-      logoAlt: "Logo de Raye Linux Security",
+      tagline: "L'édition sécurité de Raye Linux.",
+      logoAlt: "Logo de Raye Shade",
       points: [
         "Des outils de sécurité et d'audit prêts à l'emploi",
         "Des réglages plus sûrs, faciles à annuler",
@@ -99,7 +99,7 @@ export const partnersMessages = {
     partner: {
       kind: "Partner community",
       tagline: "A community for technology, development and cybersecurity.",
-      logoAlt: "Raye Linux Security logo, the team that runs Schedule",
+      logoAlt: "Raye Shade logo, the team that runs Schedule",
       topicsTitle: "What it talks about",
       topics: [
         "Development & programming",
@@ -109,14 +109,14 @@ export const partnersMessages = {
         "Support and collaboration",
       ],
       runBy: "Run by the team behind",
-      runByLink: "Raye Linux Security",
+      runByLink: "Raye Shade",
       discord: "Join on Discord",
       tiktok: "TikTok",
     },
     security: {
       badge: "Coming soon",
-      tagline: "The cybersecurity edition of Raye Linux.",
-      logoAlt: "Raye Linux Security logo",
+      tagline: "The security edition of Raye Linux.",
+      logoAlt: "Raye Shade logo",
       points: [
         "Security and audit tools, ready to use",
         "Safer defaults, easy to turn back",
