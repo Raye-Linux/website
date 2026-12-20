@@ -461,7 +461,7 @@ JS = r"""
       ['Contact', reach(a)], ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : ''],
       ['Raye Community profile', a.community_url || ''],
       ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
-      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
+      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''], ['Raye Community', a.community || ''],
       ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
       ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)],
       ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
