@@ -21,6 +21,7 @@ export const routes = {
   team: { fr: "/equipe/", en: "/en/team/" },
   community: { fr: "/communaute/", en: "/en/community/" },
   partners: { fr: "/partenaires/", en: "/en/partners/" },
+  thankYou: { fr: "/merci/", en: "/en/thank-you/" },
   join: { fr: "/rejoindre/", en: "/en/join/" },
   source: { fr: "/code-source/", en: "/en/source/" },
   about: { fr: "/a-propos/", en: "/en/about/" },
