@@ -54,6 +54,17 @@ class RulesTests(Base):
         self.assertEqual((task["state"], task["assignee"]), ("open", None))
         self.assertEqual(self.score("dev.one"), 35)
 
+    def test_a_task_whose_proof_waits_for_staff_is_left_alone(self):
+        self.take("dev.one", points=5)
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO task_proofs (task_id, discord, text, at) SELECT id, assignee, 'done', 1 FROM tasks")
+        self.clock.now += 8 * DAY
+        self.assertEqual(self.rules.sweep(), [])
+        self.assertEqual(self.score("dev.one"), 40)
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE task_proofs SET outcome = 'rejected'")
+        self.assertEqual(len(self.rules.sweep()), 1)
+
     def test_one_reminder_a_day_while_the_task_is_held(self):
         tid = self.take("dev.one")
         self.assertEqual(self.rules.remind_daily(), 0)          # not on the day it was taken
