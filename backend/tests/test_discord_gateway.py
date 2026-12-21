@@ -45,6 +45,18 @@ def discord_runtime(tmp_path, monkeypatch):
     class Message:
         pass
 
+    class Component:
+        """Stands for any discord.ui class or SelectOption: keeps what it was given."""
+        def __init__(self, *args, **kwargs):
+            self.__dict__.update(kwargs)
+            self.children = []
+
+        def __init_subclass__(cls, **kwargs):
+            pass
+
+        def add_item(self, item):
+            self.children.append(item)
+
     client = MagicMock(user=SimpleNamespace(id=99))
     client.event.side_effect = lambda fn: setattr(client, fn.__name__, fn)
     client.fetch_user = AsyncMock(return_value=SimpleNamespace(send=AsyncMock()))
@@ -63,6 +75,10 @@ def discord_runtime(tmp_path, monkeypatch):
         Client=lambda **kwargs: client, Thread=Thread, HTTPException=ClientError,
         Embed=Embed, Message=Message,
         MessageType=SimpleNamespace(reply="reply"),
+        ButtonStyle=SimpleNamespace(primary=1, secondary=2, success=3, danger=4),
+        TextStyle=SimpleNamespace(paragraph=2), InteractionType=SimpleNamespace(component=3),
+        SelectOption=Component, app_commands=MagicMock(), ui=SimpleNamespace(
+            Button=Component, Select=Component, Modal=Component, TextInput=Component, View=Component),
     ))
     monkeypatch.setitem(sys.modules, "aiohttp", SimpleNamespace(
         ClientSession=session_factory, ClientTimeout=SimpleNamespace, ClientError=ClientError,
