@@ -28,8 +28,8 @@ test("the partners page is native in both languages", async () => {
 });
 
 for (const [path, archTitle] of [
-  ["../site/telecharger/index.html", "Raye Linux édition Arch — bientôt"],
-  ["../site/en/download/index.html", "Raye Linux Arch edition — coming soon"],
+  ["../site/telecharger/index.html", ">Raye Linux édition Arch</h2>"],
+  ["../site/en/download/index.html", ">Raye Linux Arch edition</h2>"],
 ]) {
   test(`${path} announces Raye Shade and Arch edition without inline styles`, async () => {
     const html = await read(path);

@@ -165,7 +165,7 @@
    "id": "download:fr:2.0",
    "lang": "fr",
    "text": "Une édition de Raye Linux basée sur Arch Linux.\n\nBasée sur Arch Linux avec ses propres paquets et canaux de mise à jour\n\nPartage l'apparence, le thème et les applis de Raye sous licences libres\n\nMaintenue séparément de l'édition principale de Raye Linux\n\nFaite par un membre de la communauté Raye, en cours de développement. Pas encore de téléchargement.\nSuivre sur GitHub",
-   "title": "Raye Linux édition Arch — bientôt",
+   "title": "Raye Linux édition Arch",
    "url": "/telecharger/#arch-title"
   },
   {
@@ -816,7 +816,7 @@
    "id": "download:en:2.0",
    "lang": "en",
    "text": "An edition of Raye Linux built on Arch Linux.\n\nBuilt on Arch Linux with its own packages and release channels\n\nShares Raye's desktop look, theme and apps under free licenses\n\nMaintained separately from the main Raye Linux\n\nMade by a member of the Raye community, currently in development. No download yet.\nFollow on GitHub",
-   "title": "Raye Linux Arch edition — coming soon",
+   "title": "Raye Linux Arch edition",
    "url": "/en/download/#arch-title"
   },
   {
@@ -3238,7 +3238,7 @@
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
   "en/28-team-roles.md": "b0e583ee08a2b953",
   "en/desktop/index.html": "5c4ab5f023c7284f",
-  "en/download/index.html": "1b15995f48c2f5fb",
+  "en/download/index.html": "9b5eb486dc4ac289",
   "en/games/index.html": "b618a60bd6007cd7",
   "en/hardware/index.html": "a1c59987b8538e41",
   "en/install/index.html": "95fa10f6b3a76e73",
@@ -3279,7 +3279,7 @@
   "programmes-windows/index.html": "ed70a5fbfba1f4c5",
   "questions/index.html": "8f92d4df6caa8f60",
   "securite/index.html": "41ba51d5c7f2e5ff",
-  "telecharger/index.html": "1ab502d7ef171d06",
+  "telecharger/index.html": "882d190f1fd2d0b9",
   "vieux-pc/index.html": "cbb5271fd81986ea"
  }
 }
