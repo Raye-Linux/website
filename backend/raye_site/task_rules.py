@@ -43,22 +43,27 @@ class Rules:
 
     def init(self):
         with closing(self._connect()) as conn:
-            conn.executescript(SCHEMA)
+            conn.executescript(SCHEMA + task_proof.SCHEMA)
 
     def sweep(self):
-        """Take back every task held for more than TASK_DAYS. Returns the task ids."""
+        """Take back every task held for more than TASK_DAYS, unless its proof waits for
+        staff: the member did their part. Returns the task ids."""
         limit = self.clock() - TASK_DAYS * DAY
         with closing(self._connect()) as conn:
             late = [dict(r) for r in conn.execute(
                 "SELECT id, title, points, assignee FROM tasks WHERE state = 'taken'"
-                " AND taken_at IS NOT NULL AND taken_at < ?", (limit,))]
+                " AND taken_at IS NOT NULL AND taken_at < ? AND NOT EXISTS (SELECT 1 FROM task_proofs p"
+                " WHERE p.task_id = tasks.id AND p.discord = tasks.assignee AND p.outcome = 'review')",
+                (limit,))]
         taken_back = []
         for task in late:
             loss = task_proof.penalty_for(task["points"])
             with closing(self._connect()) as conn, conn:
                 n = conn.execute(
                     "UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
-                    " WHERE id = ? AND state = 'taken' AND assignee = ?",
+                    " WHERE id = ? AND state = 'taken' AND assignee = ? AND NOT EXISTS (SELECT 1 FROM"
+                    " task_proofs p WHERE p.task_id = tasks.id AND p.discord = tasks.assignee"
+                    " AND p.outcome = 'review')",
                     (task["id"], task["assignee"])).rowcount
                 if not n:
                     continue
