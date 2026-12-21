@@ -54,6 +54,17 @@ class NotifyTests(Base):
         self.assertEqual(self.mails(), [])
         self.assertEqual(self.push.sent, [])
 
+    def test_a_staff_sanction_is_mailed_to_the_owner_only(self):
+        from raye_site import sanctions as sc
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET discord_id = ? WHERE discord = 'dev.one'", (sc.OWNER_DISCORD_ID,))
+        s = sc.Sanctions(self.team)
+        with self.store._connect() as conn, conn:
+            s._keep(conn, {"id": "w1", "discord": "boss.one", "moderator": "5", "kind": "warn", "reason": "x",
+                           "at": int(self.clock()) + 5}, "waiting")
+        self.assertEqual((self.n.scan(), self.n.scan()), (1, 0))
+        self.assertEqual([tuple(m.values()) for m in map(dict, self.mails())], [("dev.one", "notify:sanction:w1")])
+
     def test_a_proof_for_a_human_notifies_but_an_automatic_approval_does_not(self):
         tid = self.tasks.create("A task to prove", "details", "developer", 5, "owner")
         with self.store._connect() as conn, conn:

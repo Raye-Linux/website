@@ -74,6 +74,36 @@ class PanelTests(unittest.TestCase):
         except ValueError:
             return r, raw
 
+    def test_only_the_owner_decides_a_staff_sanction(self):
+        app = self.httpd.app
+        app.team.add_member("mod.one", "m@example.org", "beta", "owner")
+        def wait(sid):
+            with app.team._connect() as conn, conn:
+                app.sanctions._keep(conn, {"id": sid, "discord": "mod.one", "moderator": "5", "kind": "warn",
+                                           "reason": "x", "at": int(self.clock())}, "waiting")
+        wait("w1")
+        wait("w2")
+        start = app.team.member("mod.one")["score"]
+        app.staff.authenticate, real = lambda *a: "account:mod.one", app.staff.authenticate
+        r, j = self.call("POST", "/api/staff/sanctions/w1/dismiss", {})
+        self.assertEqual((r.status, j["error"]), (403, "owner_only"))
+        app.team.add_member("crew.one", "c@example.org", "beta", "owner")
+        for who, status in (("staff:crew.one", 403), ("staff:chief", 409)):
+            app.staff.authenticate = lambda *a, who=who: who
+            self.assertEqual(self.call("POST", "/api/staff/sanctions/none/dismiss", {})[0].status, status)
+        app.staff.authenticate = real
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w1/dismiss", {})[0].status, 200)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w1/confirm", {})[0].status, 409)
+        self.assertEqual(app.team.member("mod.one")["score"], start)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/confirm", {})[0].status, 200)
+        self.assertEqual(app.team.member("mod.one")["score"], start - 2)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/return", {})[0].status, 200)
+        self.assertEqual(app.team.member("mod.one")["score"], start)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/bogus", {})[0].status, 404)
+        r, j = self.call("GET", "/api/staff/sanctions")
+        self.assertEqual({s["id"]: s["state"] for s in j["sanctions"]}, {"w1": "dismissed", "w2": "returned"})
+        self.assertEqual(self.call("GET", "/api/staff/sanctions", token=None)[0].status, 401)
+
     # ---- closed to the public
 
     def test_every_data_route_refuses_without_the_token(self):

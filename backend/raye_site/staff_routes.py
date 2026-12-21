@@ -40,6 +40,7 @@ from . import reviews as rv
 from . import verify as verify_mod
 from . import tasks as tasks_mod
 from . import team as team_mod
+from .config import OWNER_DISCORD_ID
 from .staff_panel import CSS, HTML, ICON, JS, SW
 
 log = logging.getLogger(__name__)
@@ -48,6 +49,7 @@ PANEL_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-s
              "img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 NOINDEX = {"X-Robots-Tag": "noindex, nofollow, noarchive"}
 REVIEW_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
+SANCTION_RE = re.compile(r"[\w-]{1,80}\Z")
 
 
 def handle(h, method, path, query):
@@ -136,6 +138,8 @@ def handle(h, method, path, query):
             if not shot:
                 return fail(404, "not_found")
             return ok({"type": shot[1], "data": base64.b64encode(shot[0]).decode()})
+        if tail == "sanctions" and getattr(app, "sanctions", None):
+            return ok({"sanctions": app.sanctions.list(), "decides": _the_owner(who, sf.team)})
         if tail == "reviews" and getattr(app, "reviews", None):
             try:
                 return ok({"reviews": app.reviews.list(query.get("state") or None)})
@@ -282,6 +286,20 @@ def handle(h, method, path, query):
         sf.record(who, "task proof " + verb, None, str(pid))
         sf.on_change()
         return ok({"proof": app.proofs.get(pid)})
+    if len(parts) == 3 and parts[0] == "sanctions" and SANCTION_RE.match(parts[1]) \
+            and getattr(app, "sanctions", None):
+        verb = parts[2]
+        action = {"confirm": app.sanctions.confirm, "dismiss": app.sanctions.dismiss,
+                  "return": app.sanctions.give_back}.get(verb)
+        if action is None:
+            return fail(404, "not_found")
+        if not _the_owner(who, sf.team):
+            return fail(403, "owner_only")
+        if not action(parts[1], who):
+            return fail(409, "cannot")
+        sf.record(who, "sanction " + verb, None, parts[1])
+        sf.on_change()
+        return ok({})
     if tail == "members" and sf.team:
         role = fields.get("role")
         if role in st_staff_roles() and not _owner(who):
@@ -334,6 +352,15 @@ def _review_reply(app, sf, who, account, action, fields, ok, fail):
 def _owner(who):
     # the admin token and "staff" accounts are the owner's side
     return not who.startswith(("account:", "admin:"))
+
+
+def _the_owner(who, team):
+    """The owner in person. _owner() also lets every member of the Raye Team in, and they
+    must not decide about their own sanctions."""
+    if not _owner(who):
+        return False
+    member = team.member(who[len("staff:"):]) if team and who.startswith("staff:") else None
+    return member is None or member["discord_id"] == OWNER_DISCORD_ID
 
 
 def _hide_address(member):

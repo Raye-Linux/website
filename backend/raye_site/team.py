@@ -328,7 +328,8 @@ SOURCE_KINDS = (("gh-pr:", "GitHub pull request"), ("gh-review:", "GitHub review
                 ("gh-revert:", "GitHub revert"), ("red:", "Red flag"),
                 ("discord:good:", "Discord: helpful"), ("discord:", "Discord activity"),
                 ("raye-os:", "Raye Linux"),
-                ("sanction:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
+                ("sanction:", "Sanction"), ("sanction-back:", "Sanction"),
+                ("sanction-refund:", "Sanction"), ("inactive:", "Inactivity"), ("rebalance:", "Rebalance"),
                 ("task-fake-undo:", "Fake task claim undone"), ("task-fake:", "Fake task claim"),
                 ("task:", "Team task"))
 # the points a member is told about by DM (one short line); chat activity, inactivity and
@@ -418,10 +419,10 @@ class Team:
                              (json.dumps(roles), row["discord"]))
         return n
 
-    def _event(self, conn, discord, points, reason, by, red=0, source=None, earned=None):
+    def _event(self, conn, discord, points, reason, by, red=0, source=None, earned=None, at=None):
         cur = conn.execute("INSERT INTO member_events (discord, at, points, reason, by, red, source,"
                            " earned) VALUES (?,?,?,?,?,?,?,?)",
-                     (discord, self.clock(), points, reason[:300], by[:80], red, source, earned))
+                     (discord, at or self.clock(), points, reason[:300], by[:80], red, source, earned))
         return cur.lastrowid
 
     def _queue(self, conn, discord, kind, value, op):
@@ -724,9 +725,10 @@ class Team:
                          (score, json.dumps(reasons), ref))
         return score
 
-    def add_event(self, discord, points, reason, by, red=False, source=None):
+    def add_event(self, discord, points, reason, by, red=False, source=None, at=None):
         """A change of score with its reason. A red flag freezes the score.
-        source (a PR address...) is unique: the same thing never counts twice."""
+        source (a PR address...) is unique: the same thing never counts twice.
+        at: when it happened, if that is not now."""
         points = max(-EVENT_MAX, min(EVENT_MAX, int(points)))
         reason = (reason or "").strip()
         if not reason:
@@ -751,7 +753,7 @@ class Team:
                 " ELSE ? END)), frozen = MAX(frozen, ?) WHERE discord = ? AND status = 'active'",
                 (points, int(red), discord)).rowcount
             if n:
-                event = self._event(conn, discord, points, reason, by, int(red), source, earned)
+                event = self._event(conn, discord, points, reason, by, int(red), source, earned, at)
                 if points and source_kind(source, by)[0] in NOTIFIED_KINDS and by != "task rules":
                     self._queue(conn, discord, "notice", "points:%d" % event, "add")
                     self._queue_page_mail(conn, discord, "points:%d" % event)

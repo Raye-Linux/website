@@ -133,7 +133,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['reviews', 'Reviews'], ['email', 'Email'], ['log', 'Log']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['sanctions', 'Sanctions'], ['reviews', 'Reviews'], ['email', 'Email'], ['log', 'Log']];
   var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
@@ -325,6 +325,7 @@ JS = r"""
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
     if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
+    if (section === 'sanctions') { loadSanctions(); blank('Pick a sanction.'); }
     if (section === 'reviews') { loadReviews(); blank('Pick a review.'); }
     if (section === 'email') { loadEmail(); }
     if (section === 'log') loadLog();
@@ -919,6 +920,51 @@ JS = r"""
     if (p.outcome === 'penalized') act('Undo penalty', 'undo', 'Give the ' + p.penalty + ' points back to ' + p.discord + '?');
     b.appendChild(row); b.appendChild(area);
     return b;
+  }
+
+  // ---- sanctions given on Discord (sanctions.py)
+
+  var SANCTION_STATES = { waiting: 'WAITING for the owner', counted: 'Counted', dismissed: 'Dismissed',
+    returned: 'Points given back', removed: 'Removed on Discord' };
+
+  var decides = false;
+  function loadSanctions(msg) {
+    api('GET', 'sanctions').then(function (j) {
+      if (section !== 'sanctions') return;
+      decides = !!j.decides;
+      var shown = null;
+      fill(j.ok ? j.sanctions : null, 'Cannot load the sanctions.', 'No sanction.',
+        function (s) {
+          if (s.id === current) shown = s;
+          return [s.kind + ': ' + s.discord, SANCTION_STATES[s.state] + ', ' + when(s.at)];
+        },
+        function (s) { return s.id; }, function (s) { showSanction(s); },
+        function (s) { return s.state === 'waiting' ? 1 : 0; });
+      if (shown) showSanction(shown, msg);
+      else if (msg) blank(msg);
+    });
+  }
+
+  function showSanction(s, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask'), row = el('div', null, 'row');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', s.kind + ': ' + s.discord));
+    box.appendChild(el('p', SANCTION_STATES[s.state] + ', ' + when(s.at), 'meta'));
+    box.appendChild(facts([['Reason', s.reason], ['Given by', s.given_by], ['Points', String(s.points)],
+      ['Decided by', s.decided_by ? s.decided_by + ', ' + when(s.decided_at) : '']]));
+    function act(label, verb, text, danger) {
+      row.appendChild(button(label, danger ? 'plain' : '', function () {
+        ask(area, { path: 'sanctions/' + s.id + '/' + verb, ok: label, danger: !!danger, text: text,
+          done: function () { loadSanctions('Saved.'); } }); }));
+    }
+    if (decides && s.state === 'waiting') {
+      act('Dismiss', 'dismiss', 'Dismiss it? ' + s.discord + ' loses nothing.');
+      act('Take the points', 'confirm', 'Take ' + s.points + ' points from ' + s.discord + '?', true);
+    }
+    if (decides && s.state === 'counted') act('Give the points back', 'return', 'Give ' + s.points + ' points back to ' + s.discord + '?');
+    if (s.state === 'waiting') box.appendChild(el('p', 'A sanction of a staff member never takes points by itself: the owner decides here.', 'meta'));
+    box.appendChild(row); box.appendChild(area); d.appendChild(box);
   }
 
   // ---- reviews of the website (reviews.py): the AI's verdict, then people decide

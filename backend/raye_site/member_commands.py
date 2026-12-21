@@ -330,7 +330,7 @@ class Commands:
         name = m["discord"]
         data = md.trust_page(self.team, name, page, PAGE)
         member, page, pages = data, data["page"], data["pages"]
-        lines = ["`%s` **%+d** · %s\n%s" % (member_dm.day(e["at"]), e["points"], e["label"], _short(e["reason"], 60))
+        lines = ["`%s` **%+d** · %s\n%s" % (member_dm.day(e["at"]), e["points"], e["label"], _short(e["reason"], 220 if e["label"] == "Sanction" else 60))
                  for e in data["rows"]]
         head = "# %d%s" % (member["score"], " (%s)" % t["frozen"] if member["frozen"] else "")
         body = head + "\n\n" + ("\n".join(lines) if lines else t["no_points"])
