@@ -100,7 +100,7 @@ class ProofTests(unittest.TestCase):
         p = self.proofs(Env())
         pid = self.submit(p)["id"]
         self.assertEqual(p.get(pid)["outcome"], "review")
-        for me in ("account:dev.one", "account:Dev.One"):
+        for me in ("account:dev.one", "account:Dev.One", "admin:dev.one"):
             with self.subTest(me):
                 self.assertFalse(p.approve(pid, me))
                 self.assertFalse(self.tasks.set_state(self.tid, "done", me))
@@ -110,6 +110,32 @@ class ProofTests(unittest.TestCase):
         self.assertTrue(p.approve(pid, "account:someone.else"))
         self.assertEqual(self.score(), 45)
         self.assertEqual(len(p.pending_merges()), 1)
+
+    def test_a_moderator_is_known_by_the_member_not_the_account_name(self):
+        from types import SimpleNamespace
+        from raye_site import staff_auth as sa
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET account_id = 'uuid-9' WHERE discord = 'dev.one'")
+        who = sa.StaffAuth.who(SimpleNamespace(team=self.team),
+                               {"role": "moderator", "name": "Jane Doe", "sub": "uuid-9"})
+        self.assertEqual(who, "account:dev.one")
+
+    def test_nobody_changes_their_own_record(self):
+        from types import SimpleNamespace
+        from raye_site import staff_routes as sr
+        sf = SimpleNamespace(team=self.team, record=lambda *a: None, on_change=lambda: None)
+        ok, fail = (lambda d: (200, d)), (lambda code, why: (code, why))
+        own = [("event", {"points": 30, "reason": "well done"}),
+               ("flag", {"field": "frozen", "value": False}),
+               ("role", {"role": "tester", "add": True}),
+               ("github", {"login": "someone-else"})]
+        for who in ("account:dev.one", "admin:dev.one"):
+            for action, fields in own:
+                with self.subTest(who=who, action=action):
+                    r = sr._member_action(sf, who, "dev.one", action, fields, ok, fail)
+                    self.assertEqual(r, (403, "own_record"))
+        self.assertEqual(self.score(), 40)
+        self.assertEqual(self.team.member("dev.one")["github"], "dev-one")
 
     def test_nobody_undoes_their_own_penalty(self):
         p = self.proofs(Env(None, FAKE))

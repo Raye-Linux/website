@@ -109,7 +109,8 @@ class StaffAuth:
             m = self.team.by_account(payload["sub"]) if self.team else None
             if m and not m["probation"] and "site:admin" in m["roles"]:
                 return "admin:" + m["discord"]
-            return "account:" + name
+            # the member's name, so the panel knows their own work from others'
+            return "account:" + (m["discord"] if m else name)
         if self.team:
             m = self.team.by_account(payload["sub"])
             if m and "site:team" in m["roles"]:

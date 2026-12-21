@@ -41,6 +41,7 @@ from . import verify as verify_mod
 from . import tasks as tasks_mod
 from . import team as team_mod
 from .config import OWNER_DISCORD_ID
+from .tasks import is_self
 from .staff_panel import CSS, HTML, ICON, JS, SW
 
 log = logging.getLogger(__name__)
@@ -422,8 +423,14 @@ def _bug_note(note):
     return note if is_bug_note(note) else BUG_PREFIX + " " + (note or "removed because of a bug")
 
 
+# points, probation, roles, and whose pull requests count: not on oneself
+OWN_RECORD = ("event", "flag", "role", "github")
+
+
 def _member_action(sf, who, name, action, fields, ok, fail):
     team = sf.team
+    if action in OWN_RECORD and is_self(who, name):
+        return fail(403, "own_record")
     try:
         if action == "event":
             done = team.add_event(name, int(fields.get("points", 0)), fields.get("reason"), who,
