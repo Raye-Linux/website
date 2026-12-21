@@ -449,19 +449,7 @@ class Team:
     def _enrich_member(self, m):
         now = self.clock()
         m["discord_linked"] = identity.has_discord(m)
-        due = m.get("account_due_at")
-        if m.get("account_id"):
-            m["account_status"] = "linked"
-            m["account_overdue_days"] = 0
-        elif due and now > due:
-            m["account_status"] = "overdue"
-            m["account_overdue_days"] = max(1, int((now - due) // 86400) + 1)
-        elif due:
-            m["account_status"] = "pending"
-            m["account_overdue_days"] = 0
-        else:
-            m["account_status"] = "missing"
-            m["account_overdue_days"] = 0
+        m["account_status"] = "linked" if m.get("account_id") else "missing"
         latest = self.latest_raye_version or default_latest_raye_version()
         os_info = {
             "devices": int(m.get("raye_os_devices") or 0),
@@ -1149,13 +1137,13 @@ class Team:
                            source="raye-os:update:%s:%s" % (discord, new_ver))
         return True
 
-    # self-service account linking (same or different email) & mandatory notice
+    # self-service account linking (same or different email), optional
 
     @staticmethod
     def _token_hash(token):
         return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
-    def issue_link_token(self, discord, days=14, keep_secret=False):
+    def issue_link_token(self, discord, days=14):
         """Create a single-use self-service link token for an active member."""
         token = secrets.token_urlsafe(32)
         now = self.clock()
@@ -1164,21 +1152,10 @@ class Team:
             conn.execute("DELETE FROM account_link_tokens WHERE discord = ? AND used_at IS NULL",
                          (discord,))
             conn.execute(
-                "INSERT INTO account_link_tokens (token_hash, discord, expires_at, created_at, secret)"
-                " VALUES (?,?,?,?,?)",
-                (self._token_hash(token), discord, now + days * 86400, now,
-                 token if keep_secret else None))
+                "INSERT INTO account_link_tokens (token_hash, discord, expires_at, created_at)"
+                " VALUES (?,?,?,?)",
+                (self._token_hash(token), discord, now + days * 86400, now))
         return token
-
-    def link_token_secret(self, discord):
-        """Read the pending raw link token for a Discord DM notice, or None."""
-        now = self.clock()
-        with closing(self._connect()) as conn:
-            row = conn.execute(
-                "SELECT secret FROM account_link_tokens WHERE discord = ? AND used_at IS NULL"
-                " AND expires_at > ? AND secret IS NOT NULL ORDER BY created_at DESC LIMIT 1",
-                (discord, now)).fetchone()
-        return row[0] if row else None
 
     def forget_link_secret(self, discord):
         with closing(self._connect()) as conn, conn:
@@ -1224,44 +1201,6 @@ class Team:
                 raye_os.get("last_seen"), raye_os.get("version"),
             )
         return member["discord"], changed
-
-    def require_accounts(self, days=7, send=False, by="owner"):
-        """Queue the mandatory Raye Account email (plus /invite + self-service link)
-        for every active member who has no Raye account linked yet, once each.
-        Members without an email receive a Discord DM with their self-service link."""
-        now = self.clock()
-        due_at = now + int(days) * 86400
-        with closing(self._connect()) as conn:
-            rows = [dict(r) for r in conn.execute(
-                "SELECT discord, email, lang FROM members WHERE status = 'active'"
-                " AND account_id IS NULL ORDER BY joined_at")]
-        out = []
-        for m in rows:
-            source = "require:account:" + m["discord"]
-            with closing(self._connect()) as conn:
-                if conn.execute("SELECT 1 FROM member_events WHERE source = ?", (source,)).fetchone():
-                    continue
-            has_email = bool(m.get("email"))
-            out.append({"discord": m["discord"], "has_email": has_email, "lang": m.get("lang") or "en"})
-            if not send:
-                continue
-            token = self.issue_link_token(m["discord"], days=max(14, int(days) + 7),
-                                          keep_secret=not has_email)
-            with closing(self._connect()) as conn, conn:
-                conn.execute("UPDATE members SET account_due_at = ? WHERE discord = ? AND account_id IS NULL",
-                             (due_at, m["discord"]))
-                self._event(conn, m["discord"], 0,
-                            "mandatory Raye account notice sent (%d-day deadline)" % int(days),
-                            by, source=source)
-                if has_email:
-                    self._invite(conn, m["discord"], by)
-                else:
-                    self._queue(conn, m["discord"], "notice", "account_required", "add")
-            if has_email:
-                # the member's current address, never one typed on an old application:
-                # the mail carries a link that attaches an account to this member
-                self.queue_mail("member:" + m["discord"], "account_required", secret=token)
-        return out
 
     def resync_badges(self, send=False):
         """[(discord, [badges])] owed to linked members and not queued (members
