@@ -49,8 +49,9 @@ LINK = "https://www.rayelinux.com/api/team/task?t="
 
 
 def is_self(by, member):
-    """A moderator ("account:<name>") acting on their own work: someone else decides."""
-    return (by or "").lower() == "account:" + (member or "").lower()
+    """A moderator or an admin acting on their own work: someone else decides."""
+    side, _, name = (by or "").lower().partition(":")
+    return side in ("account", "admin") and name == (member or "").lower()
 
 
 class Tasks:
