@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 
+from . import tasks as tk
 from . import team as tm
 from . import tokens
 
@@ -459,7 +460,7 @@ class Proofs:
     def undo(self, pid, by):
         """Give a penalty back, once."""
         proof = self.get(pid)
-        if not proof or proof["outcome"] != "penalized":
+        if not proof or proof["outcome"] != "penalized" or tk.is_self(by, proof["discord"]):
             return False
         if not self._finish(pid, "undone", by, penalty=proof["penalty"]):
             return False

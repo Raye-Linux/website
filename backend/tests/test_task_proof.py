@@ -96,6 +96,31 @@ class ProofTests(unittest.TestCase):
     def submit(self, p, link=PR, text="I translated the whole page", shot=None):
         return p.submit(self.token, link, text, shot)
 
+    def test_nobody_decides_on_their_own_proof(self):
+        p = self.proofs(Env())
+        pid = self.submit(p)["id"]
+        self.assertEqual(p.get(pid)["outcome"], "review")
+        for me in ("account:dev.one", "account:Dev.One"):
+            with self.subTest(me):
+                self.assertFalse(p.approve(pid, me))
+                self.assertFalse(self.tasks.set_state(self.tid, "done", me))
+        self.assertEqual(self.tasks.get(self.tid)["state"], "taken")
+        self.assertEqual(self.score(), 40)
+        self.assertEqual(p.pending_merges(), [])                 # nothing goes to the merge job
+        self.assertTrue(p.approve(pid, "account:someone.else"))
+        self.assertEqual(self.score(), 45)
+        self.assertEqual(len(p.pending_merges()), 1)
+
+    def test_nobody_undoes_their_own_penalty(self):
+        p = self.proofs(Env(None, FAKE))
+        pid = self.submit(p)["id"]
+        self.assertEqual(p.get(pid)["outcome"], "penalized")
+        left = self.score()
+        self.assertFalse(p.undo(pid, "account:dev.one"))
+        self.assertEqual(self.score(), left)
+        self.assertTrue(p.undo(pid, "account:someone.else"))
+        self.assertEqual(self.score(), 40)
+
     def test_no_proof_is_refused(self):
         p = self.proofs(Env())
         for kw in ({"link": "", "shot": None}, {"link": "not a link", "shot": None},
