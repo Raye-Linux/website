@@ -140,7 +140,7 @@ def _task_body(i, section, lang, t):
 def _history_html(trust, t, lang):
     rows = "".join('<div class="mp-row"><span>%s <b class="%s">%+d</b> · %s<br><small>%s</small></span></div>' % (
         _e(member_dm.day(e["at"])), "mp-up" if e["points"] > 0 else "mp-down", e["points"],
-        _e(e["label"]), _e(mc._short(e["reason"], 90))) for e in trust["rows"])
+        _e(e["label"]), _e(mc._short(e["reason"], 220 if e["label"] == "Sanction" else 90))) for e in trust["rows"])
     page, pages = trust["page"], trust["pages"]
     pager = ""
     if pages > 1:

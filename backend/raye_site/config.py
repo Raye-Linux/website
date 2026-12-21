@@ -19,6 +19,7 @@ DEFAULT_IP_HMAC_KEY = "/etc/raye-site/ip-hmac-key"
 # the mailbox bonjour@ is read from, to show members' replies in the staff panel (a secret)
 DEFAULT_IMAP_ENV = "/etc/raye-site/imap.env"
 DEFAULT_DISCORD_INVITE = "rayelinux"
+OWNER_DISCORD_ID = "1404671427960897609"
 
 
 @dataclass(frozen=True)
@@ -236,7 +237,7 @@ class DiscordAIConfig:
         channels = frozenset(int(value) for value in env.get(
             "RAYE_AI_HELP_CHANNELS", "1570839286687727711,1570841908136120407,1570839287728050206"
         ).split(","))
-        owner = int(env.get("RAYE_AI_OWNER_ID", "1404671427960897609"))
+        owner = int(env.get("RAYE_AI_OWNER_ID", OWNER_DISCORD_ID))
 
         if not url or not model or min(channels) <= 0 or owner <= 0:
             raise ValueError("Invalid Discord AI settings")

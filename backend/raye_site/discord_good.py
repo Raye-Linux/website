@@ -29,6 +29,8 @@ import time
 import urllib.parse
 from contextlib import closing
 
+from . import sanctions
+
 log = logging.getLogger(__name__)
 
 DAY = 86400
@@ -250,8 +252,7 @@ def award(db_path, discord, clock=time.time):
 
 def _decide(db_path, row, now):
     with closing(_connect(db_path)) as conn:
-        if conn.execute("SELECT 1 FROM member_events WHERE discord = ? AND source LIKE 'sanction:%'"
-                        " AND at > ?", (row["discord"], now - SANCTION_PAUSE)).fetchone():
+        if sanctions.standing(conn, row["discord"], now - SANCTION_PAUSE):
             return "dropped", "sanction this week"
         pair = conn.execute("SELECT COUNT(*) FROM discord_good WHERE state = 'given' AND discord = ?"
                             " AND by_id = ? AND done_at > ?",

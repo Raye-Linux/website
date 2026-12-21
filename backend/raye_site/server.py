@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
-               staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
+               sanctions, staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail, staff_email)
 from . import identity, kits, notify, proposals, reviews, verify
 from .config import Config
 from .mailer import Worker
@@ -186,6 +186,7 @@ class App:
         self.verifier.init()
         self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config))
         self.proofs.init()
+        self.sanctions = sanctions.Sanctions(self.team)
         self.task_rules = task_rules.Rules(self.tasks)
         self.task_rules.init()
         self.notifier = notify.Notifier(self.tasks, keyfile=config.vapid_key_path)
