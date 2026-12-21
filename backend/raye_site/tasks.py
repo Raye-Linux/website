@@ -48,6 +48,11 @@ TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 4000
 LINK = "https://www.rayelinux.com/api/team/task?t="
 
 
+def is_self(by, member):
+    """A moderator ("account:<name>") acting on their own work: someone else decides."""
+    return (by or "").lower() == "account:" + (member or "").lower()
+
+
 class Tasks:
     def __init__(self, team):
         self.team = team
@@ -129,7 +134,7 @@ class Tasks:
         task = self.get(task_id)
         if not task or state not in ("done", "closed") or task["state"] in ("done", "closed"):
             return False
-        if state == "done" and not task["assignee"]:
+        if state == "done" and (not task["assignee"] or is_self(by, task["assignee"])):
             return False
         with closing(self._connect()) as conn, conn:
             n = conn.execute("UPDATE tasks SET state = ?, done_at = ? WHERE id = ? AND state = ?",
