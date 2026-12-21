@@ -9,7 +9,6 @@ import html
 import logging
 import smtplib
 import threading
-import time
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
@@ -89,19 +88,6 @@ T = {
             "grows fairly and safely, and nothing you have today is taken away.",
             "Your access today: {access}. Your Trust Score: {score} (level {level}).",
         ],
-        "account_required_subject": "Action required: link or create your Raye Account",
-        "account_required": [
-            "A Raye Account is now required for all Raye Team members. This protects the team "
-            "against ban evasion, keeps your badges synced automatically, and lets your Trust "
-            "Score reflect your real Raye Linux usage (no trackers, only standard account sync).",
-            "Please complete this within {days} days (by {deadline}).",
-            "Use your personal link below to either connect an existing Raye Account (even if "
-            "it uses a different email address — your team email will be updated automatically) "
-            "or create a new Raye Account:",
-            "{link_url}",
-            "If you don't have a Raye Account yet, you will also receive a direct invitation "
-            "email from bonjour@rayelinux.com. Questions? Reply to this email or ask on Discord.",
-        ],
     },
     "fr": {
         "hello": "Bonjour {name},",
@@ -168,22 +154,6 @@ T = {
             "aujourd'hui ne vous est retiré.",
             "Vos accès aujourd'hui : {access}. Votre score de confiance : {score} (niveau {level}).",
         ],
-        "account_required_subject": "Action requise : liez ou créez votre compte Raye",
-        "account_required": [
-            "Un compte Raye est désormais obligatoire pour tous les membres de la Raye Team. "
-            "Cela protège l'équipe contre le contournement des bannissements, synchronise "
-            "automatiquement vos badges et permet à votre Trust Score de prendre en compte "
-            "votre utilisation réelle de Raye Linux (sans aucun traceur, uniquement via les "
-            "requêtes normales du serveur).",
-            "Merci de compléter cette étape dans un délai de {days} jours (avant le {deadline}).",
-            "Utilisez votre lien personnel ci-dessous pour connecter un compte Raye existant "
-            "(même s'il utilise une autre adresse courriel — votre courriel d'équipe sera mis à "
-            "jour automatiquement) ou pour créer un nouveau compte Raye :",
-            "{link_url}",
-            "Si vous n'avez pas encore de compte Raye, vous recevrez aussi un courriel "
-            "d'invitation direct de bonjour@rayelinux.com. Une question ? Répondez à ce courriel "
-            "ou demandez sur Discord.",
-        ],
     },
 }
 
@@ -216,8 +186,7 @@ def access_text(roles, lang):
     return ", ".join(words) or {"en": "none yet", "fr": "aucun pour l'instant"}[lang]
 
 
-def build(kind, app, sender=TEAM_SENDER, score=None, member=None, site_url="https://www.rayelinux.com",
-          secret=None, days=None):
+def build(kind, app, sender=TEAM_SENDER, score=None, member=None, site_url="https://www.rayelinux.com"):
     """The EmailMessage for one application (a row of applications)."""
     lang = "fr" if app.get("lang") == "fr" else "en"
     t = T[lang]
@@ -226,18 +195,11 @@ def build(kind, app, sender=TEAM_SENDER, score=None, member=None, site_url="http
         note = {"en": " (in probation, see below)", "fr": " (en probation, voir plus bas)"}
     else:
         note = {"en": " is being given", "fr": " est en cours d'attribution"}
-    due_at = (member or {}).get("account_due_at")
-    days_num = int(days) if days is not None else 7
-    deadline_ts = due_at if due_at else (time.time() + days_num * 86400)
-    deadline = time.strftime("%Y-%m-%d", time.gmtime(deadline_ts))
-    link_url = (site_url.rstrip("/") + "/api/team/link-account?t=" + secret) if secret else (
-        site_url.rstrip("/") + "/en/join/")
     values = {"name": app["discord"], "role": role, "ref": app.get("id", ""), "role_id": app.get("role", ""),
               "score": "—" if score is None else score, "discord": DISCORD, "github": GITHUB,
               "panel": PANEL, "role_note": note[lang],
               "access": access_text((member or {}).get("roles", []), lang),
-              "level": (member or {}).get("level", 0),
-              "days": days_num, "deadline": deadline, "link_url": link_url}
+              "level": (member or {}).get("level", 0)}
     blocks = _blocks(t, kind, values)
     subject, hello = t[kind + "_subject"], t["hello"].format(**values)
     msg = EmailMessage()
@@ -324,23 +286,6 @@ def dm_text(member):
         score=member["score"], level=member["level"])
 
 
-def account_required_dm(member, link_url, days=7):
-    """Short Discord DM for existing members without a linked Raye Account or email."""
-    lang = "fr" if (member or {}).get("lang") == "fr" else "en"
-    days_num = int(days)
-    if lang == "fr":
-        return (
-            "Bonjour {name} ! Un compte Raye est désormais obligatoire pour tous les membres de la "
-            "Raye Team (délai de {days} jours). Utilisez votre lien personnel pour lier un compte Raye "
-            "existant (même avec une autre adresse courriel) ou en créer un nouveau : {url}"
-        ).format(name=member["discord"], days=days_num, url=link_url)
-    return (
-        "Hi {name}! A Raye Account is now required for all Raye Team members ({days}-day deadline). "
-        "Use your personal link to connect an existing Raye Account (even with a different email) "
-        "or create a new one: {url}"
-    ).format(name=member["discord"], days=days_num, url=link_url)
-
-
 class Sender:
     """Works through app_mail; a mail that cannot leave is retried."""
 
@@ -360,6 +305,10 @@ class Sender:
             jobs = self.team.mail_due()
             settings = load_smtp_settings(self.config.smtp_env_paths) if jobs else None
             for job in jobs:
+                if job["kind"] == "account_required":   # the mandatory account is gone
+                    self.team.mail_result(job["id"], False, "no longer required", final=True)
+                    out["dropped"] += 1
+                    continue
                 app = self.store.get(job["app_id"])
                 if app is None and str(job["app_id"]).startswith("member:"):
                     discord_name = str(job["app_id"])[len("member:"):]
@@ -378,8 +327,7 @@ class Sender:
                 member = self.team.member(app["discord"]) or {}
                 try:
                     msg = build(job["kind"], app, self.sender, member.get("score"), member,
-                                site_url=getattr(self.config, "site_url", "https://www.rayelinux.com"),
-                                secret=job.get("secret"))
+                                site_url=getattr(self.config, "site_url", "https://www.rayelinux.com"))
                     send(settings, msg, app["email"], self.config.smtp_tls_name,
                          self.config.smtp_cafile)
                 except smtplib.SMTPRecipientsRefused as exc:

@@ -596,116 +596,62 @@ class AutoLinkSelfLinkAndCampaignTests(BaseHTTPTest):
         st, _, _ = self.request("GET", f"/api/team/link-account?t={tok}")
         self.assertEqual(st, 404)
 
-    def test_require_accounts_mail_goes_to_the_member_address_not_an_old_application(self):
-        # the application keeps the address typed then; the member's is the current one
-        self.add_test_member("moved_user", "beta", discord_id="611", email="old@example.org")
+    def test_nothing_asks_members_for_a_raye_account_any_more(self):
+        # the mandatory account was removed on 2026-12-19; old rows stay in the database
+        self.add_test_member("old_notice", "developer", discord_id="602", email="need@example.org")
         with closing(self.app.team._connect()) as conn, conn:
             conn.execute("DELETE FROM app_mail")
             conn.execute("DELETE FROM grants")
-            conn.execute("UPDATE members SET email = 'new@example.org' WHERE discord = 'moved_user'")
-        self.app.team.require_accounts(days=7, send=True)
+            conn.execute("UPDATE members SET account_due_at = ?", (self.clock() - 86400,))
+            conn.execute("INSERT INTO grants (discord, kind, value, op, state, at)"
+                         " VALUES ('old_notice', 'notice', 'account_required', 'add', 'pending', ?)",
+                         (self.clock(),))
+        self.app.team.queue_mail("member:old_notice", "account_required")
+
+        member = self.app.team.member("old_notice")
+        self.assertEqual(member["account_status"], "missing")
+        self.assertNotIn("account_overdue_days", member)
+        self.assertFalse(hasattr(self.app.team, "require_accounts"))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            admin.main(["--db", self.cfg.db_path, "team", "require-accounts"])
+
         smtp_env = Path(self.tmp) / "smtp.env"
         smtp_env.write_text("SMTP_HOST=127.0.0.1\nSMTP_PORT=25\nSMTP_USER=u\nSMTP_PASSWORD=p\n")
         cfg_mail = make_config(self.tmp, smtp_env_paths=(str(smtp_env),),
                                site_url="https://www.rayelinux.com")
         sent = []
         import unittest.mock
-        with unittest.mock.patch.object(team_mail, "send", side_effect=lambda s, msg, to, *a: sent.append(to)):
-            team_mail.Sender(self.app.team, self.app.join.store, cfg_mail).process_once()
-        self.assertEqual(sent, ["new@example.org"])
+        with unittest.mock.patch.object(team_mail, "send", side_effect=lambda *a: sent.append(a)):
+            result = team_mail.Sender(self.app.team, self.app.join.store, cfg_mail).process_once()
+        self.assertEqual((sent, result["dropped"]), ([], 1))
 
-    def test_require_accounts_dry_run_send_mail_dm_and_overdue_alert(self):
-        # 1. Already linked
-        self.add_test_member("linked_user", "beta", discord_id="601",
-                             email="linked@example.org",
-                             account_id="00000000-0000-4000-8000-000000000601")
-        # 2. Unlinked with email
-        self.add_test_member("email_user", "developer", discord_id="602",
-                             email="need@example.org")
-        # 3. Unlinked Discord-only (no email)
-        self.add_test_member("discord_only", "moderator", discord_id="603")
+        dms = []
 
-        # Clear welcome mail/grants created by add_member before testing require-accounts
-        with closing(self.app.team._connect()) as conn, conn:
-            conn.execute("DELETE FROM app_mail")
-            conn.execute("DELETE FROM grants")
-
-        # Dry run via CLI writes NOTHING
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            admin.main(["--db", self.cfg.db_path, "team", "require-accounts", "--days", "7"])
-        txt = out.getvalue()
-        self.assertIn("would notify: 2", txt)
-        self.assertIn("email_user\ten\tmail + invite", txt)
-        self.assertIn("discord_only\ten\tDiscord DM (no email)", txt)
-        self.assertNotIn("linked_user", txt)
-        self.assertNotIn("by 7 days", txt)
-        self.assertRegex(txt, r"by \d{4}-\d{2}-\d{2}")
-        self.assertIsNone(self.app.team.member("email_user")["account_due_at"])
-        with closing(self.app.team._connect()) as conn:
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM app_mail").fetchone()[0], 0)
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM grants").fetchone()[0], 0)
-
-        # Real send via CLI (using self.app.team so self.clock controls account_due_at)
-        queued = self.app.team.require_accounts(days=7, send=True)
-        self.assertEqual(len(queued), 2)
-        # Idempotent: calling again queues 0!
-        self.assertEqual(self.app.team.require_accounts(days=7, send=True), [])
-
-        # email_user gets account_required mail + invite grant; discord_only gets notice DM grant
-        self.assertEqual(self.app.team.member("email_user")["account_status"], "pending")
-        self.assertEqual(self.app.team.member("discord_only")["account_status"], "pending")
-        self.assertEqual(self.app.team.member("linked_user")["account_status"], "linked")
-
-        # Send queued email via team_mail.Sender -> includes /api/team/link-account?t=... and scrubs secret!
-        smtp_env = Path(self.tmp) / "smtp.env"
-        smtp_env.write_text("SMTP_HOST=127.0.0.1\nSMTP_PORT=25\nSMTP_USER=u\nSMTP_PASSWORD=p\n")
-        cfg_mail = make_config(self.tmp, smtp_env_paths=(str(smtp_env),),
-                               site_url="https://www.rayelinux.com")
-        sent_msgs = []
-        import unittest.mock
-        with unittest.mock.patch.object(team_mail, "send", side_effect=lambda s, msg, to, *a: sent_msgs.append((to, msg))):
-            sender = team_mail.Sender(self.app.team, self.app.join.store, cfg_mail)
-            res = sender.process_once()
-        self.assertEqual(res["sent"], 1)
-        self.assertEqual(len(sent_msgs), 1)
-        to_addr, msg = sent_msgs[0]
-        body_text = msg.get_body(preferencelist=("plain",)).get_content()
-        self.assertEqual(to_addr, "need@example.org")
-        self.assertIn("/api/team/link-account?t=", body_text)
-        self.assertRegex(body_text, r"by \d{4}-\d{2}-\d{2}")
-        with closing(self.app.team._connect()) as conn:
-            row = conn.execute("SELECT sent_at, secret FROM app_mail WHERE kind = 'account_required'").fetchone()
-            self.assertIsNotNone(row[0])
-            self.assertIsNone(row[1])   # secret scrubbed after send!
-
-        # Process Discord grants -> sends DM with link URL and scrubs secret from account_link_tokens!
-        sent_dms = []
         class FakeDiscord:
             def dm(self, uid, text):
-                sent_dms.append((uid, text))
+                dms.append(text)
                 return True
+
             def role(self, uid, role_id, add):
                 return 204
+
             def member(self, uid):
                 return 404, None
+
             def find(self, name):
                 return None
 
-        res_g = grants.run_once(self.cfg.db_path, {"roles": {"developer": "1", "moderator": "2"}},
-                                FakeDiscord(), clock=self.clock)
-        self.assertGreaterEqual(res_g["done"], 1)
-        dm_texts = [t for uid, t in sent_dms if uid == "603"]
-        self.assertEqual(len(dm_texts), 1)
-        self.assertIn("/api/team/link-account?t=", dm_texts[0])
-        self.assertIsNone(self.app.team.link_token_secret("discord_only"))
+        grants.run_once(self.cfg.db_path, {"roles": {}}, FakeDiscord(), clock=self.clock)
+        self.assertEqual(dms, [])
+        with closing(self.app.team._connect()) as conn:
+            self.assertEqual(conn.execute("SELECT state FROM grants").fetchone()[0], "done")
 
-        # Advance past 7 days -> overdue alert in Staff Panel, NO role revocation!
-        self.clock.advance(8 * 86400)
-        eu = self.app.team.member("email_user")
-        self.assertEqual(eu["account_status"], "overdue")
-        self.assertGreaterEqual(eu["account_overdue_days"], 1)
-        self.assertIn("site:developer", eu["roles"])   # still active, never auto-revoked!
+    def test_no_page_says_a_raye_account_is_mandatory_for_members(self):
+        from raye_site import pages, staff_panel
+        self.assertNotIn("Mandatory", staff_panel.JS)
+        self.assertNotIn("OVERDUE", staff_panel.JS)
+        for text in pages.LINK_ACCOUNT_COPY["ask"].values():
+            self.assertNotRegex(" ".join(text), "(?i)required|obligatoire")
 
 
 class JoinFrontendAssetsTests(unittest.TestCase):
