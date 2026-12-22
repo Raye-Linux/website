@@ -126,13 +126,14 @@ def handle(h, method, path, query):
         if tail == "members" and sf.team:
             return ok({"members": sf.team.members()})
         if tail == "proposals" and getattr(app, "proposals", None):
-            return ok({"proposals": app.proposals.list(), "auto": app.proposals.auto_mode()})
+            rows, bar = app.proposals.page(query)
+            return ok({"proposals": rows, "list": bar, "auto": app.proposals.auto_mode()})
         if tail == "tasks" and tasks:
             proofs = getattr(app, "proofs", None)
-            rows = tasks.list(active_only=True)
+            rows, bar = tasks.page(query)
             for t in rows:
                 t["proofs"] = proofs.list(task_id=t["id"]) if proofs else []
-            return ok({"tasks": rows, "skills": list(tasks_mod.SKILLS)})
+            return ok({"tasks": rows, "list": bar, "skills": list(tasks_mod.SKILLS)})
         if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and parts[2] == "shot" \
                 and getattr(app, "proofs", None):
             shot = app.proofs.shot(int(parts[1]))

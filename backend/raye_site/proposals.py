@@ -31,6 +31,7 @@ import re
 import urllib.request
 from contextlib import closing
 
+from . import listing
 from . import team as tm
 from . import tasks as tk
 
@@ -193,6 +194,25 @@ class Proposals:
                 "SELECT * FROM proposals" + (" WHERE state = ?" if state else "")
                 + " ORDER BY id DESC LIMIT 200", (state,) if state else ()).fetchall()
         return [dict(r) for r in rows]
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages."""
+        base = ("SELECT p.*, CASE WHEN p.state = 'accepted' AND EXISTS (SELECT 1 FROM tasks t"
+                " WHERE t.id = p.task_id AND t.state = 'done') THEN 'done' ELSE p.state END AS stage"
+                " FROM proposals p")
+        filters = [
+            listing.Filter("state", "State", [
+                ("waiting", "Waiting", "stage = 'proposed'", ()),
+                ("accepted", "Accepted", "stage = 'accepted'", ()),
+                ("refused", "Refused", "stage = 'rejected'", ()),
+                ("done", "Done", "stage = 'done'", ())], any_label="Any state"),
+            listing.equals("role", "Role", "skill", [(k, k) for k in tk.SKILLS], "Any role"),
+            listing.periods("date", "Date", "created_at", self.clock())]
+        sorts = [("waiting", "Waiting first", "(stage = 'proposed') DESC, id DESC"),
+                 ("newest", "Newest", "created_at DESC, id DESC"), ("oldest", "Oldest", "created_at, id"),
+                 ("name", "Name", "fold(title), id")]
+        with closing(self._connect()) as conn:
+            return listing.run(conn, base, (), filters, sorts, query, ("title", "assignee", "details"))
 
     # making proposals
 

@@ -851,12 +851,11 @@ JS = r"""
   // ---- proposed tasks (the local AI proposes, staff decides)
 
   function loadProposals(msg) {
-    api('GET', 'proposals').then(function (j) {
-      if (section !== 'proposals') return;
+    getList('proposals', function (j) {
       var tools = $('tools'); tools.textContent = '';
       if (j.ok && owner) tools.appendChild(button('Auto-accept: ' + j.auto, 'plain', function () { autoMode(j.auto); }));
       var shown = null;
-      fill(j.ok ? j.proposals : null, 'Cannot load the proposals.', 'Nothing proposed yet.',
+      showList(j, j.proposals, 'Cannot load the proposals.', 'Nothing proposed yet.',
         function (p) {
           if (p.id === current) shown = p;
           return [p.title, p.state + ', ' + p.skill + ', ' + p.points + ' points, size ' + p.size + ', access ' + p.access +
@@ -864,6 +863,7 @@ JS = r"""
         },
         function (p) { return p.id; }, function (p) { showProposal(p); });
       if (shown) showProposal(shown, msg);
+      else if (msg) blank(msg);
     });
   }
 
@@ -911,12 +911,11 @@ JS = r"""
   // ---- tasks
 
   function loadTasks(msg) {
-    api('GET', 'tasks').then(function (j) {
-      if (section !== 'tasks') return;
+    getList('tasks', function (j) {
       var tools = $('tools'); tools.textContent = '';
       if (j.ok) tools.appendChild(button('New task', null, function () { newTask(j.skills); }));
       var shown = null;
-      fill(j.ok ? j.tasks : null, 'Cannot load the tasks.', 'No task yet.',
+      showList(j, j.tasks, 'Cannot load the tasks.', 'No task yet.',
         function (t) {
           if (t.id === current) shown = t;
           return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '') +
@@ -925,6 +924,7 @@ JS = r"""
         },
         function (t) { return t.id; }, function (t) { showTask(t); });
       if (shown) showTask(shown, msg);
+      else if (msg) blank(msg);
     });
   }
 
@@ -941,7 +941,10 @@ JS = r"""
       path: 'tasks',
       body: function (v) { return { title: v.title, skill: v.skill, points: parseInt(v.points, 10), details: v.details }; },
       errors: { bad_request: 'Check the title, the skill and the points.' },
-      done: function (j) { current = j.task.id; loadTasks('Task created.'); } });
+      done: function (j) {
+        current = j.task.id; params = new URLSearchParams(); $('q').value = '';
+        history.replaceState(null, '', address()); loadTasks('Task created.');
+      } });
   }
 
   function showTask(t, msg) {
@@ -1222,7 +1225,7 @@ JS = r"""
   }
 
   // the sections whose list the server cuts in pages
-  var LISTS = { sanctions: loadSanctions };
+  var LISTS = { tasks: loadTasks, proposals: loadProposals, sanctions: loadSanctions };
 
   // ---- start
 
