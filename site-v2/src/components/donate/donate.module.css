@@ -15,6 +15,7 @@
 .graph {
   display: grid;
   align-items: center;
+  justify-items: start;
   min-height: 3rem;
   margin-top: 2rem;
   border-radius: 14px;
@@ -22,7 +23,8 @@
 }
 
 .graph img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   border-radius: inherit;
 }
