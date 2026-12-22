@@ -1313,6 +1313,8 @@ REPOS = [
      "L'apparence de Raye : couleurs, icônes, barre des tâches, menu Démarrer."),
     ("desktop", "Raye's builds of the desktop, with its patches.",
      "Les paquets du bureau, avec les correctifs de Raye."),
+    ("raye-desktop", "Raye Desktop, the next desktop, as an early preview.",
+     "Raye Desktop, le prochain bureau, en premier aperçu."),
     ("files", "Raye Explorer, the file manager.", "L'Explorateur Raye, le gestionnaire de fichiers."),
     ("settings", "The Settings app.", "L'application Paramètres."),
     ("store", "Raye Store, for apps and games.", "Le Raye Store, pour les applis et les jeux."),
@@ -1321,8 +1323,9 @@ REPOS = [
      "Terminal, Bloc-notes, Gestionnaire des tâches, Calculatrice et les autres petites applis."),
     ("archive", "Opening and extracting ZIP, 7z, RAR and other archives.",
      "L'ouverture et l'extraction des ZIP, 7z, RAR et autres archives."),
-    # the Windows layer repo is left off this page until it is renamed (its
-    # current name must not appear in what users read); it is public all the same
+    # shown under its product name: see SHOWN
+    ("wine", "Raye WinLayer, for Windows programs.", "Raye WinLayer, pour les programmes Windows."),
+    ("raye-proton", "Raye Proton, for Windows games in Steam.", "Raye Proton, pour les jeux Windows dans Steam."),
     ("account", "Raye accounts: the server and the client.", "Les comptes Raye : le serveur et le client."),
     ("kernel", "The Raye kernel: CachyOS x XanMod patches plus Raye's own patches and tuning, signed for Secure Boot.",
      "Le noyau Raye : les correctifs CachyOS x XanMod plus ceux et les réglages de Raye, signé pour le Secure Boot."),
@@ -1332,7 +1335,11 @@ REPOS = [
     ("website", "This website.", "Ce site."),
     ("bot", "The Discord bot, and the tools that publish Raye's code and updates.",
      "Le bot Discord, et les outils qui publient le code et les mises à jour de Raye."),
+    ("raye-shade", "Raye Shade, the cybersecurity edition.", "Raye Shade, l'édition cybersécurité."),
+    ("raye-arch", "Raye Arch, a separate edition with its own base.", "Raye Arch, une édition à part, avec sa propre base."),
 ]
+# the name shown where the repository's own must not appear in what users read
+SHOWN = {"wine": "raye-winlayer"}
 GITLAB_NAME = {"files": "raye-files", "update": "raye-update"}
 SOURCE = {
     "en": {"title": "Source code",
@@ -1342,6 +1349,9 @@ SOURCE = {
                    "each repository says which licence applies. It lives on GitHub and is copied to "
                    "four other places, so it stays available if one of them goes down.",
            "clone": "To get a copy, clone from any of the five, for example from our own server:",
+           "packages": "The packages themselves are all on "
+                       "<a href=\"https://github.com/Raye-Linux/package-files/releases\" rel=\"noopener\">GitHub</a>, "
+                       "with their checksums. Raye Update installs them for you, so you only need them to look inside.",
            "where": "Where to find it", "repo": "Repository", "ours": "Raye server",
            "help": "Found a bug or want to suggest something? Tell us on "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> or at "
@@ -1354,6 +1364,9 @@ SOURCE = {
                    "chaque dépôt indique la sienne. Il est sur GitHub et copié à quatre autres endroits, "
                    "pour rester disponible si l'un d'eux tombe.",
            "clone": "Pour en avoir une copie, clonez depuis n'importe lequel des cinq, par exemple depuis notre serveur :",
+           "packages": "Les paquets sont tous sur "
+                       "<a href=\"https://github.com/Raye-Linux/package-files/releases\" rel=\"noopener\">GitHub</a>, "
+                       "avec leurs sommes de contrôle. Raye Update les installe pour vous : ils ne servent qu'à regarder dedans.",
            "where": "Où le trouver", "repo": "Dépôt", "ours": "Serveur Raye",
            "help": "Un bogue, une idée ? Dites-le-nous sur "
                    "<a href=\"{discord}\" rel=\"noopener\">Discord</a> ou à "
@@ -1372,7 +1385,7 @@ def source(lang):
                  ("Cloudflare", f"https://dl.rayelinux.com/git/{name}.git"),
                  (s["ours"], f"https://git.rayelinux.com/Raye-Linux/{name}")]
         buttons = " · ".join(f'<a href="{url}" rel="noopener">{label}</a>' for label, url in links)
-        rows.append(f'<tr><th scope="row">{name}</th><td>{fr if lang == "fr" else en}</td>'
+        rows.append(f'<tr><th scope="row">{SHOWN.get(name, name)}</th><td>{fr if lang == "fr" else en}</td>'
                     f'<td class="source-links">{buttons}</td></tr>')
     return f"""{head(lang, 'source', s['title'] + ' · Raye Linux', s['description'])}
 <body>
@@ -1391,6 +1404,7 @@ def source(lang):
 {chr(10).join(rows)}
 </tbody>
 </table></div>
+<p>{s['packages']}</p>
 <p>{s['help'].format(discord=DISCORD)}</p>
 </article>
 </main>
