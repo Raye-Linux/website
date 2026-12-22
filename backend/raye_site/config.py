@@ -226,6 +226,7 @@ class DiscordAIConfig:
     help_channels: frozenset[int]
     owner_id: int
     team_channels: frozenset[int] = frozenset()
+    helper_role: int = 0        # pinged when the assistant gives up, 0 = nobody
 
     @classmethod
     def from_env(cls, env=None):
@@ -244,4 +245,7 @@ class DiscordAIConfig:
         team = frozenset(int(v) for v in env.get("RAYE_AI_TEAM_CHANNELS", "1570839269507866664").split(",") if v.strip())
         if team and min(team) <= 0:
             raise ValueError("Invalid Discord AI settings")
-        return cls(url, model, channels, owner, team)
+        helper = int(env.get("RAYE_AI_HELPER_ROLE", "").strip() or 0)
+        if helper < 0:
+            raise ValueError("Invalid Discord AI settings")
+        return cls(url, model, channels, owner, team, helper)

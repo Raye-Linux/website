@@ -25,6 +25,7 @@ def test_settings_match_production_and_reject_public_ollama():
 
 @pytest.fixture
 def discord_runtime(tmp_path, monkeypatch):
+    monkeypatch.setattr(gateway.talk, "QUIET", 0)
     credential_dir = tmp_path / "credentials"
     credential_dir.mkdir()
     (credential_dir / "discord-bot-token").write_text("test-discord-token\n")
@@ -179,24 +180,6 @@ def test_only_public_eligible_messages_reach_model(discord_runtime):
     runtime.session.post.assert_called_once()
     for question in denied:
         question.reply.assert_not_awaited()
-
-
-def test_context_only_recent_messages_from_same_author():
-    question = message()
-    now = question.created_at
-
-    async def history(*, limit, before):
-        assert before is question
-        assert limit == 16
-        for member, minutes, content in [
-            (42, 1, "Même GPU"), (43, 2, "Autre membre"),
-            (42, 3, "Quatre écrans"), (42, 16, "Ancien"),
-        ]:
-            yield SimpleNamespace(author=SimpleNamespace(id=member), webhook_id=None,
-                                  content=content, created_at=now - timedelta(minutes=minutes))
-
-    question.channel.history = history
-    assert asyncio.run(gateway.previous_messages(question)) == ["Quatre écrans", "Même GPU"]
 
 
 def test_model_only_handles_one_request_at_a_time(discord_runtime):

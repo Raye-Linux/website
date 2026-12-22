@@ -1,0 +1,23 @@
+# What members really ask on Discord. Sent with every answer of the Discord assistant.
+# No version numbers: the current release and its notes come from the website data.
+- Raye Community is an app, not another download of Raye: it comes installed with Raye Linux and pinned to the taskbar, and it is also at community.rayelinux.com. Sign in with a Raye account. If the app is missing, install updates in Settings > Raye Update.
+- A Raye account can be made on any phone or PC at account.rayelinux.com: the Raye PC does not need Internet for that. The Raye PC needs Internet once, to sign in.
+- Without Internet on the Raye PC: share a phone's connection by USB cable, then install updates and drivers. Ask for the PC model if Wi-Fi is missing.
+- After choosing KDE Plasma (standard), the Raye taskbar, Start and apps such as Task Manager are not shown there: each desktop starts its own components. Go back with the Desktop button at the bottom right of the sign-in screen, or in Settings > Personalization > Desktop environment. Nothing was deleted. Somebody who says they have no Task Manager at all is probably on that desktop: ask, and give the way back.
+- Desktops: Raye, KDE Plasma (standard) and Hyprland. Xfce is another Linux desktop, light and simple; Raye does not offer it.
+- Writing the USB stick: Rufus runs on Windows (DD mode). On Linux and Mac use balenaEtcher; Fedora Media Writer also works. Ventoy works in normal mode.
+- Setup fails at the bootloader (grub-install, efibootmgr): the newest image retries another way by itself and shows the real error. First check that the stick was made from the newest image on the download page; if it was, a photo of the full error and the PC model are needed.
+- Apps or the whole PC freeze or crash: do not suggest reinstalling first. Install updates, then the PC model, graphics card and memory are needed.
+- Shutdown or restart stuck: the PC model is needed, and whether it ends by itself after three minutes.
+- Uninstalling Raye: there is no uninstaller. Back up the files, then install another system over it from its own USB stick, or, next to Windows, delete Raye's partitions in Windows Disk Management and make Windows first in the PC's boot settings.
+- Old versions are not offered for download: only the current image is, and it is the one to install. No version older than the first public beta was ever public.
+- After Effects and other Adobe apps are not supported. A .exe opens with a double-click; not every program works.
+- TikTok: stream with OBS Studio (handbook page "Go live on TikTok"). TikTok LIVE Studio is not ready yet.
+- Roblox: Sober runs Roblox itself, Quadra is a launcher; start with Sober. Script executors and cheats are not supported.
+- Playing stretched, or at a lower resolution: Settings > Gaming > Stretched resolution. Other sizes such as 1080x1080: Settings > System > Display > Custom resolution.
+- fastfetch logo colours: `fastfetch --logo-color-1 blue --logo-color-2 white`, or "logo": {"color": {"1": "blue"}} in ~/.config/fastfetch/config.jsonc (`fastfetch --gen-config` makes it).
+- Fn lock that turns off at each start is usually kept by the PC's firmware: look for "Function key behaviour" or "Hotkey mode" in its BIOS or UEFI settings.
+- Testing Raye in a virtual machine is fine. The Beta and Dev channels need a badge from the team; Public Beta is open to everyone.
+- The assistant cannot warn, mute, ban, promote or give roles, and cannot see anyone's IP address or PC.
+- Mouse pointer (cursor) style and size: Settings > Accessibility > Mouse pointer and touch, also linked from Settings > Personalization > Themes.
+- Touchpad on or off, and its gestures: Settings > Bluetooth & devices > Touchpad (shown when the PC has one).
