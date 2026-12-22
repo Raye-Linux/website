@@ -38,4 +38,7 @@ for (const name of ["sitemap.xml", "robots.txt", "stats.json", "761e54fd28c384f5
 await mkdir(path.join(root, "src/content"), { recursive: true });
 await writeFile(path.join(root, "src/content/legacy-routes.json"), JSON.stringify(pages.sort((a, b) => a.source.localeCompare(b.source)), null, 2) + "\n");
 await writeFile(path.join(root, "src/content/legacy-languages.json"), JSON.stringify(languages, null, 2) + "\n");
+// New hero captures (tools/take_shots.py) need no text edit: their version comes from the manifest.
+const shots = JSON.parse(await readFile(path.resolve(root, "../shots/manifest.json"), "utf8"));
+await writeFile(path.join(root, "src/content/hero-shot.json"), JSON.stringify({ fr: shots["desktop-fr"].version, en: shots["desktop-en"].version }, null, 2) + "\n");
 console.log(`Preserved ${pages.length} secondary pages and their original assets.`);

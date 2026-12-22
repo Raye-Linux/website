@@ -143,13 +143,13 @@ const fr: Messages = {
   },
   download: "Télécharger Raye",
   hero: {
-    title: ["Raye Linux garde", "vos habitudes Windows"],
+    title: ["Gardez vos habitudes Windows,", "sous Linux"],
     body: "Un Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur de fichiers. Sans publicité ni suivi.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
     note: "Version 3.0.1. Vous pouvez l'essayer depuis une clé USB sans toucher à Windows.",
-    shotAlt: "Capture réelle du bureau Raye Linux 1.0 avec le menu Démarrer ouvert et la barre des tâches centrée.",
-    shotCaption: "Capture réelle du bureau Raye Linux 1.0 : menu Démarrer, barre des tâches centrée et applications Raye.",
+    shotAlt: "Capture réelle du bureau Raye Linux {version} avec le menu Démarrer ouvert et la barre des tâches centrée.",
+    shotCaption: "Capture réelle du bureau Raye Linux {version} : menu Démarrer, barre des tâches centrée et applications Raye.",
   },
   why: {
     eyebrow: "Pourquoi Raye Linux",
@@ -329,13 +329,13 @@ const en: Messages = {
   },
   download: "Download Raye",
   hero: {
-    title: ["Raye Linux keeps your", "Windows habits"],
+    title: ["Keep your Windows habits,", "on Linux"],
     body: "A free Linux with a Start menu, a taskbar and File Explorer. No ads, no tracking.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
     note: "Version 3.0.1. You can try it from a USB stick without touching Windows.",
-    shotAlt: "Real desktop screenshot of Raye Linux 1.0 showing the Start menu and centered taskbar.",
-    shotCaption: "Real capture of Raye Linux 1.0: Start menu, centered taskbar, and native Raye applications.",
+    shotAlt: "Real desktop screenshot of Raye Linux {version} showing the Start menu and centered taskbar.",
+    shotCaption: "Real capture of Raye Linux {version}: Start menu, centered taskbar, and native Raye applications.",
   },
   why: {
     eyebrow: "Why Raye Linux",

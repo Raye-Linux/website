@@ -824,8 +824,8 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 
 /* Homepage hero and desktop preview */
 .hero { padding-block: clamp(3rem, 7vw, 6rem) 3.5rem; }
-.hero-stack { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4rem; align-items: end; }
-.hero h1 { max-width: none; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.05; font-weight: 650; letter-spacing: -.035em; }
+.hero-stack { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
+.hero h1 { max-width: none; text-wrap: balance; font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.05; font-weight: 650; letter-spacing: -.035em; }
 .hero h1 span { display: block; }
 .hero-lead { max-width: 34rem; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.6; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.5rem; }
@@ -1312,3 +1312,9 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
   .partner-actions .button, .security-edition-foot .button, .partner-become .button { width: 100%; }
 }
 .community-links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; }
+/* French "Rechercher" plus its Ctrl K box is wider than the field; let the field grow. */
+@media (min-width: 1341px) and (max-width: 1599px) { :lang(fr) .search-trigger { width: auto; } }
+@media (max-width: 480px) {
+  .hero-actions { flex-direction: column; align-items: flex-start; }
+  .hero-note { flex-basis: auto; }
+}

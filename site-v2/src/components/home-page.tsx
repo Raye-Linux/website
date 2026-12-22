@@ -17,6 +17,7 @@ import { HomeReviews } from "./reviews/home-reviews";
 import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
 import { HomeHeaderScroll } from "./home-header-scroll";
+import { shotText } from "@/lib/hero-shot";
 
 const featureShots = ["explorer", "settings"];
 
@@ -66,14 +67,14 @@ export function HomePage({ locale }: { locale: Locale }) {
             <Image
               className="desktop-image"
               src={`/assets/shots/desktop-${locale}-1600.webp`}
-              alt={t.hero.shotAlt}
+              alt={shotText(t.hero.shotAlt, locale)}
               width={1600}
               height={1000}
               priority
               sizes="(max-width: 800px) 92vw, (max-width: 1600px) 94vw, 1360px"
             />
           </div>
-          <figcaption className="hero-shot-caption">{t.hero.shotCaption}</figcaption>
+          <figcaption className="hero-shot-caption">{shotText(t.hero.shotCaption, locale)}</figcaption>
         </figure>
         <div className="hero-proof"><SiteStats locale={locale} /></div>
       </section>
