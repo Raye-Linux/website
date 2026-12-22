@@ -84,10 +84,6 @@ def main(argv=None) -> int:
     tr.add_argument("--apply", action="store_true", help="really change the scores (owner's go only)")
     tb = tsub.add_parser("badges", help="queue Raye account badges owed to linked members")
     tb.add_argument("--send", action="store_true", help="really queue them")
-    treq = tsub.add_parser("require-accounts",
-                           help="queue mandatory Raye account mail/invite/DM for unlinked members (dry run)")
-    treq.add_argument("--days", type=int, default=7, help="deadline in days (default: 7)")
-    treq.add_argument("--send", action="store_true", help="really queue them")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -204,32 +200,6 @@ def team_command(args, join) -> int:
         group.init()
         for name, todo in group.resync_badges(send=args.send):
             print(f"{name}\t{','.join(todo)}")
-        return 0
-    if args.what == "require-accounts":
-        from .team_mail import account_required_dm, build
-        group = tm.Team(join)
-        group.init()
-        todo = group.require_accounts(days=args.days, send=args.send)
-        for item in todo:
-            how = "mail + invite" if item["has_email"] else "Discord DM (no email)"
-            print(f"{item['discord']}\t{item['lang']}\t{how}")
-        if todo and not args.send:
-            sample = next((i for i in todo if i["has_email"]), None)
-            if sample:
-                m = dict(group.member(sample["discord"]))
-                m["account_due_at"] = group.clock() + int(args.days) * 86400
-                fake = {"id": "sample", "discord": m["discord"], "email": m["email"],
-                        "lang": m["lang"], "role": "other"}
-                msg = build("account_required", fake, member=m, secret="<token>", days=args.days)
-                print("\n--- sample mail to %s ---\nSubject: %s\n%s" % (
-                    m["discord"], msg["Subject"], msg.get_body(("plain",)).get_content()))
-            sample_dm = next((i for i in todo if not i["has_email"]), None)
-            if sample_dm:
-                m = group.member(sample_dm["discord"])
-                print("--- sample Discord DM to %s ---\n%s" % (
-                    m["discord"], account_required_dm(
-                        m, "https://www.rayelinux.com/api/team/link-account?t=<token>", days=args.days)))
-        print(f"{'queued' if args.send else 'would notify'}: {len(todo)}")
         return 0
     if args.what == "ask-github":
         from .team_mail import github_ask_text

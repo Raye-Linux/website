@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+"""Writes the ids of the Raye accounts that have a Raye Community account, for
+the staff panel on the same machine (prod-01). Runs from
+raye-community-accounts.timer with the community server's environment."""
+import os
+import subprocess
+import sys
+import tempfile
+
+
+def main():
+    target = os.environ["RAYE_COMMUNITY_ACCOUNTS_FILE"]
+    done = subprocess.run(
+        ["psql", os.environ["RAYE_COMMUNITY_DATABASE_URL"], "-At", "-v", "ON_ERROR_STOP=1"],
+        input="SELECT account_id FROM matrix_users ORDER BY account_id;\n",
+        capture_output=True, text=True, timeout=30)
+    if done.returncode != 0:
+        print("could not read the community database; the old list stays", file=sys.stderr)
+        return 1
+    with tempfile.NamedTemporaryFile("w", dir=os.path.dirname(target), delete=False) as new:
+        new.write(done.stdout)
+    os.chmod(new.name, 0o640)
+    os.replace(new.name, target)
+    print("wrote %d account(s)" % len(done.stdout.split()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

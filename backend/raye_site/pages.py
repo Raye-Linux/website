@@ -348,9 +348,9 @@ LINK_ACCOUNT_COPY = {
     },
     "ask": {
         "fr": ("Lier votre compte Raye à la Raye Team",
-               "Un compte Raye est désormais obligatoire pour tous les membres de la Raye Team."),
+               "Facultatif : liez votre compte Raye à votre profil Raye Team."),
         "en": ("Link your Raye Account to the Raye Team",
-               "A Raye Account is now required for all Raye Team members."),
+               "Optional: connect your Raye Account to your Raye Team profile."),
     },
     "confirm": {
         "fr": ("Confirmer la liaison de votre compte Raye",

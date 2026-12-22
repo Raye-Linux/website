@@ -606,12 +606,7 @@ JS = r"""
     if (msg) box.appendChild(el('p', msg, 'done'));
     box.appendChild(el('h2', nameOf(m)));
     box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
-    if (m.account_status === 'overdue') {
-      box.appendChild(el('p', '\u26a0 Mandatory Raye account overdue by ' + m.account_overdue_days + ' day(s). Staff review needed.', 'error'));
-    }
-    var acctLabel = m.account_status === 'linked' ? 'Linked'
-      : (m.account_status === 'overdue' ? 'OVERDUE (' + m.account_overdue_days + 'd past ' + when(m.account_due_at) + ')'
-      : (m.account_status === 'pending' ? 'Pending (due ' + when(m.account_due_at) + ')' : 'Not linked'));
+    var acctLabel = m.account_status === 'linked' ? 'Linked' : 'Not linked';
     var osLabel = 'No Raye Linux PC synced';
     if (m.raye_os && m.raye_os.devices > 0) {
       osLabel = (m.raye_os.active ? 'Active' : 'Inactive') + ' \u00b7 ' + m.raye_os.devices + ' PC' +
