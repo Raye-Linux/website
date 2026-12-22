@@ -132,6 +132,11 @@ def security_edition(lang):
         return f.read().rstrip()
 
 
+def net_install(lang):
+    with open(os.path.join(TOOLS, f"net-install.{lang}.html"), encoding="utf-8") as f:
+        return f.read().rstrip()
+
+
 def arch_edition(lang):
     with open(os.path.join(TOOLS, f"arch-edition.{lang}.html"), encoding="utf-8") as f:
         return f.read().rstrip()
@@ -210,7 +215,7 @@ def page(site, lang):
 <section class="dl-file card" aria-labelledby="file-title">
 <div class="dl-file-top">
 <div>
-<h2 id="file-title">{html.escape(iso)}</h2>
+<h2 id="file-title">Raye Linux {dl_ver}</h2>
 <p class="dl-meta">{meta}</p>
 </div>
 <div class="dl-actions">
@@ -218,11 +223,14 @@ def page(site, lang):
 </div>
 </div>
 <dl class="dl-facts">
+<div><dt>{"Fichier" if lang == "fr" else "File"}</dt><dd><code>{html.escape(iso)}</code></dd></div>
 <div><dt>{t['sha']}</dt>{sha}</div>
 <div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
 </dl>
 {links}
 </section>
+
+{net_install(lang)}
 
 {security_edition(lang)}
 
