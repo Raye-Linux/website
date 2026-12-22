@@ -38,6 +38,8 @@ for (const [path, archTitle] of [
     assert.ok(html.includes("https://github.com/Raye-Linux/raye-shade"));
     assert.ok(html.includes(archTitle));
     assert.ok(html.includes("https://github.com/Raye-Linux/raye-arch"));
+    assert.ok(html.includes(">Raye Linux Net Install</h2>"));
+    assert.ok(!html.includes(".iso</h2>"), "titles name the product, not the file");
     assert.ok(!html.includes("style="), "inline styles must not be used");
   });
 }
