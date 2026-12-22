@@ -21,3 +21,4 @@
 - The assistant cannot warn, mute, ban, promote or give roles, and cannot see anyone's IP address or PC.
 - Mouse pointer (cursor) style and size: Settings > Accessibility > Mouse pointer and touch, also linked from Settings > Personalization > Themes.
 - Touchpad on or off, and its gestures: Settings > Bluetooth & devices > Touchpad (shown when the PC has one).
+- File Explorer: a tab that stays open after you close it with its X button is a known bug, already fixed; the fix comes in a next update (no date). Until then, Ctrl+W closes the tab.
