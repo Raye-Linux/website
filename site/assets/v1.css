@@ -751,36 +751,31 @@ html { scroll-padding-top: 5rem; }
   object-fit: cover;
 }
 
-/* Raye Shade and edition cards, announced on the download page */
-.v1 .sec-edition { padding: 1.75rem; margin-bottom: 1.5rem; scroll-margin-top: 6rem; }
+/* Download page: the release stays boxed; everything under it is divided by rules. */
+.v1 .sec-edition, .v1.page-download .dl-card:not(.dl-accept) {
+  margin: 0; padding: 2rem 0; border: 0; border-top: 1px solid var(--stroke-divider);
+  border-radius: 0; background: none; box-shadow: none;
+}
+.v1 .sec-edition { scroll-margin-top: 6rem; }
+.v1.page-download .dl-grid { gap: 0 3rem; margin-top: 0; }
+.v1 .dl-notes { margin: 1rem 0 0; font-size: 0.95rem; }
+.dl-verify { margin-top: 1.25rem; border-top: 1px solid var(--stroke-divider); }
+.dl-verify summary { min-height: 44px; padding-top: 0.75rem; cursor: pointer; font-weight: 600; }
+.v1 .dl-verify .steps { margin-top: 1.25rem; }
 .sec-edition-head { display: flex; align-items: center; gap: 1.25rem; }
 .sec-edition-head img { flex: none; border-radius: 22%; }
-.v1 .sec-edition .sec-edition-badge {
-  display: inline-block; margin: 0; padding: 0.15rem 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--sec-accent, var(--accent-text)) 45%, transparent); border-radius: 999px;
-  color: var(--sec-accent, var(--accent-text)); font-size: 0.8125rem; font-weight: 600; line-height: 1.6;
-}
-.v1 .sec-edition h2 { margin: 0.5rem 0 0; font-size: 1.6rem; line-height: 1.2; }
-.v1 .sec-edition .sec-edition-tagline { margin: 0.35rem 0 0; color: var(--text-secondary); }
-.v1 .sec-edition-points {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem;
-  margin: 1.5rem 0 0; padding: 0; list-style: none;
-}
-.v1 .sec-edition-points li {
-  display: flex; align-items: flex-start; gap: 0.7rem; margin: 0; padding: 0.9rem 1rem;
-  border: 1px solid var(--stroke-surface); border-radius: var(--radius-card);
-  background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem; line-height: 1.5;
-}
-.sec-edition-points svg { flex: none; margin-top: 0.1rem; color: var(--sec-accent, var(--accent-text)); }
+.v1 .sec-edition .sec-edition-badge { margin: 0; color: var(--sec-accent, var(--accent-text)); font-size: 0.875rem; }
+.v1 .sec-edition h2 { margin: 0.25rem 0 0; font-size: 1.35rem; line-height: 1.25; }
+.v1 .sec-edition .sec-edition-tagline { margin: 0.25rem 0 0; color: var(--text-secondary); }
+.v1 .sec-edition-points { margin: 1rem 0 0; padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.95rem; }
+.v1 .sec-edition-points li { margin: 0 0 0.25rem; }
 .sec-edition-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
-  margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--stroke-divider);
+  margin-top: 1rem;
 }
 .v1 .sec-edition-foot p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; }
 .v1 .sec-edition-foot .btn { margin: 0; }
 @media (max-width: 760px) {
-  .v1 .sec-edition { padding: 1.25rem; }
-  .v1 .sec-edition-points { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   .sec-edition-head img { width: 56px; height: 56px; }
   .v1 .sec-edition-foot .btn { width: 100%; text-align: center; }
 }

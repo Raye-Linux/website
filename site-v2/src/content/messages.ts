@@ -115,7 +115,7 @@ export type Messages = {
 const fr: Messages = {
   title: "Raye Linux : un bureau Linux avec vos habitudes Windows",
   description:
-    "Un système Linux gratuit pour votre PC, avec un bureau familier, des mises à jour maîtrisées et une documentation complète.",
+    "Un système Linux gratuit pour les PC 64 bits, avec menu Démarrer, barre des tâches et Explorateur de fichiers.",
   skip: "Aller au contenu",
   home: "Raye Linux, accueil",
   nav: {
@@ -143,39 +143,39 @@ const fr: Messages = {
   },
   download: "Télécharger Raye",
   hero: {
-    title: ["Raye Linux, pour retrouver", "vos habitudes sur Linux."],
-    body: "Un système Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur que vous connaissez déjà, sans publicité, sans suivi et sans repartir de zéro.",
+    title: ["Raye Linux garde", "vos habitudes Windows"],
+    body: "Un Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur de fichiers. Sans publicité ni suivi.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
-    note: "Raye Linux 3.0, gratuit. Essayable depuis une clé USB sans toucher à Windows.",
+    note: "Version 3.0.1. Vous pouvez l'essayer depuis une clé USB sans toucher à Windows.",
     shotAlt: "Capture réelle du bureau Raye Linux 1.0 avec le menu Démarrer ouvert et la barre des tâches centrée.",
     shotCaption: "Capture réelle du bureau Raye Linux 1.0 : menu Démarrer, barre des tâches centrée et applications Raye.",
   },
   why: {
     eyebrow: "Pourquoi Raye Linux",
-    title: "Fait pour un usage quotidien, sans détour.",
+    title: "Ce qu'il y a dedans",
     items: [
       {
-        title: "Un bureau familier",
-        body: "Menu Démarrer, barre des tâches, Explorateur de fichiers (Win + E) et Paramètres regroupés au même endroit, conçus comme des applications natives de Raye.",
+        title: "Le bureau",
+        body: "Menu Démarrer, barre des tâches, Explorateur de fichiers (Win + E) et une seule fenêtre de Paramètres, écrits pour Raye.",
         link: "Premiers pas",
         href: "/docs/premiers-pas/",
       },
       {
-        title: "Mises à jour maîtrisées",
-        body: "Les mises à jour courantes s'installent discrètement pendant que vous travaillez. Les redémarrages système n'ont lieu que lorsque vous le décidez.",
+        title: "Les mises à jour",
+        body: "Elles s'installent pendant que vous travaillez. Le PC ne redémarre que quand vous le choisissez.",
         link: "Comment fonctionnent les mises à jour",
         href: "/docs/mises-a-jour/",
       },
       {
-        title: "Applis Windows et jeux",
-        body: "Installez vos applications depuis le Raye Store, lancez les programmes Windows compatibles et jouez sur Steam avec le Mode Jeu et les pilotes graphiques prêts.",
+        title: "Programmes Windows et jeux",
+        body: "Le Raye Store pour les applications, les programmes .exe compatibles et Steam avec le Mode Jeu. Tous les programmes Windows ne fonctionnent pas.",
         link: "Programmes Windows et jeux",
         href: "/docs/programmes-windows/",
       },
       {
-        title: "Code ouvert, sans pistage",
-        body: "Tous les paquets Raye sont publiés en source ouverte. Aucun compte imposé à l'installation, aucune publicité dans le bureau et aucune télémétrie personnelle.",
+        title: "Code ouvert",
+        body: "Les paquets Raye sont publiés avec leur code source. Pas de compte imposé à l'installation, pas de publicité, pas de télémétrie personnelle.",
         link: "Sécurité et confidentialité",
         href: "/docs/securite/",
       },
@@ -190,7 +190,7 @@ const fr: Messages = {
       "Vous quittez Windows et voulez garder vos réflexes (menu Démarrer, barre des tâches, raccourcis) sans tout réapprendre.",
       "Vous jouez surtout à des jeux solo, coop ou compatibles Steam et voulez des pilotes prêts dès l'installation.",
       "Vous avez un PC 64 bits, même un portable de 2009 avec un Core 2 Duo et 3 Go de RAM, et cherchez un système plus léger, sans publicité.",
-      "Vous appréciez une documentation claire et une vraie communauté francophone et anglophone en cas de souci.",
+      "Quand vous bloquez, lire la documentation ou demander à la communauté, en français ou en anglais, vous convient.",
     ],
     elsewhereTitle: "Regardez ailleurs si…",
     elsewhere: [
@@ -216,7 +216,7 @@ const fr: Messages = {
   },
   community: {
     eyebrow: "Participer",
-    title: "Rejoignez le projet Raye Linux.",
+    title: "Participer au projet",
     body: "Posez vos questions sur Raye Community, signalez un problème, parcourez le code source ou aidez à traduire, tester et développer Raye.",
     openCommunity: "Ouvrir Raye Community",
     contribute: "Rejoindre l'équipe",
@@ -246,8 +246,8 @@ const fr: Messages = {
   },
   start: {
     eyebrow: "Passer à l'action",
-    title: "Essayer ou installer Raye Linux",
-    body: "Téléchargez l'image 64 bits, vérifiez son empreinte SHA-256 et suivez le guide pas à pas. Vous pouvez aussi installer Raye à côté de Windows.",
+    title: "Essayer Raye Linux",
+    body: "Téléchargez l'ISO 64 bits et suivez le guide. Raye peut aussi s'installer à côté de Windows.",
     guide: "Lire le guide d'installation",
   },
   footer: {
@@ -301,7 +301,7 @@ const fr: Messages = {
 const en: Messages = {
   title: "Raye Linux: a Linux desktop with familiar Windows controls",
   description:
-    "A free Linux operating system for your PC, with a familiar desktop, predictable updates, and complete documentation.",
+    "A free Linux system for 64-bit PCs, with a Start menu, a taskbar and File Explorer.",
   skip: "Skip to content",
   home: "Raye Linux, home",
   nav: {
@@ -329,39 +329,39 @@ const en: Messages = {
   },
   download: "Download Raye",
   hero: {
-    title: ["Raye Linux brings your", "Windows habits to Linux."],
-    body: "A free Linux desktop with a Start menu, taskbar, and File Explorer laid out the way you already know, without ads, forced accounts, or starting from scratch.",
+    title: ["Raye Linux keeps your", "Windows habits"],
+    body: "A free Linux with a Start menu, a taskbar and File Explorer. No ads, no tracking.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
-    note: "Raye Linux 3.0, free. Try it from a USB stick first without touching Windows.",
+    note: "Version 3.0.1. You can try it from a USB stick without touching Windows.",
     shotAlt: "Real desktop screenshot of Raye Linux 1.0 showing the Start menu and centered taskbar.",
     shotCaption: "Real capture of Raye Linux 1.0: Start menu, centered taskbar, and native Raye applications.",
   },
   why: {
     eyebrow: "Why Raye Linux",
-    title: "Built for daily PC work, without the noise.",
+    title: "What's in it",
     items: [
       {
-        title: "Familiar layout",
-        body: "Start menu, centered taskbar, File Explorer (Win + E), and Settings arranged where Windows users already expect them, built as native Raye apps.",
+        title: "The desktop",
+        body: "Start menu, centered taskbar, File Explorer (Win + E) and a single Settings window, written for Raye.",
         link: "Read First Steps",
         href: "/en/docs/first-steps/",
       },
       {
-        title: "Updates you control",
-        body: "Routine app and security updates install quietly while you work. System restarts only happen when you pick “Update and restart”.",
+        title: "Updates",
+        body: "App and security updates install while you work. The PC restarts only when you pick “Update and restart”.",
         link: "How updates work",
         href: "/en/docs/updates/",
       },
       {
-        title: "Windows apps & gaming",
-        body: "Install apps from Raye Store, launch compatible Windows .exe programs, and play Steam games with Game Mode and graphics drivers ready out of the box.",
+        title: "Windows programs and games",
+        body: "Raye Store for apps, compatible .exe programs, and Steam with Game Mode. Not every Windows program works.",
         link: "Windows apps & gaming docs",
         href: "/en/docs/windows-programs/",
       },
       {
-        title: "Open source, no tracking",
-        body: "Every Raye package is public on GitHub. No required online account during setup, no ads in the Start menu, and no personal telemetry.",
+        title: "Open source",
+        body: "Every Raye package is public on GitHub. Setup does not require an online account. No ads in the Start menu, no personal telemetry.",
         link: "Security & privacy",
         href: "/en/docs/security/",
       },
@@ -376,7 +376,7 @@ const en: Messages = {
       "You want to leave Windows without relearning where every menu, folder, and keyboard shortcut lives.",
       "You play single-player, co-op, or Steam-compatible games and want drivers and Game Mode ready out of the box.",
       "You have a 64-bit PC, even a 2009 laptop with a Core 2 Duo and 3 GB of RAM, and want a lighter, ad-free desktop.",
-      "You value clear written documentation and an active community when you need a hand.",
+      "When you get stuck, you are fine reading the docs or asking the community, in French or English.",
     ],
     elsewhereTitle: "Look elsewhere if…",
     elsewhere: [
@@ -402,7 +402,7 @@ const en: Messages = {
   },
   community: {
     eyebrow: "Get involved",
-    title: "Help build Raye Linux.",
+    title: "Help build Raye Linux",
     body: "Ask for help in Raye Community, report bugs, inspect the source code, or apply to contribute to development, testing, translations, or design.",
     openCommunity: "Open Raye Community",
     contribute: "Join the team",
@@ -433,7 +433,7 @@ const en: Messages = {
   start: {
     eyebrow: "Ready to try it",
     title: "Download Raye Linux",
-    body: "Grab the 64-bit ISO, verify its SHA-256 checksum, and follow the step-by-step installation guide. Side-by-side dual-boot with Windows is supported.",
+    body: "Download the 64-bit ISO and follow the guide. Raye can also be installed next to Windows.",
     guide: "Read the installation guide",
   },
   footer: {

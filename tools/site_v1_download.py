@@ -10,6 +10,7 @@ sections, which do not change) with the V1 wording over it."""
 import html
 import json
 import os
+import re
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 PENDING_FILE = os.path.join(TOOLS, "release-v1.json")
@@ -132,9 +133,59 @@ def security_edition(lang):
         return f.read().rstrip()
 
 
-def net_install(lang):
+NET_INSTALL_FILE = os.path.join(TOOLS, "net-install.json")
+
+
+def net_install(lang, b):
+    """The Net Install block: "coming soon" while net-install.json holds null,
+    a real download once it holds {folder, iso, size, date, sha256}."""
     with open(os.path.join(TOOLS, f"net-install.{lang}.html"), encoding="utf-8") as f:
-        return f.read().rstrip()
+        block = f.read().rstrip()
+    with open(NET_INSTALL_FILE, encoding="utf-8") as f:
+        entry = json.load(f)
+    if not entry:
+        return block
+    get, sums, sig, terms = (
+        ("Télécharger l'ISO Net Install", "Somme de contrôle", "Signature",
+         'En téléchargeant, vous acceptez les <a href="/conditions/">conditions d\'utilisation</a>.')
+        if lang == "fr" else
+        ("Download the Net Install ISO", "Checksum file", "Signature",
+         'By downloading, you accept the <a href="/en/terms/">terms of use</a>.'))
+    folder, iso = html.escape(entry["folder"]), html.escape(entry["iso"])
+    foot = f"""<div class="sec-edition-foot">
+<p>{size_line(lang, b, entry)}</p>
+<a class="btn btn-accent" href="{folder}{iso}">{get}</a>
+</div>
+<p class="small">{terms}</p>
+{verify_box(lang, b, entry, f'<li><a href="{folder}SHA256SUMS">{sums}</a></li><li><a href="{folder}SHA256SUMS.asc">{sig}</a></li>')}"""
+    block = re.sub(r'<p class="sec-edition-badge">.*?</p>\n', "", block)
+    return re.sub(r'<div class="sec-edition-foot">.*?</div>', lambda _: foot, block, flags=re.S)
+
+
+def size_line(lang, b, info):
+    return f'{b.size_text(lang, info["size"])} · {b.date_text(lang, info["date"])}'
+
+
+def verify_box(lang, b, info, links, steps=""):
+    """The closed "Verify your download" part: exact size, checksum, key."""
+    title, file_, size, unit = (("Vérifier le téléchargement", "Fichier", "Taille exacte", "octets")
+                                if lang == "fr" else
+                                ("Verify your download", "File", "Exact size", "bytes"))
+    exact = f'{info["size"]:,}'
+    if lang == "fr":
+        exact = exact.replace(",", "\u00a0")
+    t = b.DOWNLOAD[lang]
+    return f"""<details class="dl-verify">
+<summary>{title}</summary>
+<dl class="dl-facts">
+<div><dt>{file_}</dt><dd><code>{html.escape(info["iso"])}</code></dd></div>
+<div><dt>{size}</dt><dd>{exact} {unit}</dd></div>
+<div><dt>{t['sha']}</dt><dd><code class="hash">{info["sha256"]}</code></dd></div>
+<div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
+</dl>
+<ul class="dl-links">{links}</ul>
+{steps}
+</details>"""
 
 
 def arch_edition(lang):
@@ -170,17 +221,12 @@ def page(site, lang):
     if pending:
         status, lede = t["status_pending"], t["lede_pending"]
         meta = t["pending_size"]
-        sha = f'<dd>{t["pending_sha"]}</dd>'
         action = f'<span class="btn btn-held">{t["pending_get"]}</span>'
-        accept = ""
-        links = ""
+        accept = verify = notes_link = ""
     else:
         status, lede = t["status_live"], t["lede_live"]
-        meta = (f'{b.size_text(lang, info["size"])} ({info["size"]:,} {"octets" if lang == "fr" else "bytes"}) · {t["kind"]} · '
+        meta = (f'{b.size_text(lang, info["size"])} · {t["kind"]} · '
                 f'{b.date_text(lang, info["date"])}')
-        if lang == "fr":
-            meta = meta.replace(f'{info["size"]:,}', f'{info["size"]:,}'.replace(",", " "))
-        sha = f'<dd><code class="hash">{info["sha256"]}</code></dd>'
         action = f'<a class="btn btn-accent" href="#accept" data-accept>{t["get"]}</a>'
         accept = f"""<section id="accept" class="card dl-card dl-accept" aria-labelledby="accept-title">
 <h2 id="accept-title">{t['accept_title']}</h2>
@@ -193,12 +239,13 @@ def page(site, lang):
 </section>
 """
         notes = f"release-notes-{info['release']}{'.fr' if lang == 'fr' else ''}.md"
-        links = f"""<ul class="dl-links">
+        notes_link = f'<p class="dl-notes"><a href="{folder}{notes}">{t["notes"]}</a></p>'
+        links = f"""
 <li><a href="{folder}SHA256SUMS">{t['sums']}</a></li>
 <li><a href="{folder}SHA256SUMS.asc">{t['sig']}</a></li>
 <li><a href="{folder}raye-archive.asc">{t['key']}</a></li>
-<li><a href="{folder}{notes}">{t['notes']}</a></li>
-</ul>"""
+"""
+        verify = verify_box(lang, b, info, links, f'<ol class="steps">\n{steps}\n</ol>')
     skip = "Aller au contenu" if lang == "fr" else "Skip to content"
     return f"""{head}
 <body class="v1 page-download">
@@ -222,28 +269,17 @@ def page(site, lang):
 {action}
 </div>
 </div>
-<dl class="dl-facts">
-<div><dt>{"Fichier" if lang == "fr" else "File"}</dt><dd><code>{html.escape(iso)}</code></dd></div>
-<div><dt>{t['sha']}</dt>{sha}</div>
-<div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
-</dl>
-{links}
+{notes_link}
+{verify}
 </section>
 
-{net_install(lang)}
+{net_install(lang, b)}
 
 {security_edition(lang)}
 
 {arch_edition(lang)}
 
 {accept}<div class="dl-grid">
-<section class="card dl-card" aria-labelledby="verify-title">
-<h2 id="verify-title">{t['verify']}</h2>
-<ol class="steps">
-{steps}
-</ol>
-</section>
-
 <section class="card dl-card" aria-labelledby="usb-title">
 <h2 id="usb-title">{t['usb']}</h2>
 <ul class="plain">

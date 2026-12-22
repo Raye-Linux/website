@@ -1,18 +1,12 @@
 import Image from "next/image";
 import {
-  AppWindow,
   ArrowRight,
   BookOpen,
   Check,
   Code2,
   Download,
-  Gamepad2,
-  LayoutGrid,
   MessageSquare,
   Minus,
-  Monitor,
-  RefreshCw,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { messages } from "@/content/messages";
@@ -24,12 +18,7 @@ import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
 import { HomeHeaderScroll } from "./home-header-scroll";
 
-const features = [
-  { Icon: LayoutGrid, screenshot: "explorer" },
-  { Icon: RefreshCw, screenshot: "settings" },
-  { Icon: Gamepad2 },
-  { Icon: ShieldCheck },
-];
+const featureShots = ["explorer", "settings"];
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -42,17 +31,12 @@ export function HomePage({ locale }: { locale: Locale }) {
       <StructuredData locale={locale} />
 
       <section className="hero container" aria-labelledby="hero-title">
-        <div className="hero-marks" aria-hidden="true">
-          <span className="hero-mark hero-mark-desktop"><Monitor /></span>
-          <span className="hero-mark hero-mark-apps"><AppWindow /></span>
-          <span className="hero-mark hero-mark-games"><Gamepad2 /></span>
-          <span className="hero-mark hero-mark-source"><Code2 /></span>
-        </div>
         <div className="hero-stack">
           <h1 id="hero-title">
             <span>{t.hero.title[0]}</span>{" "}<span>{t.hero.title[1]}</span>
           </h1>
-          <p className="hero-lead">{t.hero.body}</p>
+          <div className="hero-side">
+            <p className="hero-lead">{t.hero.body}</p>
           <div className="hero-actions">
             <ButtonLink href={pageHref("download", locale)}>
               <Download size={18} aria-hidden="true" />
@@ -69,6 +53,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="hero-note">{t.hero.note}</p>
+          </div>
           </div>
         </div>
 
@@ -101,11 +86,10 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
         <div className="why-grid">
           {t.why.items.map((item, idx) => {
-            const { Icon, screenshot } = features[idx];
+            const screenshot = featureShots[idx];
             return (
               <article className={screenshot ? "why-card why-card-feature" : "why-card"} key={item.href}>
                 <div className="why-card-copy">
-                  <Icon size={23} strokeWidth={1.65} aria-hidden="true" />
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <a className="card-link" href={item.href}>
@@ -184,15 +168,17 @@ export function HomePage({ locale }: { locale: Locale }) {
               <ButtonLink variant="secondary" href={pageHref("join", locale)}>
                 {t.community.contribute}
               </ButtonLink>
-              <ButtonLink variant="secondary" href={pageHref("team", locale)}>
-                <Users size={16} aria-hidden="true" />
-                {t.community.team}
-              </ButtonLink>
             </div>
-            <a className="source-link" href={externalLinks.github}>
-              <Code2 size={17} aria-hidden="true" />
-              {t.community.source}
-            </a>
+            <div className="community-links">
+              <a className="source-link" href={pageHref("team", locale)}>
+                <Users size={17} aria-hidden="true" />
+                {t.community.team}
+              </a>
+              <a className="source-link" href={externalLinks.github}>
+                <Code2 size={17} aria-hidden="true" />
+                {t.community.source}
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -220,7 +206,6 @@ export function HomePage({ locale }: { locale: Locale }) {
           <ButtonLink href={pageHref("download", locale)}>
             <Download size={19} aria-hidden="true" />
             {t.download}
-            <span className="button-version">3.0</span>
           </ButtonLink>
           <a className="text-link" href={installDocHref}>
             {t.start.guide}

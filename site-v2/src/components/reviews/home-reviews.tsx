@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PenLine, X } from "lucide-react";
 import { reviewMessages } from "@/content/reviews";
 import { reviewsAnchor, reviewsReturn, type Locale } from "@/lib/locales";
-import { Eyebrow } from "../ui";
 import { AverageStars } from "./stars";
 import { intlLocale, ReviewCard, ReviewDialog, type Review } from "./review-card";
 import { ReviewForm } from "./review-form";
@@ -92,7 +91,6 @@ export function HomeReviews({ locale }: { locale: Locale }) {
     <section id={reviewsAnchor[locale]} className="reviews-section" aria-labelledby="reviews-title">
       <div className="container reviews-layout">
         <div className={showForm ? "reviews-aside" : "reviews-aside is-sticky"}>
-          <Eyebrow>{t.eyebrow}</Eyebrow>
           <h2 id="reviews-title">{t.heading}</h2>
           <p className="section-sub">{t.intro}</p>
 

@@ -5,7 +5,7 @@ const origin = process.env.SITE_URL || "http://127.0.0.1:3000";
 const routes = JSON.parse(await readFile(new URL("../src/content/legacy-routes.json", import.meta.url), "utf8"));
 const targets = new Set(["/robots.txt", "/sitemap.xml", "/assets/favicon.svg"]);
 
-for (const [path, lang, heading] of [["/", "fr", "Raye Linux, pour retrouver vos habitudes sur Linux."], ["/en/", "en", "Raye Linux brings your Windows habits to Linux."]]) {
+for (const [path, lang, heading] of [["/", "fr", "Raye Linux garde vos habitudes Windows"], ["/en/", "en", "Raye Linux keeps your Windows habits"]]) {
   const response = await fetch(new URL(path, origin));
   assert.equal(response.status, 200, path);
   const html = await response.text();
