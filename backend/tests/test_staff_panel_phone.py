@@ -22,6 +22,18 @@ class PhoneLayoutTest(unittest.TestCase):
     def test_the_header_wraps(self):
         self.assertIn("flex-wrap:wrap", self.rule(".bar"))
 
+    def test_a_picked_line_takes_the_place_of_the_list_with_a_way_back(self):
+        phone = staff_panel.CSS.split("@media(max-width:760px){")[1]
+        self.assertIn(".reading #side,.reading #bar{display:none}", phone)
+        self.assertIn(".reading #back{display:inline-block", phone)
+        self.assertIn("#back{display:none}", staff_panel.CSS)
+        self.assertIn('id="back"', staff_panel.HTML)
+        self.assertIn("Back to the list", staff_panel.HTML)
+
+    def test_a_cut_off_choice_shows_that_the_bar_scrolls(self):
+        phone = staff_panel.CSS.split("@media(max-width:760px){")[1]
+        self.assertIn("flex:0 0 calc((100% - 16px)/2.5)", phone)
+
 
 if __name__ == "__main__":
     unittest.main()

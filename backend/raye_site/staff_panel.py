@@ -32,6 +32,7 @@ HTML = """<!doctype html>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
 <div id="bar" role="search" aria-label="Filters" hidden><input id="q" type="search" placeholder="Search" aria-label="Search" maxlength="80" autocomplete="off"><div id="filters"></div><button id="clear" class="plain" type="button">Clear</button></div>
+<button id="back" class="plain" type="button">Back to the list</button>
 <div id="cols" class="cols">
 <div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
@@ -84,11 +85,13 @@ button:disabled{opacity:.6;cursor:default}
 #tabs{display:flex;overflow-x:auto;scrollbar-width:thin;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
 #tabs button{flex:none;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0}
 #tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
-#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+#bar{display:flex;align-items:center;gap:6px;margin:0 0 16px;overflow-x:auto;scrollbar-width:thin;padding:3px;margin:0 -3px 13px}
+#back{display:none}
 #bar[hidden]{display:none}
 #filters{display:contents}
-#bar input,#bar select{flex:none;width:auto;max-width:100%}
-#bar button{flex:none}
+#bar select{flex:0 1 auto;width:auto;min-width:88px;field-sizing:content;padding:6px 0 6px 2px;font-size:13px}
+#bar input{flex:1 1 70px;width:70px;min-width:70px}
+#bar button{flex:none;padding:6px 10px}
 .cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
 .cols.single{grid-template-columns:minmax(0,1fr)}
 #side,#detail{min-width:0}
@@ -131,7 +134,10 @@ th{font-size:.85rem;font-weight:600;color:var(--mute)}
 h1{flex:1}
 #notify{order:4}
 #tabs{gap:22px;margin:10px 0 16px}
-#bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 3px 8px;margin:0 -3px 10px}
+#bar{padding:3px 3px 8px;margin:0 -3px 10px}
+#bar input,#bar select{flex:0 0 calc((100% - 16px)/2.5);width:auto;min-width:0;field-sizing:fixed;font-size:16px}
+.reading #side,.reading #bar{display:none}
+.reading #back{display:inline-block;margin-bottom:12px}
 .cols{grid-template-columns:minmax(0,1fr)}
 .box{padding:14px;overflow-x:auto}
 #detail{overflow-x:auto;scroll-margin-top:12px}
@@ -258,7 +264,7 @@ JS = r"""
     var ok = el('button', opts.ok, opts.danger ? 'danger' : null); ok.type = 'submit';
     var row = el('div', null, 'row');
     row.appendChild(ok);
-    row.appendChild(button('Cancel', 'plain', function () { box.textContent = ''; }));
+    row.appendChild(button('Cancel', 'plain', function () { box.textContent = ''; if (opts.cancel) opts.cancel(); }));
     f.appendChild(row); f.appendChild(err);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -394,11 +400,31 @@ JS = r"""
     return { section: m[1], params: new URLSearchParams(m[2] || '') };
   }
 
+  // ---- on a phone the details take the place of the list (the class does nothing on a wide screen)
+
+  var phone = window.matchMedia('(max-width:760px)'), listAt = 0;
+  function reading(on) { $('app').classList.toggle('reading', on); }
+  function isReading() { return $('app').classList.contains('reading'); }
+  function openDetail() {
+    if (!phone.matches || isReading()) return;
+    listAt = window.scrollY;
+    history.pushState({ detail: true }, '', location.href);
+    reading(true);
+    window.scrollTo(0, 0);
+  }
+  function backToList() {
+    reading(false);
+    window.scrollTo(0, listAt);
+    var at = $('list').querySelector('[aria-current]');
+    if (at) { at.focus({ preventScroll: true }); at.scrollIntoView({ block: 'nearest' }); }
+  }
+  function closeDetail() { if (history.state && history.state.detail) history.back(); else backToList(); }
+
   // ---- sections
 
   // from: the section and filters read in the address; without it, a fresh section
   function go(name, from) {
-    section = name; current = null; asked++; listState = null;
+    section = name; current = null; asked++; reading(false); listState = null;
     params = from || new URLSearchParams();
     if (!from) history.pushState(null, '', address());
     $('bar').hidden = !LISTS[section];
@@ -462,6 +488,8 @@ JS = r"""
       b.addEventListener('click', function () {
         unselect(); current = key(it);
         b.setAttribute('aria-current', 'true');
+        openDetail();
+        if (phone.matches) blank('Loading.');
         pick(it);
       });
       var li = el('li'); li.appendChild(b); ul.appendChild(li);
@@ -586,7 +614,7 @@ JS = r"""
     }
     if (a.state === 'blocked') row.appendChild(button('Restore to New', 'plain', function () { move('restore'); }));
     if (a.state === 'accepted') {
-      row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openMember(a.discord); }));
+      row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openDetail(); openMember(a.discord); }));
     }
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
@@ -669,10 +697,10 @@ JS = r"""
 
   function addMember() {
     var picked = '';
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'Add a member', ok: 'Add',
+    ask(box, { title: 'Add a member', ok: 'Add', cancel: closeDetail,
       text: 'For someone who joins without an application. They get the access of their role and a welcome mail.',
       fields: [
         { name: 'discord', label: 'Discord username', input: input('text', '', { required: '', maxlength: '40' }) },
@@ -868,10 +896,10 @@ JS = r"""
   }
 
   function autoMode(now) {
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'Auto-accept', ok: 'Save', path: 'proposals/auto',
+    ask(box, { title: 'Auto-accept', ok: 'Save', cancel: closeDetail, path: 'proposals/auto',
       text: 'off: every proposal waits for you. small: the AI is sure, the task is small, the assignee is a member with the right role and no lab access. medium: small and medium. Every automatic task is marked and can be undone here.',
       fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium'], now) }],
       body: function (v) { return { mode: v.mode }; }, done: function () { loadProposals('Saved.'); } });
@@ -929,10 +957,10 @@ JS = r"""
   }
 
   function newTask(skills) {
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'New task', ok: 'Create task',
+    ask(box, { title: 'New task', ok: 'Create task', cancel: closeDetail,
       fields: [
         { name: 'title', label: 'Title (4 to 120 characters)', input: input('text', '', { required: '', minlength: '4', maxlength: '120' }) },
         { name: 'skill', label: 'Skill it needs', input: choice(skills, 'developer') },
@@ -1248,10 +1276,18 @@ JS = r"""
       });
   }
   $('signout').addEventListener('click', signOut);
-  window.addEventListener('popstate', function () {
+  // the list keeps its own place when the details close
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', function (e) {
     var at = creds && fromAddress(location.hash);
-    if (at) go(at.section, at.params);
+    if (!at) return;
+    var here = location.pathname + location.hash === address();
+    // forward again to the details just left
+    if (here && e.state && e.state.detail) { reading(true); window.scrollTo(0, 0); return; }
+    if (isReading()) backToList();
+    if (!here) go(at.section, at.params);
   });
+  $('back').addEventListener('click', closeDetail);
   $('q').addEventListener('input', function () {
     clearTimeout(typing);
     var at = section;
