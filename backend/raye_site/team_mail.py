@@ -2,8 +2,8 @@
 whole onboarding, so nobody writes it by hand), declined, and the one-time
 note to people already in the team.
 English, or French when the application was sent from a French page.
-Sent from contact@rayelinux.com through the same SMTP account as the site;
-mailcow lets that account send as contact@ (sender ACL)."""
+Sent from no-reply@rayelinux.com through the same SMTP account as the site;
+an answer still reaches contact@ (Reply-To)."""
 
 import html
 import logging
@@ -18,7 +18,7 @@ from .mailer import load_smtp_settings, send
 
 log = logging.getLogger(__name__)
 
-TEAM_SENDER = "Raye Linux Team <contact@rayelinux.com>"
+TEAM_SENDER = "Raye Linux Team <no-reply@rayelinux.com>"
 REPLY_TO = "contact@rayelinux.com"
 DISCORD = "https://discord.gg/rayelinux"
 GITHUB = "https://github.com/Raye-Linux"
@@ -38,8 +38,8 @@ T = {
             "Thanks for applying as {role}. Your application is in, reference {ref}.",
             "Someone from the Raye Team reads every application. You'll get an email when it "
             "is decided, usually within a few days.",
-            "Nothing to do in the meantime. To withdraw it or have it deleted, just reply to "
-            "this email with the reference.",
+            "Nothing to do in the meantime. To withdraw it or have it deleted, write to "
+            "contact@rayelinux.com with the reference.",
         ],
         "declined_subject": "Your application to the Raye Team",
         "declined": [
@@ -80,7 +80,7 @@ T = {
         "next": [
             "Join the Discord server if you're not there yet: {discord}",
             "Read the code and open your first pull request: {github}",
-            "Questions? Reply to this email or ask in the team channels.",
+            "Questions? Write to contact@rayelinux.com or ask in the team channels.",
         ],
         "system_subject": "The Raye Team has a new way to grow access",
         "system": [
@@ -98,8 +98,8 @@ T = {
             "référence {ref}.",
             "Quelqu'un de la Raye Team lit chaque candidature. Vous recevrez un courriel une "
             "fois la décision prise, en général en quelques jours.",
-            "Rien à faire d'ici là. Pour la retirer ou la faire effacer, répondez simplement à "
-            "ce courriel avec la référence.",
+            "Rien à faire d'ici là. Pour la retirer ou la faire effacer, écrivez à "
+            "contact@rayelinux.com avec la référence.",
         ],
         "declined_subject": "Votre candidature à la Raye Team",
         "declined": [
@@ -145,7 +145,7 @@ T = {
         "next": [
             "Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
             "Lisez le code et ouvrez votre première pull request : {github}",
-            "Une question ? Répondez à ce courriel ou demandez dans les salons de l'équipe.",
+            "Une question ? Écrivez à contact@rayelinux.com ou demandez dans les salons de l'équipe.",
         ],
         "system_subject": "La Raye Team a une nouvelle façon d'ouvrir les accès",
         "system": [

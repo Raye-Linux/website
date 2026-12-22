@@ -50,7 +50,7 @@ CSS = """
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{background:var(--panel);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:16px;min-height:52px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:52px}
 h1{font-size:1rem;font-weight:600;margin:0}
 h2{font-size:1.15rem;margin:0 0 4px}
 h3{font-size:.95rem;margin:22px 0 8px}
@@ -80,13 +80,14 @@ button.plain{background:var(--panel);color:var(--fg);border-color:var(--line)}
 button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
-#tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0;margin-bottom:-1px}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:thin;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
+#tabs button{flex:none;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0}
 #tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
-.cols{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
-.cols.single{grid-template-columns:1fr}
+.cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.cols.single{grid-template-columns:minmax(0,1fr)}
+#side,#detail{min-width:0}
+.list button,.meta{overflow-wrap:anywhere}
 .cols.single #side{display:none}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tools:empty{display:none}
 #tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
@@ -116,6 +117,20 @@ li p{margin:0}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
 th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
 th{font-size:.85rem;font-weight:600;color:var(--mute)}
+@media(max-width:760px){
+.wrap{padding:0 14px}
+.bar{padding-top:8px;padding-bottom:8px}
+#who{margin:0;flex:1 1 100%;order:3}
+h1{flex:1}
+#notify{order:4}
+#tabs{gap:22px;margin:10px 0 16px}
+.cols{grid-template-columns:minmax(0,1fr)}
+.box{padding:14px;overflow-x:auto}
+#detail{overflow-x:auto;scroll-margin-top:12px}
+dl{grid-template-columns:minmax(0,1fr);gap:2px}
+dd{margin-bottom:8px}
+input,textarea,select{font-size:16px}
+}
 @media(forced-colors:active){button{border:1px solid ButtonText}}
 """
 
@@ -319,6 +334,8 @@ JS = r"""
       if (s[0] === section) b.setAttribute('aria-current', 'page');
       nav.appendChild(b);
     });
+    var here = nav.querySelector('[aria-current]');
+    if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 24;
     $('cols').className = section === 'log' ? 'cols single' : 'cols';
     $('tools').textContent = ''; $('list').textContent = ''; $('empty').hidden = true;
     if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }

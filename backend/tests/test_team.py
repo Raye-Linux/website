@@ -259,7 +259,10 @@ class TeamTests(unittest.TestCase):
         out, msgs = self.send_all()
         self.assertEqual(out["sent"], 2)
         self.assertEqual(msgs[1]["Subject"], "Bienvenue dans la Raye Team")
-        self.assertIn("contact@rayelinux.com", msgs[1]["From"])
+        for msg in msgs:
+            self.assertIn("no-reply@rayelinux.com", msg["From"])
+            self.assertEqual(msg["Reply-To"], "contact@rayelinux.com")
+        self.assertIn("contact@rayelinux.com", msgs[1].get_body(("plain",)).get_content())
         self.assertIn("pull request", msgs[1].get_body(("plain",)).get_content())
         self.assertEqual(self.team.mail_due(), [])
 
