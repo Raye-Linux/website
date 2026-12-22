@@ -29,6 +29,7 @@ from email.parser import BytesParser
 from email.utils import getaddresses, make_msgid
 from html.parser import HTMLParser
 
+from . import listing
 from .emails import _address
 from .mailer import _parse_env, load_smtp_settings, send as smtp_send_message
 
@@ -390,6 +391,35 @@ class StaffMail:
             if lv != "team":
                 r.pop("started_by")
         return rows
+
+    def page(self, who, query):
+        """threads(), filtered, counted and cut in pages. An admin's list starts from
+        their own conversations only, so does every count."""
+        lv = self.level(who)
+        base = ("SELECT t.id, t.member, t.subject, t.started_by, MAX(m.at) AS last_at, COUNT(m.id) AS n,"
+                " (SELECT direction FROM staff_mail WHERE thread = t.id ORDER BY at DESC, id DESC LIMIT 1)"
+                " AS last_direction FROM staff_mail_threads t JOIN staff_mail m ON m.thread = t.id")
+        args = ()
+        if lv != "team":
+            base += " WHERE t.started_by = ?"      # a person with no level started none
+            args = (who if lv == "admin" else None,)
+        base += " GROUP BY t.id"
+        with closing(self.store._connect()) as conn:
+            filters = [
+                listing.Filter("state", "State", [
+                    ("reply", "Waiting for an answer", "last_direction = 'in'", ()),
+                    ("sent", "Answered or sent", "last_direction = 'out'", ())], any_label="Any state"),
+                listing.equals("member", "Member", "member",
+                               listing.values(conn, base, args, "member"), "Any member"),
+                listing.periods("date", "Date", "last_at", self.clock())]
+            sorts = [("waiting", "Waiting first", "(last_direction = 'in') DESC, last_at DESC, id"),
+                     ("newest", "Newest", "last_at DESC, id"), ("oldest", "Oldest", "last_at, id"),
+                     ("name", "Name", "fold(member), last_at DESC, id")]
+            rows, bar = listing.run(conn, base, args, filters, sorts, query, ("member", "subject"))
+        if lv != "team":
+            for r in rows:
+                r.pop("started_by")
+        return rows, bar
 
     def thread(self, who, tid):
         t = self._thread_row(tid)

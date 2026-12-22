@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import listing
 from . import identity
 from . import inactivity as ia
 
@@ -506,6 +507,65 @@ class Team:
             for k in ("start_reasons", "email", "account_id"):
                 m.pop(k, None)
         return rows
+
+    def page(self, query):
+        """members(), filtered, counted and cut in pages for the panel."""
+        base = ("SELECT discord, discord_id, account_id, github, specialty, roles, status, probation,"
+                " score, joined_at, away_until, COALESCE(suspended, '[]') AS suspended,"
+                " member_level(status, level3, score, joined_at, frozen, roles) AS level,"
+                " has_discord(discord_id, discord) AS reached FROM members")
+        now = self.clock()
+        with closing(self._connect()) as conn:
+            conn.create_function("member_level", 6, lambda status, level3, score, joined_at, frozen, roles:
+                                 self.level({"status": status, "level3": level3, "score": score,
+                                             "joined_at": joined_at, "frozen": frozen,
+                                             "roles": json.loads(roles)}))
+            conn.create_function("has_discord", 2, lambda discord_id, discord:
+                                 identity.has_discord({"discord_id": discord_id, "discord": discord}))
+            roles, crafts = set(), set()
+            for held, specialty in conn.execute("SELECT roles, specialty FROM members"):
+                held = [r[5:] for r in json.loads(held) if r.startswith("site:")]
+                roles.update(held)
+                if specialty and "other" in held:
+                    crafts.add(specialty)
+            has_role = "instr(roles, ?) > 0"
+            choices = [(r, r, has_role, ('"site:%s"' % r,)) for r in sorted(roles)]
+            choices += [("other:" + c, c, has_role + " AND specialty = ?", ('"site:other"', c))
+                        for c in sorted(crafts, key=str.casefold)]
+            suspended, away = "suspended <> '[]'", "COALESCE(away_until, 0) > ?"
+            filters = [
+                listing.equals("status", "Status", "status",
+                               [("active", "Active"), ("revoked", "Revoked")], "Any status"),
+                listing.Filter("role", "Role", choices, any_label="Any role"),
+                listing.equals("level", "Level", "level", [(-1, "Revoked")] + [
+                    (n, "Level %d" % n) for n in range(4)], "Any level"),
+                listing.Filter("probation", "Probation", [
+                    ("yes", "In probation", "probation", ()), ("no", "Not in probation", "NOT probation", ())],
+                    any_label="Probation"),
+                listing.Filter("activity", "Activity", [
+                    ("suspended", "Suspended for inactivity", suspended, ()),
+                    ("away", "Away", away, (now,)),
+                    ("present", "Neither", "NOT (%s OR %s)" % (suspended, away), (now,))],
+                    any_label="Activity"),
+                listing.Filter("account", "Raye account", [
+                    ("linked", "Raye account linked", "COALESCE(account_id, '') <> ''", ()),
+                    ("none", "No Raye account", "COALESCE(account_id, '') = ''", ())],
+                    any_label="Account"),
+                listing.Filter("discord", "Discord", [
+                    ("linked", "Discord linked", "reached", ()), ("none", "No Discord", "NOT reached", ())],
+                    any_label="Discord")]
+            # the level filter compares a number with the text of the address
+            filters[2].choices = [(str(v), t, c, tuple(int(x) for x in p))
+                                  for v, t, c, p in filters[2].choices]
+            sorts = [("waiting", "Waiting first", "(probation AND status = 'active') DESC, score DESC,"
+                      " discord"),
+                     ("score", "Highest score", "score DESC, discord"),
+                     ("newest", "Newest", "joined_at DESC, discord"), ("oldest", "Oldest", "joined_at, discord"),
+                     ("name", "Name", "fold(discord)")]
+            rows, bar = listing.run(conn, base, (), filters, sorts, query,
+                                    ("discord", "github", "specialty"))
+        members = {m["discord"]: m for m in self.members()}
+        return [members[r["discord"]] for r in rows], bar
 
     def public_members(self):
         with closing(self._connect()) as conn:

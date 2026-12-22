@@ -2,6 +2,7 @@
 
     GET  /api/staff/panel | panel.js | panel.css | panel.svg   the page itself, no data
     GET  /api/staff/me                              who am I, how many of each
+    Every list below also takes ?q=&sort=&page= and its filters (listing.py)
     GET  /api/staff/applications[?state=&role=]     the list (no email)
     GET  /api/staff/applications/<ref>              one application, logged
     POST /api/staff/applications/<ref>/state        {"action": in_review|new|accepted|declined|role_given, "note"}
@@ -109,22 +110,24 @@ def handle(h, method, path, query):
         if parts[0] == "email":
             return _email(h, app, who, "GET", parts[1:], query, {}, ok, fail)
         if tail == "applications":
-            try:
-                return ok({"applications": sf.list(query.get("state"), query.get("role"))})
-            except ValueError:
+            if query.get("state") not in (None, "waiting", "any") + st.STATES:
                 return fail(400, "bad_request")
+            rows, bar = sf.page(query)
+            return ok({"applications": rows, "list": bar})
         if len(parts) == 2 and parts[0] == "applications" and st.REF_RE.match(parts[1]):
             data = sf.detail(parts[1], who)
             return ok({"application": data}) if data else fail(404, "not_found")
         if tail == "log":
-            return ok({"log": sf.log_rows()})
+            rows, bar = sf.log_page(query)
+            return ok({"log": rows, "list": bar})
         if len(parts) == 3 and parts[0] == "applications" and parts[2] == "verification" \
                 and st.REF_RE.match(parts[1]) and getattr(app, "verifier", None):
             return ok({"verification": _verification(app.verifier, parts[1])})
         if tail == "push/key" and getattr(app, "notifier", None):
             return ok({"key": app.notifier.public_key()})
         if tail == "members" and sf.team:
-            return ok({"members": sf.team.members()})
+            rows, bar = sf.team.page(query)
+            return ok({"members": rows, "list": bar})
         if tail == "proposals" and getattr(app, "proposals", None):
             rows, bar = app.proposals.page(query)
             return ok({"proposals": rows, "list": bar, "auto": app.proposals.auto_mode()})
@@ -144,10 +147,10 @@ def handle(h, method, path, query):
             rows, bar = app.sanctions.page(query)
             return ok({"sanctions": rows, "list": bar, "decides": _the_owner(who, sf.team)})
         if tail == "reviews" and getattr(app, "reviews", None):
-            try:
-                return ok({"reviews": app.reviews.list(query.get("state") or None)})
-            except ValueError:
+            if query.get("state") not in (None, "", "any") + rv.STATES:
                 return fail(400, "bad_request")
+            rows, bar = app.reviews.page(query)
+            return ok({"reviews": rows, "list": bar})
         if len(parts) == 2 and parts[0] == "members" and sf.team:
             m = apps.discord_name(parts[1]) and sf.team.member(apps.discord_name(parts[1]))
             if m:
@@ -382,7 +385,8 @@ def _email(h, app, who, method, parts, query, fields, ok, fail):
     name = (query.get("member") or fields.get("member") or "")
     try:
         if method == "GET" and parts == ["threads"]:
-            return ok({"threads": mail.threads(who), "replies": mail.replies_connected(),
+            rows, bar = mail.page(who, query)
+            return ok({"threads": rows, "list": bar, "replies": mail.replies_connected(),
                        "error": mail.status()["error"]})
         if method == "GET" and len(parts) == 2 and parts[0] == "threads" and parts[1].isdigit():
             thread = mail.thread(who, int(parts[1]))
