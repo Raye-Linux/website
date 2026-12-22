@@ -199,6 +199,180 @@ class ProposalListTests(ListCase):
         self.assertEqual(data["auto"], "off")
 
 
+class ApplicationListTests(ListCase):
+    def apply(self, discord, status="pending", role="developer", age=0, score=None, moderation=None,
+              in_review=False):
+        ref, _ = self.app.verifier.store.add(
+            {"role": role, "lang": "en", "email": discord + "@hidden.example.org", "discord": discord, "languages": "",
+             "skills": "", "why": "I want to help the team out.", "links": ""})
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE applications SET status = ?, created_at = ?, start_score = ?,"
+                         " moderation = ?, in_review_at = ? WHERE id = ?",
+                         (status, self.clock() - age * DAY, score, moderation,
+                          1 if in_review else None, ref))
+        return ref
+
+    def names(self, **params):
+        return [a["discord"] for a in self.get("applications", **params)["applications"]]
+
+    def setUp(self):
+        super().setUp()
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("DELETE FROM applications")
+        self.apply("newone", score=10)
+        self.apply("reading", score=30, in_review=True, role="moderator", age=40)
+        self.apply("yes", "approved", age=2)
+        self.apply("no", "declined", age=3)
+        self.apply("spam", "declined", moderation="blocked")
+        self.apply("being.checked", moderation="checking", role="admin")
+        self.apply("gone.away", "withdrawn", role="translator")
+
+    def test_states_roles_age_and_score(self):
+        self.assertEqual(self.names(), ["newone", "reading"])
+        self.assertEqual(self.names(state="new"), ["newone"])
+        self.assertEqual(self.names(state="in_review"), ["reading"])
+        self.assertEqual(self.names(state="blocked"), ["spam"])
+        self.assertEqual(self.names(state="declined"), ["no"])
+        self.assertEqual(self.names(role="moderator"), ["reading"])
+        self.assertEqual(self.names(date="older"), ["reading"])
+        self.assertEqual(self.names(sort="score"), ["reading", "newone"])
+        data = self.get("applications", role="developer")
+        self.assertEqual(self.counts(data, "state")["waiting"], 1)
+        self.assertEqual(self.counts(data, "state")["any"], 4)
+
+    def test_what_the_panel_never_showed_stays_out_and_no_address_leaks(self):
+        for params in ({}, {"state": "any"}, {"state": "checking"}, {"state": "withdrawn"},
+                       {"q": "gone"}, {"q": "being"}, {"role": "admin"}):
+            found = self.names(**params)
+            self.assertNotIn("gone.away", found)
+            self.assertNotIn("being.checked", found)
+        data = self.get("applications", state="any")
+        self.assertEqual(data["list"]["total"], 5)
+        self.assertNotIn("being.checked", json.dumps(data))
+        self.assertNotIn("hidden.example", json.dumps(data))
+        self.assertEqual(self.names(q="hidden.example", state="any"), [])
+
+
+class TeamListTests(ListCase):
+    def member(self, name, score, roles=("developer",), probation=0, status="active", suspended="[]",
+               specialty=None):
+        self.app.team.add_member(name, name + "@example.org", "beta", "owner")
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET score = ?, roles = ?, probation = ?, status = ?,"
+                         " suspended = ?, specialty = ? WHERE discord = ?",
+                         (score, json.dumps(["site:" + r for r in roles]), probation, status,
+                          suspended, specialty, name))
+
+    def names(self, **params):
+        return [m["discord"] for m in self.get("members", **params)["members"]]
+
+    def test_role_level_probation_and_inactivity(self):
+        self.member("dev", 50)
+        self.member("new.mod", 10, ("moderator",), probation=1)
+        self.member("draws", 20, ("other",), specialty="designer")
+        self.member("asleep", 5, suspended='["developer"]')
+        self.member("left", 90, status="revoked")
+        self.assertEqual(self.names(), ["new.mod", "left", "dev", "draws", "asleep"])
+        self.assertEqual(self.names(sort="score"), ["left", "dev", "draws", "new.mod", "asleep"])
+        self.assertEqual(self.names(role="moderator"), ["new.mod"])
+        self.assertEqual(self.names(role="other:designer"), ["draws"])
+        self.assertEqual(self.names(level="-1"), ["left"])
+        self.assertEqual(self.names(level="1"), ["dev", "asleep"])
+        self.assertEqual(self.names(probation="yes"), ["new.mod"])
+        self.assertEqual(self.names(activity="suspended"), ["asleep"])
+        self.assertEqual(self.names(status="revoked"), ["left"])
+        data = self.get("members")
+        self.assertEqual(self.counts(data, "level")["1"], 2)
+        self.assertNotIn("@example.org", json.dumps(data))
+        self.assertEqual(self.names(q="dev@example"), [])
+
+
+class ReviewListTests(ListCase):
+    def test_state_and_stars(self):
+        with closing(self.app.team._connect()) as conn, conn:
+            for account, stars, state, age in (("a", 5, "pending", 1), ("b", 2, "pending", 0),
+                                               ("c", 5, "published", 0)):
+                conn.execute("INSERT INTO reviews (account, name, stars, text, state, created, updated)"
+                             " VALUES (?,?,?,'Works well for me',?,0,?)",
+                             (account, account.upper(), stars, state, self.clock() - age * DAY))
+        ids = lambda **p: [r["account"] for r in self.get("reviews", **p)["reviews"]]
+        self.assertEqual(ids(), ["b", "a"])
+        self.assertEqual(ids(state="any", stars="5"), ["c", "a"])
+        self.assertEqual(ids(sort="oldest"), ["a", "b"])
+        self.assertEqual(self.counts(self.get("reviews"), "stars")["2"], 1)
+
+
+class LogListTests(ListCase):
+    def test_who_what_and_pages(self):
+        for n in range(30):
+            self.app.staff.record("ann" if n % 3 else "bob", "note" if n % 2 else "view")
+        data = self.get("log", who="bob")
+        self.assertEqual(data["list"]["total"], 10)
+        self.assertEqual({r["staff"] for r in data["log"]}, {"bob"})
+        self.assertEqual(self.get("log", who="bob", what="note")["list"]["total"], 5)
+        self.assertEqual(len(self.get("log")["log"]), 25)
+        self.assertEqual(len(self.get("log", page=2)["log"]), 5)
+
+
+class StaffRoleTests(ListCase):
+    """Moderators and admins get the same lists as before, never an address; only the Email
+    section depends on who asks (EmailListTests)."""
+
+    def test_no_filter_gives_a_moderator_or_an_admin_more_than_the_owner(self):
+        self.app.team.add_member("dev.one", "dev.one@hidden.example.org", "beta", "owner")
+        paths = ("applications", "applications?state=any&sort=name", "members", "members?q=dev",
+                 "reviews?state=any", "log?sort=oldest")
+        for who in ("account:mod.one", "admin:boss"):
+            for path in paths:
+                self.as_staff("staff:chief")
+                owner = self.call("GET", "/api/staff/" + path)[1]
+                self.as_staff(who)
+                r, data = self.call("GET", "/api/staff/" + path)
+                self.assertEqual((r.status, data), (200, owner), (who, path))
+                self.assertNotIn("hidden.example", json.dumps(data))
+
+
+class EmailListTests(ListCase):
+    def thread(self, member, by, direction="out"):
+        with closing(self.app.team._connect()) as conn, conn:
+            tid = conn.execute("INSERT INTO staff_mail_threads (member, subject, started_by, created_at)"
+                               " VALUES (?,'Hello',?,0)", (member, by)).lastrowid
+            conn.execute("INSERT INTO staff_mail (thread, at, direction, staff, member, subject, body,"
+                         " message_id) VALUES (?,?,?,?,?,'Hello','text',?)",
+                         (tid, self.clock() - tid, direction, by, member, "<%d@x>" % tid))
+        return tid
+
+    def members(self, **params):
+        return [t["member"] for t in self.get("email/threads", **params)["threads"]]
+
+    def test_waiting_replies_first_and_the_member_filter(self):
+        self.thread("ann", "staff:one")
+        self.thread("bob", "staff:one", "in")
+        self.assertEqual(self.members(), ["bob", "ann"])
+        self.assertEqual(self.members(state="reply"), ["bob"])
+        self.assertEqual(self.members(member="ann"), ["ann"])
+
+    def test_an_admin_only_filters_and_counts_their_own_conversations(self):
+        self.app.team.add_member("boss", "boss@example.org", "beta", "owner")
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET roles = '[\"site:admin\"]', probation = 0"
+                         " WHERE discord = 'boss'")
+        self.thread("ann", "admin:boss")
+        self.thread("secret.name", "staff:one", "in")
+        self.as_staff("admin:boss")
+        for params in ({}, {"member": "secret.name"}, {"q": "secret"}, {"state": "reply"}):
+            self.assertNotIn("secret.name", self.members(**params))
+        data = self.get("email/threads")
+        self.assertEqual(data["list"]["total"], 1)
+        self.assertNotIn("secret.name", json.dumps(data))
+        self.as_staff("account:mod")
+        for query in ("", "?member=ann", "?state=reply", "?q=secret", "?page=2&sort=name"):
+            r, data = self.call("GET", "/api/staff/email/threads" + query)
+            self.assertEqual(r.status, 403)
+            self.assertNotIn("secret.name", json.dumps(data))
+            self.assertNotIn("list", data)
+
+
 
 if __name__ == "__main__":
     unittest.main()

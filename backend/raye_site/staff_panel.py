@@ -31,10 +31,10 @@ HTML = """<!doctype html>
 </section>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
-<div id="bar" role="search" aria-label="Filters" hidden><input id="q" type="search" placeholder="Search" aria-label="Search" maxlength="80" autocomplete="off"><div id="filters"></div><button id="clear" class="plain" type="button">Clear</button></div>
+<div id="bar" role="search" aria-label="Filters"><input id="q" type="search" placeholder="Search" aria-label="Search" maxlength="80" autocomplete="off"><div id="filters"></div><button id="clear" class="plain" type="button">Clear</button></div>
 <button id="back" class="plain" type="button">Back to the list</button>
 <div id="cols" class="cols">
-<div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
+<div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
 </div>
 </section>
@@ -87,10 +87,9 @@ button:disabled{opacity:.6;cursor:default}
 #tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
 #bar{display:flex;align-items:center;gap:6px;margin:0 0 16px;overflow-x:auto;scrollbar-width:thin;padding:3px;margin:0 -3px 13px}
 #back{display:none}
-#bar[hidden]{display:none}
 #filters{display:contents}
 #bar select{flex:0 1 auto;width:auto;min-width:88px;field-sizing:content;padding:6px 0 6px 2px;font-size:13px}
-#bar input{flex:1 1 70px;width:70px;min-width:70px}
+#bar input{flex:1 1 70px;width:70px;min-width:70px;max-width:280px}
 #bar button{flex:none;padding:6px 10px}
 .cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
 .cols.single{grid-template-columns:minmax(0,1fr)}
@@ -100,9 +99,9 @@ button:disabled{opacity:.6;cursor:default}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tools:empty{display:none}
 #tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
-#find[hidden]{display:none}
-#find{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px}
-#pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+.scroll td{white-space:nowrap}
+#pager,.pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .list:empty{display:none}
 .list li+li{border-top:1px solid var(--line)}
@@ -132,10 +131,10 @@ th{font-size:.85rem;font-weight:600;color:var(--mute)}
 .bar{padding-top:8px;padding-bottom:8px}
 #who{margin:0;flex:1 1 100%;order:3}
 h1{flex:1}
-#notify{order:4}
 #tabs{gap:22px;margin:10px 0 16px}
 #bar{padding:3px 3px 8px;margin:0 -3px 10px}
 #bar input,#bar select{flex:0 0 calc((100% - 16px)/2.5);width:auto;min-width:0;field-sizing:fixed;font-size:16px}
+#app>#notify{margin:20px 0 24px}
 .reading #side,.reading #bar{display:none}
 .reading #back{display:inline-block;margin-bottom:12px}
 .cols{grid-template-columns:minmax(0,1fr)}
@@ -163,7 +162,6 @@ JS = r"""
   'use strict';
   var KEY = 'raye-staff';
   var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['sanctions', 'Sanctions'], ['reviews', 'Reviews'], ['email', 'Email'], ['log', 'Log']];
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
   var PROBATION_ROLES = ['moderator'];
@@ -176,7 +174,7 @@ JS = r"""
     forbidden: 'You cannot do this.', send_failed: 'The email could not be sent. Try again later.',
     not_found: 'Not found.', denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
   };
-  var emailLevel = null, replies = false, creds = null, owner = false, counts = {}, section = 'applications', state = 'new', current = null;
+  var emailLevel = null, replies = false, creds = null, owner = false, section = 'applications', current = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -300,6 +298,7 @@ JS = r"""
     var b = $('notify');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
     b.hidden = false;
+    if (phone.matches) $('app').appendChild(b);      // at the bottom: the header stays short
     b.onclick = function () {
       Notification.requestPermission().then(function (p) {
         if (p !== 'granted') { b.textContent = 'Notifications are blocked in this browser'; return null; }
@@ -332,7 +331,7 @@ JS = r"""
       $('login-error').textContent = '';
       $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
       setupNotify();
-      owner = !!j.owner; counts = j.counts || {}; emailLevel = j.email || null; replies = !!j.replies;
+      owner = !!j.owner; emailLevel = j.email || null; replies = !!j.replies;
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
       var at = fromAddress(location.hash) || fromAddress(sessionStorage.getItem(KEY + '-at'));
       sessionStorage.removeItem(KEY + '-at');
@@ -384,9 +383,11 @@ JS = r"""
     if (!j.ok) { e.hidden = false; e.textContent = failText; return; }
     var list = j.list;
     drawBar(list);
-    listState = { label: label, key: key, pick: pick };
-    items.forEach(row);
+    items.forEach(function (it) { row(it, label, key, pick); });
     e.hidden = items.length > 0; e.textContent = params.toString() ? 'Nothing matches these filters.' : emptyText;
+    drawPager(list, pager);
+  }
+  function drawPager(list, pager) {
     if (!list.total) return;
     pager.appendChild(el('span', list.first + '-' + list.last + ' of ' + list.total, 'meta'));
     if (list.pages > 1) {
@@ -424,12 +425,10 @@ JS = r"""
 
   // from: the section and filters read in the address; without it, a fresh section
   function go(name, from) {
-    section = name; current = null; asked++; reading(false); listState = null;
+    section = name; current = null; asked++; reading(false);
     params = from || new URLSearchParams();
     if (!from) history.pushState(null, '', address());
-    $('bar').hidden = !LISTS[section];
     $('filters').textContent = ''; $('pager').textContent = '';
-    $('find').hidden = !!LISTS[section];
     $('q').value = params.get('q') || '';
     var nav = $('tabs'); nav.textContent = '';
     SECTIONS.filter(function (s) { return s[0] !== 'email' || emailLevel; }).forEach(function (s) {
@@ -441,7 +440,7 @@ JS = r"""
     if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 24;
     $('cols').className = section === 'log' ? 'cols single' : 'cols';
     $('tools').textContent = ''; $('list').textContent = ''; $('empty').hidden = true;
-    if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }
+    if (section === 'applications') { loadApps(); blank('Pick an application.'); }
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
     if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
@@ -453,76 +452,32 @@ JS = r"""
 
   function blank(text) { var d = $('detail'); d.textContent = ''; d.appendChild(el('p', text, 'muted')); }
 
-  // the list on the left: searched, sorted by score (highest first), 20 a page
-  var PAGE = 20, listState = null;
-  function fill(items, failText, emptyText, label, key, pick, score) {
-    listState = { items: items, failText: failText, emptyText: emptyText, label: label, key: key,
-                  pick: pick, score: score, page: 0 };
-    $('find').value = '';
-    draw();
-  }
-  function draw() {
-    var st = listState, ul = $('list'), e = $('empty'), pager = $('pager');
-    ul.textContent = ''; pager.textContent = '';
-    if (!st) return;
-    if (!st.items) { e.hidden = false; e.textContent = st.failText; return; }
-    var q = $('find').value.trim().toLowerCase();
-    var shown = st.items.filter(function (it) { return !q || st.label(it).join(' ').toLowerCase().indexOf(q) >= 0; });
-    if (st.score) shown = shown.slice().sort(function (x, y) { return (st.score(y) || 0) - (st.score(x) || 0); });
-    e.hidden = shown.length > 0; e.textContent = q ? 'Nobody matches "' + q + '".' : st.emptyText;
-    var pages = Math.max(1, Math.ceil(shown.length / PAGE));
-    if (st.page >= pages) st.page = pages - 1;
-    shown.slice(st.page * PAGE, st.page * PAGE + PAGE).forEach(function (it) { row(it); });
-    if (pages > 1) {
-      pager.appendChild(button('Previous', 'plain', function () { st.page--; draw(); })).disabled = st.page === 0;
-      pager.appendChild(el('span', 'Page ' + (st.page + 1) + ' of ' + pages + ' (' + shown.length + ')', 'meta'));
-      pager.appendChild(button('Next', 'plain', function () { st.page++; draw(); })).disabled = st.page >= pages - 1;
-    }
-  }
-  function row(it) {
-    var st = listState, ul = $('list'), label = st.label, key = st.key, pick = st.pick;
-    {
-      var t = label(it), b = button(t[0]);
-      b.appendChild(el('small', t[1]));
-      if (key(it) === current) b.setAttribute('aria-current', 'true');
-      b.addEventListener('click', function () {
-        unselect(); current = key(it);
-        b.setAttribute('aria-current', 'true');
-        openDetail();
-        if (phone.matches) blank('Loading.');
-        pick(it);
-      });
-      var li = el('li'); li.appendChild(b); ul.appendChild(li);
-    }
+  // one line of the list on the left
+  function row(it, label, key, pick) {
+    var t = label(it), b = button(t[0]);
+    b.appendChild(el('small', t[1]));
+    if (key(it) === current) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', function () {
+      unselect(); current = key(it);
+      b.setAttribute('aria-current', 'true');
+      openDetail();
+      if (phone.matches) blank('Loading.');
+      pick(it);
+    });
+    var li = el('li'); li.appendChild(b); $('list').appendChild(li);
   }
 
   // ---- applications
 
-  function drawStates() {
-    var tools = $('tools'); tools.textContent = '';
-    STATES.forEach(function (s) {
-      var b = button(s[1] + ' (' + (counts[s[0]] || 0) + ')', 'plain', function () {
-        state = s[0]; current = null; drawStates(); loadApps(); blank('Pick an application.');
-      });
-      b.setAttribute('aria-pressed', String(s[0] === state));
-      tools.appendChild(b);
-    });
-  }
-
-  function refreshCounts() {
-    api('GET', 'me').then(function (j) { if (j.ok) { counts = j.counts; if (section === 'applications') drawStates(); } });
-  }
-
   function loadApps() {
-    api('GET', 'applications?state=' + state).then(function (j) {
-      if (section !== 'applications') return;
-      fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
+    getList('applications', function (j) {
+      showList(j, j.applications, 'Cannot load the applications.', 'No application here.',
         function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + nameOf(a),
           a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)
+          + (a.state === 'new' ? '' : ', ' + a.state.replace('_', ' '))
           + (a.discord_linked || a.community ? '' : ', no way to reach')
           + (a.flag ? ' \u2014 ' + (a.state === 'blocked' ? '' : 'flagged: ') + a.flag : '')]; },
-        function (a) { return a.ref; }, function (a) { openApp(a.ref); },
-        function (a) { return a.start_score; });
+        function (a) { return a.ref; }, function (a) { openApp(a.ref); });
     });
   }
 
@@ -595,7 +550,7 @@ JS = r"""
     var row = el('div', null, 'row');
     function move(action) {
       api('POST', 'applications/' + a.ref + '/state', { action: action, note: '' }).then(function (j) {
-        refreshCounts(); loadApps();
+        loadApps();
         openApp(a.ref, j.ok ? null : (j.error === 'no_contact' ? NO_CONTACT : j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
       });
     }
@@ -604,7 +559,7 @@ JS = r"""
         fields: [{ name: 'note', label: 'Note for the record (optional)', input: input('textarea', '', { maxlength: '1000' }) }],
         path: 'applications/' + a.ref + '/state', body: function (v) { return { action: action, note: v.note }; },
         errors: { cannot: 'It cannot move that way now.', no_contact: NO_CONTACT },
-        done: function () { refreshCounts(); loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
+        done: function () { loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
     }
     if (a.state === 'new') row.appendChild(button('Start review', 'plain', function () { move('in_review'); }));
     if (a.state === 'in_review') row.appendChild(button('Back to new', 'plain', function () { move('new'); }));
@@ -649,49 +604,18 @@ JS = r"""
     return list.filter(function (r) { return owner || OWNER_ROLES.indexOf(r) < 0; });
   }
 
-  var teamFilter = { status: '', role: '', account: '', discord: '' };
-  function teamMatches(m) {
-    var f = teamFilter;
-    if (f.status && m.status !== f.status) return false;
-    if (f.role && m.roles.indexOf('site:' + f.role) < 0) return false;
-    if (f.account && (f.account === 'linked') !== (m.account_status === 'linked')) return false;
-    if (f.discord && (f.discord === 'linked') !== !!m.discord_linked) return false;
-    return true;
-  }
   function loadTeam() {
     var tools = $('tools'); tools.textContent = '';
     tools.appendChild(button('Add a member', null, addMember));
-    api('GET', 'members').then(function (j) {
-      if (section !== 'team') return;
-      var all = j.ok ? j.members : null;
-      function pickFilter(key, label, options) {
-        var s = choice([['', label]].concat(options), teamFilter[key]);
-        s.addEventListener('change', function () { teamFilter[key] = s.value; show(); });
-        tools.appendChild(s);
-      }
-      if (all) {
-        var statuses = [], roles = [];
-        all.forEach(function (m) {
-          if (statuses.indexOf(m.status) < 0) statuses.push(m.status);
-          m.roles.forEach(function (r) { if (r.indexOf('site:') === 0 && roles.indexOf(r.slice(5)) < 0) roles.push(r.slice(5)); });
-        });
-        pickFilter('status', 'Any status', statuses.sort());
-        pickFilter('role', 'Any role', roles.sort());
-        pickFilter('account', 'Raye account: any', [['linked', 'Raye account linked'], ['none', 'No Raye account']]);
-        pickFilter('discord', 'Discord: any', [['linked', 'Discord linked'], ['none', 'No Discord']]);
-      }
-      function show() {
-        fill(all ? all.filter(teamMatches) : null, 'Cannot load the team.', 'Nobody matches.',
-          function (m) {
-            return [nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.status !== 'active' ? ', ' + m.status : '') +
-              (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
-              ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') +
-              (m.discord_linked ? '' : ', Discord not linked')];
-          },
-          function (m) { return m.discord; }, function (m) { openMember(m.discord); },
-          function (m) { return m.score; });
-      }
-      show();
+    getList('members', function (j) {
+      showList(j, j.members, 'Cannot load the team.', 'No member yet.',
+        function (m) {
+          return [nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.status !== 'active' ? ', ' + m.status : '') +
+            (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') +
+            (m.discord_linked ? '' : ', Discord not linked')];
+        },
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
     });
   }
 
@@ -1087,21 +1011,12 @@ JS = r"""
 
   // ---- reviews of the website (reviews.py): the AI's verdict, then people decide
 
-  var reviewState = 'pending';
-  var REVIEW_STATES = [['pending', 'Waiting'], ['published', 'Published'], ['rejected', 'Refused']];
   function stars(n) { return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); }
 
   function loadReviews(msg) {
-    api('GET', 'reviews?state=' + reviewState).then(function (j) {
-      if (section !== 'reviews') return;
-      var tools = $('tools'); tools.textContent = '';
-      REVIEW_STATES.forEach(function (st) {
-        var b = button(st[1], st[0] === reviewState ? '' : 'plain', function () {
-          reviewState = st[0]; current = null; loadReviews(); blank('Pick a review.'); });
-        tools.appendChild(b);
-      });
+    getList('reviews', function (j) {
       var shown = null;
-      fill(j.ok ? j.reviews : null, 'Cannot load the reviews.', 'No review here.',
+      showList(j, j.reviews, 'Cannot load the reviews.', 'No review here.',
         function (r) {
           if (r.account === current) shown = r;
           return [r.name + '  ' + stars(r.stars), r.text.slice(0, 80)];
@@ -1171,9 +1086,8 @@ JS = r"""
 
   function loadEmail() {
     var d = $('detail');
-    api('GET', 'email/threads').then(function (j) {
-      if (section !== 'email') return;
-      if (!j.ok) { fill(null, 'Cannot load the conversations.', '', null, null, null); return; }
+    getList('email/threads', function (j) {
+      if (!j.ok) { showList(j, [], 'Cannot load the conversations.'); return; }
       replies = !!j.replies;
       $('tools').textContent = '';
       var sync = button('Check for replies', 'plain', function () {
@@ -1181,7 +1095,7 @@ JS = r"""
         api('POST', 'email/sync', {}).then(function () { sync.disabled = false; loadEmail(); });
       });
       if (replies) $('tools').appendChild(sync);
-      fill(j.threads, 'Cannot load the conversations.',
+      showList(j, j.threads, 'Cannot load the conversations.',
         emailLevel === 'team' ? 'No conversation yet. Write to a member from their card.' : 'You have not written to anyone yet. Use \u201cEmail this member\u201d on a member\u2019s card.',
         function (t) { return [t.member, t.subject + ' \u00b7 ' + when(t.last_at)]; },
         function (t) { return t.id; }, function (t) { openThread(t.id); });
@@ -1234,13 +1148,15 @@ JS = r"""
   // ---- log
 
   function loadLog() {
-    var d = $('detail'); d.textContent = '';
-    api('GET', 'log').then(function (j) {
-      if (section !== 'log') return;
-      d.textContent = '';
+    getList('log', function (j) {
+      var d = $('detail'); d.textContent = '';
       if (!j.ok) { d.appendChild(el('p', 'Cannot load the log.', 'muted')); return; }
-      if (!j.log.length) { d.appendChild(el('p', 'Nothing in the log yet.', 'muted')); return; }
-      var table = el('table'), head = el('tr');
+      drawBar(j.list);
+      if (!j.log.length) {
+        d.appendChild(el('p', params.toString() ? 'Nothing matches these filters.' : 'Nothing in the log yet.', 'muted'));
+        return;
+      }
+      var table = el('table'), head = el('tr'), scroll = el('div', null, 'scroll'), pager = el('nav', null, 'pager');
       ['When', 'Who', 'Action', 'About'].forEach(function (h) { head.appendChild(el('th', h)); });
       table.appendChild(head);
       j.log.forEach(function (r) {
@@ -1248,12 +1164,16 @@ JS = r"""
         [when(r.at), r.staff, r.action, r.ref || ''].forEach(function (c) { tr.appendChild(el('td', c)); });
         table.appendChild(tr);
       });
-      d.appendChild(table);
+      scroll.appendChild(table); d.appendChild(scroll);
+      pager.setAttribute('aria-label', 'Pages');
+      drawPager(j.list, pager);
+      d.appendChild(pager);
     });
   }
 
-  // the sections whose list the server cuts in pages
-  var LISTS = { tasks: loadTasks, proposals: loadProposals, sanctions: loadSanctions };
+  // every section's list is cut in pages by the server
+  var LISTS = { applications: loadApps, team: loadTeam, tasks: loadTasks, proposals: loadProposals,
+    sanctions: loadSanctions, reviews: loadReviews, email: loadEmail, log: loadLog };
 
   // ---- start
 
@@ -1300,7 +1220,6 @@ JS = r"""
   });
   // signing in leaves the page: keep the address of a shared link for the way back
   if (fromAddress(location.hash)) sessionStorage.setItem(KEY + '-at', location.hash);
-  $('find').addEventListener('input', function () { if (listState) { listState.page = 0; draw(); } });
   try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.token) signIn(saved); } catch (e) { signOut(); }
 })();
 """

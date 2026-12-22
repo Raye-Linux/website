@@ -28,6 +28,7 @@ import time
 from contextlib import closing
 
 from . import identity
+from . import listing
 from .ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -138,6 +139,22 @@ class Staff:
                          " VALUES (?,?,?,?,?)",
                          (self.clock(), staff[:80], action, ref, detail[:200]))
 
+    def log_page(self, query):
+        """The log: filtered, counted and cut in pages."""
+        base = "SELECT id, at, staff, action, app_id, detail FROM staff_log"
+        with closing(self.store._connect()) as conn:
+            filters = [
+                listing.equals("who", "Who", "staff", listing.values(conn, base, (), "staff"), "Anyone"),
+                listing.equals("what", "Action", "action",
+                               listing.values(conn, base, (), "action"), "Any action"),
+                listing.periods("date", "Date", "at", self.clock())]
+            sorts = [("newest", "Newest", "id DESC"), ("oldest", "Oldest", "id"),
+                     ("name", "Name", "fold(staff), id DESC")]
+            rows, bar = listing.run(conn, base, (), filters, sorts, query,
+                                    ("staff", "action", "app_id", "detail"))
+        return [{"at": r["at"], "staff": r["staff"], "action": r["action"], "ref": r["app_id"],
+                 "detail": r["detail"]} for r in rows], bar
+
     def log_rows(self, limit=100):
         with closing(self.store._connect()) as conn:
             rows = conn.execute("SELECT at, staff, action, app_id, detail FROM staff_log"
@@ -180,6 +197,40 @@ class Staff:
         if state:
             out = [r for r in out if r["state"] == state]
         return out
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages. Withdrawn applications and
+        those still being moderated are not in it, and neither is any address."""
+        # "stage" says in SQL what state_of() says in Python
+        base = ("SELECT * FROM (SELECT id, role, lang, discord, discord_id, account_id, community,"
+                " status, in_review_at, created_at, decided_at, role_given_at, start_score, moderation,"
+                " moderation_reason, CASE"
+                " WHEN moderation = 'blocked' AND status = 'declined' THEN 'blocked'"
+                " WHEN status = 'pending' THEN CASE WHEN moderation = 'checking' THEN 'checking'"
+                " WHEN in_review_at IS NOT NULL THEN 'in_review' ELSE 'new' END"
+                " WHEN status = 'approved' THEN 'accepted' ELSE status END AS stage"
+                " FROM applications) WHERE stage NOT IN ('checking', 'withdrawn')")
+        with closing(self.store._connect()) as conn:
+            filters = [
+                listing.Filter("state", "State", [
+                    ("waiting", "Waiting", "stage IN ('new', 'in_review')", ()),
+                    ("new", "New", "stage = 'new'", ()),
+                    ("in_review", "In review", "stage = 'in_review'", ()),
+                    ("accepted", "Accepted", "stage = 'accepted'", ()),
+                    ("declined", "Declined", "stage = 'declined'", ()),
+                    ("blocked", "Blocked", "stage = 'blocked'", ()),
+                    ("any", "Any state", "1", ())], default="waiting"),
+                listing.equals("role", "Role", "role",
+                               listing.values(conn, base, (), "role"), "Any role"),
+                listing.periods("date", "Sent", "created_at", self.clock())]
+            sorts = [("waiting", "Waiting first", "(stage = 'new') DESC,"
+                      " COALESCE(start_score, 0) DESC, created_at DESC, id"),
+                     ("score", "Highest score", "COALESCE(start_score, 0) DESC, created_at DESC, id"),
+                     ("newest", "Newest", "created_at DESC, id"), ("oldest", "Oldest", "created_at, id"),
+                     ("name", "Name", "fold(discord), id")]
+            rows, bar = listing.run(conn, base, (), filters, sorts, query,
+                                    ("discord", "community", "role"))
+        return [dict(self._summary(r), **self._contact_flags(r)) for r in rows], bar
 
     def counts(self):
         out = dict.fromkeys(STATES, 0)

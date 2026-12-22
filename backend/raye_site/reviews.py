@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
+from . import listing
 from . import moderation
 from .ratelimit import RateLimiter
 from .staff_auth import StaffAuth, load_public_key  # noqa: F401  (load_public_key for server.py)
@@ -311,6 +312,24 @@ class Reviews:
         sql = "SELECT * FROM reviews" + (" WHERE state = ?" if state else "") + " ORDER BY updated DESC"
         with closing(self._connect()) as conn:
             return [dict(r) for r in conn.execute(sql, (state,) if state else ())]
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages."""
+        base = "SELECT * FROM reviews"
+        filters = [
+            listing.Filter("state", "State", [
+                ("pending", "Waiting", "state = 'pending'", ()),
+                ("published", "Published", "state = 'published'", ()),
+                ("rejected", "Refused", "state = 'rejected'", ()),
+                ("any", "Any state", "1", ())], default="pending"),
+            listing.Filter("stars", "Stars", [
+                (str(n), "%d star%s" % (n, "" if n == 1 else "s"), "stars = ?", (n,))
+                for n in range(5, 0, -1)], any_label="Any stars"),
+            listing.periods("date", "Date", "updated", self.clock())]
+        sorts = [("newest", "Newest", "updated DESC, account"), ("oldest", "Oldest", "updated, account"),
+                 ("name", "Name", "fold(name), account")]
+        with closing(self._connect()) as conn:
+            return listing.run(conn, base, (), filters, sorts, query, ("name", "text", "reply"))
 
     @staticmethod
     def clean_reply(text):
