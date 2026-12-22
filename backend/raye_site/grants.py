@@ -256,17 +256,9 @@ def _notice(conn, db_path, g, discord, clock):
         ok = bool(body) and bool(rich) and rich(user, "", body)
         _mark(conn, g["id"], "done", None if ok else "messages closed or no kit", clock)
         return "done"
-    if g["value"] == "account_required":
-        from .team_mail import account_required_dm
-        team = Team(Store(db_path), clock)
-        secret = team.link_token_secret(g["discord"])
-        if not secret:
-            _mark(conn, g["id"], "done", "no link token", clock)
-            return "done"
-        url = "https://www.rayelinux.com/api/team/link-account?t=" + secret
-        ok = discord.dm(user, account_required_dm(member, url))
-        team.forget_link_secret(g["discord"])
-        _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
+    if g["value"] == "account_required":   # queued before the mandatory account was removed
+        Team(Store(db_path), clock).forget_link_secret(g["discord"])
+        _mark(conn, g["id"], "done", "no longer required", clock)
         return "done"
     if g["value"] == "github":
         from .team_mail import github_ask_text
