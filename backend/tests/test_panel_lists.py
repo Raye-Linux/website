@@ -106,6 +106,99 @@ class SanctionListTests(ListCase):
         self.assertEqual(r.status, 401)
         self.assertNotIn("list", data)
 
+class TaskListTests(ListCase):
+    def task(self, title, state="open", assignee=None, taken=None, skill="developer", proof=None,
+             merge=""):
+        tid = self.app.tasks.create(title, "", skill, 5, "owner")
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE tasks SET state = ?, assignee = ?, taken_at = ? WHERE id = ?",
+                         (state, assignee, None if taken is None else self.clock() - taken * DAY, tid))
+            if proof:
+                conn.execute("INSERT INTO task_proofs (task_id, discord, text, at, outcome, merge_state)"
+                             " VALUES (?,?,'done it',?,?,?)", (tid, assignee, self.clock(), proof, merge))
+        return tid
+
+    def setUp(self):
+        super().setUp()
+        self.open = self.task("Alpha open", skill="translator")
+        self.taken = self.task("Bravo taken", "taken", "ann", taken=1)
+        self.late = self.task("Charlie late", "taken", "bob", taken=9)
+        self.proof = self.task("Delta proof", "taken", "ann", taken=2, proof="review")
+        self.done = self.task("Echo done", "done", "bob", taken=20, proof="approved")
+        self.merge = self.task("Foxtrot merge", "done", "cyd", taken=20, proof="approved",
+                               merge="failed")
+        self.gone = self.task("Golf withdrawn", "closed", "secret.name", taken=3)
+
+    def ids(self, **params):
+        return [t["id"] for t in self.get("tasks", **params)["tasks"]]
+
+    def test_the_default_is_what_is_still_to_do_with_what_waits_first(self):
+        self.assertEqual(self.ids(),
+                         [self.proof, self.merge, self.late, self.taken, self.open])
+
+    def test_states_roles_members_and_due_dates(self):
+        self.assertEqual(self.ids(state="open"), [self.open])
+        self.assertEqual(self.ids(state="taken"), [self.proof, self.late, self.taken])
+        self.assertEqual(self.ids(state="proof"), [self.proof])
+        self.assertEqual(self.ids(state="late"), [self.late])
+        self.assertEqual(self.ids(state="done"), [self.merge, self.done])
+        self.assertEqual(self.ids(role="translator"), [self.open])
+        self.assertEqual(self.ids(member="ann"), [self.proof, self.taken])
+        self.assertEqual(self.ids(due="late"), [self.late])
+        self.assertEqual(self.ids(due="later"), [self.proof, self.taken])
+        self.assertEqual(self.ids(sort="due"), [self.late, self.proof, self.taken, self.merge,
+                                                self.open])
+        data = self.get("tasks", member="ann")
+        self.assertEqual(self.counts(data, "state"),
+                         {"current": 2, "open": 0, "taken": 2, "proof": 1, "late": 0, "done": 0,
+                          "any": 2})
+        self.assertEqual(data["tasks"][0]["proofs"][0]["outcome"], "review")
+        self.assertIn("offers", data["tasks"][0])
+
+    def test_a_withdrawn_task_is_never_listed_counted_or_offered_as_a_choice(self):
+        for params in ({}, {"state": "any"}, {"state": "done"}, {"member": "secret.name"},
+                       {"q": "golf"}, {"due": "late"}, {"state": "closed"}):
+            self.assertNotIn(self.gone, self.ids(**params))
+        data = self.get("tasks", state="any")
+        self.assertEqual(data["list"]["total"], 6)
+        self.assertEqual(self.counts(data, "state")["any"], 6)
+        self.assertNotIn("secret.name", json.dumps(data))
+
+
+class ProposalListTests(ListCase):
+    def propose(self, title, state="proposed", skill="developer", age=0, task_state=None):
+        with closing(self.app.team._connect()) as conn, conn:
+            tid = None
+            if task_state:
+                tid = conn.execute("INSERT INTO tasks (title, skill, points, state, created_by, created_at)"
+                                   " VALUES (?,?,5,?,'x',0)", (title, skill, task_state)).lastrowid
+            return conn.execute(
+                "INSERT INTO proposals (title, skill, points, size, access, source, confidence,"
+                " assignee, state, task_id, created_at) VALUES (?,?,5,'M','repo',?,0.9,'owner',?,?,?)",
+                (title, skill, title, state, tid, self.clock() - age * DAY)).lastrowid
+
+    def ids(self, **params):
+        return [p["id"] for p in self.get("proposals", **params)["proposals"]]
+
+    def test_states_roles_dates_and_waiting_first(self):
+        old = self.propose("Alpha", age=40)
+        yes = self.propose("Bravo", "accepted", task_state="open")
+        done = self.propose("Charlie", "accepted", "translator", task_state="done")
+        no = self.propose("Delta", "rejected", age=3)
+        self.assertEqual(self.ids(), [old, no, done, yes])
+        self.assertEqual(self.ids(state="waiting"), [old])
+        self.assertEqual(self.ids(state="accepted"), [yes])
+        self.assertEqual(self.ids(state="refused"), [no])
+        self.assertEqual(self.ids(state="done"), [done])
+        self.assertEqual(self.ids(role="translator"), [done])
+        self.assertEqual(self.ids(date="older"), [old])
+        self.assertEqual(self.ids(sort="name"), [old, yes, done, no])
+        data = self.get("proposals", role="developer")
+        self.assertEqual(self.counts(data, "state"),
+                         {"any": 3, "waiting": 1, "accepted": 1, "refused": 1, "done": 0})
+        self.assertEqual(data["auto"], "off")
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@ in `secret` until the message is sent, then it is dropped."""
 
 from contextlib import closing
 
+from . import listing
 from . import team as tm
 from . import tokens
 
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS task_offers (
 # the skills a task can ask for: the roles of the join form
 SKILLS = ("developer", "translator", "other", "moderator", "beta", "public-beta", "beta-dev")
 TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 4000
+HELD_DAYS = 7          # how long a member holds a task (task_rules.py takes it back after)
 LINK = "https://www.rayelinux.com/api/team/task?t="
 
 
@@ -103,6 +105,46 @@ class Tasks:
         for t in rows:
             t["offers"] = self.offers(t["id"])
         return rows
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages. Withdrawn tasks are never in it."""
+        held, now = HELD_DAYS * listing.DAY, self.clock()
+        proof = "EXISTS (SELECT 1 FROM task_proofs p WHERE p.task_id = t.id AND %s)"
+        base = ("SELECT t.*, " + proof % "p.outcome = 'review'" + " AS proof_waiting, "
+                + proof % "p.merge_state = 'failed'" + " AS merge_failed,"
+                " CASE WHEN t.state = 'taken' THEN t.taken_at + ? END AS due,"
+                " COALESCE(t.state = 'taken' AND t.taken_at + ? < ?, 0) AS late"
+                " FROM tasks t WHERE t.state <> 'closed'")
+        args = (held, held, now)
+        with closing(self._connect()) as conn:
+            filters = [
+                listing.Filter("state", "State", [
+                    ("current", "Open or taken", "state IN ('open', 'taken') OR merge_failed", ()),
+                    ("open", "Open", "state = 'open'", ()),
+                    ("taken", "Taken", "state = 'taken'", ()),
+                    ("proof", "Proof waiting", "proof_waiting", ()),
+                    ("late", "Late", "late", ()),
+                    ("done", "Done", "state = 'done'", ()),
+                    ("any", "Any state", "1", ())], default="current"),
+                listing.equals("role", "Role", "skill", [(k, k) for k in SKILLS], "Any role"),
+                listing.equals("member", "Member", "assignee",
+                               listing.values(conn, base, args, "assignee"), "Any member"),
+                listing.Filter("due", "Due date", [
+                    ("late", "Past due", "late", ()),
+                    ("2d", "Due within 2 days", "due >= ? AND due < ?", (now, now + 2 * listing.DAY)),
+                    ("later", "Due later", "due >= ?", (now + 2 * listing.DAY,))],
+                    any_label="Any due date")]
+            sorts = [("waiting", "Waiting first",
+                      "proof_waiting DESC, merge_failed DESC, late DESC, id DESC"),
+                     ("newest", "Newest", "created_at DESC, id DESC"),
+                     ("oldest", "Oldest", "created_at, id"),
+                     ("due", "Due date", "due IS NULL, due, id DESC"),
+                     ("name", "Name", "fold(title), id")]
+            rows, bar = listing.run(conn, base, args, filters, sorts, query,
+                                    ("title", "assignee", "details"))
+        for t in rows:
+            t["offers"] = self.offers(t["id"])
+        return rows, bar
 
     def offer(self, task_id, by, only=None):
         """Offer an open task to every fitting member not asked yet (only: just
