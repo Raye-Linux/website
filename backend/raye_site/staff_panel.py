@@ -31,6 +31,7 @@ HTML = """<!doctype html>
 </section>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
+<div id="bar" role="search" aria-label="Filters" hidden><input id="q" type="search" placeholder="Search" aria-label="Search" maxlength="80" autocomplete="off"><div id="filters"></div><button id="clear" class="plain" type="button">Clear</button></div>
 <div id="cols" class="cols">
 <div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
@@ -83,6 +84,11 @@ button:disabled{opacity:.6;cursor:default}
 #tabs{display:flex;overflow-x:auto;scrollbar-width:thin;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
 #tabs button{flex:none;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0}
 #tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+#bar[hidden]{display:none}
+#filters{display:contents}
+#bar input,#bar select{flex:none;width:auto;max-width:100%}
+#bar button{flex:none}
 .cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
 .cols.single{grid-template-columns:minmax(0,1fr)}
 #side,#detail{min-width:0}
@@ -91,6 +97,7 @@ button:disabled{opacity:.6;cursor:default}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tools:empty{display:none}
 #tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
+#find[hidden]{display:none}
 #find{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 #pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
@@ -124,6 +131,7 @@ th{font-size:.85rem;font-weight:600;color:var(--mute)}
 h1{flex:1}
 #notify{order:4}
 #tabs{gap:22px;margin:10px 0 16px}
+#bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 3px 8px;margin:0 -3px 10px}
 .cols{grid-template-columns:minmax(0,1fr)}
 .box{padding:14px;overflow-x:auto}
 #detail{overflow-x:auto;scroll-margin-top:12px}
@@ -320,14 +328,83 @@ JS = r"""
       setupNotify();
       owner = !!j.owner; counts = j.counts || {}; emailLevel = j.email || null; replies = !!j.replies;
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
-      go(section);
+      var at = fromAddress(location.hash) || fromAddress(sessionStorage.getItem(KEY + '-at'));
+      sessionStorage.removeItem(KEY + '-at');
+      if (at && (at.section !== 'email' || emailLevel)) {
+        section = at.section; history.replaceState(null, '', location.pathname);
+        params = at.params; history.replaceState(null, '', address());
+        go(at.section, at.params);
+      } else go(section);
     });
+  }
+
+  // ---- lists filtered, counted and cut in pages by the server
+  // The choices are kept in the address: #sanctions?kind=warn&page=2
+
+  var params = new URLSearchParams(), asked = 0, typing = null;
+  function address() { var q = params.toString(); return location.pathname + '#' + section + (q ? '?' + q : ''); }
+  function narrow(name, value, replace) {
+    if (value) params.set(name, value); else params.delete(name);
+    if (name !== 'page') params.delete('page');
+    history[replace ? 'replaceState' : 'pushState'](null, '', address());
+    LISTS[section]();
+  }
+  // an answer that arrives after a newer question is dropped
+  function getList(path, then) {
+    var mine = ++asked, q = params.toString();
+    api('GET', path + (q ? '?' + q : '')).then(function (j) { if (mine === asked) then(j); });
+  }
+  function select(name, label, options, value, usual) {
+    var s = choice(options, value);
+    s.name = name; s.setAttribute('aria-label', label);
+    s.addEventListener('change', function () { narrow(name, s.value === usual ? '' : s.value); });
+    return s;
+  }
+  function drawBar(list) {
+    var box = $('filters'), had = document.activeElement && document.activeElement.name;
+    box.textContent = '';
+    list.filters.forEach(function (f) {
+      box.appendChild(select(f.name, f.label, f.choices.map(function (c) {
+        return [c[0], c[1] + ' (' + c[2] + ')'];
+      }), f.value, f['default']));
+    });
+    box.appendChild(select('sort', 'Sort', list.sorts, list.sort, list.sorts[0][0]));
+    if (had && box.querySelector('[name="' + had + '"]')) box.querySelector('[name="' + had + '"]').focus();
+    $('clear').disabled = !params.toString();
+  }
+  function showList(j, items, failText, emptyText, label, key, pick) {
+    var ul = $('list'), e = $('empty'), pager = $('pager');
+    ul.textContent = ''; pager.textContent = '';
+    if (!j.ok) { e.hidden = false; e.textContent = failText; return; }
+    var list = j.list;
+    drawBar(list);
+    listState = { label: label, key: key, pick: pick };
+    items.forEach(row);
+    e.hidden = items.length > 0; e.textContent = params.toString() ? 'Nothing matches these filters.' : emptyText;
+    if (!list.total) return;
+    pager.appendChild(el('span', list.first + '-' + list.last + ' of ' + list.total, 'meta'));
+    if (list.pages > 1) {
+      pager.appendChild(button('Previous', 'plain', function () { narrow('page', String(list.page - 1)); })).disabled = list.page <= 1;
+      pager.appendChild(button('Next', 'plain', function () { narrow('page', String(list.page + 1)); })).disabled = list.page >= list.pages;
+    }
+  }
+  function fromAddress(hash) {
+    var m = /^#([a-z]+)(?:\?(.*))?$/.exec(hash || '');
+    if (!m || !SECTIONS.some(function (s) { return s[0] === m[1]; })) return null;
+    return { section: m[1], params: new URLSearchParams(m[2] || '') };
   }
 
   // ---- sections
 
-  function go(name) {
-    section = name; current = null;
+  // from: the section and filters read in the address; without it, a fresh section
+  function go(name, from) {
+    section = name; current = null; asked++; listState = null;
+    params = from || new URLSearchParams();
+    if (!from) history.pushState(null, '', address());
+    $('bar').hidden = !LISTS[section];
+    $('filters').textContent = ''; $('pager').textContent = '';
+    $('find').hidden = !!LISTS[section];
+    $('q').value = params.get('q') || '';
     var nav = $('tabs'); nav.textContent = '';
     SECTIONS.filter(function (s) { return s[0] !== 'email' || emailLevel; }).forEach(function (s) {
       var b = button(s[1], null, function () { go(s[0]); });
@@ -941,17 +1018,15 @@ JS = r"""
 
   var decides = false;
   function loadSanctions(msg) {
-    api('GET', 'sanctions').then(function (j) {
-      if (section !== 'sanctions') return;
+    getList('sanctions', function (j) {
       decides = !!j.decides;
       var shown = null;
-      fill(j.ok ? j.sanctions : null, 'Cannot load the sanctions.', 'No sanction.',
+      showList(j, j.sanctions, 'Cannot load the sanctions.', 'No sanction.',
         function (s) {
           if (s.id === current) shown = s;
           return [s.kind + ': ' + s.discord, SANCTION_STATES[s.state] + ', ' + when(s.at)];
         },
-        function (s) { return s.id; }, function (s) { showSanction(s); },
-        function (s) { return s.state === 'waiting' ? 1 : 0; });
+        function (s) { return s.id; }, function (s) { showSanction(s); });
       if (shown) showSanction(shown, msg);
       else if (msg) blank(msg);
     });
@@ -1146,6 +1221,9 @@ JS = r"""
     });
   }
 
+  // the sections whose list the server cuts in pages
+  var LISTS = { sanctions: loadSanctions };
+
   // ---- start
 
   $('login-form').addEventListener('submit', function (e) {
@@ -1167,6 +1245,22 @@ JS = r"""
       });
   }
   $('signout').addEventListener('click', signOut);
+  window.addEventListener('popstate', function () {
+    var at = creds && fromAddress(location.hash);
+    if (at) go(at.section, at.params);
+  });
+  $('q').addEventListener('input', function () {
+    clearTimeout(typing);
+    var at = section;
+    typing = setTimeout(function () { if (at === section) narrow('q', $('q').value.trim(), true); }, 250);
+  });
+  $('clear').addEventListener('click', function () {
+    params = new URLSearchParams(); $('q').value = '';
+    history.pushState(null, '', address());
+    LISTS[section]();
+  });
+  // signing in leaves the page: keep the address of a shared link for the way back
+  if (fromAddress(location.hash)) sessionStorage.setItem(KEY + '-at', location.hash);
   $('find').addEventListener('input', function () { if (listState) { listState.page = 0; draw(); } });
   try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.token) signIn(saved); } catch (e) { signOut(); }
 })();
