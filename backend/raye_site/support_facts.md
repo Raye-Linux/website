@@ -131,6 +131,12 @@ A Raye account is optional. Raye works fully without it. Raye accounts are open 
 - Public profile: off by default. You can pick a public name and make your profile public; it shows that name, your picture and your badges (OG Tester, Beta tester, Translator, Developer...), never your name or your address. Badges are given by the Raye Team only.
 - An account keeps the email, name, picture, a closed list of Raye settings (appearance, taskbar, language and region, accessibility), the Store app library and one row per PC; never passwords (Wi-Fi or other), files, IP address or what you run. Export everything or delete the account in one go on account.rayelinux.com, with the password.
 
+FORGOTTEN COMPUTER PASSWORD OR PIN
+- Since Raye Linux 3.0: on the sign-in or lock screen, click "I forgot my password" (or "I forgot my PIN") under the field, answer the three security questions chosen in Setup, then set a new one. Files stay.
+- The link shows only when security questions are saved for that person on that PC. Add or change them while signed in: Settings > Accounts > Sign-in options > Security questions. Setup asks for them when installing.
+- This is the password of the computer. The Raye account password is another one: reset it on account.rayelinux.com/reset-password. The password of an encrypted disk is a third one: it needs its recovery key, and nobody at Raye can replace it.
+- No link and no answers: ask in a ticket on Discord before reinstalling, there may be another way that keeps the files.
+
 DATA AND PRIVACY
 - Raye sends no usage reports and no crash reports, and has no ads. What you do on your PC stays on your PC.
 - Like any download, the servers Raye contacts see the PC's IP address and what is downloaded: Raye Update (rayelinux.com downloads on Cloudflare and GitHub, the base system's official servers), firmware updates (LVFS, only if you accept them), the Store (Flathub, and odrs.gnome.org for reviews) and Firefox (Mozilla's repository).
