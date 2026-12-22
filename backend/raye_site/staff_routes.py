@@ -140,7 +140,8 @@ def handle(h, method, path, query):
                 return fail(404, "not_found")
             return ok({"type": shot[1], "data": base64.b64encode(shot[0]).decode()})
         if tail == "sanctions" and getattr(app, "sanctions", None):
-            return ok({"sanctions": app.sanctions.list(), "decides": _the_owner(who, sf.team)})
+            rows, bar = app.sanctions.page(query)
+            return ok({"sanctions": rows, "list": bar, "decides": _the_owner(who, sf.team)})
         if tail == "reviews" and getattr(app, "reviews", None):
             try:
                 return ok({"reviews": app.reviews.list(query.get("state") or None)})

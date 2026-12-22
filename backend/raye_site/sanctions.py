@@ -21,6 +21,7 @@ import logging
 import time
 from contextlib import closing
 
+from . import listing
 from .config import OWNER_DISCORD_ID
 
 log = logging.getLogger(__name__)
@@ -118,6 +119,45 @@ class Sanctions:
                 r["points"] = PENALTY[r["kind"]] if r["state"] == "waiting" else paid
                 r["given_by"] = names.get(r["moderator"], r["moderator"])
         return rows
+
+    def page(self, query):
+        """The same rows as list(), filtered, counted and cut in pages for the panel."""
+        kinds = " ".join("WHEN ? THEN ?" for _ in PENALTY)
+        # what the panel shows as points: the price while it waits, else what it really took
+        base = ("SELECT s.*, COALESCE((SELECT m.discord FROM members m WHERE m.discord_id = s.moderator"
+                " LIMIT 1), s.moderator) AS given_by,"
+                " CASE WHEN s.state = 'waiting' THEN CASE s.kind " + kinds + " END"
+                " WHEN s.moved IS NOT NULL THEN s.moved ELSE (SELECT COALESCE(-SUM(e.points), 0)"
+                " FROM member_events e WHERE substr(e.source, 1, length('sanction:' || s.id || '#'))"
+                " = 'sanction:' || s.id || '#') END AS points"
+                " FROM sanction_state s WHERE s.state <> 'duplicate'")
+        args = tuple(x for pair in PENALTY.items() for x in pair)
+        with closing(self._connect()) as conn:
+            filters = [
+                listing.equals("member", "Member", "discord",
+                               listing.values(conn, base, args, "discord"), "Any member"),
+                listing.equals("kind", "Kind", "kind", [(k, k.capitalize()) for k in PENALTY],
+                               "Any kind"),
+                listing.equals("by", "Given by", "moderator",
+                               listing.values(conn, base, args, "moderator", "given_by"), "Anyone"),
+                listing.Filter("state", "State", [
+                    ("active", "Still active", "state IN ('waiting', 'counted')", ()),
+                    ("over", "Over", "state IN ('dismissed', 'returned', 'removed')", ()),
+                    ("waiting", "Waiting for the owner", "state = 'waiting'", ()),
+                    ("counted", "Counted", "state = 'counted'", ()),
+                    ("dismissed", "Dismissed", "state = 'dismissed'", ()),
+                    ("returned", "Points given back", "state = 'returned'", ()),
+                    ("removed", "Removed on Discord", "state = 'removed'", ())], any_label="Any state"),
+                listing.periods("date", "Date", "at", self.clock()),
+                listing.Filter("points", "Points", [
+                    ("taken", "Points taken", "state = 'counted' AND points > 0", ()),
+                    ("none", "No points taken", "state <> 'counted' OR points = 0", ())],
+                    any_label="Any points")]
+            sorts = [("waiting", "Waiting first", "(state = 'waiting') DESC, at DESC, id"),
+                     ("newest", "Newest", "at DESC, id"), ("oldest", "Oldest", "at, id"),
+                     ("name", "Name", "fold(discord), at DESC, id")]
+            return listing.run(conn, base, args, filters, sorts, query,
+                               ("discord", "given_by", "reason"))
 
     # what the owner decides
 
