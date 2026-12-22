@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { shotText } from "./hero-shot";
 import { messages } from "@/content/messages";
 import { locales, type Locale } from "./locales";
 
 export const siteOrigin = "https://www.rayelinux.com";
 export function homeMetadata(locale: Locale): Metadata {
   const t = messages[locale];
-  const image = { url: `/assets/shots/desktop-${locale}-1600.jpg`, width: 1600, height: 1000, alt: t.hero.shotAlt };
+  const image = { url: `/assets/shots/desktop-${locale}-1600.jpg`, width: 1600, height: 1000, alt: shotText(t.hero.shotAlt, locale) };
   return {
     metadataBase: new URL(siteOrigin), title: t.title, description: t.description,
     applicationName: "Raye Linux", icons: { icon: "/assets/favicon.svg" },
