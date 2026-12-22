@@ -13,7 +13,7 @@ export const reviewMessages: Record<Locale, {
 }> = {
   fr: {
     eyebrow: "Avis",
-    heading: "Ce qu'en disent les personnes qui l'utilisent",
+    heading: "Messages de la communauté",
     intro: "Des avis laissés avec un compte Raye et vérifiés avant d'être publiés. Un avis par compte, modifiable à tout moment.",
     outOf: (n) => `${n} sur 5`,
     count: (n) => (n > 1 ? `${n} avis publiés` : `${n} avis publié`),
@@ -57,7 +57,7 @@ export const reviewMessages: Record<Locale, {
   },
   en: {
     eyebrow: "Reviews",
-    heading: "What people who use it say",
+    heading: "Messages from the community",
     intro: "Reviews left with a Raye account and checked before they are published. One review per account, which you can change at any time.",
     outOf: (n) => `${n} out of 5`,
     count: (n) => (n > 1 ? `${n} published reviews` : `${n} published review`),
