@@ -7,8 +7,7 @@
 /* the V1 pages keep the graphite base without the violet corner light of
    the coming-soon page: on a long page it is decoration with no reason */
 .v1 {
-  background: linear-gradient(160deg, #100F13 0%, #141318 50%, #1A191F 100%);
-  background-attachment: scroll;
+  background: #141318;
   --text-body: #DAD8E0;
   --amber: #FFC857;
   font-size: 1.0625rem;

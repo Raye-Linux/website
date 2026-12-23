@@ -74,7 +74,7 @@ TEAM = {
 
 JOIN = {
     "eyebrow": L("Rejoindre l'équipe", "Join the team"),
-    "h1": L("Aidez à faire Raye.", "Help make Raye."),
+    "h1": L("Aidez à faire Raye", "Help make Raye"),
     "lede": L("Raye est fait par une seule personne, avec l'aide de sa communauté. Si vous "
               "voulez tester, traduire, modérer, coder ou dessiner, choisissez un rôle, lisez ce "
               "qu'il demande, puis envoyez une courte candidature.",
