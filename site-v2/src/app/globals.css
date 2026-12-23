@@ -350,7 +350,7 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
   padding: 0 1.15rem 0 1rem;
   font: inherit;
   font-weight: 500;
-  color: var(--foreground);
+  color: #f4f3f7;
   background: #1c1b21;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.75rem;

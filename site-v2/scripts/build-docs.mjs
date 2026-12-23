@@ -190,7 +190,7 @@ function markdownToHtml(md) {
       if (level === 2 || level === 3) {
         headings.push({ id, text: text.replace(/`/g, ""), level });
       }
-      html.push(`<h${level} id="${id}"><a class="doc-anchor" href="#${id}" aria-hidden="true">#</a>${renderInline(text)}</h${level}>`);
+      html.push(`<h${level} id="${id}"><a class="doc-anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${renderInline(text)}</h${level}>`);
       i++;
       continue;
     }
