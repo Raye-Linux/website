@@ -1319,3 +1319,7 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
   .hero-actions { flex-direction: column; align-items: flex-start; }
   .hero-note { flex-basis: auto; }
 }
+
+.help-open.help-aside:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* room for the Help button under the last footer links */
+.footer-bottom { padding-bottom: 5.5rem; }
