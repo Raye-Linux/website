@@ -73,6 +73,9 @@ class Rules:
         staff: the member did their part. Returns the task ids."""
         limit = self.clock() - TASK_DAYS * DAY
         with closing(self._connect()) as conn:
+            pause = conn.execute("SELECT value FROM team_settings WHERE key = 'late_pause_until'").fetchone()
+            if pause and self.clock() < float(pause[0]):      # holidays: nobody is late before that day
+                return []
             late = [dict(r) for r in conn.execute(
                 "SELECT id, title, points, assignee FROM tasks WHERE state = 'taken'"
                 " AND taken_at IS NOT NULL AND taken_at < ? AND NOT EXISTS (SELECT 1 FROM task_proofs p"
