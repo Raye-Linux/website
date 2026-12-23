@@ -93,6 +93,26 @@ export function PartnersPage({ locale }: { locale: Locale }) {
 
       <SecurityEdition locale={locale} />
 
+      {[text.support, text.listed].map((group, index) => (
+        <section className="partner-group" key={group.title} aria-labelledby={`partner-group-${index}`}>
+          <h2 id={`partner-group-${index}`}>{group.title}</h2>
+          <ul>
+            {group.entries.map((entry) => (
+              <li key={entry.name}>
+                <h3>
+                  <a href={entry.href} target="_blank" rel="noopener noreferrer">
+                    {entry.name}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                    <span className="visually-hidden"> {text.newTab}</span>
+                  </a>
+                </h3>
+                <p>{entry.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
       <section className="partner-become" aria-labelledby="become-title">
         <div>
           <h2 id="become-title">{text.become.title}</h2>
