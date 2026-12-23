@@ -228,6 +228,35 @@ class PromotionTests(Base):
         self.assertEqual([n["value"] for n in notices], ["kit:moderator:member"])
         self.assertEqual(self.kits.sync("promotion"), 0)
 
+    def test_a_developer_who_becomes_a_moderator_gets_the_moderator_kit_only(self):
+        self.add("dev.one", "developer")
+        self.kits.baseline()
+        self.team.change_role("dev.one", "moderator", True, "owner")
+        self.assertEqual(self.kits.sync("promotion"), 1)
+        self.assertEqual([r["value"] for r in self.rows(
+            "SELECT value FROM grants WHERE kind='notice' AND value LIKE 'kit:%'")], ["kit:moderator:probation"])
+        self.assertEqual([r["key"] for r in self.rows("SELECT key FROM kit_mail")], ["moderator:probation"])
+        self.team.set_flag("dev.one", "probation", False, "owner")
+        self.assertEqual(self.kits.sync("promotion"), 1)
+        self.assertEqual(self.rows("SELECT key FROM kit_mail ORDER BY id")[-1]["key"], "moderator:member")
+
+    def test_probation_is_for_the_moderator_role_only(self):
+        self.add("dev.one", "developer")
+        self.team.change_role("dev.one", "moderator", True, "owner")
+        m = self.team.member("dev.one")
+        self.assertEqual(self.kits.role_level(m, "developer"), "member")
+        self.assertEqual(self.kits.role_level(m, "moderator"), "probation")
+
+    def test_going_down_a_level_sends_nothing(self):
+        self.add("dev.one", "developer")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 90, joined_at = 0")
+        self.kits.baseline()
+        self.assertEqual(self.rows("SELECT key FROM kits_sent")[0]["key"], "developer:senior")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 50")
+        self.assertEqual(self.kits.sync("promotion"), 0)
+
     def test_a_new_role_sends_that_roles_kit(self):
         self.add("dev.one", "developer")
         self.kits.baseline()

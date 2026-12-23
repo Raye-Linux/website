@@ -23,6 +23,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
 from . import member_mail
+from .team import STAFF_ROLES
 from .team_mail import DISCORD, _address, _html
 
 log = logging.getLogger(__name__)
@@ -370,6 +371,11 @@ class Kits:
             return "senior"
         return "member"
 
+    def role_level(self, m, role):
+        """The level in one role: only a staff role has a probation, the others
+        keep theirs when someone becomes a moderator."""
+        return self._level(m if role in STAFF_ROLES else dict(m, probation=0))
+
     def _setting(self, conn, key):
         row = conn.execute("SELECT value FROM team_settings WHERE key = ?", (key,)).fetchone()
         return row[0] if row else None
@@ -381,15 +387,14 @@ class Kits:
         for name in names:
             m = self.team.member(name)
             if m:
-                level = self._level(m)
-                yield m, level, ["%s:%s" % (r, level) for r in catalog_roles(m)]
+                yield m, ["%s:%s" % (r, self.role_level(m, r)) for r in catalog_roles(m)]
 
     def baseline(self):
         """Record what every active member already has: no kit goes out for it."""
         n = 0
         wanted = list(self._wanted())
         with closing(self._connect()) as conn, conn:
-            for m, _, keys in wanted:
+            for m, keys in wanted:
                 for key in keys:
                     n += conn.execute("INSERT OR IGNORE INTO kits_sent VALUES (?,?,?,?)",
                                       (m["discord"], key, "baseline", self.clock())).rowcount
@@ -399,7 +404,8 @@ class Kits:
 
     def sync(self, how="promotion"):
         """Queue the kit of every (role, level) a member reached and was not sent
-        yet: one kit per member and run (the first role), the rest are marked.
+        yet, never one below what they had in that role: one kit per member and
+        run (the first role), the rest are marked.
         Returns how many kits were queued; 0 before the baseline."""
         with closing(self._connect()) as conn:
             if self._setting(conn, "kits_baseline") is None:
@@ -407,10 +413,13 @@ class Kits:
         wanted = list(self._wanted())
         queued = 0
         with closing(self._connect()) as conn, conn:
-            for m, level, keys in wanted:
-                fresh = [k for k in keys if not conn.execute(
-                    "SELECT 1 FROM kits_sent WHERE discord = ? AND key = ?",
-                    (m["discord"], k)).fetchone()]
+            for m, keys in wanted:
+                had = {}                        # role: the highest level already sent
+                for (key,) in conn.execute("SELECT key FROM kits_sent WHERE discord = ?", (m["discord"],)):
+                    role, _, level = key.partition(":")
+                    if level in LEVELS:
+                        had[role] = max(had.get(role, -1), LEVELS.index(level))
+                fresh = [k for k in keys if LEVELS.index(k.partition(":")[2]) > had.get(k.partition(":")[0], -1)]
                 if not fresh:
                     continue
                 for i, key in enumerate(fresh):
@@ -447,7 +456,7 @@ class Kits:
             m = None if name in done else self.team.member(name)
             roles = catalog_roles(m) if m else []
             if roles:
-                yield m, roles[0], self._level(m)
+                yield m, roles[0], self.role_level(m, roles[0])
 
     def announce_existing(self, send=False):
         """[{discord, to, from, subject, text}] for every active member with an
@@ -490,7 +499,7 @@ class Kits:
             return notify_message(job["key"], m, sender)
         if job["key"] == "announce":
             roles = catalog_roles(m)
-            return email_message(roles[0], self._level(m), m, sender) if roles else None
+            return email_message(roles[0], self.role_level(m, roles[0]), m, sender) if roles else None
         role, _, level = job["key"].partition(":")
         if role not in CATALOG or level not in LEVELS:
             return None
