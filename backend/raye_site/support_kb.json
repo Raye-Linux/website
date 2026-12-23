@@ -1424,7 +1424,7 @@
   {
    "id": "handbook:fr:05-securite:0",
    "lang": "fr",
-   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe\net configurez vos questions de sécurité. Vous pourrez modifier vos choix dans\nParamètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe\nfonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le\nlien sous le champ de connexion ou de déverrouillage. Répondez aux questions\nque vous avez configurées pour choisir un nouveau code ou mot de passe.\n\nLe disque chiffré a son propre mot de passe. Gardez aussi sa clé de\nrécupération en lieu sûr.",
+   "text": "Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe\net configurez vos questions de sécurité. Vous pourrez modifier vos choix dans\nParamètres → Comptes → Options de connexion.\n\nVotre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe\nfonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le\nlien sous le champ de connexion ou de déverrouillage. Répondez aux questions\nque vous avez configurées pour choisir un nouveau code ou mot de passe.\nPas à pas : Mot de passe ou NIP oublié ?\n\nLe disque chiffré a son propre mot de passe. Gardez aussi sa clé de\nrécupération en lieu sûr.",
    "title": "Sécurité : chiffrement, clé de récupération, démarrage › Connexion et récupération",
    "url": null
   },
@@ -1480,7 +1480,7 @@
   {
    "id": "handbook:fr:06-signaler-un-probleme:0",
    "lang": "fr",
-   "text": "Décrivez le problème et indiquez comment le reproduire. Choisissez le moyen qui vous convient.\n\n- un ticket sur **https://github.com/Raye-Linux/iso/issues**\n- un courriel à **bonjour@rayelinux.com**",
+   "text": "Décrivez le problème et indiquez comment le reproduire. Choisissez le moyen qui vous convient.\n\n- un ticket sur **https://github.com/Raye-Linux/iso/issues**\n- un courriel à **bonjour@rayelinux.com**\n\nVous ne pouvez plus vous connecter ? Lisez d'abord Mot de passe ou NIP oublié ?.",
    "title": "Signaler un problème",
    "url": null
   },
@@ -1839,6 +1839,48 @@
    "lang": "fr",
    "text": "Elle se télécharge depuis la page de TikTok et s'installe d'un double-clic,\ncomme tout programme Windows. Dans les essais de Raye jusqu'ici, sur une\nmachine sans carte graphique, elle reste sur son écran de démarrage\n(« Preparing your studio… ») et n'atteint pas sa fenêtre de connexion. En\nattendant un correctif, utilisez OBS Studio comme ci-dessus. Si elle marche\nsur votre PC, dites-le-nous : voir Signaler un problème.",
    "title": "Passer en direct sur TikTok depuis Raye › TikTok LIVE Studio (l'app de TikTok)",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:0",
+   "lang": "fr",
+   "text": "Vous pouvez en choisir un nouveau à l'écran de connexion ou à l'écran de verrouillage, si ce PC a vos **trois questions de sécurité**. Vos fichiers sont conservés.",
+   "title": "Mot de passe ou NIP (code PIN) oublié ?",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:1",
+   "lang": "fr",
+   "text": "1. À l'écran de connexion ou de verrouillage, choisissez **J'ai oublié mon mot de passe** (ou **J'ai oublié mon NIP**).\n2. Répondez aux trois questions. Les majuscules, les accents et la ponctuation ne comptent pas.\n3. Si vous utilisez un NIP, choisissez **Définir un nouveau NIP** ou **Définir un nouveau mot de passe**.\n4. Tapez-le deux fois, puis choisissez **Valider**.\n5. Connectez-vous avec. Un nouveau mot de passe est aussi celui demandé par `sudo` et pour les changements au système.\n\nVous avez **3 essais**. Ensuite il faut attendre 5 minutes, puis plus longtemps après d'autres erreurs. Après 9 essais manqués, les questions ne fonctionnent plus : ne devinez pas au hasard.",
+   "title": "Mot de passe ou NIP (code PIN) oublié ? › Choisir un nouveau mot de passe ou NIP",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:2",
+   "lang": "fr",
+   "text": "Sur certains PC, les questions enregistrées pendant l'installation de Raye ont gardé une réponse sans sa dernière lettre. Essayez la **dernière réponse tapée à l'installation** (souvent la troisième) **sans sa dernière lettre** : `Lincol` pour `Lincoln`. Une fois connecté, enregistrez vos questions de nouveau (voir plus bas).",
+   "title": "Mot de passe ou NIP (code PIN) oublié ? › Si vos bonnes réponses sont refusées",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:3",
+   "lang": "fr",
+   "text": "Le portefeuille reste verrouillé avec votre **ancien** mot de passe. Quand une fenêtre demande de l'ouvrir, tapez l'ancien. Si vous l'avez oublié, annulez : les mots de passe de ce portefeuille ne peuvent pas être lus sans lui.\n\nLes réseaux Wi-Fi enregistrés pour tout le PC (le cas habituel) continuent de fonctionner.",
+   "title": "Mot de passe ou NIP (code PIN) oublié ? › Vos mots de passe enregistrés (le portefeuille)",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:4",
+   "lang": "fr",
+   "text": "Ouvrez **Paramètres > Comptes > Options de connexion > Questions de sécurité > Modifier**, choisissez trois questions, répondez, tapez votre mot de passe et choisissez **Enregistrer**. Faites-le même si vous y avez répondu à l'installation.",
+   "title": "Mot de passe ou NIP (code PIN) oublié ? › À vérifier aujourd'hui, avant d'en avoir besoin",
+   "url": null
+  },
+  {
+   "id": "handbook:fr:14-mot-de-passe-oublie:5",
+   "lang": "fr",
+   "text": "Le lien n'apparaît que si le PC a des questions de sécurité. Sans elles, demandez de l'aide, par exemple sur le Discord de Raye (https://discord.gg/rayelinux), **avant** de réinstaller : il y a peut-être un moyen de garder vos fichiers.\n\nLe mot de passe qui déverrouille un **disque chiffré**, demandé avant l'écran de connexion, est différent. Les questions de sécurité ne le réinitialisent pas.",
+   "title": "Mot de passe ou NIP (code PIN) oublié ? › Pas de lien « J'ai oublié » ?",
    "url": null
   },
   {
@@ -2299,7 +2341,7 @@
   {
    "id": "handbook:en:05-security:0",
    "lang": "en",
-   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security\nquestions. To change your choices later, open Settings → Accounts → Sign-in\noptions.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and\nsudo still requires it. If you forget your PIN or password, follow the link on\nthe sign-in or lock screen. Answer the questions you set up to choose a new\nPIN or password.\n\nAn encrypted disk has its own password. Keep its recovery key in a safe place\ntoo.",
+   "text": "In Raye Setup, choose a PIN or a password for sign-in and set up your security\nquestions. To change your choices later, open Settings → Accounts → Sign-in\noptions.\n\nUse your PIN to sign in or unlock the screen. Your password still works, and\nsudo still requires it. If you forget your PIN or password, follow the link on\nthe sign-in or lock screen. Answer the questions you set up to choose a new\nPIN or password.\nStep by step: Forgot your password or PIN?\n\nAn encrypted disk has its own password. Keep its recovery key in a safe place\ntoo.",
    "title": "Security: encryption, recovery key, startup › Sign-in and recovery",
    "url": null
   },
@@ -2355,7 +2397,7 @@
   {
    "id": "handbook:en:06-report-a-bug:0",
    "lang": "en",
-   "text": "Tell us what happened and how to reproduce it. You can use either channel.\n\n- an issue at **https://github.com/Raye-Linux/iso/issues**\n- an e-mail to **bonjour@rayelinux.com**",
+   "text": "Tell us what happened and how to reproduce it. You can use either channel.\n\n- an issue at **https://github.com/Raye-Linux/iso/issues**\n- an e-mail to **bonjour@rayelinux.com**\n\nLocked out? Read Forgot your password or PIN? first.",
    "title": "Reporting a problem",
    "url": null
   },
@@ -2714,6 +2756,48 @@
    "lang": "en",
    "text": "It downloads from TikTok's page and installs with a double-click, like any\nWindows program. In Raye's tests so far, on a machine without a graphics\ncard, it stays on its start screen (\"Preparing your studio…\") and does not\nreach its sign-in window. Until that is fixed, use OBS Studio as above. If it\nworks on your PC, tell us: see Reporting a problem.",
    "title": "Go live on TikTok from Raye › TikTok LIVE Studio (TikTok's app)",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:0",
+   "lang": "en",
+   "text": "You can set a new one from the sign-in screen or the lock screen, if this PC has your **three security questions**. Your files stay.",
+   "title": "Forgot your password or PIN?",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:1",
+   "lang": "en",
+   "text": "1. On the sign-in or lock screen, select **I forgot my password** (or **I forgot my PIN**).\n2. Answer the three questions. Capitals, accents and punctuation do not matter.\n3. If you use a PIN, choose **Set a new PIN** or **Set a new password**.\n4. Type the new one twice, then select **Submit**.\n5. Sign in with it. A new password is also the one `sudo` and system changes ask for.\n\nYou have **3 tries**. After that you must wait 5 minutes, and longer after more wrong answers. After 9 wrong tries the questions stop working, so do not guess at random.",
+   "title": "Forgot your password or PIN? › Set a new password or PIN",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:2",
+   "lang": "en",
+   "text": "On some PCs, the questions saved while installing Raye kept one answer without its final letter. Try the **last answer you typed during installation** (usually the third) **without its last letter**: `Lincol` for `Lincoln`. Once you are back in, save your questions again (see below).",
+   "title": "Forgot your password or PIN? › If your correct answers are refused",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:3",
+   "lang": "en",
+   "text": "The password wallet stays locked with your **old** password. When a box asks to open the wallet, type the old password. If you no longer remember it, select **Cancel**: the passwords saved in that wallet cannot be read without it.\n\nWi-Fi networks saved for the whole PC (the usual way) keep working.",
+   "title": "Forgot your password or PIN? › Your saved passwords (the wallet)",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:4",
+   "lang": "en",
+   "text": "Open **Settings > Accounts > Sign-in options > Security questions > Change**, choose three questions, answer them, type your password and select **Save**. Do this even if you answered them while installing Raye.",
+   "title": "Forgot your password or PIN? › Check this today, before you need it",
+   "url": null
+  },
+  {
+   "id": "handbook:en:14-forgot-password:5",
+   "lang": "en",
+   "text": "The link only shows when the PC has security questions saved. Without them, ask for help, for example on the Raye Discord (https://discord.gg/rayelinux), **before** you reinstall: there may be a way to keep your files.\n\nThe password that unlocks an **encrypted disk**, asked before the sign-in screen, is a different one. The security questions cannot reset it.",
+   "title": "Forgot your password or PIN? › No \"I forgot\" link?",
    "url": null
   },
   {
@@ -3233,8 +3317,8 @@
   "en/02-first-steps.md": "e5628e6ffa06fcf6",
   "en/03-updates.md": "36d9af561aa5cabf",
   "en/04-windows-programs.md": "58e1df6ae4ac3c82",
-  "en/05-security.md": "fa3b218d143c253f",
-  "en/06-report-a-bug.md": "a1c159e924edbdc5",
+  "en/05-security.md": "6791527fdf9359d1",
+  "en/06-report-a-bug.md": "a289ca29b445e66e",
   "en/07-this-beta.md": "825ec63b46dfd0ea",
   "en/08-not-in-raye.md": "1225d088730e8bea",
   "en/09-windows-alongside.md": "4378c466bd1baa82",
@@ -3242,6 +3326,7 @@
   "en/11-chromebooks.md": "e81ac2b17e547dce",
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/13-go-live-on-tiktok.md": "bd3bd642c2b57370",
+  "en/14-forgot-password.md": "63752727836bb4ef",
   "en/20-team-rules.md": "2319865ba48c40d9",
   "en/21-moderator-guide.md": "254a79a67e87c8ff",
   "en/22-developer-guide.md": "3b4d8b1325d30e5c",
@@ -3267,8 +3352,8 @@
   "fr/02-premiers-pas.md": "b8dfd26bb3ee7ff0",
   "fr/03-mises-a-jour.md": "dffff5a2c751effd",
   "fr/04-programmes-windows.md": "2cb2fe621afea8b8",
-  "fr/05-securite.md": "aab80684d1c5e217",
-  "fr/06-signaler-un-probleme.md": "e02d67b9a3cd5b65",
+  "fr/05-securite.md": "70af7fe7fd4d721d",
+  "fr/06-signaler-un-probleme.md": "aca991817058a563",
   "fr/07-cette-beta.md": "dd07cf0f55813b0a",
   "fr/08-not-in-raye.md": "7d7869d5dc502398",
   "fr/09-windows-a-cote.md": "ab889732288946c1",
@@ -3276,6 +3361,7 @@
   "fr/11-chromebooks.md": "cf307a9235fe2810",
   "fr/12-hyprland.md": "50124c843b13d09d",
   "fr/13-direct-tiktok.md": "adc528ff4a2705a0",
+  "fr/14-mot-de-passe-oublie.md": "ca5f35cb17b2c220",
   "fr/20-regles-equipe.md": "be76260a70b9dfb4",
   "fr/21-guide-moderateur.md": "a1985340b2483080",
   "fr/22-guide-developpeur.md": "1ded9fb9172e0a4f",
