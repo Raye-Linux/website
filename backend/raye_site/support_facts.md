@@ -132,6 +132,7 @@ A Raye account is optional. Raye works fully without it. Raye accounts are open 
 - An account keeps the email, name, picture, a closed list of Raye settings (appearance, taskbar, language and region, accessibility), the Store app library and one row per PC; never passwords (Wi-Fi or other), files, IP address or what you run. Export everything or delete the account in one go on account.rayelinux.com, with the password.
 
 FORGOTTEN COMPUTER PASSWORD OR PIN
+- Step-by-step guide: https://www.rayelinux.com/en/docs/forgot-password/ (French: https://www.rayelinux.com/docs/mot-de-passe-oublie/).
 - Since Raye Linux 3.0: on the sign-in or lock screen, click "I forgot my password" (or "I forgot my PIN") under the field, answer the three security questions chosen in Setup, then set a new one. Files stay.
 - The link shows only when security questions are saved for that person on that PC. Add or change them while signed in: Settings > Accounts > Sign-in options > Security questions. Setup asks for them when installing.
 - Known bug in Setup of the 3.0 and 3.0.1 installation images (a fix is on the way): the answer typed last is saved without its final letter. If the right answers are refused, type the last answer without its final letter ("Lincol" for Lincoln) and keep the two others. Someone who can still sign in should save the questions again in Settings > Accounts > Sign-in options > Security questions: that stores them right. Do not guess: after 3 wrong tries there is a wait, after 9 the questions stop working on that PC.

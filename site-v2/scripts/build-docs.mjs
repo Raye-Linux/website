@@ -333,6 +333,7 @@ Start with [what’s new in Raye Linux 3.0](/en/whats-new/), or choose a guide b
 
 - **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (3 GB RAM, 64-bit dual-core, UEFI or legacy BIOS) and tested machines.
 - **[Security & Secure Boot](/en/docs/security/)** — disk encryption, recovery keys, firewall, and privacy.
+- **[Forgot your password or PIN?](/en/docs/forgot-password/)** — set a new one with your security questions and keep your files.
 - **[What Raye does not do (yet)](/en/docs/not-in-raye/)** — honest gaps compared to Windows and what to use instead.
 - **[FAQ](/en/docs/faq/)** — quick answers to the most common questions.
 - **[Report a bug](/en/docs/report-a-bug/)** — how to collect logs and get help in Raye Community.
@@ -362,6 +363,7 @@ Découvrez [les nouveautés de Raye Linux 3.0](/nouveautes/) ou choisissez un gu
 
 - **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (3 Go de RAM, 64 bits double cœur, UEFI ou BIOS) et machines testées.
 - **[Sécurité et Secure Boot](/docs/securite/)** — chiffrement du disque, clé de récupération, pare-feu et confidentialité.
+- **[Mot de passe ou NIP oublié ?](/docs/mot-de-passe-oublie/)** — en choisir un nouveau avec vos questions de sécurité, sans perdre vos fichiers.
 - **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** — les manques assumés face à Windows et quoi utiliser à la place.
 - **[Questions fréquentes](/docs/faq/)** — réponses rapides aux questions les plus courantes.
 - **[Signaler un problème](/docs/signaler-un-probleme/)** — récupérer les journaux et obtenir de l'aide sur Raye Community.
@@ -600,6 +602,7 @@ const MANIFEST = [
   { key: "not-in-raye", section: "hardware", enSlug: "not-in-raye", frSlug: "pas-dans-raye", enFile: "en/08-not-in-raye.md", frFile: "fr/08-not-in-raye.md" },
 
   { key: "security", section: "troubleshoot", enSlug: "security", frSlug: "securite", enFile: "en/05-security.md", frFile: "fr/05-securite.md" },
+  { key: "forgot-password", section: "troubleshoot", enSlug: "forgot-password", frSlug: "mot-de-passe-oublie", enFile: "en/14-forgot-password.md", frFile: "fr/14-mot-de-passe-oublie.md" },
   { key: "report-a-bug", section: "troubleshoot", enSlug: "report-a-bug", frSlug: "signaler-un-probleme", enFile: "en/06-report-a-bug.md", frFile: "fr/06-signaler-un-probleme.md" },
   { key: "faq", section: "troubleshoot", enSlug: "faq", frSlug: "faq", builtin: "faq", editEn: "https://github.com/Raye-Linux/website", editFr: "https://github.com/Raye-Linux/website" },
 
