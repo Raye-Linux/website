@@ -240,6 +240,10 @@ def page(site, lang):
 """
         notes = f"release-notes-{info['release']}{'.fr' if lang == 'fr' else ''}.md"
         notes_link = f'<p class="dl-notes"><a href="{folder}{notes}">{t["notes"]}</a></p>'
+        distroscope = f"https://www.distroscope.com/{lang}/distro/raye-linux/"
+        before, name = (("Pour comparer les versions\u00a0: ", "Raye Linux sur DistroScope")
+                        if lang == "fr" else ("To compare versions: ", "Raye Linux on DistroScope"))
+        notes_link += f'\n<p class="dl-notes">{before}<a href="{distroscope}" rel="noopener">{name}</a></p>'
         links = f"""
 <li><a href="{folder}SHA256SUMS">{t['sums']}</a></li>
 <li><a href="{folder}SHA256SUMS.asc">{t['sig']}</a></li>
