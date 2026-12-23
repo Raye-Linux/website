@@ -57,6 +57,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             {t.footer.legal.map((link) => (
               <a key={link.page} href={pageHref(link.page, locale)}>{link.label}</a>
             ))}
+            <a href={t.footer.distroscope.href} rel="noopener">{t.footer.distroscope.label}</a>
           </div>
           <p>{t.footer.note}</p>
         </div>

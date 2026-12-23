@@ -109,6 +109,7 @@ export type Messages = {
     legal: LinkItem[];
     note: string;
     contact: string;
+    distroscope: { href: string; label: string };
   };
 };
 
@@ -293,6 +294,7 @@ const fr: Messages = {
       { page: "legal", label: "Mentions légales" },
       { page: "licenses", label: "Licences" },
     ],
+    distroscope: { href: "https://www.distroscope.com/fr/distro/raye-linux/", label: "Raye Linux sur DistroScope" },
     note: "Sans publicité ni suivi externe.",
     contact: "Nous écrire",
   },
@@ -479,6 +481,7 @@ const en: Messages = {
       { page: "legal", label: "Legal notice" },
       { page: "licenses", label: "Licenses" },
     ],
+    distroscope: { href: "https://www.distroscope.com/en/distro/raye-linux/", label: "Raye Linux on DistroScope" },
     note: "No ads or external tracking.",
     contact: "Get in touch",
   },
