@@ -1228,7 +1228,7 @@ class HomePageTests(unittest.TestCase):
         # /root/raye-final/beta1/idle-ram-3.md, 852 MiB); the minimum is the
         # download page's. support_facts.md says the same figure.
         idle = {"fr": "environ 850 Mo", "en": "about 850 MB"}
-        minimum = {"fr": "4 Go de mémoire", "en": "4 GB of memory"}
+        minimum = {"fr": "2 Go de mémoire", "en": "2 GB of memory"}
         pages_ = builder().DOWNLOAD
         for lang in HOMES:
             faq = read(HOMES[lang])

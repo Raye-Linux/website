@@ -988,10 +988,12 @@ HARDWARE = {
               "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since "
               "2012) or the older BIOS mode, MBR disks too: see "
               "<a href=\"{p:oldpcs}\">Older PCs</a>."),
-            L("4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes "
-              "lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.",
-              "4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). "
-              "Community users have run Raye on 4 GB Intel Celeron PCs."),
+            L("2 cœurs de processeur et 2 Go de mémoire au minimum (8 Go conseillés). 2 Go suffisent "
+              "pour le web et la bureautique avec peu d'onglets, pas pour les jeux. Des utilisateurs "
+              "ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.",
+              "2 processor cores and 2 GB of memory minimum (8 GB recommended). 2 GB is enough "
+              "for the web and office work with few tabs, not for games. Community users have run "
+              "Raye on 4 GB Intel Celeron PCs."),
             L("{free} Go d'espace disque libre : c'est ce que l'installateur exige lui-même.",
               "{free} GB of free disk space: that's what the installer itself demands."),
             L("Une clé USB de 8 Go ou plus pour l'installation.",

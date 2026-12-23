@@ -334,8 +334,12 @@
       });
     });
 
-    fetch("/api/site/me", { headers: { "Accept": "application/json" }, credentials: "same-origin" })
-      .then(function (res) { return res.json(); })
+    // the page header may have asked already (site-v2, lib/visit.ts)
+    var shared = window.rayeVisit && window.rayeVisit["/api/site/me"];
+    var me = shared ? shared.answer : fetch("/api/site/me", { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+      .then(function (res) { return res.json(); });
+    if (!shared) (window.rayeVisit = window.rayeVisit || {})["/api/site/me"] = { at: Date.now(), answer: me };
+    me
       .then(function (data) {
         if (!data || !data.ok) return;
         if (data.signed_in) {

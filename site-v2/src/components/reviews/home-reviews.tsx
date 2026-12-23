@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PenLine, X } from "lucide-react";
 import { reviewMessages } from "@/content/reviews";
 import { reviewsAnchor, reviewsReturn, type Locale } from "@/lib/locales";
+import { ask, forget } from "@/lib/visit";
 import { AverageStars } from "./stars";
 import { intlLocale, ReviewCard, ReviewDialog, type Review } from "./review-card";
 import { ReviewForm } from "./review-form";
@@ -72,12 +73,15 @@ export function HomeReviews({ locale }: { locale: Locale }) {
   }, []);
 
   const load = useCallback(() => {
-    fetch("/api/reviews", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    ask<Partial<Board>>("/api/reviews", () => true)
       .then((d) => setBoard({ count: d.count ?? 0, average: d.average ?? null, reviews: d.reviews ?? [] }))
       .catch(() => setBoard("failed"));
   }, []);
   useEffect(() => { load(); }, [load]);
+  const reload = useCallback(() => {
+    forget("/api/reviews", "/api/site/me");
+    load();
+  }, [load]);
 
   const signedIn = account?.signedIn === true;
   const showForm = signedIn && (formOpen ?? intent);
@@ -123,7 +127,7 @@ export function HomeReviews({ locale }: { locale: Locale }) {
           {showForm && account && (
             <div id={FORM_ID} className="reviews-form-box">
               <h3>{account.review ? t.edit : t.write}</h3>
-              <ReviewForm locale={locale} account={account} onAccount={setAccount} onSaved={load} />
+              <ReviewForm locale={locale} account={account} onAccount={setAccount} onSaved={reload} />
             </div>
           )}
         </div>
