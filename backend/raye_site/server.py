@@ -32,7 +32,7 @@ from .validate import normalise_email, parse_lang, truthy
 log = logging.getLogger(__name__)
 
 MAX_BODY = 4096
-SIGNUPS_PER_IP_HOUR = 5
+SIGNUPS_PER_IP_HOUR = 15
 LINK_HITS_PER_IP = 30          # per 10 minutes, confirm and unsubscribe together
 GLOBAL_SIGNUPS_HOUR = 300      # all visitors together, protects the mail server
 
@@ -201,8 +201,8 @@ class App:
         self.ip_hmac_key = applications.load_ip_hmac_key(config.ip_hmac_key_paths, config.db_path)
         self.account_internal = applications.InternalAccountClient(
             config.account_internal_url, self.internal_token)
-        self.account_check_ip = RateLimiter(12, 3600, clock)
-        self.account_check_discord = RateLimiter(10, 3600, clock)
+        self.account_check_ip = RateLimiter(40, 3600, clock)
+        self.account_check_discord = RateLimiter(30, 3600, clock)
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)

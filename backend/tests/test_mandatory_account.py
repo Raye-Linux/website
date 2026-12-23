@@ -309,10 +309,10 @@ class MandatoryJoinAndCheckTests(BaseHTTPTest):
             self.assertIn("screen=signup", d["signup_url"])
         self.assertEqual([c for c in self.internal_accounts.calls if c[0] == "check_email"], [])
 
-        # Rate limit fires after 10 checks in 10 minutes
+        # the rate limit fires, but only after far more checks than a person makes
         self.app.account_internal = self.internal_accounts
         statuses = []
-        for i in range(12):
+        for i in range(42):
             s, _, _ = self.request("POST", "/api/join/account-check",
                                    body={"email": f"u{i}@example.org", "return": "/en/join/beta/"},
                                    headers={"Cookie": disc_cookie})

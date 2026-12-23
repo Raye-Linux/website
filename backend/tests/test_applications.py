@@ -372,6 +372,7 @@ class JoinEndpointTests(unittest.TestCase):
         self.assertEqual(self.join.opener.requests, [])
 
     def test_rate_limit_counts_only_real_applications(self):
+        self.join.limiter = apps.RateLimiter(3, 3600, self.clock)
         for _ in range(5):
             self.post(good(why="short"))                      # typos do not count
         for role in ("beta", "translator", "developer"):
