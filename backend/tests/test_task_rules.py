@@ -54,6 +54,16 @@ class RulesTests(Base):
         self.assertEqual((task["state"], task["assignee"]), ("open", None))
         self.assertEqual(self.score("dev.one"), 35)
 
+    def test_nobody_is_late_before_the_end_of_a_pause(self):
+        tid = self.take("dev.one", points=5)
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO team_settings VALUES ('late_pause_until', ?)", (str(self.clock.now + 10 * DAY),))
+        self.clock.now += 9 * DAY
+        self.assertEqual(self.rules.sweep(), [])
+        self.assertEqual(self.score("dev.one"), 40)
+        self.clock.now += 2 * DAY
+        self.assertEqual(self.rules.sweep(), [tid])
+
     def test_a_task_whose_proof_waits_for_staff_is_left_alone(self):
         self.take("dev.one", points=5)
         with self.store._connect() as conn, conn:
