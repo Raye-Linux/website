@@ -454,6 +454,8 @@ def after_grants(db_path, conf, make_discord):
         from .team import Team
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
         rules.init()
+        if rules.release_removed():
+            log.info("tasks of people who left the team given back")
         if rules.sweep():
             log.info("tasks taken back after %d days", task_rules.TASK_DAYS)
         rules.tell_holders()
