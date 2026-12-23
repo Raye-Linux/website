@@ -16,7 +16,11 @@ export const securityEdition = {
 
 export const partnerContact = "bonjour@rayelinux.com";
 
+type Entry = { name: string; href: string; text: string };
+
 type PartnersMessages = {
+  support: { title: string; entries: Entry[] };
+  listed: { title: string; entries: Entry[] };
   title: string;
   description: string;
   heading: string;
@@ -50,10 +54,22 @@ type PartnersMessages = {
 
 export const partnersMessages = {
   fr: {
+    support: {
+      title: "Ce qui nous soutient",
+      entries: [{ name: "HCB (Hack Club)", href: "https://hcb.hackclub.com/raye-linux", text: "Héberge les dons à Raye Linux et publie chaque dépense." }],
+    },
+    listed: {
+      title: "Où nous trouver",
+      entries: [
+        { name: "DistroScope", href: "https://www.distroscope.com/fr/distro/raye-linux/", text: "Un catalogue indépendant de distributions Linux, avec la fiche de Raye." },
+        { name: "Codeberg", href: "https://codeberg.org/Raye-Linux", text: "Une copie du code source de Raye." },
+        { name: "GitLab", href: "https://gitlab.com/raye-linux", text: "Une autre copie du code source de Raye." },
+      ],
+    },
     title: "Partenaires · Raye Linux",
     description: "Schedule, la communauté partenaire de Raye Linux : technologie, développement, bots et cybersécurité.",
     heading: "Partenaires",
-    intro: "Les communautés et les projets qui avancent avec Raye Linux.",
+    intro: "Les communautés et les projets qui travaillent avec Raye Linux.",
     newTab: "(nouvel onglet)",
     partner: {
       kind: "Communauté partenaire",
@@ -91,10 +107,22 @@ export const partnersMessages = {
     },
   },
   en: {
+    support: {
+      title: "Supporting Raye",
+      entries: [{ name: "HCB (Hack Club)", href: "https://hcb.hackclub.com/raye-linux", text: "Hosts donations to Raye Linux and publishes every expense." }],
+    },
+    listed: {
+      title: "Where to find us",
+      entries: [
+        { name: "DistroScope", href: "https://www.distroscope.com/en/distro/raye-linux/", text: "An independent catalogue of Linux distributions, with a page on Raye." },
+        { name: "Codeberg", href: "https://codeberg.org/Raye-Linux", text: "A copy of the Raye source code." },
+        { name: "GitLab", href: "https://gitlab.com/raye-linux", text: "Another copy of the Raye source code." },
+      ],
+    },
     title: "Partners · Raye Linux",
     description: "Schedule, the partner community of Raye Linux: technology, development, bots and cybersecurity.",
     heading: "Partners",
-    intro: "The communities and projects that move forward with Raye Linux.",
+    intro: "The communities and projects that work with Raye Linux.",
     newTab: "(new tab)",
     partner: {
       kind: "Partner community",
