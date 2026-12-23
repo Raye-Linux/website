@@ -13,6 +13,8 @@ from . import tasks as tk
 
 TASK_DAYS = 7
 DAY = 86400
+# the holder of a task is still in the team (the owner's own tasks have no member row)
+ACTIVE = "EXISTS (SELECT 1 FROM members m WHERE m.discord = tasks.assignee AND m.status = 'active')"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS task_flow (
     task_id  INTEGER NOT NULL,
@@ -44,6 +46,27 @@ class Rules:
     def init(self):
         with closing(self._connect()) as conn:
             conn.executescript(SCHEMA + task_proof.SCHEMA)
+
+    def release_removed(self):
+        """Give the tasks of people who left the team back to the others: no points
+        taken, no message to them. Returns the task ids."""
+        with closing(self._connect()) as conn:
+            held = [dict(r) for r in conn.execute(
+                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
+                " AND assignee <> 'owner' AND NOT " + ACTIVE)]
+        released = []
+        for task in held:
+            with closing(self._connect()) as conn, conn:
+                n = conn.execute("UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
+                                 " WHERE id = ? AND state = 'taken' AND assignee = ? AND NOT " + ACTIVE,
+                                 (task["id"], task["assignee"])).rowcount
+                if not n:
+                    continue
+                conn.execute("UPDATE task_offers SET state = 'closed', secret = NULL"
+                             " WHERE task_id = ? AND discord = ?", (task["id"], task["assignee"]))
+            self.tasks.offer(task["id"], "task rules")
+            released.append(task["id"])
+        return released
 
     def sweep(self):
         """Take back every task held for more than TASK_DAYS, unless its proof waits for
@@ -84,7 +107,7 @@ class Rules:
         """The rule, once, to everyone who holds a task now. Returns how many were told."""
         with closing(self._connect()) as conn:
             held = [dict(r) for r in conn.execute(
-                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL")]
+                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL AND " + ACTIVE)]
         told = 0
         for task in held:
             with closing(self._connect()) as conn, conn:
@@ -106,7 +129,7 @@ class Rules:
         with closing(self._connect()) as conn:
             held = [dict(r) for r in conn.execute(
                 "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
-                " AND taken_at IS NOT NULL AND taken_at < ?", (now - 20 * 3600,))]
+                " AND taken_at IS NOT NULL AND taken_at < ? AND " + ACTIVE, (now - 20 * 3600,))]
         queued = 0
         for task in held:
             with closing(self._connect()) as conn, conn:
@@ -164,6 +187,9 @@ def notice_text(value, rules, at=None):
     at = rules.clock() if at is None else at
     if kind == "task-reminder":
         if task.get("state") != "taken" or not task.get("taken_at"):
+            return None
+        holder = rules.team.member(task["assignee"])
+        if holder is None or holder["status"] != "active":
             return None
         return member_dm.task_reminder(at)
     if kind == "task-rules":

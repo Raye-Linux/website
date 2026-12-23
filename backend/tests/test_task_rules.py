@@ -79,6 +79,35 @@ class RulesTests(Base):
         self.assertIn("reminder", text.lower())
         self.assertIn("/tasks", text)
 
+    def test_somebody_removed_from_the_team_loses_the_task_and_hears_nothing(self):
+        tid = self.take("dev.one")
+        self.clock.now += DAY
+        self.assertTrue(self.team.revoke("dev.one", "owner", "left"))
+        score = self.score("dev.one")
+        self.assertEqual(self.rules.remind_daily(), 0)
+        self.assertEqual(self.rules.tell_holders(), 0)
+        self.assertEqual(self.rules.release_removed(), [tid])
+        self.assertEqual(self.rules.release_removed(), [])
+        task = self.tasks.get(tid)
+        self.assertEqual((task["state"], task["assignee"]), ("open", None))
+        self.assertEqual(self.score("dev.one"), score)          # no points taken for it
+        asked = [r["discord"] for r in self.rows("SELECT discord FROM task_offers WHERE task_id = ?"
+                                                 " AND state = 'offered'", tid)]
+        self.assertEqual(sorted(asked), ["dev.three", "dev.two"])
+
+    def test_a_reminder_already_waiting_is_not_sent_after_the_removal(self):
+        tid = self.take("dev.one")
+        self.team.revoke("dev.one", "owner", "left")
+        self.assertIsNone(tr.notice_text("task-reminder:%d" % tid, self.rules))
+
+    def test_the_task_of_an_active_member_or_the_owner_is_not_released(self):
+        self.take("dev.one")
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO tasks (title, details, skill, points, state, assignee, created_by,"
+                         " created_at, taken_at) SELECT 'Mine', details, skill, points, state, 'owner',"
+                         " created_by, created_at, taken_at FROM tasks")
+        self.assertEqual(self.rules.release_removed(), [])
+
     def test_a_task_inside_the_week_is_left_alone(self):
         tid = self.take("dev.one")
         self.clock.now += 6 * DAY
