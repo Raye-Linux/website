@@ -331,7 +331,7 @@ Start with [what’s new in Raye Linux 3.0](/en/whats-new/), or choose a guide b
 
 ## Hardware, security & help
 
-- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (3 GB RAM, 64-bit dual-core, UEFI or legacy BIOS) and tested machines.
+- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (2 GB RAM, 64-bit, 2 cores, UEFI or legacy BIOS) and tested machines.
 - **[Security & Secure Boot](/en/docs/security/)** — disk encryption, recovery keys, firewall, and privacy.
 - **[Forgot your password or PIN?](/en/docs/forgot-password/)** — set a new one with your security questions and keep your files.
 - **[What Raye does not do (yet)](/en/docs/not-in-raye/)** — honest gaps compared to Windows and what to use instead.
@@ -361,7 +361,7 @@ Découvrez [les nouveautés de Raye Linux 3.0](/nouveautes/) ou choisissez un gu
 
 ## Matériel, sécurité et aide
 
-- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (3 Go de RAM, 64 bits double cœur, UEFI ou BIOS) et machines testées.
+- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (2 Go de RAM, 64 bits, 2 cœurs, UEFI ou BIOS) et machines testées.
 - **[Sécurité et Secure Boot](/docs/securite/)** — chiffrement du disque, clé de récupération, pare-feu et confidentialité.
 - **[Mot de passe ou NIP oublié ?](/docs/mot-de-passe-oublie/)** — en choisir un nouveau avec vos questions de sécurité, sans perdre vos fichiers.
 - **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** — les manques assumés face à Windows et quoi utiliser à la place.
@@ -382,19 +382,21 @@ Check whether your PC is ready for Raye Linux 3.0 before wiping a drive. You can
 
 | Component | Minimum | Recommended |
 | --- | --- | --- |
-| Processor | 64-bit dual-core Intel or AMD, 2008 or newer (Core 2 Duo) | 4 cores or more |
-| Memory (RAM) | 3 GB | 8 GB or more |
+| Processor | 64-bit Intel or AMD, 2 cores, 2008 or newer (Core 2 Duo) | 4 cores or more |
+| Memory (RAM) | 2 GB | 8 GB or more |
 | Storage | 25 GB free space, a hard disk works | 64 GB SSD or more |
 | Firmware | UEFI or legacy BIOS | UEFI with Secure Boot |
 | Graphics | Any Intel, AMD, or NVIDIA GPU supported by Mesa | Vulkan-capable GPU for gaming |
 
+2 GB is enough for the web and office work with few tabs, not for games.
+
 Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB RAM, hard disk).
 
-## Older PCs and 3 to 4 GB RAM machines
+## Older PCs and 2 to 4 GB RAM machines
 
 Raye Linux 3.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
 
-If you have 3 or 4 GB of RAM:
+If you have 2 to 4 GB of RAM:
 - Keep browser tabs reasonable and avoid heavy video editors.
 - Use the Raye Store for native Linux builds whenever one exists instead of running a Windows build.
 - An SSD makes a larger difference than adding CPU speed on older laptops.
@@ -416,19 +418,21 @@ Vérifiez si votre PC est prêt pour Raye Linux 3.0 avant d'effacer un disque. V
 
 | Composant | Minimum | Recommandé |
 | --- | --- | --- |
-| Processeur | Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (Core 2 Duo) | 4 cœurs ou plus |
-| Mémoire (RAM) | 3 Go | 8 Go ou plus |
+| Processeur | Intel ou AMD 64 bits, 2 cœurs, de 2008 ou plus récent (Core 2 Duo) | 4 cœurs ou plus |
+| Mémoire (RAM) | 2 Go | 8 Go ou plus |
 | Stockage | 25 Go d'espace libre, un disque dur suffit | SSD de 64 Go ou plus |
 | Firmware | UEFI ou BIOS classique | UEFI avec Secure Boot |
 | Graphique | Toute carte Intel, AMD ou NVIDIA prise en charge par Mesa | Carte compatible Vulkan pour le jeu |
 
+2 Go suffisent pour le web et la bureautique avec peu d'onglets, pas pour les jeux.
+
 Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de RAM, disque dur).
 
-## Vieux PC et machines avec 3 ou 4 Go de RAM
+## Vieux PC et machines avec 2 à 4 Go de RAM
 
 Raye Linux 3.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
 
-Si votre PC a 3 ou 4 Go de RAM :
+Si votre PC a 2 à 4 Go de RAM :
 - Limitez le nombre d'onglets ouverts simultanément.
 - Privilégiez les versions Linux natives dans le Raye Store plutôt qu'un équivalent Windows.
 - Un SSD change bien davantage le ressenti au quotidien qu'un processeur plus rapide.

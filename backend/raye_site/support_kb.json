@@ -199,7 +199,7 @@
   {
    "id": "download:fr:7.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n8 Go de mémoire conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
+   "text": "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans l'ancien mode BIOS (disques MBR compris)\n\n2 cœurs de processeur et 2 Go de mémoire au minimum, 8 Go conseillés\n\n25 Go d'espace disque libre\n\nUne clé USB de 8 Go ou plus\n\nSecure Boot et puce TPM pris en charge, sans être obligatoires",
    "title": "Configuration minimale",
    "url": "/telecharger/#needs-title"
   },
@@ -276,7 +276,7 @@
   {
    "id": "hardware:fr:0.0",
    "lang": "fr",
-   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
+   "text": "Un processeur Intel ou AMD 64 bits, et un PC qui démarre en mode UEFI (la plupart des PC depuis 2012) ou dans l'ancien mode BIOS, disques MBR compris : voir Vieux PC.\n\n2 cœurs de processeur et 2 Go de mémoire au minimum (8 Go conseillés). 2 Go suffisent pour le web et la bureautique avec peu d'onglets, pas pour les jeux. Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.\n\n25 Go d'espace disque libre : c'est ce que l'installateur exige lui-même.\n\nUne clé USB de 8 Go ou plus pour l'installation.\n\nSecure Boot et une puce TPM sont pris en charge, sans être obligatoires.",
    "title": "Ce qu'il faut",
    "url": "/materiel/#needs"
   },
@@ -486,7 +486,7 @@
   {
    "id": "oldpcs:fr:1.0",
    "lang": "fr",
-   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le bureau peut être à l'étroit : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
+   "text": "Le démarrage en mode BIOS, jusqu'à l'installation complète.\n\nLes processeurs 64 bits anciens, comme le Core 2 Duo.\n\n2 à 4 Go de mémoire.\n\nUne carte graphique sans accélération 3D.\n\nCe qui manque encore\n\nL'installation complète en mode BIOS n'a pas été refaite avec la version actuelle : seul le démarrage jusqu'à l'installateur a été vu.\n\nSi des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. 2 Go suffisent pour le web et la bureautique avec peu d'onglets, pas pour les jeux : 8 Go restent conseillés.\n\nRaye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour le système de base, ne peut pas le démarrer.",
    "title": "Ce que j'essaie pour la V1",
    "url": "/vieux-pc/#tried"
   },
@@ -857,7 +857,7 @@
   {
    "id": "download:en:7.0",
    "lang": "en",
-   "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n8 GB of memory recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
+   "text": "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older BIOS mode (MBR disks too)\n\n2 processor cores and 2 GB of memory at least, 8 GB recommended\n\n25 GB of free disk space\n\nA USB stick of 8 GB or more\n\nSecure Boot and a TPM chip are supported, not required",
    "title": "What you need",
    "url": "/en/download/#needs-title"
   },
@@ -934,7 +934,7 @@
   {
    "id": "hardware:en:0.0",
    "lang": "en",
-   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). Community users have run Raye on 4 GB Intel Celeron PCs.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
+   "text": "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since 2012) or the older BIOS mode, MBR disks too: see Older PCs.\n\n2 processor cores and 2 GB of memory minimum (8 GB recommended). 2 GB is enough for the web and office work with few tabs, not for games. Community users have run Raye on 4 GB Intel Celeron PCs.\n\n25 GB of free disk space: that's what the installer itself demands.\n\nA USB stick of 8 GB or more to install.\n\nSecure Boot and a TPM chip are supported, not required.",
    "title": "What you need",
    "url": "/en/hardware/#needs"
   },
@@ -1137,7 +1137,7 @@
   {
    "id": "oldpcs:en:1.0",
    "lang": "en",
-   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs, there are still no formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
+   "text": "Starting in BIOS mode, all the way through a full install.\n\nOlder 64-bit processors, such as the Core 2 Duo.\n\n2 to 4 GB of memory.\n\nA graphics card without 3D acceleration.\n\nWhat is still missing\n\nA full install in BIOS mode wasn't redone with the current version: only the start up to the installer was seen.\n\nWhile users have run Raye on real 4 GB Intel Celeron PCs, there are still no formal measurements on a real 2 GB PC. 2 GB is enough for the web and office work with few tabs, not for games: 8 GB is still recommended.\n\nRaye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base system, can't start it.",
    "title": "What I'm trying for V1",
    "url": "/en/old-pcs/#tried"
   },
@@ -1312,7 +1312,7 @@
   {
    "id": "handbook:fr:01-installer:0",
    "lang": "fr",
-   "text": "- Un PC 64 bits (Intel ou AMD, double cœur de 2008 ou plus récent, comme un\n Core 2 Duo) qui démarre en mode UEFI ou dans l'ancien mode BIOS, 3 Go de\n mémoire (8 Go conseillés) et 25 Go d'espace libre (un disque dur suffit, un\n SSD est conseillé). Essayé par notre communauté sur un portable de 2009\n (Core 2 Duo, 3 Go de mémoire, disque dur).\n- Une clé USB de 8 Go ou plus. Tout ce qu'elle contient sera effacé.\n- Une vingtaine de minutes, et une sauvegarde de vos fichiers importants :\n l'installation peut effacer le disque choisi.",
+   "text": "- Un PC 64 bits (Intel ou AMD, 2 cœurs de processeur, de 2008 ou plus récent,\n comme un Core 2 Duo) qui démarre en mode UEFI ou dans l'ancien mode BIOS,\n 2 Go de mémoire (8 Go conseillés) et 25 Go d'espace libre (un disque dur\n suffit, un SSD est conseillé). 2 Go suffisent pour le web et la bureautique\n avec peu d'onglets, pas pour les jeux. Essayé par notre communauté sur un portable de 2009\n (Core 2 Duo, 3 Go de mémoire, disque dur).\n- Une clé USB de 8 Go ou plus. Tout ce qu'elle contient sera effacé.\n- Une vingtaine de minutes, et une sauvegarde de vos fichiers importants :\n l'installation peut effacer le disque choisi.",
    "title": "Installer Raye Linux › Ce qu'il vous faut",
    "url": null
   },
@@ -1634,7 +1634,7 @@
   {
    "id": "handbook:fr:11-chromebooks:1",
    "lang": "fr",
-   "text": "Tout dépend du **nom de carte** (board name), pas de la marque ni du modèle\nacheté : un même nom de carte est vendu sous plusieurs noms de modèle.\n\n1. Dans ChromeOS, ouvrez le navigateur, allez à `chrome://system` et\n cherchez **HWID**. Le nom de carte en est le premier mot, avant le\n premier espace ou tiret.\n2. Ouvrez la liste des appareils pris en charge par MrChromebox,\n docs.mrchromebox.tech/docs/supported-devices.html, et cherchez ce nom de\n carte. La liste est classée par génération de processeur et ne contient\n que des machines Intel et AMD. **Si votre nom de carte n'y est pas, il\n n'est pas pris en charge.** N'essayez pas avec un modèle « proche ».\n3. Notez les deux colonnes utiles pour la suite : **RW_LEGACY** et **UEFI\n Firmware (Full ROM)**, ainsi que **WP Method**.\n\nRaye a aussi besoin de **25 Go** d'espace libre et de 3 Go de mémoire\n(8 Go conseillés). Un Chromebook de 32 Go de stockage suffit tout juste,\nun de 16 Go non.",
+   "text": "Tout dépend du **nom de carte** (board name), pas de la marque ni du modèle\nacheté : un même nom de carte est vendu sous plusieurs noms de modèle.\n\n1. Dans ChromeOS, ouvrez le navigateur, allez à `chrome://system` et\n cherchez **HWID**. Le nom de carte en est le premier mot, avant le\n premier espace ou tiret.\n2. Ouvrez la liste des appareils pris en charge par MrChromebox,\n docs.mrchromebox.tech/docs/supported-devices.html, et cherchez ce nom de\n carte. La liste est classée par génération de processeur et ne contient\n que des machines Intel et AMD. **Si votre nom de carte n'y est pas, il\n n'est pas pris en charge.** N'essayez pas avec un modèle « proche ».\n3. Notez les deux colonnes utiles pour la suite : **RW_LEGACY** et **UEFI\n Firmware (Full ROM)**, ainsi que **WP Method**.\n\nRaye a aussi besoin de **25 Go** d'espace libre et de 2 Go de mémoire\n(8 Go conseillés). Un Chromebook de 32 Go de stockage suffit tout juste,\nun de 16 Go non.",
    "title": "Installer sur un Chromebook › 1. Vérifier que votre Chromebook est pris en charge",
    "url": null
   },
@@ -2229,7 +2229,7 @@
   {
    "id": "handbook:en:01-installing:0",
    "lang": "en",
-   "text": "- A 64-bit PC (Intel or AMD, dual-core from 2008 or newer, such as a Core 2\n Duo) that starts in UEFI mode or the older BIOS mode, 3 GB of memory (8 GB\n recommended) and 25 GB of free disk space (a hard disk works, an SSD is\n recommended). Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of\n memory, hard disk).\n- A USB stick of 8 GB or more. Everything on it will be erased.\n- About 20 minutes, and a backup of your important files: installing can\n erase the disk you pick.",
+   "text": "- A 64-bit PC (Intel or AMD, 2 processor cores, from 2008 or newer, such as a\n Core 2 Duo) that starts in UEFI mode or the older BIOS mode, 2 GB of memory\n (8 GB recommended) and 25 GB of free disk space (a hard disk works, an SSD is\n recommended). 2 GB is enough for the web and office work with few tabs, not\n for games. Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB of\n memory, hard disk).\n- A USB stick of 8 GB or more. Everything on it will be erased.\n- About 20 minutes, and a backup of your important files: installing can\n erase the disk you pick.",
    "title": "Installing Raye Linux › What you need",
    "url": null
   },
@@ -2551,7 +2551,7 @@
   {
    "id": "handbook:en:11-chromebooks:1",
    "lang": "en",
-   "text": "Support depends on the **board name**, not on the brand or the model you\nbought: the same board name is sold under several model names.\n\n1. In ChromeOS, open the browser and go to `chrome://system`, then search\n for **HWID**. The board name is the first word of it, before the first\n space or dash.\n2. Open MrChromebox's list of supported devices,\n docs.mrchromebox.tech/docs/supported-devices.html, and look for that\n board name. The list is grouped by processor generation and only has\n Intel and AMD machines. **If your board name is not in the list, it is\n not supported.** Do not try with a \"close\" model.\n3. Note the two columns that matter for the next steps: **RW_LEGACY** and\n **UEFI Firmware (Full ROM)**, and the **WP Method**.\n\nRaye also needs **25 GB** of free space and 3 GB of memory (8 GB\nrecommended). A Chromebook with 32 GB of storage is just enough, one with\n16 GB is not.",
+   "text": "Support depends on the **board name**, not on the brand or the model you\nbought: the same board name is sold under several model names.\n\n1. In ChromeOS, open the browser and go to `chrome://system`, then search\n for **HWID**. The board name is the first word of it, before the first\n space or dash.\n2. Open MrChromebox's list of supported devices,\n docs.mrchromebox.tech/docs/supported-devices.html, and look for that\n board name. The list is grouped by processor generation and only has\n Intel and AMD machines. **If your board name is not in the list, it is\n not supported.** Do not try with a \"close\" model.\n3. Note the two columns that matter for the next steps: **RW_LEGACY** and\n **UEFI Firmware (Full ROM)**, and the **WP Method**.\n\nRaye also needs **25 GB** of free space and 2 GB of memory (8 GB\nrecommended). A Chromebook with 32 GB of storage is just enough, one with\n16 GB is not.",
    "title": "Installing on a Chromebook › 1. Check that your Chromebook is supported",
    "url": null
   },
@@ -3313,7 +3313,7 @@
   "bureau/index.html": "f6e8e4abc1b606da",
   "deux-bureaux/index.html": "b0c432ab6a9a9a89",
   "discord/texts.py": "5bff52e13c468251",
-  "en/01-installing.md": "6fe679e1f196397a",
+  "en/01-installing.md": "621576c058bafe4f",
   "en/02-first-steps.md": "e5628e6ffa06fcf6",
   "en/03-updates.md": "36d9af561aa5cabf",
   "en/04-windows-programs.md": "58e1df6ae4ac3c82",
@@ -3323,7 +3323,7 @@
   "en/08-not-in-raye.md": "1225d088730e8bea",
   "en/09-windows-alongside.md": "4378c466bd1baa82",
   "en/10-for-developers.md": "53a32eb41ce34dbd",
-  "en/11-chromebooks.md": "e81ac2b17e547dce",
+  "en/11-chromebooks.md": "ad5716d38240121e",
   "en/12-hyprland.md": "f62a6125c1c73390",
   "en/13-go-live-on-tiktok.md": "bd3bd642c2b57370",
   "en/14-forgot-password.md": "63752727836bb4ef",
@@ -3337,18 +3337,18 @@
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
   "en/28-team-roles.md": "b0e583ee08a2b953",
   "en/desktop/index.html": "a43b72e288aa214b",
-  "en/download/index.html": "ca505d0b0c421933",
+  "en/download/index.html": "a98cc9e8569243b7",
   "en/games/index.html": "0850c777611db414",
-  "en/hardware/index.html": "34f843398d08c49e",
+  "en/hardware/index.html": "0ebaac3683c98ffd",
   "en/install/index.html": "a8a889f10f81d42a",
-  "en/old-pcs/index.html": "095ef052c7958390",
+  "en/old-pcs/index.html": "3adc86f4b78b0676",
   "en/questions/index.html": "4e0aaf3e3f8ece8c",
   "en/security/index.html": "0d592baf0a3bed0f",
   "en/two-desktops/index.html": "11d49eed5b400dd2",
   "en/updates/index.html": "3601005a8388447d",
   "en/whats-new/index.html": "3aaa254ba6620983",
   "en/windows-programs/index.html": "9ba41c5bd93d090c",
-  "fr/01-installer.md": "724e2ba23ec926aa",
+  "fr/01-installer.md": "82dbd93d7cbf0baf",
   "fr/02-premiers-pas.md": "b8dfd26bb3ee7ff0",
   "fr/03-mises-a-jour.md": "dffff5a2c751effd",
   "fr/04-programmes-windows.md": "2cb2fe621afea8b8",
@@ -3358,7 +3358,7 @@
   "fr/08-not-in-raye.md": "7d7869d5dc502398",
   "fr/09-windows-a-cote.md": "ab889732288946c1",
   "fr/10-pour-les-developpeurs.md": "107a3c65b7a3b576",
-  "fr/11-chromebooks.md": "cf307a9235fe2810",
+  "fr/11-chromebooks.md": "441afa4a65ea8b2e",
   "fr/12-hyprland.md": "50124c843b13d09d",
   "fr/13-direct-tiktok.md": "adc528ff4a2705a0",
   "fr/14-mot-de-passe-oublie.md": "ca5f35cb17b2c220",
@@ -3373,13 +3373,13 @@
   "fr/28-roles-equipe.md": "d277c835dff5301a",
   "installer/index.html": "bbc95021429d21b4",
   "jeux/index.html": "8b84cd56bbcc5061",
-  "materiel/index.html": "1100bf6e50e495ab",
+  "materiel/index.html": "af85d30c7c7d7dce",
   "mises-a-jour/index.html": "28971a6bbf323a57",
   "nouveautes/index.html": "fdeeed251dad92d6",
   "programmes-windows/index.html": "4f2e6580b3b98412",
   "questions/index.html": "9bd7697e396aaa3a",
   "securite/index.html": "17f09d9b53bef7b5",
-  "telecharger/index.html": "09cac87ac26c225b",
-  "vieux-pc/index.html": "644f8bcbb91b8f31"
+  "telecharger/index.html": "55cf9206422f3ef0",
+  "vieux-pc/index.html": "a3e3a632b2c871c2"
  }
 }

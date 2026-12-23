@@ -49,7 +49,7 @@ V1_TEXT = {
         "needs_items": [
             "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans "
             "l'ancien mode BIOS (disques MBR compris)",
-            "8 Go de mémoire conseillés",
+            "2 cœurs de processeur et 2 Go de mémoire au minimum, 8 Go conseillés",
             "{free} Go d'espace disque libre",
             "Une clé USB de 8 Go ou plus",
             "Secure Boot et puce TPM pris en charge, sans être obligatoires",
@@ -96,7 +96,7 @@ V1_TEXT = {
         "needs_items": [
             "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older "
             "BIOS mode (MBR disks too)",
-            "8 GB of memory recommended",
+            "2 processor cores and 2 GB of memory at least, 8 GB recommended",
             "{free} GB of free disk space",
             "A USB stick of 8 GB or more",
             "Secure Boot and a TPM chip are supported, not required",

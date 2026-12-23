@@ -183,7 +183,7 @@ DOWNLOAD = {
         "needs": "Configuration minimale",
         "needs_items": [
             "Un processeur Intel ou AMD 64 bits, démarrage en mode UEFI ou BIOS",
-            "4 Go de mémoire, 8 Go conseillés",
+            "2 Go de mémoire et 2 cœurs au minimum, 8 Go conseillés",
             "25 Go d'espace disque libre",
             "Une clé USB de 8 Go ou plus",
             "Démarrage sécurisé (Secure Boot) et puce TPM pris en charge, sans être obligatoires",
@@ -270,7 +270,7 @@ DOWNLOAD = {
         "needs": "What you need",
         "needs_items": [
             "A 64-bit Intel or AMD processor, starting in UEFI or BIOS mode",
-            "4 GB of memory, 8 GB recommended",
+            "2 GB of memory and 2 cores at least, 8 GB recommended",
             "25 GB of free disk space",
             "A USB stick of 8 GB or more",
             "Secure Boot and the TPM chip are supported, not required",
@@ -806,17 +806,17 @@ HOME = {
              "anti-triche dans le noyau, comme Valorant ou Fortnite, ne fonctionnent pas."),
             ("Quel PC faut-il ?",
              "Un PC Intel ou AMD 64 bits, qui démarre en mode UEFI ou dans l'ancien mode BIOS, "
-             "avec au moins 4 Go de mémoire. Une fois démarré, sans rien d'ouvert, Raye en "
+             "avec au moins 2 cœurs et 2 Go de mémoire. Une fois démarré, sans rien d'ouvert, Raye en "
              "utilise environ 850 Mo (mesuré dans une machine virtuelle "
-             "de test) : le reste est pour vos applis, et 8 Go valent mieux pour beaucoup "
-             "d'onglets ou les jeux. {full_list}"),
+             "de test). 2 Go suffisent pour le web et la bureautique avec peu d'onglets, "
+             "pas pour les jeux : 8 Go sont conseillés. {full_list}"),
             ("Et sur un vieux PC ?",
              "Raye démarre aussi dans l'ancien mode BIOS. Si le processeur est ancien, "
              "l'installation le dit dès sa première page : Raye fonctionne, mais certaines "
              "applis et certains jeux en demandent un plus récent. Nous l'avons essayé dans une "
              "machine virtuelle de test en mode BIOS, avec un processeur ancien, sans 3D et "
-             "2 Go de mémoire : Raye démarre, s'installe et ouvre le bureau. 4 Go ou plus "
-             "restent conseillés."),
+             "2 Go de mémoire : Raye démarre, s'installe et ouvre le bureau. 8 Go restent "
+             "conseillés."),
             ("Et sur un Chromebook ?",
              "Beaucoup de Chromebooks à processeur Intel ou AMD peuvent faire tourner Raye, "
              "avec un micrologiciel communautaire appelé MrChromebox. Raye règle la rangée de "
@@ -988,15 +988,15 @@ HOME = {
              "anti-cheat, like Valorant or Fortnite, don't run."),
             ("What kind of PC do I need?",
              "A 64-bit Intel or AMD PC that starts in UEFI mode or the older BIOS mode, with "
-             "at least 4 GB of memory. Once started, with nothing open, Raye uses about "
-             "850 MB of it (measured in a test virtual machine): the rest is "
-             "for your apps, and 8 GB is better for lots of tabs or games. {full_list}"),
+             "at least 2 cores and 2 GB of memory. Once started, with nothing open, Raye uses about "
+             "850 MB of it (measured in a test virtual machine). 2 GB is enough for the "
+             "web and office work with few tabs, not for games: 8 GB is recommended. {full_list}"),
             ("What about an older PC?",
              "Raye also starts in the older BIOS mode. If the processor is old, Setup says so "
              "on its first page: Raye runs, but some apps and games need a newer one. We tried "
              "it in a test virtual machine in BIOS mode, with an older processor, no 3D and "
-             "2 GB of memory: Raye starts, installs and opens the desktop. 4 GB or more is "
-             "still recommended."),
+             "2 GB of memory: Raye starts, installs and opens the desktop. 8 GB is still "
+             "recommended."),
             ("What about a Chromebook?",
              "Many Chromebooks with an Intel or AMD processor can run Raye, with a community "
              "firmware called MrChromebox. Raye sets up the top row of keys. It takes more "

@@ -419,11 +419,12 @@ OLDPCS = {
                  "A full install in BIOS mode wasn't redone with the current version: only the "
                  "start up to the installer was seen."),
                L("Si des utilisateurs ont fait tourner Raye sur de vrais PC Intel Celeron de 4 Go, "
-                 "il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. Sous 4 Go, le "
-                 "bureau peut être à l'étroit : 8 Go restent conseillés.",
+                 "il n'y a pas encore de mesure formelle sur un vrai PC de 2 Go. 2 Go suffisent "
+                 "pour le web et la bureautique avec peu d'onglets, pas pour les jeux : 8 Go "
+                 "restent conseillés.",
                  "While users have run Raye on real 4 GB Intel Celeron PCs, there are still no "
-                 "formal measurements on a real 2 GB PC. Under 4 GB, the desktop may feel tight: "
-                 "8 GB is still recommended."),
+                 "formal measurements on a real 2 GB PC. 2 GB is enough for the web and office "
+                 "work with few tabs, not for games: 8 GB is still recommended."),
                L("Raye est 64 bits : un PC 32 bits, ou un processeur de 64 bits trop ancien pour "
                  "le système de base, ne peut pas le démarrer.",
                  "Raye is 64-bit: a 32-bit PC, or a 64-bit processor too old for the base "
