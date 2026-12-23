@@ -65,7 +65,7 @@ export const legacyStyles = cache(() => {
   ).join("\n");
   return `@scope (body) to (.site-header, .site-footer, .skip-link) {\n${css}
 .legacy-content { background: none; }
-.legacy-content p a:not([class]) { text-decoration: underline; }
+.legacy-content :is(p, .dl-accept li) a:not([class]) { text-decoration: underline; }
 }
 html[data-theme="light"] body { --accent-text: #5d22cf; }
 html:not([data-theme="light"]) .legacy-content {
