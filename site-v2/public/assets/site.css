@@ -1244,3 +1244,5 @@ body { background: #131217; background-attachment: scroll; }
   75% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-0.4rem); }
 }
+
+.help-open.help-aside:not(:focus-visible) { opacity: 0; pointer-events: none; }

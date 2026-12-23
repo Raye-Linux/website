@@ -722,6 +722,27 @@
     });
   });
 
+  // The launcher floats over the page: it steps aside while a link or a
+  // control is under it, and stays reachable from the keyboard.
+  var COVERABLE = "a[href],button,input,select,textarea,summary,label";
+  var queued = false;
+  function clearTheWay() {
+    queued = false;
+    var mine = button.getBoundingClientRect();
+    var covering = panel.hidden && Array.prototype.some.call(document.querySelectorAll(COVERABLE), function (node) {
+      if (node === button || panel.contains(node)) return false;
+      var box = node.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.left < mine.right && box.right > mine.left
+        && box.top < mine.bottom && box.bottom > mine.top;
+    });
+    button.classList.toggle("help-aside", covering);
+  }
+  function queueCheck() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(clearTheWay);
+  }
+
   function ready(fn) {
     if (document.readyState !== "loading") fn();
     else document.addEventListener("DOMContentLoaded", fn);
@@ -729,5 +750,10 @@
   ready(function () {
     document.body.appendChild(button);
     document.body.appendChild(panel);
+    addEventListener("scroll", queueCheck, { passive: true, capture: true });
+    addEventListener("resize", queueCheck);
+    addEventListener("click", queueCheck);
+    if (window.ResizeObserver) new ResizeObserver(queueCheck).observe(document.body);
+    queueCheck();
   });
 })();
