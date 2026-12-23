@@ -164,7 +164,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(r.getheader("Connection"), "close")
 
     def test_rate_limit_shared_by_an_ipv6_64(self):
-        for i in range(5):
+        for i in range(srv.SIGNUPS_PER_IP_HOUR):
             r, _ = self.subscribe(email=f"v{i}@x.ca", ip=f"2001:db8:1:2::{i + 1:x}")
             self.assertEqual(r.status, 200)
         r, _ = self.subscribe(email="v9@x.ca", ip="2001:db8:1:2:ffff:ffff:ffff:ffff")
@@ -201,7 +201,7 @@ class ServerTests(unittest.TestCase):
         conn.close()
 
     def test_rate_limit_per_ip(self):
-        for i in range(5):
+        for i in range(srv.SIGNUPS_PER_IP_HOUR):
             r, _ = self.subscribe(email=f"u{i}@x.ca")
             self.assertEqual(r.status, 200)
         r, body = self.subscribe(email="u9@x.ca")
