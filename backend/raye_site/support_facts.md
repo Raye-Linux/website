@@ -117,6 +117,7 @@ STORE, UPDATES, DRIVERS
 - The Store has Flatpak apps, system packages and Windows apps.
 - Raye Update finds and installs updates by itself; updates come through it, no reinstall needed.
 - Raye installs the driver the PC needs (NVIDIA etc.) by itself on the first start.
+- NVIDIA driver versions: the ISO itself carries no NVIDIA driver. With internet, Raye installs the version that fits the card. Driver 470 (most GeForce GTX 600 and 700 cards, not the GTX 750) is not in the ISO nor in Ubuntu 26.04, where the oldest one is 535: those cards run on the open source nouveau driver.
 - Settings > Raye Update > Optional updates: drivers for the hardware that Raye does not install on its own, and other kernels under "Other updates". Since 1.0 the Raye kernel is the one Raye starts.
 
 CUSTOMIZING

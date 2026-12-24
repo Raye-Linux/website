@@ -150,7 +150,7 @@
   {
    "id": "download:fr:0.0",
    "lang": "fr",
-   "text": "3,2 Go · ISO 64 bits, démarrage UEFI ou BIOS · 20 décembre 2026\n\nTélécharger l'ISO\n\nNotes de version",
+   "text": "3,2 Go · ISO 64 bits, démarrage UEFI ou BIOS · 20 décembre 2026\n\nTélécharger l'ISO\n\nNotes de version\n\nPour comparer les versions : Raye Linux sur DistroScope",
    "title": "Raye Linux 3.0.1",
    "url": "/telecharger/#file-title"
   },
@@ -808,7 +808,7 @@
   {
    "id": "download:en:0.0",
    "lang": "en",
-   "text": "3.2 GB · 64-bit ISO, UEFI or BIOS start · December 20, 2026\n\nDownload the ISO\n\nRelease notes",
+   "text": "3.2 GB · 64-bit ISO, UEFI or BIOS start · December 20, 2026\n\nDownload the ISO\n\nRelease notes\n\nTo compare versions: Raye Linux on DistroScope",
    "title": "Raye Linux 3.0.1",
    "url": "/en/download/#file-title"
   },
@@ -3337,7 +3337,7 @@
   "en/27-senior-admin-guide.md": "fb9f69bc952548a7",
   "en/28-team-roles.md": "b0e583ee08a2b953",
   "en/desktop/index.html": "a43b72e288aa214b",
-  "en/download/index.html": "a98cc9e8569243b7",
+  "en/download/index.html": "c4296d5247e194fe",
   "en/games/index.html": "0850c777611db414",
   "en/hardware/index.html": "0ebaac3683c98ffd",
   "en/install/index.html": "a8a889f10f81d42a",
@@ -3379,7 +3379,7 @@
   "programmes-windows/index.html": "4f2e6580b3b98412",
   "questions/index.html": "9bd7697e396aaa3a",
   "securite/index.html": "17f09d9b53bef7b5",
-  "telecharger/index.html": "55cf9206422f3ef0",
+  "telecharger/index.html": "300950ad8a5b5d21",
   "vieux-pc/index.html": "a3e3a632b2c871c2"
  }
 }
