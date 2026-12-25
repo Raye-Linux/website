@@ -58,7 +58,9 @@ class Site:
         return (V.PAGES if key in V.PAGES else V.NATIVE)[key]["name"][lang]
 
     def fill(self, text, lang):
-        """{p:key}, {m:key}, {v} and {free} in a text."""
+        """{p:key}, {m:key}, {v}, {need} and {free} in a text."""
+        # the minimum PC is written once, on the download page
+        text = text.replace("{need}", download.V1_TEXT[lang]["needs_items"][1])
         text = re.sub(r"\{p:([a-z0-9]+)\}", lambda m: self.path(m.group(1), lang), text)
         text = re.sub(r"\{m:([a-z]+)\}",
                       lambda m: V.MEASURES[m.group(1)]["value"][lang].replace(" ", NBSP), text)
@@ -287,6 +289,17 @@ class Site:
                               f"<p>{self.t(a, lang)}</p>\n</div>"
                               for i, (q, a) in enumerate(b[1], 1))
             return f'<div class="v1-qa">\n{items}\n</div>'
+        if kind == "history":
+            return self.timeline(b[1], lang, "h3")
+        if kind == "faq":
+            body, n = [], 0
+            for group, items in b[1]:
+                body.append(f'<h2 class="qa-group">{self.t(group, lang)}</h2>')
+                for q, a in items:
+                    n += 1
+                    body.append(f'<div class="qa-open">\n<h3 id="q{n}">{self.t(q, lang)}</h3>\n'
+                                f"<p>{self.t(a, lang)}</p>\n</div>")
+            return '<div class="v1-qa">\n' + "\n".join(body) + "\n</div>"
         if kind == "timeline":
             return self.timeline(b[1], lang)
         if kind == "pair":
@@ -310,7 +323,7 @@ class Site:
             cols.append(f'<div>\n<h3>{title[lang]}</h3>\n<ul>\n{lis}\n</ul>\n</div>')
         return '<div class="pair">\n' + "\n".join(cols) + "\n</div>"
 
-    def timeline(self, entries, lang):
+    def timeline(self, entries, lang, tag="h2"):
         ui = V.UI[lang]
         items = []
         for date, version, text in entries:
@@ -318,7 +331,7 @@ class Site:
                 when = f'<time datetime="{date}">{self.b.date_text(lang, date)}</time>'
             else:
                 when = f'<span class="tl-later">{ui["to_come"]}</span>'
-            items.append(f'<li>\n<div class="tl-head">\n<h2>{self.t(version, lang)}</h2>\n'
+            items.append(f'<li>\n<div class="tl-head">\n<{tag}>{self.t(version, lang)}</{tag}>\n'
                          f'{when}\n</div>\n<p>{self.t(text, lang)}</p>\n</li>')
         return '<ol class="timeline">\n' + "\n".join(items) + "\n</ol>"
 
@@ -360,7 +373,8 @@ class Site:
     def content_page(self, lang, key):
         c = V.CONTENT[key]
         h1 = self.t(c["h1"], lang)
-        title = f"{re.sub('<[^>]+>', '', h1)} · Raye Linux"
+        title = re.sub('<[^>]+>', '', h1)
+        title += "" if "Raye Linux" in title else " · Raye Linux"
         main = f"""<header class="page-head">
 <p class="eyebrow">{c['eyebrow'][lang]}</p>
 <h1>{h1}</h1>

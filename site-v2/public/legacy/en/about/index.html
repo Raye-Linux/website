@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who makes Raye, and how · Raye Linux</title>
-<meta name="description" content="Who makes Raye Linux, why, how it&#x27;s built and checked, its licenses and the source code.">
+<title>About Raye Linux</title>
+<meta name="description" content="What Raye Linux is, who it is for, how the project moved forward since 2023, how it is made today and what comes next.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/en/about/">
@@ -12,12 +12,12 @@
 <link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/a-propos/">
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/a-propos/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=a3cf61b539">
+<link rel="stylesheet" href="/assets/site.css?v=a6838815e9">
+<link rel="stylesheet" href="/assets/v1.css?v=e7f5d4c56e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
-<meta property="og:title" content="Who makes Raye, and how · Raye Linux">
-<meta property="og:description" content="Who makes Raye Linux, why, how it&#x27;s built and checked, its licenses and the source code.">
+<meta property="og:title" content="About Raye Linux">
+<meta property="og:description" content="What Raye Linux is, who it is for, how the project moved forward since 2023, how it is made today and what comes next.">
 <meta property="og:url" content="https://www.rayelinux.com/en/about/">
 <meta property="og:locale" content="en_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-en-1600.jpg?v=76279b45e5">
@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
-<script src="/assets/support.js?v=4cc97a9ac9" defer></script>
+<script src="/assets/support.js?v=dac26b34d8" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -74,17 +74,116 @@
 <main id="main">
 <header class="page-head">
 <p class="eyebrow">The project</p>
-<h1>Who makes Raye, and how</h1>
-<p class="lede">Raye is made by one person, me, in Quebec. The first working image dates from October 30, 2026.</p>
+<h1>About Raye Linux</h1>
+<p class="lede">Raye Linux is a free Linux that looks and works like Windows 11. I started the project in early 2023, with a friend.</p>
 </header>
 <div class="article">
-<p>The current stable release is <a href="/en/whats-new/">Raye Linux 3.0</a>.</p>
-<h2 id="why">Why</h2>
+<p>The current stable release is <a href="/en/whats-new/">Raye Linux 3.0.2</a>.</p>
+<h2 id="why">Who it is for</h2>
 <p>I make Raye for someone who knows Windows 11 and wants to change systems without learning again where things are: the taskbar, Start, the shortcuts, Settings. Raye keeps that layout. When it departs from it, as with drive letters, the page about it says why.</p>
-<h2 id="how">How it's made</h2>
-<p>Raye Linux is based on Ubuntu 26.04 LTS. On top of it, about fifteen code repositories are Raye's own: the desktop and its theme, the installer, Settings, the Store, Raye Update, File Explorer, Task Manager and the other apps, the optional kernel, the handbook and this website.</p>
-<p>Before publishing a version, I install it from scratch on the test machine and update it from the previous one; since 0.3, screenshots are taken every 250 ms during startup. The packages are signed, and published on two copies checked to be identical file by file.</p>
-<h2 id="licence">Licenses and source code</h2>
+<h2 id="history">How it moved forward</h2>
+<p>The project started in early 2023. The public code repositories came much later. Here is what I can date, oldest first.</p>
+<ol class="timeline">
+<li>
+<div class="tl-head">
+<h3>0.1</h3>
+<time datetime="2026-10-30">October 30, 2026</time>
+</div>
+<p>The first working image, never published.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>The website</h3>
+<time datetime="2026-10-31">October 31, 2026</time>
+</div>
+<p>rayelinux.com opens, with a “coming soon” page.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.2 Beta</h3>
+<time datetime="2026-11-08">November 8, 2026</time>
+</div>
+<p>The first packages published.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.2 Beta 2</h3>
+<time datetime="2026-11-09">November 9, 2026</time>
+</div>
+<p>Two rounds of fixes in the same night.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.3 Beta</h3>
+<time datetime="2026-11-11">November 11, 2026</time>
+</div>
+<p>Task Manager and a rebuilt File Explorer.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.5 Beta</h3>
+<time datetime="2026-11-14">November 14, 2026</time>
+</div>
+<p>The first image anyone can download.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0 Beta</h3>
+<time datetime="2026-11-19">November 19, 2026</time>
+</div>
+<p>The Clock and Graphics Card apps, reviews in the Store and Try without installing.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0 Beta 2</h3>
+<time datetime="2026-11-21">November 21, 2026</time>
+</div>
+<p>A second desktop to choose, the Windows 10 look and the automatic game mode.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0</h3>
+<time datetime="2026-11-26">November 26, 2026</time>
+</div>
+<p>The first stable release.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>2.0</h3>
+<time datetime="2026-12-11">December 11, 2026</time>
+</div>
+<p>A newer kernel, the on-screen keyboard and Windows games on older graphics chips.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0</h3>
+<time datetime="2026-12-19">December 19, 2026</time>
+</div>
+<p>PIN sign-in, the Windows 10 look and custom resolutions.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0.1</h3>
+<time datetime="2026-12-20">December 20, 2026</time>
+</div>
+<p>A new image with the fixes for 3.0.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0.2</h3>
+<time datetime="2026-12-23">December 23, 2026</time>
+</div>
+<p>An update: fixes for Broadcom Wi-Fi, the taskbar, the lock screen and Windows programs.</p>
+</li>
+</ol>
+<h2 id="how">How it's made today</h2>
+<p>I, techoraye, make Raye in Quebec, with a small team and testers. The <a href="/en/team/">Team</a> page names them.</p>
+<p>Raye Linux is based on Ubuntu 26.04 LTS. On top of it, Raye's code repositories cover the desktop and its theme, the installer, Settings, the Store, Raye Update, File Explorer, Task Manager and the other apps, the kernel, the handbook and this website.</p>
+<p>Updates go through four channels: Dev, Beta, Public Beta and Stable. Something new starts on Dev and moves towards Stable as it gets tried. The detail is on the <a href="/en/insider/">Raye Insider</a> page.</p>
+<h2 id="next">What comes next</h2>
+<p>The next major release is Raye Linux 4.0, “Moonbow”.</p>
+<h2 id="licence">Free, and where the code is</h2>
+<p>Raye is free. The <a href="/en/source/">Source code</a> page says where to find each repository.</p>
 <p>Raye is mostly made of free software; some hardware firmware, which Wi-Fi or graphics cards need, is not. What I write for Raye is under the GPL, version 3 or later; pieces taken from elsewhere keep their license (GPL, LGPL, MIT, BSD), and the handbook is under CC BY-SA 4.0. You may use, copy and change it under those licenses.</p>
 <p>For the source code of a Raye package, write to <a href="mailto:bonjour@rayelinux.com">bonjour@rayelinux.com</a> naming the package and its version: I'll send it to you.</p>
 <h2 id="marks">Trademarks</h2>
