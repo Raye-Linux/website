@@ -174,7 +174,7 @@ def v1_sections(html_text, level="h2"):
     out = []
     for n, (at, anchor) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(main)
-        for head, body in page_sections(main[at:end], level)[:1]:
+        for head, body in page_sections(main[at:end], level):
             out.append((anchor, head, body))
     return out
 
