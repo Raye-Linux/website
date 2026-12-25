@@ -38,6 +38,7 @@ class Discord:
     def __init__(self, token, guild, opener=None):
         self.token, self.guild = token, guild
         self.opener = opener or urllib.request.build_opener()
+        self.retry_after = 0                   # seconds asked by the last 429
 
     def call(self, method, path, body=None, reason=None):
         headers = {"Authorization": "Bot " + self.token, "User-Agent": AGENT}
@@ -53,6 +54,8 @@ class Discord:
                 raw = r.read()
                 return r.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                self.retry_after = _retry_after(exc)
             return exc.code, None
         except (OSError, ValueError) as exc:     # timeout, network down, bad JSON
             log.info("Discord not reached (%s)", type(exc).__name__)
@@ -94,6 +97,13 @@ class Discord:
         body.update(extra or {})
         status, msg = self.call("POST", "/channels/%s/messages" % chan["id"], body)
         return (chan["id"], msg["id"]) if status == 200 and msg else None
+
+
+def _retry_after(exc):
+    try:
+        return min(float(json.loads(exc.read())["retry_after"]), 600)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return 60
 
 
 def run_once(db_path, conf, discord, clock=time.time):

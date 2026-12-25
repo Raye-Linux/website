@@ -1,6 +1,11 @@
 {
   "guild": "1570836408745074770",
   "dm": false,
+  "role_guard": "watch",
+  "guard_extra_roles": [],
+  "owner_discord_id": "",
+  "owner_accounts": [],
+  "team_channel": "",
   "roles": {
     "beta_tester": "1573126541821607996",
     "public_beta_tester": "1573126540873441402",
