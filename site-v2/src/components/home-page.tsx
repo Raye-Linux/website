@@ -18,24 +18,31 @@ import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
 import { HomeHeaderScroll } from "./home-header-scroll";
 import { shotText } from "@/lib/hero-shot";
+import { isHolidaySeason } from "@/lib/season";
+import { Snow } from "./snow";
 
 const featureShots = ["explorer", "settings"];
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const notInRayeHref = locale === "en" ? "/en/docs/not-in-raye/" : "/docs/pas-dans-raye/";
+  const holidays = isHolidaySeason();
   const installDocHref = locale === "en" ? "/en/docs/installing/" : "/docs/installer/";
 
   return (
     <main id="main" className="home-page" tabIndex={-1}>
       <HomeHeaderScroll />
       <StructuredData locale={locale} />
+      {holidays && <Snow />}
 
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-stack">
-          <h1 id="hero-title">
-            <span>{t.hero.title[0]}</span>{" "}<span>{t.hero.title[1]}</span>
-          </h1>
+          <div>
+            {holidays && <p className="hero-greeting">{t.hero.holidays}</p>}
+            <h1 id="hero-title">
+              <span>{t.hero.title[0]}</span>{" "}<span>{t.hero.title[1]}</span>
+            </h1>
+          </div>
           <div className="hero-side">
             <p className="hero-lead">{t.hero.body}</p>
           <div className="hero-actions">

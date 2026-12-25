@@ -1323,3 +1323,13 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 .help-open.help-aside:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* room for the Help button under the last footer links */
 .footer-bottom { padding-bottom: 5.5rem; }
+
+/* Holidays, 24 December to 1 January (lib/season.ts) */
+.brand { position: relative; }
+.brand img.brand-hat, .site-header .brand img.brand-hat { position: absolute; left: 7px; top: -7px; width: 21px; height: 17px; transform: rotate(8deg); }
+.hero-greeting { margin: 0 0 .75rem; color: var(--accent-text); font-size: 1.05rem; font-weight: 600; }
+.home-page { position: relative; }
+.snow { position: absolute; inset: 0 0 auto; height: 100vh; overflow: hidden; pointer-events: none; }
+.snow span { position: absolute; top: -10px; border-radius: 50%; background: var(--accent-text); opacity: .45; animation: snow-fall linear infinite; }
+@keyframes snow-fall { to { transform: translate3d(28px, 102vh, 0); opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
