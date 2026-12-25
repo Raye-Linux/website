@@ -617,7 +617,9 @@ JS = r"""
   function loadTeam() {
     var tools = $('tools'); tools.textContent = '';
     tools.appendChild(button('Add a member', null, addMember));
+    var places = el('span', '', 'meta'); tools.appendChild(places);
     getList('members', function (j) {
+      if (j.ok) places.textContent = j.admin_places ? j.admin_places + ' admin place is free' : 'Admin is full';
       showList(j, j.members, 'Cannot load the team.', 'No member yet.',
         function (m) {
           return [nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.status !== 'active' ? ', ' + m.status : '') +

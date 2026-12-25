@@ -127,7 +127,8 @@ def handle(h, method, path, query):
             return ok({"key": app.notifier.public_key()})
         if tail == "members" and sf.team:
             rows, bar = sf.team.page(query)
-            return ok({"members": rows, "list": bar})
+            return ok({"members": rows, "list": bar,
+                       "admin_places": sf.team.free_places("admin")})
         if tail == "proposals" and getattr(app, "proposals", None):
             rows, bar = app.proposals.page(query)
             return ok({"proposals": rows, "list": bar, "auto": app.proposals.auto_mode()})
@@ -462,7 +463,9 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             if role in st_staff_roles() and not _owner(who):
                 return fail(403, "owner_only")
             if fields.get("add") is True and role in team_mod.CLOSED_ROLES:
-                return fail(409, "role_full")
+                refused = _closed_refusal(sf, who, name, role)
+                if refused:
+                    return fail(*refused)
             note = _note(fields)
             if fields.get("bug") is True and fields.get("add") is not True:
                 note = _bug_note(note)
@@ -491,6 +494,18 @@ def _member_action(sf, who, name, action, fields, ok, fail):
     sf.record(who, "member " + action, None, name)
     sf.on_change()
     return ok({"member": _view(team.member(name), sf)})
+
+
+def _closed_refusal(sf, who, name, role):
+    """(status, error) when this closed role cannot be given, else None. The place
+    itself is taken by change_role, so two requests cannot both get the last one."""
+    if not _the_owner(who, sf.team):
+        return 403, "owner_only"
+    member = sf.team.member(name) or {}
+    held = "site:" + role in member.get("roles", []) or role in member.get("suspended", [])
+    if not held and not sf.team.free_places(role):
+        return 409, "role_full"
+    return None
 
 
 def _verification(v, ref):

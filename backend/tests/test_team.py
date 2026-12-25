@@ -2,11 +2,13 @@
 staff keys, the mails to applicants and the import of earlier members."""
 
 import os
+import threading
 import unittest
 from contextlib import closing
 
 from raye_site import applications as apps
 from raye_site import staff as st
+from raye_site import staff_routes as routes
 from raye_site import team as tm
 from raye_site.team_mail import Sender
 
@@ -307,13 +309,64 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.team.member("new.one")["probation"], 1)
         self.assertNotIn(("discord", "moderator", "add"), self.grants())
 
-    def test_the_admin_role_is_full_so_nobody_new_gets_it(self):
-        self.team.add_member("new.one", "new@example.org", "moderator", "owner")
-        self.assertFalse(self.team.change_role("new.one", "admin", True, "owner"))
-        roles = self.team.member("new.one")["roles"]
-        self.assertNotIn("site:admin", roles)
-        self.assertNotIn(("discord", "admin", "add"), self.grants())
+    def test_one_more_admin_and_then_it_is_full_again(self):
+        for name in ("new.one", "other.one"):
+            self.team.add_member(name, name + "@example.org", "moderator", "owner")
+        self.assertEqual(self.team.free_places("admin"), 1)
+        self.assertTrue(self.team.change_role("new.one", "admin", True, "owner"))
+        self.assertIn(("discord", "admin", "add"), self.grants("new.one"))
+        self.assertEqual(self.team.free_places("admin"), 0)
+        self.assertFalse(self.team.change_role("other.one", "admin", True, "owner"))
+        self.assertNotIn("site:admin", self.team.member("other.one")["roles"])
+        self.assertNotIn(("discord", "admin", "add"), self.grants("other.one"))
+        # who holds it loses and costs nothing
+        self.assertTrue(self.team.change_role("new.one", "admin", True, "owner"))
+        self.team.init()                      # a restart does not open the place again
+        self.assertEqual(self.team.free_places("admin"), 0)
+
+    def test_admin_never_comes_with_a_new_member(self):
         self.assertIsNone(self.team.add_member("other.one", "o@example.org", "admin", "owner"))
+        self.assertEqual(self.team.free_places("admin"), 1)
+
+    def test_an_unknown_member_does_not_use_the_place(self):
+        self.assertFalse(self.team.change_role("nobody", "admin", True, "owner"))
+        self.assertEqual(self.team.free_places("admin"), 1)
+
+    def test_two_at_the_same_time_cannot_both_get_admin(self):
+        names = ["m%d.one" % i for i in range(6)]
+        for name in names:
+            self.team.add_member(name, name + "@example.org", "beta", "owner")
+        start, got = threading.Barrier(len(names)), []
+
+        def give(name):
+            start.wait()
+            got.append(self.team.change_role(name, "admin", True, "owner"))
+
+        threads = [threading.Thread(target=give, args=(n,)) for n in names]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(got), [False] * 5 + [True])
+        holders = [n for n in names if "site:admin" in self.team.member(n)["roles"]]
+        self.assertEqual(len(holders), 1)
+
+    def route(self, who, name, role="admin", add=True):
+        out = []
+        self.staff.team = self.team
+        routes._member_action(self.staff, who, name, "role", {"role": role, "add": add},
+                              lambda payload, status=200: out.append((status, None)),
+                              lambda status, error, *a, **k: out.append((status, error)))
+        return out[0]
+
+    def test_only_the_owner_gives_admin_from_the_panel(self):
+        self.team.add_member("helper", "h@example.org", "team", "owner")
+        self.team.add_member("new.one", "new@example.org", "beta", "owner")
+        for who in ("staff:helper", "admin:helper", "account:helper"):
+            self.assertEqual(self.route(who, "new.one"), (403, "owner_only"), who)
+        self.assertEqual(self.team.free_places("admin"), 1)
+        self.assertEqual(self.route("Ana Owner", "new.one"), (200, None))
+        self.assertEqual(self.route("Ana Owner", "helper"), (409, "role_full"))
 
     def test_a_member_is_linked_to_their_account_by_email(self):
         self.team.add_member("new.one", "new@example.org", "beta", "owner")
