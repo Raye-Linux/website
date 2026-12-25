@@ -3,6 +3,7 @@ staff keys, the mails to applicants and the import of earlier members."""
 
 import os
 import unittest
+from contextlib import closing
 
 from raye_site import applications as apps
 from raye_site import staff as st
@@ -369,63 +370,72 @@ class TeamTests(unittest.TestCase):
         self.assertTrue(self.team.github_event("octocat", 2, "PR merged", "gh-pr:files#5"))
         self.assertEqual(self.team.member(name)["score"], start + 2)
 
-    def test_members_without_github_are_asked_once_and_their_reply_is_kept(self):
+    def test_developers_and_translators_are_asked_once_with_the_page(self):
         from raye_site import grants
-        self.team.add_member("new.one", "new@example.org", "developer", "owner")
-        self.assertEqual(self.team.ask_github(), ["new.one"])
-        self.assertEqual(self.team.ask_github(send=True), ["new.one"])
-        self.assertEqual(self.team.ask_github(send=True), [])
-        sent, replies = [], [{"id": "101", "author": {"id": "77"}, "content": "sure"},
-                             {"id": "102", "author": {"id": "77"}, "content": "github.com/octocat"}]
-
-        class FakeDiscord:
-            def find(self, name): return "77"
-            def member(self, user): return 200, "new.one"
-            def dm_open(self, user, text): sent.append(text); return ("c1", "100")
-            def dm(self, user, text): sent.append(text); return True
-            def call(self, method, path, body=None):
-                return 200, [r for r in replies if int(r["id"]) > int(path.split("after=")[1].split("&")[0])]
-        conf = {"roles": {}, "guild": "1"}
-        self.addCleanup(setattr, grants, "github_exists", grants.github_exists)
-        grants.github_exists = lambda login: login == "octocat"
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertIn("GitHub username", sent[0])
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("new.one")["github"], "octocat")
-        self.assertIn("octocat", sent[-1])
-        n = len(sent)
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(len(sent), n)          # answered: never read again
-        self.assertEqual(grants.reply_login("it is octocat"), None)
-
-    def test_a_developer_without_github_after_48_hours_is_unranked(self):
-        from raye_site import grants
-        self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
-        self.team.add_member("tester.one", "t@example.org", "beta", "owner")
-        self.team.add_member("boss", "b@example.org", "developer", "owner")
+        for name, role in (("dev.one", "developer"), ("tr.one", "translator"), ("tester.one", "beta"),
+                           ("boss", "developer"), ("linked.one", "developer")):
+            self.team.add_member(name, name + "@example.org", role, "owner")
         self.team.change_role("boss", "team", True, "owner")
-        self.assertNotIn("boss", self.team.ask_github(send=True))
+        self.team.set_github("dev.one", "typed-name", "owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET discord_id = discord")
+        self.team.link_github("linked.one", "octocat", "9")
+        self.assertEqual(sorted(self.team.ask_github()), ["dev.one", "tr.one"])
         sent = []
 
         class FakeDiscord:
-            def find(self, name): return {"dev.one": "1", "tester.one": "2"}.get(name, "3")
-            def member(self, user): return 200, {"1": "dev.one", "2": "tester.one"}.get(user, "boss")
+            def find(self, name): return name
+            def member(self, user): return 200, user
             def dm_open(self, user, text): sent.append((user, text)); return ("c" + user, "100")
             def dm(self, user, text): sent.append((user, text)); return True
             def call(self, method, path, body=None): return 200, []
         conf = {"roles": {}, "guild": "1"}
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        texts = dict(sent)
-        self.assertIn("48 hours", texts["1"])
-        self.assertNotIn("48 hours", texts["2"])
-        self.clock.advance(47 * 3600)
+        self.assertEqual([t for t in sent if "GitHub" in t[1]], [])        # a dry run queues nothing
+        self.team.ask_github(send=True)
+        self.assertEqual(self.team.ask_github(send=True), [])
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("dev.one")["status"], "active")
-        self.clock.advance(2 * 3600)
+        asked = {u: t for u, t in sent if "GitHub" in t}
+        self.assertEqual(set(asked), {"dev.one", "tr.one"})
+        for text in asked.values():
+            self.assertEqual(text.count("https://rayelinux.com/api/team/github"), 2)    # English, French
+            self.assertIn("Bonjour", text)
+            self.assertNotRegex(text, r"48|remove|retir")
+
+    def test_no_answer_never_takes_a_role_and_an_answer_gets_the_page_once(self):
+        from raye_site import grants
+        self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET discord_id = '1'")
+        self.team.ask_github(send=True)
+        sent, replies = [], []
+
+        class FakeDiscord:
+            def find(self, name): return "1"
+            def member(self, user): return 200, "dev.one"
+            def dm_open(self, user, text): return ("c1", "100")
+            def dm(self, user, text): sent.append(text); return True
+            def call(self, method, path, body=None): return 200, list(replies)
+        conf = {"roles": {}, "guild": "1"}
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("dev.one")["status"], "revoked")
-        self.assertEqual(self.team.member("tester.one")["status"], "active")
-        self.assertIn("apply again", sent[-1][1])
+        before = (self.team.member("dev.one")["roles"], self.team.member("dev.one")["score"])
+        for hours in (49, 24 * 5):
+            self.clock.advance(hours * 3600)
+            grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        sent.clear()
+        replies.append({"id": "101", "author": {"id": "1"}, "content": "octocat"})
+        for _ in range(3):
+            grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("https://rayelinux.com/api/team/github", sent[0])
+        m = self.team.member("dev.one")
+        self.assertEqual((m["github"], m["status"]), (None, "active"))
+        self.assertEqual((m["roles"], m["score"]), before)
+        # somebody who already got the older answer hears nothing new
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE github_asks SET done_at = NULL, nudged = 1, asked_at = ?", (self.clock(),))
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(len(sent), 1)
 
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")

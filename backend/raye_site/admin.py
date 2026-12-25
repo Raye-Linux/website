@@ -77,7 +77,8 @@ def main(argv=None) -> int:
     ti.add_argument("--apply", action="store_true", help="really write them")
     ta = tsub.add_parser("announce", help="tell existing members about the system, once each")
     ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
-    tg = tsub.add_parser("ask-github", help="ask members with no GitHub account, once, on Discord")
+    tg = tsub.add_parser("ask-github", help="ask developers and translators to connect GitHub, once,"
+                                          " on Discord (dry run)")
     tg.add_argument("--send", action="store_true", help="really queue the Discord messages")
     tr = tsub.add_parser("rescore", help="the value scale on the points already given (dry run)")
     tr.add_argument("--prs", help="what each merged PR is worth: raye-forge github.sync assess --dump")
@@ -208,13 +209,7 @@ def team_command(args, join) -> int:
         todo = group.ask_github(send=args.send)
         print("\n".join(todo))
         if todo and not args.send:
-            for name in todo:
-                m = group.member(name)
-                if "site:developer" in m["roles"] or "site:translator" in m["roles"]:
-                    print("--- sample Discord message (developer/translator) ---\n" + github_ask_text(m))
-                    break
-            print("--- sample Discord message (others) ---\n" + github_ask_text(
-                {"discord": todo[0], "roles": []}))
+            print("--- sample Discord message ---\n" + github_ask_text({"discord": todo[0]}))
         print(f"{'queued' if args.send else 'would ask'}: {len(todo)}")
         return 0
     if args.what == "announce":

@@ -363,22 +363,128 @@ class StaffCorrectionTests(Base):
         grants.run_once(self.config.db_path, {"roles": {}, "guild": "1"}, FakeDiscord(), self.clock)
         self.assertEqual(self.team.member("bob.dev")["status"], "active")
 
-    def test_a_name_typed_on_discord_never_replaces_nor_shares_an_account(self):
-        self.member("alice_dev", "alice-octocat", "424242")
-        self.assertFalse(self.team.set_github("alice_dev", "other", "discord reply", staff=False))
-        self.assertEqual(self.record("alice_dev")[2], "verified")
-        self.member("bob.dev", discord_id="77")
-        with closing(sqlite3.connect(self.config.db_path)) as conn, conn:
-            conn.execute("INSERT INTO github_asks (discord, channel, after, asked_at) VALUES"
-                         " ('bob.dev', 'c', '1', ?)", (self.clock() - 3 * 86400,))
-        fake = FakeDiscord([{"id": "5", "author": {"id": "77"}, "content": "alice-octocat"}])
-        self.addCleanup(setattr, grants, "github_exists", grants.github_exists)
-        grants.github_exists = lambda login: True
-        for _ in range(2):
-            grants.run_once(self.config.db_path, {"roles": {}, "guild": "1"}, fake, self.clock)
-        self.assertEqual(self.record("bob.dev"), (None, None, None))
-        self.assertEqual(self.team.member("bob.dev")["status"], "active")
-        self.assertNotIn("alice_dev", " ".join(fake.sent))
+
+class MemberPageTests(Base):
+    """/api/team/github: a present member proves Discord, then GitHub, then confirms."""
+    PATH = "/api/team/github"
+
+    def page(self, cookie=None, lang="en-US,en"):
+        status, _, raw = self.request("GET", self.PATH, headers=dict(
+            {"Accept-Language": lang}, **({"Cookie": cookie} if cookie else {})))
+        return status, raw.decode()
+
+    def token(self, cookie):
+        return re.search(r'name="t" value="([0-9a-f]+)"', self.page(cookie)[1]).group(1)
+
+    def confirm(self, cookie, token=None, **headers):
+        status, _, raw = self.request("POST", self.PATH, body={"t": token or self.token(cookie)},
+                                      headers=dict({"Cookie": cookie}, **headers))
+        return status, raw.decode()
+
+    def test_the_way_through_without_a_raye_account(self):
+        self.member("alice_dev", "wrong-name", discord_id="1")
+        self.assertIn("/api/oauth/discord/start?return=/api/team/github", self.page()[1])
+        cookie = self.session(("1", "alice_new_name"))
+        text = self.page(cookie)[1]
+        self.assertIn("wrong-name (typed, not connected)", text)
+        self.assertIn("/api/oauth/github/start?return=/api/team/github", text)
+        self.provider.github = (424242, "alice-octocat")
+        self.connect("github", cookie)
+        self.assertIn("alice-octocat", self.page(cookie)[1])
+        self.assertEqual(self.record("alice_dev")[0], "wrong-name")       # looking changes nothing
+        status, text = self.confirm(cookie)
+        self.assertEqual(status, 200)
+        self.assertIn("alice-octocat (connected)", text)
+        self.assertEqual(self.record("alice_dev"), ("alice-octocat", "424242", "verified"))
+        m = self.team.member("alice_dev")
+        self.assertEqual((m["score"], m["roles"], m["status"]), (40, ["site:developer"], "active"))
+        self.assertEqual(self.app.join_oauth.connected(cookie.split("=", 1)[1])["github"], None)
+
+    def test_it_speaks_french(self):
+        self.assertIn("Connecter Discord", self.page(lang="fr-CA,fr;q=0.9")[1])
+
+    def test_only_an_active_member_known_by_the_discord_id(self):
+        self.member("old.member", discord_id="5", status="revoked")
+        self.member("alice_dev", discord_id="1")
+        for who in (("5", "old.member"), ("6", "alice_dev")):       # the name alone proves nothing
+            with self.subTest(who=who):
+                cookie = self.session(who, (424242, "alice-octocat"))
+                self.assertEqual(self.page(cookie)[0], 403)
+                self.assertEqual(self.confirm(cookie, "0" * 64)[0], 403)
+                self.assertIsNone(self.team.link_github(who[0], "alice-octocat", "424242"))
+        self.assertEqual(self.record("alice_dev"), (None, None, None))
+
+    def test_the_last_step_refuses_what_did_not_come_from_the_page(self):
+        self.member("alice_dev", discord_id="1")
+        cookie = self.session(("1", "alice_dev"), (424242, "alice-octocat"))
+        token = self.token(cookie)
+        self.assertEqual(self.confirm(cookie, "0" * 64)[0], 403)
+        self.assertEqual(self.confirm(cookie, token, Origin="https://evil.example")[0], 403)
+        self.assertEqual(self.confirm("raye_join_oauth=" + "a" * 43, token)[0], 200)     # asks for Discord
+        # another account connected in a second window: the first page cannot confirm it
+        self.provider.github = (5, "second")
+        self.connect("github", cookie)
+        self.assertEqual(self.confirm(cookie, token)[0], 403)
+        self.assertEqual(self.record("alice_dev"), (None, None, None))
+
+    def test_the_account_of_another_member_is_refused_without_a_name(self):
+        self.member("bob.dev", "alice-octocat", "424242", discord_id="2")
+        self.member("alice_dev", discord_id="1")
+        cookie = self.session(("1", "alice_dev"), (424242, "alice-octocat"))
+        status, text = self.confirm(cookie)
+        self.assertEqual(status, 409)
+        self.assertNotIn("bob", text)
+        self.assertEqual(self.record("alice_dev"), (None, None, None))
+
+    def test_a_name_typed_by_somebody_else_does_not_stop_the_owner_and_moves_no_point(self):
+        self.member("bob.dev", "Alice-Octocat", discord_id="2")
+        self.member("alice_dev", discord_id="1")
+        cookie = self.session(("1", "alice_dev"), (424242, "alice-octocat"))
+        self.assertEqual(self.confirm(cookie)[0], 200)
+        for name, other in (("alice_dev", "bob.dev"), ("bob.dev", "alice_dev")):
+            m = self.team.member(name)
+            self.assertEqual(m["github_conflict"], [other])
+            self.assertIn(other, m["events"][0]["reason"])
+        self.assertFalse(self.team.github_event("alice-octocat", 5, "PR", "gh-pr:files#3"))
+        self.assertEqual([self.team.member(n)["score"] for n in ("alice_dev", "bob.dev")], [40, 40])
+        self.team.set_github("bob.dev", "", "ana")
+        self.assertTrue(self.team.github_event("alice-octocat", 5, "PR", "gh-pr:files#3"))
+        self.assertEqual([self.team.member(n)["score"] for n in ("alice_dev", "bob.dev")], [45, 40])
+
+    def test_the_same_typed_name_twice_is_paid_as_before(self):
+        self.member("one", "same")
+        self.member("two", "same")
+        self.assertTrue(self.team.github_event("same", 5, "PR", "gh-pr:files#3"))
+
+    def test_two_members_with_one_account_at_the_same_time(self):
+        self.member("a.one", discord_id="1")
+        self.member("b.two", discord_id="2")
+        start, done = threading.Barrier(2), []
+
+        def run(discord_id):
+            start.wait()
+            try:
+                done.append(self.team.link_github(discord_id, "gh", "9"))
+            except Exception as exc:
+                done.append(type(exc).__name__)
+        threads = [threading.Thread(target=run, args=(d,)) for d in "12"]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertIn("GithubTaken", done)
+        self.assertEqual(len([m for m in self.team.members() if m["github_id"]]), 1)
+
+    def test_only_this_new_return_address_is_allowed(self):
+        self.assertEqual(join_oauth.safe_return_path(self.PATH), self.PATH)
+        for bad in ("/api/team/github/", "/api/team/github/x", "/api/team/githubx", "/api/team/link-account",
+                    "/api/team/github?x", "//api/team/github", "/api/team/github\n", "/api/staff/panel"):
+            self.assertEqual(join_oauth.safe_return_path(bad), "/en/join/", bad)
+
+
+class MemberPageOffTests(Base):
+    PROVIDERS = ("discord",)
+
+    def test_without_the_github_sign_in_the_page_says_so(self):
+        self.assertEqual(self.request("GET", "/api/team/github")[0], 503)
 
 
 class FakeDiscord:

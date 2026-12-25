@@ -13,7 +13,6 @@ welcome message (the mail holds the details)."""
 
 import json
 import os
-import re
 import logging
 import sqlite3
 import time
@@ -111,7 +110,7 @@ def run_once(db_path, conf, discord, clock=time.time):
         ensure_github_columns(conn)
         conn.commit()
         follow_names(conn, discord)
-        github_replies(conn, db_path, discord, clock)
+        github_replies(conn, discord, clock)
         missing = Team(Store(db_path), clock).reconcile_senior_roles(conn, role_ids)
         rows = conn.execute("SELECT g.*, m.discord_id FROM grants g LEFT JOIN members m"
                             " ON m.discord = g.discord WHERE g.state = 'pending' AND"
@@ -277,106 +276,25 @@ def _notice(conn, db_path, g, discord, clock):
 
 
 ASK_DAYS = 14
-DEADLINE_HOURS = 48       # developers and translators: GitHub account or unranked
-URL_LOGIN = re.compile(r"github\.com/([A-Za-z0-9-]{1,39})", re.I)
 
 
-def reply_login(text):
-    """A GitHub username in a reply: a github.com address, an @name, or a
-    message that is only the name. Anything else: None (we ask again)."""
-    from .applications import github_login
-    found = URL_LOGIN.search(text) or re.search(r"(?:^|\s)@([A-Za-z0-9-]{1,39})\b", text)
-    words = text.strip().strip(".!`'\"").split()
-    raw = found.group(1) if found else (words[0] if len(words) == 1 else "")
-    if not found and raw.lower() in COMMON:
-        return None
-    try:
-        return github_login(raw) or None
-    except ValueError:
-        return None
-
-
-COMMON = {"sure", "ok", "okay", "yes", "yeah", "yep", "no", "nope", "hi", "hello", "hey", "thanks",
-          "thx", "ty", "lol", "idk", "wait", "done", "what", "why", "later", "soon", "github"}
-
-
-def github_exists(login):
-    """True/False from GitHub's public API; None when it cannot be asked now."""
-    req = urllib.request.Request("https://api.github.com/users/" + urllib.parse.quote(login),
-                                 headers={"User-Agent": AGENT, "Accept": "application/vnd.github+json"})
-    try:
-        with urllib.request.urlopen(req, timeout=10):
-            return True
-    except urllib.error.HTTPError as exc:
-        return False if exc.code == 404 else None
-    except OSError:
-        return None
-
-
-def github_replies(conn, db_path, discord, clock):
-    """Reads the answers to the GitHub question (two weeks at most): the first
-    reply that holds a username fills the member's record."""
-    from .applications import Store, github_login
-    from .team import GithubTaken, Team
-    from .team_mail import GITHUB_AGAIN, GITHUB_TAKEN, GITHUB_THANKS, GITHUB_UNRANKED, needs_github
+def github_replies(conn, discord, clock):
+    """Someone who answers the GitHub question gets the address of the page once. A name
+    typed here is not a link: only the page (/api/team/github) connects an account. No
+    answer costs nothing: no role is taken for it."""
+    from .team_mail import GITHUB_REPLY
     asks = conn.execute("SELECT a.*, m.discord_id FROM github_asks a JOIN members m"
                         " ON m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at > ?",
                         (clock() - ASK_DAYS * 86400,)).fetchall()
-    unsure = False
     for a in asks:
         _, msgs = discord.call("GET", "/channels/%s/messages?after=%s&limit=20" % (a["channel"], a["after"]))
-        mine = sorted((m for m in msgs or [] if m.get("author", {}).get("id") == a["discord_id"]),
-                      key=lambda m: int(m["id"]))
-        if not mine:
+        if not any(m.get("author", {}).get("id") == a["discord_id"] for m in msgs or []):
             continue
-        login = None
-        for m in mine:
-            login = reply_login(m.get("content") or "")
-            if login:
-                break
-        last = mine[-1]["id"]
-        real = github_exists(login) if login else False
-        if real is None:
-            unsure = True                # GitHub not reachable: read the same replies next time
-            continue
-        login = login if real else None
-        if login:
-            team = Team(Store(db_path))
-            try:
-                if team.set_github(a["discord"], login, "discord reply", staff=False):
-                    discord.dm(a["discord_id"], GITHUB_THANKS.format(login=login))
-            except GithubTaken as exc:      # answered: staff decides, and no role is taken
-                discord.dm(a["discord_id"], GITHUB_TAKEN)
-                with conn:
-                    team._event(conn, a["discord"], 0, "gave GitHub %s, already on the record of %s"
-                                % (login, exc), "discord reply")
-            with conn:
-                conn.execute("UPDATE github_asks SET done_at = ?, after = ? WHERE discord = ?",
-                             (clock(), last, a["discord"]))
-        else:
-            if not a["nudged"]:
-                discord.dm(a["discord_id"], GITHUB_AGAIN)
-            with conn:
-                conn.execute("UPDATE github_asks SET nudged = 1, after = ? WHERE discord = ?",
-                             (last, a["discord"]))
-
-    # after reading the replies: an answer sent in time always counts, and
-    # nobody is unranked while a reply could not be checked
-    if unsure:
-        return
-    team = Team(Store(db_path))
-    late = conn.execute("SELECT a.discord, m.discord_id FROM github_asks a JOIN members m ON"
-                        " m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at < ?"
-                        " AND m.status = 'active' AND m.github IS NULL",
-                        (clock() - DEADLINE_HOURS * 3600,)).fetchall()
-    for a in late:
-        member = team.member(a["discord"])
-        if member and needs_github(member):
-            team.revoke(a["discord"], "no GitHub account within 48 hours", penalty=False)
-            discord.dm(a["discord_id"], GITHUB_UNRANKED)
-            with conn:
-                conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ?",
-                             (clock(), a["discord"]))
+        with conn:          # first: a message that cannot leave is not tried for ever
+            conn.execute("UPDATE github_asks SET nudged = 1, done_at = ? WHERE discord = ?",
+                         (clock(), a["discord"]))
+        if not a["nudged"]:
+            discord.dm(a["discord_id"], GITHUB_REPLY)
 
 
 def discover(db_path, conf, discord, apply=False, clock=time.time):

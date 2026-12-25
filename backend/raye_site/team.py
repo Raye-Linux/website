@@ -923,10 +923,14 @@ class Team:
         if source.startswith("gh-revert:"):
             return self.github_revert(_github_ref(source))
         with closing(self._connect()) as conn:
-            row = conn.execute("SELECT discord FROM members WHERE lower(github) = lower(?)"
-                               " AND status = 'active'", (login,)).fetchone()
-            if row is None:
+            rows = conn.execute("SELECT discord, github_id FROM members WHERE lower(github) = lower(?)"
+                                " AND status = 'active'", (login,)).fetchall()
+            if not rows:
                 return False
+            if len(rows) > 1 and any(r["github_id"] for r in rows):
+                log.warning("GitHub points kept back: %s is on more than one member", login)
+                return False        # link_github() told staff; sent again on the next runs
+            row = rows[0]
             if red:
                 return self.add_event(row["discord"], int(points), "GitHub: " + reason[:200],
                                       "github", red=True, source=source)
@@ -1394,9 +1398,38 @@ class Team:
             conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
         return todo
 
-    def set_github(self, discord, login, by, staff=True):
-        """The GitHub name set by hand. From staff it replaces everything, the connected
-        account too; a name the member typed (staff=False) never replaces a connected one."""
+    def link_github(self, discord_id, login, github_id):
+        """A member who signed in with Discord and GitHub: this account is theirs from now
+        on. Returns the member's name, or None when no active member has that Discord.
+        GithubTaken when another member connected it. The same name typed on another record
+        does not stop the owner: both histories say so and staff settles it."""
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT discord, github, github_id FROM members WHERE discord_id = ?"
+                               " AND status = 'active'", (discord_id,)).fetchone()
+            if row is None:
+                return None
+            name = row["discord"]
+            taken = self._github_holders(conn, name, None, github_id)
+            if taken:
+                raise GithubTaken(taken)
+            if (row["github"], row["github_id"]) == (login, github_id):
+                return name
+            typed = self._github_holders(conn, name, login)
+            conn.execute("UPDATE members SET github = ?, github_id = ?, github_source = NULL"
+                         " WHERE discord = ?", (login, github_id, name))
+            conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ? AND done_at IS NULL",
+                         (self.clock(), name))
+            self._event(conn, name, 0, "GitHub account connected: %s (was %s)" % (
+                login, row["github"] or "none"), "member")
+            for other in typed:
+                for who, whose in ((name, other), (other, name)):
+                    self._event(conn, who, 0, "GitHub %s is also on the record of %s: no GitHub points"
+                                " until staff settles it" % (login, whose), "github")
+        return name
+
+    def set_github(self, discord, login, by):
+        """The GitHub name set by staff. It replaces everything, the connected account too."""
         if login and not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):
             raise ValueError("github")
         login = login or None
@@ -1404,7 +1437,7 @@ class Team:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT github, github_id FROM members WHERE discord = ?",
                                (discord,)).fetchone()
-            if row is None or (row["github_id"] and not staff):
+            if row is None:
                 return False
             if row["github_id"] and login == row["github"]:
                 return True             # saved without a change: still connected
@@ -1412,10 +1445,7 @@ class Team:
             if taken:
                 raise GithubTaken(taken)
             conn.execute("UPDATE members SET github = ?, github_id = NULL, github_source = ?"
-                         " WHERE discord = ?", (login, "staff" if staff and login else None, discord))
-            if staff:       # staff took care of it: an old question must not take the role 48 h later
-                conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ? AND done_at IS NULL",
-                             (self.clock(), discord))
+                         " WHERE discord = ?", (login, "staff" if login else None, discord))
             self._event(conn, discord, 0, "GitHub login set to %s" % (login or "none"), by)
         return True
 
@@ -1456,6 +1486,13 @@ class Team:
             return None
         return {"discord": row["discord"], "probation": row["probation"],
                 "roles": json.loads(row["roles"])}
+
+    def by_discord_id(self, discord_id):
+        """The name of the active member with this Discord id, or None."""
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT discord FROM members WHERE discord_id = ? AND status = 'active'",
+                               (discord_id,)).fetchone()
+        return row[0] if row else None
 
     def last_application(self, discord):
         """The reference of the newest accepted application with an address."""
@@ -1545,19 +1582,20 @@ class Team:
         return out
 
     def ask_github(self, send=False, by="owner"):
-        """Active members with no GitHub account yet, asked once each by a
-        Discord message (no mail); their reply fills the account in."""
+        """Active developers and translators who have not connected GitHub, asked once each
+        by a Discord message with the page. Without send: only the names."""
+        from .team_mail import needs_github
         out = []
         for m in self.members():
-            if m["status"] != "active" or m.get("github") or "site:team" in m["roles"]:
-                continue                     # the Raye Team sets its own from the panel
-            source = "ask:github:" + m["discord"]
+            if m["status"] != "active" or m["github_id"] or not needs_github(m):
+                continue
+            source = "ask:github-link:" + m["discord"]
             with closing(self._connect()) as conn, conn:
                 if conn.execute("SELECT 1 FROM member_events WHERE source = ?", (source,)).fetchone():
                     continue
                 out.append(m["discord"])
                 if send:
-                    self._event(conn, m["discord"], 0, "asked for their GitHub account on Discord",
+                    self._event(conn, m["discord"], 0, "asked on Discord to connect GitHub",
                                 by, source=source)
                     self._queue(conn, m["discord"], "notice", "github", "add")
         return out
