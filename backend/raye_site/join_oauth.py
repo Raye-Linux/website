@@ -218,6 +218,7 @@ class JoinOAuth:
             "redirect_uri": self.callback_url("github"),
             "scope": "read:user",
             "state": state,
+            "prompt": "select_account",     # so "Use another account" really offers the choice
         }
         return sid, GITHUB_AUTHORIZE + "?" + urllib.parse.urlencode(params)
 

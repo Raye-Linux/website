@@ -130,6 +130,35 @@ def discord_link(lang, return_path):
             f'<p class="field-err" id="discord-err" data-err-for="discord"></p>\n</div>')
 
 
+def github_link(lang, return_path, hint):
+    """The GitHub account, connected through GitHub like Discord. The typed field shows
+    only when the server does not ask for the connection (script), or without script."""
+    f = J.FORM
+    start = "/api/oauth/github/start?return=" + return_path
+    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
+           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
+    attrs = 'type="text" maxlength="100" autocomplete="off" spellcheck="false" autocapitalize="off"'
+    return (f'<div class="field discord-link" data-github-link>\n'
+            f'<p class="field-label">{f["github"][lang]}{req}</p>\n'
+            f'<p class="field-hint" id="github-link-hint">{hint[lang]}</p>\n'
+            f'<div class="link-row">\n'
+            f'<p class="discord-status" id="github-status" role="status" aria-live="polite" '
+            f'data-connected="{f["discord_connected"][lang]}" '
+            f'data-failed="{f["github_failed"][lang]}">{f["discord_none"][lang]}</p>\n'
+            f'<p><a class="btn btn-quiet btn-small" id="github-connect" href="{start}" '
+            f'data-change="{f["discord_change"][lang]}" aria-describedby="github-link-hint '
+            f'github-err">{f["github_connect"][lang]}</a></p>\n</div>\n'
+            f'<div data-github-typed hidden>\n'
+            f'<label class="field-label" for="github">{f["github_name"][lang]}</label>\n'
+            f'<input class="input" id="github" name="github" disabled aria-describedby="github-hint '
+            f'github-err" {attrs}>\n'
+            f'<p class="field-hint" id="github-hint">{f["github_name_hint"][lang]}</p>\n</div>\n'
+            f'<noscript><label class="field-label" for="github-plain">'
+            f'{f["github_name_noscript"][lang]}</label>\n'
+            f'<input class="input" id="github-plain" name="github" {attrs}></noscript>\n'
+            f'<p class="field-err" id="github-err" data-err-for="github"></p>\n</div>')
+
+
 def account_link(lang, return_path):
     """The Raye account, detected by email and linked via account.rayelinux.com.
     Keeps the standard #email input + label so validation and fallback work cleanly."""
@@ -200,9 +229,7 @@ def apply_form(site, lang, role):
                   required=role == "translator", attrs='type="text" maxlength="120"'),
             field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",
                   required=role in SKILLS_REQUIRED, attrs='rows="3" maxlength="600"'),
-            *([field("github", f["github"][lang], github_hint[lang], lang, required=True,
-                     attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
-                           'autocapitalize="off"')] if role in GITHUB_REQUIRED else []),
+            *([github_link(lang, return_path, github_hint)] if role in GITHUB_REQUIRED else []),
             *([field("links", f["links"][lang], f["role_links"][role][lang], lang, kind="textarea",
                      required=True,
                      attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"')]
@@ -409,7 +436,8 @@ def legal(site, lang, key):
     paths = legal_paths(site, lang)
     if key in LV.PAGES:
         sections, summary = LV.PAGES[key]
-        inner = legal_text.render(sections, summary, lang, paths, updated=LV.UPDATED,
+        updated = LV.PRIVACY_UPDATED if key == "privacy" else LV.UPDATED
+        inner = legal_text.render(sections, summary, lang, paths, updated=updated,
                                   version=LV.VERSION, words=LV.WORDS, note=LV.DRAFT)
         title = (LV.TITLES.get(key) or legal_text.TITLES[key])[lang]
     else:

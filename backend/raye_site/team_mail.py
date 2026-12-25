@@ -277,6 +277,8 @@ def github_ask_text(member):
 
 
 GITHUB_THANKS = "Thanks! Your GitHub account {login} is saved in your Raye Team record."
+GITHUB_TAKEN = ("That GitHub account is already on another member's record. The team will look at it "
+                "with you.")
 GITHUB_AGAIN = ("I couldn't read a GitHub username in that. Please reply with just your username, "
                 "for example: octocat")
 

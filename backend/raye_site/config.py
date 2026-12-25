@@ -97,6 +97,9 @@ class Config:
     # "Join the team" needs a linked Raye account: "auto" = when SiteAuth is
     # configured (site-ticket.pub present), "1" = always, "0" = never
     join_require_account: str = "auto"
+    # developers and translators connect GitHub: "auto" or "1" = when the GitHub
+    # sign-in is configured (without it the typed name comes back), "0" = never
+    join_require_github: str = "auto"
 
     @classmethod
     def from_env(cls, env=None) -> "Config":
@@ -183,6 +186,7 @@ class Config:
             community_profile_url=(env.get("RAYE_COMMUNITY_PROFILE_URL")
                                    or "https://community.rayelinux.com/#/user/{id}").strip(),
             join_require_account=(env.get("RAYE_JOIN_REQUIRE_ACCOUNT") or "auto").strip().lower(),
+            join_require_github=(env.get("RAYE_JOIN_REQUIRE_GITHUB") or "auto").strip().lower(),
         )
 
 

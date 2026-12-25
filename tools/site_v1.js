@@ -16,7 +16,8 @@
   // which field an answer of /api/join is about
   var FIELD = { email: "email", discord: "discord", why_short: "why", links: "why", work_links: "links",
     languages: "languages", consent: "consent", account: "email", account_link: "email",
-    github: "github", account_unavailable: "email", discord_link: "discord" };
+    github: "github", github_link: "github", github_taken: "github",
+    account_unavailable: "email", discord_link: "discord" };
 
   var DRAFT_TTL = 30 * 60 * 1000;
 
@@ -91,13 +92,13 @@
       /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
   }
 
-  // the Discord account is linked through Discord (/api/oauth/*), not typed
-  function setupDiscord(form, onConnected) {
-    var box = form.querySelector("[data-discord-link]");
+  // Discord and GitHub are connected through them (/api/oauth/*), not typed
+  function setupLink(form, provider, onConnected) {
+    var box = form.querySelector("[data-" + provider + "-link]");
     if (!box) return;
-    var status = document.getElementById("discord-status");
-    var connect = document.getElementById("discord-connect");
-    if (/[?&]oauth_error=discord/.test(location.search)) {
+    var status = document.getElementById(provider + "-status");
+    var connect = document.getElementById(provider + "-connect");
+    if (new RegExp("[?&]oauth_error=" + provider).test(location.search)) {
       status.textContent = status.getAttribute("data-failed");
     }
     connect.addEventListener("click", function () {
@@ -107,15 +108,19 @@
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (!data || !data.providers) return;
-        if (!data.providers.discord) {
-          // no Discord sign-in on this server: the typed name is used instead
+        // no sign-in on this server, or one it does not ask for: the name can be typed
+        if (!data.providers[provider] || (data.require && data.require[provider] === false)) {
+          box.querySelector("[data-" + provider + "-typed]").hidden = false;
+          form.elements[provider].disabled = false;
+        }
+        if (!data.providers[provider]) {
           connect.parentNode.hidden = true;
           status.hidden = true;
-          box.querySelector("[data-discord-typed]").hidden = false;
+          document.getElementById(provider + "-link-hint").hidden = true;
           if (onConnected) onConnected();
           return;
         }
-        var linked = data.connected && data.connected.discord;
+        var linked = data.connected && data.connected[provider];
         if (linked) {
           status.textContent = status.getAttribute("data-connected").replace("{name}", linked.username);
           connect.textContent = connect.getAttribute("data-change");
@@ -403,7 +408,8 @@
       if (input && slot) {
         slot.textContent = text;
         input.setAttribute("aria-invalid", "true");
-        input.focus();
+        // a hidden name field: the button is what has to be used
+        (input.offsetParent ? input : document.getElementById(name + "-connect") || input).focus();
         msg.textContent = "";
         msg.className = "form-msg";
       } else {
@@ -540,7 +546,8 @@
     if (form) {
       setupForm(form);
       var account = setupRayeAccount(form);
-      setupDiscord(form, account ? account.onDiscordConnected : null);
+      setupLink(form, "discord", account ? account.onDiscordConnected : null);
+      setupLink(form, "github");
     }
     var live = document.querySelector("[data-community]");
     if (live) setupCommunity(live);

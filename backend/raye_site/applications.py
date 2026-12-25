@@ -142,12 +142,18 @@ FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
           "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
-          "moderation_reason", "verify_consent", "ip_hash", "raye_os", "community")
+          "moderation_reason", "verify_consent", "ip_hash", "raye_os", "community", "github_id")
 # the staff channel never hears of an application still being moderated, nor of a blocked one
 NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
 COMMUNITY_NAME = re.compile(r"[A-Za-z0-9._-]{2,40}")   # optional Raye Community username
 WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
+
+
+def same_person(row, discord_id, account_id):
+    """True when a row (application or member) has the same verified Discord or Raye account."""
+    return bool((discord_id and row["discord_id"] == discord_id)
+                or (account_id and (row["account_id"] or "").lower() == account_id.lower()))
 
 
 def discord_name(raw):
@@ -442,7 +448,9 @@ class Store:
                                   ("discord_id", "TEXT"), ("moderation", "TEXT"),
                                   ("moderation_reason", "TEXT"),
                                   ("verify_consent", "INTEGER NOT NULL DEFAULT 0"),
-                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT"), ("community", "TEXT")):
+                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT"), ("community", "TEXT"),
+                                  # the id GitHub gave when the account was connected; NULL = a typed name
+                                  ("github_id", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
                 conn.execute("CREATE INDEX IF NOT EXISTS applications_ip_hash ON applications(ip_hash)")
@@ -460,22 +468,25 @@ class Store:
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
-                "SELECT id FROM applications WHERE role = ? AND status = 'pending' AND"
+                "SELECT id, account_id, discord_id FROM applications WHERE role = ? AND status = 'pending' AND"
                 " (discord = ? OR (email IS NOT NULL AND email = ?) OR (account_id IS NOT NULL AND account_id = ?))",
                 (app["role"], app["discord"], email, account_id)).fetchone()
             if row:
+                if app.get("github_id") and same_person(row, app.get("discord_id"), account_id):
+                    conn.execute("UPDATE applications SET github = ?, github_id = ? WHERE id = ?",
+                                 (app["github"], app["github_id"], row["id"]))
                 return row["id"], False
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
                 " skills, why, links, github, consent_version, created_at, discord_id, moderation,"
-                " verify_consent, ip_hash, raye_os, community)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " verify_consent, ip_hash, raye_os, community, github_id)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
                  app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
                  moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json,
-                 app.get("community")))
+                 app.get("community"), app.get("github_id")))
             return ref, True
 
     # automated moderation (app_moderation.py)
@@ -605,6 +616,13 @@ class Store:
                 " decision_note = ? WHERE id = ? AND status = 'pending'",
                 (decision, self.clock(), staff.strip()[:80], (note or "")[:500], ref)).rowcount > 0
 
+    def reopen(self, ref):
+        """An acceptance that could not go through: the application waits again."""
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE applications SET status = 'pending', decided_at = NULL, decided_by = NULL,"
+                " decision_note = NULL WHERE id = ? AND status = 'approved'", (ref,)).rowcount > 0
+
     def role_given(self, ref):
         with closing(self._connect()) as conn, conn:
             return conn.execute(
@@ -696,7 +714,7 @@ def staff_message(app):
               {"name": "Contact", "inline": True,
                "value": "Raye account" if app.get("account_id") else "Email (in the staff panel)"}]
     if app.get("github"):
-        gh_val = app["github"] + (" (verified)" if app.get("github_verified") else "")
+        gh_val = app["github"] + (" (verified)" if app.get("github_id") else " (typed)")
         fields.append({"name": "GitHub", "value": gh_val, "inline": True})
     if app["languages"]:
         fields.append({"name": "Languages", "value": app["languages"][:1024]})

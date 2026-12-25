@@ -81,6 +81,7 @@ class JoinOAuthTests(unittest.TestCase):
         self.assertEqual(json.loads(body), {
             "providers": {"discord": False, "github": False},
             "connected": {"discord": None, "github": None},
+            "require": {"github": False},
         })
         self.assertEqual(self.request("GET", "/api/oauth/discord/start")[0], 503)
         self.assertEqual(self.request("GET", "/api/oauth/github/start")[0], 503)
@@ -141,6 +142,7 @@ class JoinOAuthTests(unittest.TestCase):
                 "discord": {"id": "554847371561926667", "username": "alice_dev"},
                 "github": {"id": "424242", "username": "alice-octocat"},
             },
+            "require": {"github": True},
         })
 
         # 6. Submitting /api/join uses the OAuth-verified usernames authoritatively
@@ -159,6 +161,7 @@ class JoinOAuthTests(unittest.TestCase):
         stored = self.app.join.store.get(ref)
         self.assertEqual(stored["discord"], "alice_dev")
         self.assertEqual(stored["github"], "alice-octocat")
+        self.assertEqual(stored["github_id"], "424242")
 
         # 7. Session is cleared after submission
         _, _, after = self.request("GET", "/api/oauth/status", headers={"Cookie": cookie})

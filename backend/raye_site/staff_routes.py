@@ -73,9 +73,9 @@ def handle(h, method, path, query):
             extra["Content-Security-Policy"] = PANEL_CSP
         return h._send(200, kind[1].encode("utf-8"), kind[0], extra)
 
-    def fail(status, code, extra=None):
+    def fail(status, code, extra=None, **more):
         h.close_connection = True
-        h._json(status, {"ok": False, "error": code}, {**NOINDEX, **(extra or {})})
+        h._json(status, {"ok": False, "error": code, **more}, {**NOINDEX, **(extra or {})})
 
     sf = app.staff
     if tail.startswith("auth/"):
@@ -179,6 +179,8 @@ def handle(h, method, path, query):
                 return fail(400, "bad_request")
             except st.NoContact:
                 return fail(409, "no_contact")
+            except team_mod.GithubTaken as exc:
+                return fail(409, "github_taken", names=exc.names)
             if new is None:
                 return fail(409, "cannot")
             return ok({"state": new})
@@ -476,6 +478,8 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             done = team.set_github(name, (fields.get("login") or "").strip(), who)
         else:
             return fail(404, "not_found")
+    except team_mod.GithubTaken as exc:
+        return fail(409, "github_taken", names=exc.names)
     except (ValueError, TypeError):
         return fail(400, "bad_request")
     if not done:
