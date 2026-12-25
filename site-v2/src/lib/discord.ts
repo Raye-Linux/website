@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-const INVITE_API = "https://discord.com/api/v10/invites/rayelinux?with_counts=true";
+// The site itself has no way out to the internet: a small local relay asks Discord.
+const INVITE_API = process.env.DISCORD_COUNTS_URL || "https://discord.com/api/v10/invites/rayelinux?with_counts=true";
 const REVALIDATE_SECONDS = 600;
 const TIMEOUT_MS = 3000;
 const MAX_COUNT = 10_000_000;
