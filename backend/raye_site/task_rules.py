@@ -79,7 +79,7 @@ class Rules:
             late = [dict(r) for r in conn.execute(
                 "SELECT id, title, points, assignee FROM tasks WHERE state = 'taken'"
                 " AND taken_at IS NOT NULL AND taken_at < ? AND NOT EXISTS (SELECT 1 FROM task_proofs p"
-                " WHERE p.task_id = tasks.id AND p.discord = tasks.assignee AND p.outcome = 'review')",
+                " WHERE p.task_id = tasks.id AND p.discord = tasks.assignee AND p.outcome IN ('review', 'accepting'))",
                 (limit,))]
         taken_back = []
         for task in late:
@@ -89,7 +89,7 @@ class Rules:
                     "UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
                     " WHERE id = ? AND state = 'taken' AND assignee = ? AND NOT EXISTS (SELECT 1 FROM"
                     " task_proofs p WHERE p.task_id = tasks.id AND p.discord = tasks.assignee"
-                    " AND p.outcome = 'review')",
+                    " AND p.outcome IN ('review', 'accepting'))",
                     (task["id"], task["assignee"])).rowcount
                 if not n:
                     continue

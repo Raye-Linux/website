@@ -884,12 +884,15 @@ JS = r"""
       var tools = $('tools'); tools.textContent = '';
       if (j.ok) tools.appendChild(button('New task', null, function () { newTask(j.skills); }));
       var shown = null;
+      releases = !!j.releases;
       showList(j, j.tasks, 'Cannot load the tasks.', 'No task yet.',
         function (t) {
           if (t.id === current) shown = t;
           return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '') +
             (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '') +
-            (t.proofs.some(function (p) { return p.merge_state === 'failed'; }) ? ', MERGE FAILED' : '')];
+            (t.proofs.some(function (p) { return p.merge_state === 'failed'; }) ? ', MERGE FAILED' : '') +
+            (t.proofs.some(function (p) { return p.merge_state === 'owner'; }) ? ', WAITING FOR THE OWNER'
+              : t.proofs.some(function (p) { return p.outcome === 'accepting'; }) ? ', MERGING ON GITHUB' : '')];
         },
         function (t) { return t.id; }, function (t) { showTask(t); });
       if (shown) showTask(shown, msg);
@@ -952,6 +955,20 @@ JS = r"""
     d.appendChild(box);
   }
 
+  var releases = false;
+
+  function mergeText(p) {
+    var note = p.merge_note || '';
+    if (p.merge_state === 'owner') return 'Waiting for the owner: ' + note;
+    if (p.merge_state === 'merged') return 'merged. ' + note;
+    if (p.merge_state === 'github') return 'already merged on GitHub. Approve to give the points.';
+    if (p.merge_state === 'pending') return (p.outcome === 'accepting' ? 'Merging on GitHub\u2026 The points are given once it is merged. '
+      : 'waiting for the merge job ') + note;
+    if (p.merge_state === 'failed') return p.outcome === 'review'
+      ? 'GitHub did not accept it: ' + note + '. Nothing was given. You can approve again.' : 'FAILED: ' + note;
+    return '';
+  }
+
   function proofBox(p, t) {
     var b = el('div', null, 'box');
     var ev = p.evidence ? JSON.parse(p.evidence) : null;
@@ -960,8 +977,7 @@ JS = r"""
     b.appendChild(facts([['Link', p.link || ''], ['Text', p.text],
       ['AI', p.verdict ? p.verdict + ' ' + Math.round(p.confidence * 100) + '%' : 'did not answer'],
       ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason],
-      ['Merge', p.merge_state === 'failed' ? 'FAILED: ' + p.merge_note : p.merge_state === 'pending' ? 'waiting for the merge job'
-        : p.merge_state === 'merged' ? 'merged. ' + p.merge_note : '']]));
+      ['Merge', mergeText(p)]]));
     var area = el('div', null, 'ask'), row = el('div', null, 'row');
     function act(label, verb, text, danger) {
       row.appendChild(button(label, danger ? 'plain' : '', function () {
@@ -974,10 +990,17 @@ JS = r"""
         var img = document.createElement('img'); img.src = 'data:' + j.type + ';base64,' + j.data;
         img.style.maxWidth = '100%'; area.textContent = ''; area.appendChild(img); }); }));
     if (p.outcome === 'review') {
-      act('Approve', 'approve', 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
+      act('Approve', 'approve', /github\.com\/raye-linux\/[^\/]+\/pull\//i.test(p.link || '')
+        ? 'Approve this proof? The pull request is merged on GitHub first; ' + p.discord + ' gets ' + t.points + ' points once it is merged.'
+        : 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
       act('Reject', 'reject', 'Reject this proof? Nothing is removed, they can try again.', true);
     }
-    if (p.merge_state === 'failed') act('Try the merge again', 'merge', 'Ask the merge job to merge this pull request again?');
+    if (p.merge_state === 'failed' && p.outcome === 'approved')
+      act('Try the merge again', 'merge', 'Ask the merge job to merge this pull request again?');
+    if (p.merge_state === 'owner') {
+      if (releases) act('Allow this merge (owner)', 'release', 'Let the merge job merge this exact commit on GitHub?');
+      if (p.outcome === 'accepting') act('Reject', 'reject', 'Reject this proof? Nothing is merged.', true);
+    }
     if (p.outcome === 'penalized') act('Undo penalty', 'undo', 'Give the ' + p.penalty + ' points back to ' + p.discord + '?');
     b.appendChild(row); b.appendChild(area);
     return b;

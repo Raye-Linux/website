@@ -110,7 +110,7 @@ class Tasks:
         """The panel's list: filtered, counted and cut in pages. Withdrawn tasks are never in it."""
         held, now = HELD_DAYS * listing.DAY, self.clock()
         proof = "EXISTS (SELECT 1 FROM task_proofs p WHERE p.task_id = t.id AND %s)"
-        base = ("SELECT t.*, " + proof % "p.outcome = 'review'" + " AS proof_waiting, "
+        base = ("SELECT t.*, " + proof % "(p.outcome = 'review' OR p.merge_state = 'owner')" + " AS proof_waiting, "
                 + proof % "p.merge_state = 'failed'" + " AS merge_failed,"
                 " CASE WHEN t.state = 'taken' THEN t.taken_at + ? END AS due,"
                 " COALESCE(t.state = 'taken' AND t.taken_at + ? < ?, 0) AS late"
@@ -172,10 +172,20 @@ class Tasks:
                 names.append(m["discord"])
         return names
 
-    def set_state(self, task_id, state, by):
-        """done (gives the points once) or closed (withdrawn)."""
+    def accepting(self, task_id):
+        """A proof of this task is being merged on GitHub: nothing else moves the task."""
+        with closing(self._connect()) as conn:
+            if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'task_proofs'").fetchone():
+                return False
+            return conn.execute("SELECT 1 FROM task_proofs WHERE task_id = ? AND outcome = 'accepting'",
+                                (task_id,)).fetchone() is not None
+
+    def set_state(self, task_id, state, by, merged=False):
+        """done (gives the points once) or closed (withdrawn). merged: the merge job's accept."""
         task = self.get(task_id)
         if not task or state not in ("done", "closed") or task["state"] in ("done", "closed"):
+            return False
+        if not merged and self.accepting(task_id):
             return False
         if state == "done" and (not task["assignee"] or is_self(by, task["assignee"])):
             return False

@@ -131,7 +131,7 @@ def _had_proof(conn, event):
     """A proof was sent for this task before the points went."""
     task = event["source"].split(":")[1]
     row = conn.execute("SELECT outcome FROM task_proofs WHERE task_id = ? AND discord = ? AND at < ?"
-                       " AND outcome IN ('review', 'approved')", (task, event["discord"], event["at"])).fetchone()
+                       " AND outcome IN ('review', 'accepting', 'approved')", (task, event["discord"], event["at"])).fetchone()
     return "a proof was already sent (%s)" % row[0] if row else ""
 
 

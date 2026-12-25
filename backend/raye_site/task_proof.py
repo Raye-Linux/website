@@ -40,8 +40,11 @@ TEXT_MIN, TEXT_MAX, LINK_MAX = 10, 1000, 300
 SHOT_MAX = 2_000_000
 SHOT_TYPES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg"}
 ORG = "raye-linux"
-MERGE_STATES = ("", "pending", "merged", "failed")
-OUTCOMES = ("review", "approved", "rejected", "penalized", "undone")
+# "accepting": staff said yes to an open pull request; no points until the merge job has merged it
+OUTCOMES = ("review", "accepting", "approved", "rejected", "penalized", "undone")
+# "owner": the job waits for the owner; "github": seen merged on GitHub while the proof still waits
+MERGE_STATES = ("", "pending", "owner", "merged", "failed", "github")
+WATCH_EVERY = 3600          # one GitHub question an hour for a proof that waits
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS task_proofs (
@@ -64,7 +67,10 @@ CREATE TABLE IF NOT EXISTS task_proofs (
     decided_at REAL,
     merge_state TEXT NOT NULL DEFAULT '',
     merge_note  TEXT NOT NULL DEFAULT '',
-    merge_at    REAL
+    merge_at    REAL,
+    merge_head  TEXT NOT NULL DEFAULT '',
+    merge_released TEXT NOT NULL DEFAULT '',
+    merge_since REAL
 );
 CREATE INDEX IF NOT EXISTS task_proofs_task ON task_proofs (task_id);
 """
@@ -174,6 +180,16 @@ def github_evidence(link, member, opener=_open_json):
     return out
 
 
+# also /files, /commits... of a pull request: it is the same one
+PULL = re.compile(r"https://(?:www\.)?github\.com/(%s)/(?!\.+/)([\w.-]+)/pull/(\d+)(?:[/?#].*)?$" % ORG, re.I)
+
+
+def pull_of(link):
+    """(owner, repo, number) of a Raye-Linux pull request link, else None."""
+    m = PULL.match(link or "")
+    return (m.group(1), m.group(2), int(m.group(3))) if m else None
+
+
 # ---- the local AI ---------------------------------------------------------------------
 
 def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT, tries=AI_TRIES, pause=time.sleep):
@@ -241,12 +257,13 @@ def combine(local, second, second_required):
 # ---- the proofs -------------------------------------------------------------------------
 
 class Proofs:
-    def __init__(self, tasks, ai=None, fetch=None):
+    def __init__(self, tasks, ai=None, fetch=None, github=None):
         self.tasks = tasks
         self.team = tasks.team
         self.clock = tasks.clock
         self.ai = ai                # callable(task, text, evidence) -> raw dict | None
         self.fetch = fetch or (lambda link, member: github_evidence(link, member))
+        self.github = github or _open_json   # callable(api url) -> (status, json), public data
 
     def _connect(self):
         return self.team._connect()
@@ -256,7 +273,9 @@ class Proofs:
             conn.executescript(SCHEMA)
             have = {r[1] for r in conn.execute("PRAGMA table_info(task_proofs)")}
             for col, ddl in (("merge_state", "TEXT NOT NULL DEFAULT ''"),
-                             ("merge_note", "TEXT NOT NULL DEFAULT ''"), ("merge_at", "REAL")):
+                             ("merge_note", "TEXT NOT NULL DEFAULT ''"), ("merge_at", "REAL"),
+                             ("merge_head", "TEXT NOT NULL DEFAULT ''"),
+                             ("merge_released", "TEXT NOT NULL DEFAULT ''"), ("merge_since", "REAL")):
                 if col not in have:
                     conn.execute("ALTER TABLE task_proofs ADD COLUMN %s %s" % (col, ddl))
             conn.commit()
@@ -306,8 +325,9 @@ class Proofs:
         outcomes = [r[0] for r in rows]
         if task["state"] != "taken" or task["assignee"] != offer["discord"] or member is None:
             raise ValueError("state")
-        if "review" in outcomes or len(outcomes) >= ATTEMPTS:
-            raise ValueError("wait" if "review" in outcomes else "attempts")
+        waiting = "review" in outcomes or "accepting" in outcomes
+        if waiting or len(outcomes) >= ATTEMPTS:
+            raise ValueError("wait" if waiting else "attempts")
         return task, dict(member), "penalized" in outcomes
 
     def _ask(self, task, text, evidence):
@@ -337,7 +357,7 @@ class Proofs:
         with closing(self._connect()) as conn, conn:
             n = conn.execute(
                 "UPDATE task_proofs SET outcome = ?, auto = ?, penalty = ?, decided_by = ?,"
-                " decided_at = ? WHERE id = ? AND outcome IN ('review', 'penalized')",
+                " decided_at = ? WHERE id = ? AND outcome IN ('review', 'accepting', 'penalized')",
                 (outcome, auto, penalty, by, self.clock(), pid)).rowcount
         return n > 0
 
@@ -353,7 +373,8 @@ class Proofs:
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT id, task_id, discord, link, text, shot IS NOT NULL AS has_shot,"
                                " at, verdict, confidence, reason, evidence, outcome, auto, penalty,"
-                               " decided_by, decided_at, merge_state, merge_note, merge_at"
+                               " decided_by, decided_at, merge_state, merge_note, merge_at, merge_head,"
+                               " merge_released, merge_since"
                                " FROM task_proofs WHERE id = ?", (pid,)).fetchone()
         return dict(row) if row else None
 
@@ -373,22 +394,38 @@ class Proofs:
         return [self.get(i) for i in ids]
 
     def approve(self, pid, by):
+        """Staff say yes. An open pull request is only "accepting": the merge job merges
+        it on GitHub first, then the task is done and the points are given."""
         proof = self.get(pid)
         if not proof or proof["outcome"] != "review":
             return False
-        if not self.tasks.set_state(proof["task_id"], "done", by):
+        pull = pull_of(proof["link"])
+        if not pull:
+            return bool(self.tasks.set_state(proof["task_id"], "done", by) and self._finish(pid, "approved", by))
+        task = self.tasks.get(proof["task_id"])
+        if (not task or task["state"] != "taken" or task["assignee"] != proof["discord"]
+                or tk.is_self(by, proof["discord"])):
             return False
-        if not self._finish(pid, "approved", by):
-            return False
-        self._queue_merge(pid, proof["link"])
-        return True
+        status, data = self.github("https://api.github.com/repos/%s/%s/pulls/%d" % pull)
+        data = data if status == 200 and isinstance(data, dict) else {}
+        if data.get("merged"):
+            if not self.tasks.set_state(task["id"], "done", by) or not self._finish(pid, "approved", by):
+                return False
+            self._set_merge(pid, "merged", "already merged on GitHub")
+            return True
+        head = str((data.get("head") or {}).get("sha") or "")
+        now = self.clock()
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute(
+                "UPDATE task_proofs SET outcome = 'accepting', merge_state = 'pending', merge_head = ?,"
+                " merge_released = '', merge_note = ?, merge_at = NULL, merge_since = ?, decided_by = ?,"
+                " decided_at = ? WHERE id = ? AND outcome = 'review' AND NOT EXISTS (SELECT 1 FROM"
+                " task_proofs o WHERE o.task_id = task_proofs.task_id AND o.outcome = 'accepting')",
+                (head, "" if head else "GitHub did not answer the site: the merge job records the commit",
+                 now, by, now, pid)).rowcount
+        return n > 0
 
-    # merging the approved pull request: a job on VM 114 does it, the site holds no token
-
-    def _queue_merge(self, pid, link):
-        m = GITHUB.match(link or "")
-        if m and m.group(3) == "pull" and m.group(1).lower() == ORG:
-            self._set_merge(pid, "pending", "")
+    # merging the accepted pull request: a job on VM 114 does it, the site holds no token
 
     def _set_merge(self, pid, state, note):
         with closing(self._connect()) as conn, conn:
@@ -396,30 +433,113 @@ class Proofs:
                          (state, note[:400], self.clock(), pid))
 
     def retry_merge(self, pid, by):
-        """Staff ask for the merge again after a failure."""
+        """Staff ask again for the merge of a proof already approved (points already given)."""
         proof = self.get(pid)
         if not proof or proof["outcome"] != "approved" or proof["merge_state"] != "failed":
             return False
         self._set_merge(pid, "pending", "")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE task_proofs SET merge_since = ? WHERE id = ?", (self.clock(), pid))
         return True
 
+    def release(self, pid, by):
+        """The owner allows the job to merge this very commit (the route checks who asks)."""
+        with closing(self._connect()) as conn, conn:
+            n = conn.execute(
+                "UPDATE task_proofs SET merge_released = merge_head, merge_state = 'pending', merge_note = '',"
+                " merge_since = ? WHERE id = ? AND merge_state = 'owner' AND merge_head <> ''"
+                " AND outcome IN ('accepting', 'approved')", (self.clock(), pid)).rowcount
+        return n > 0
+
+    def set_head(self, pid, sha):
+        """The job records the commit when the site could not; the first one stays."""
+        if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
+            raise ValueError("sha")
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE task_proofs SET merge_head = ? WHERE id = ? AND merge_head = ''"
+                         " AND merge_state = 'pending'", (sha, pid))
+        return (self.get(pid) or {}).get("merge_head", "")
+
+    def _job(self, row):
+        pull = pull_of(row["link"])
+        return pull and {"id": row["id"], "owner": pull[0], "repo": pull[1], "number": pull[2]}
+
     def pending_merges(self):
-        """[{id, repo, number}] of approved pull requests waiting for the merge job."""
-        out = []
+        """The accepted pull requests waiting for the merge job."""
         with closing(self._connect()) as conn:
-            rows = conn.execute("SELECT id, link FROM task_proofs WHERE outcome = 'approved'"
-                                " AND merge_state = 'pending' ORDER BY id").fetchall()
-        for pid, link in rows:
-            m = GITHUB.match(link or "")
-            if m and m.group(3) == "pull":
-                out.append({"id": pid, "owner": m.group(1), "repo": m.group(2), "number": int(m.group(4))})
+            rows = [dict(r) for r in conn.execute(
+                "SELECT id, link, task_id, discord, outcome, merge_head, merge_released, merge_since,"
+                " merge_note FROM task_proofs WHERE outcome IN ('accepting', 'approved')"
+                " AND merge_state = 'pending' ORDER BY id")]
+        out = []
+        for row in rows:
+            job = self._job(row)
+            if not job:
+                continue
+            task = self.tasks.get(row["task_id"])
+            if row["outcome"] == "accepting" and not (
+                    task and task["state"] in ("taken", "done") and task["assignee"] == row["discord"]):
+                self._refuse(row["id"], "the task is no longer theirs: nothing was merged")
+                continue
+            job.update(head=row["merge_head"], released=row["merge_released"],
+                       since=row["merge_since"] or 0, note=row["merge_note"])
+            out.append(job)
         return out
 
+    def watch_merges(self):
+        """Pull requests of proofs that wait for a person, asked about at most once an hour."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT id, link FROM task_proofs WHERE ((outcome = 'review' AND merge_state IN ('', 'failed'))"
+                " OR merge_state = 'owner') AND (merge_at IS NULL OR merge_at < ?) ORDER BY id LIMIT 20",
+                (self.clock() - WATCH_EVERY,)).fetchall()
+        return [job for job in (self._job(dict(r)) for r in rows) if job]
+
     def merge_done(self, pid, state, note=""):
-        """The merge job's answer: merged or failed (the reason is shown on the proof)."""
-        if state not in ("merged", "failed"):
+        """The job's answer. merged: the accept completes. failed: the proof waits again, with
+        the reason. owner, waiting: it stays. seen: still open, nothing changes."""
+        if state not in ("merged", "failed", "owner", "waiting", "seen"):
             raise ValueError(state)
-        self._set_merge(pid, state, note)
+        proof = self.get(pid)
+        if not proof:
+            return False
+        if state == "seen":
+            with closing(self._connect()) as conn, conn:
+                conn.execute("UPDATE task_proofs SET merge_at = ? WHERE id = ?", (self.clock(), pid))
+            return True
+        if proof["outcome"] == "review" and state == "merged":
+            self._set_merge(pid, "github", note)          # no points by itself: staff accept
+        elif proof["outcome"] == "accepting" and state == "failed":
+            self._refuse(pid, note)
+        elif proof["outcome"] == "accepting" and state == "merged":
+            self._accept(proof, note)
+        elif proof["outcome"] in ("accepting", "approved") and proof["merge_state"] in ("pending", "owner"):
+            self._set_merge(pid, "pending" if state == "waiting" else state, note)
+        else:
+            return False
+        return True
+
+    def _refuse(self, pid, note):
+        with closing(self._connect()) as conn, conn:
+            conn.execute("UPDATE task_proofs SET outcome = 'review', merge_state = 'failed', merge_note = ?,"
+                         " merge_at = ?, decided_by = NULL, decided_at = NULL"
+                         " WHERE id = ? AND outcome = 'accepting'", (note[:400], self.clock(), pid))
+
+    def _accept(self, proof, note):
+        """Merged on GitHub: the task is done and the points are given, once, whatever
+        crashed before (the source of the points is unique)."""
+        task, by = self.tasks.get(proof["task_id"]), proof["decided_by"]
+        theirs = bool(task) and task["assignee"] == proof["discord"]
+        if theirs and task["state"] == "done":
+            self.team.add_event(task["assignee"], task["points"], "Task done: " + task["title"], by,
+                                source="task:%d" % task["id"])
+        elif theirs and task["state"] == "taken":
+            if not self.tasks.set_state(task["id"], "done", by, merged=True):
+                return
+        else:
+            note = "no points, the task is no longer theirs. " + note
+        if self._finish(proof["id"], "approved", by):
+            self._set_merge(proof["id"], "merged", note)
 
     # the AI did not answer: ask again later, so no proof stays without an answer
 
@@ -455,7 +575,11 @@ class Proofs:
 
     def reject(self, pid, by):
         proof = self.get(pid)
-        return bool(proof and proof["outcome"] == "review" and self._finish(pid, "rejected", by))
+        if proof and proof["outcome"] == "accepting" and proof["merge_state"] == "owner":
+            self._set_merge(pid, "", "")        # the job is not working on it: it can be dropped
+        elif not proof or proof["outcome"] != "review":
+            return False
+        return self._finish(pid, "rejected", by)
 
     def undo(self, pid, by):
         """Give a penalty back, once."""
