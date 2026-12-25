@@ -294,8 +294,10 @@ html { scroll-padding-top: 5rem; }
 
 .v1-qa { margin-top: 2rem; }
 .qa-open { padding: 1.4rem 0 0.4rem; border-top: 1px solid var(--stroke-divider); }
-.article .qa-open h2 { margin: 0 0 0.5rem; font-size: 1.15rem; line-height: 1.35; }
+.article h2.qa-group { margin: 2.75rem 0 1rem; }
+.article .qa-open h3 { margin: 0 0 0.5rem; font-size: 1.15rem; line-height: 1.35; }
 .qa-open p { margin: 0 0 1rem; color: var(--text-body); }
+.qa-open a { text-decoration: underline; }
 
 /* releases */
 
@@ -316,7 +318,7 @@ html { scroll-padding-top: 5rem; }
 }
 .timeline li:has(.tl-later)::before { border-color: var(--text-tertiary); }
 .tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
-.article .timeline h2 { margin: 0; font-size: 1.3rem; }
+.article .timeline :is(h2, h3) { margin: 0; font-size: 1.3rem; }
 .timeline time, .tl-later { color: var(--text-tertiary); font-size: 0.92rem; }
 .timeline p { margin: 0.4rem 0 0; color: var(--text-body); }
 

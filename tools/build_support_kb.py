@@ -129,14 +129,15 @@ class Text(html.parser.HTMLParser):
 
     BLOCK = {"p", "li", "pre", "tr", "div", "section", "details", "h3", "dd", "dt"}
 
-    def __init__(self):
+    def __init__(self, level="h2"):
         super().__init__()
         self.parts, self.skip = [], 0
+        self.level = level
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style", "title", "nav", "header", "footer", "svg"):
             self.skip += 1
-        elif tag in ("h2", "summary"):
+        elif tag in (self.level, "summary"):
             self.parts.append("\n\n\x00")
         elif tag in self.BLOCK:
             self.parts.append("\n\n")
@@ -144,7 +145,7 @@ class Text(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style", "title", "nav", "header", "footer", "svg"):
             self.skip -= 1
-        elif tag in ("h2", "summary"):
+        elif tag in (self.level, "summary"):
             self.parts.append("\x01\n\n")
 
     def handle_data(self, data):
@@ -152,9 +153,9 @@ class Text(html.parser.HTMLParser):
             self.parts.append(data.replace("\xa0", " "))
 
 
-def page_sections(html_text):
-    """(heading, text) for each h2 or summary of a page."""
-    p = Text()
+def page_sections(html_text, level="h2"):
+    """(heading, text) for each h2 (or `level`) or summary of a page."""
+    p = Text(level)
     p.feed(html_text)
     raw = "".join(p.parts)
     out = []
@@ -166,14 +167,14 @@ def page_sections(html_text):
     return out
 
 
-def v1_sections(html_text):
-    """(anchor, heading, text) for each h2 of the page's main, in order."""
+def v1_sections(html_text, level="h2"):
+    """(anchor, heading, text) for each h2 (questions: h3) of the page's main, in order."""
     main = html_text[html_text.index("<main"):html_text.index("</main>")]
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r'<h2 id="([^"]+)"', main)]
+    starts = [(m.start(), m.group(1)) for m in re.finditer(rf'<{level} id="([^"]+)"', main)]
     out = []
     for n, (at, anchor) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(main)
-        for head, body in page_sections(main[at:end]):
+        for head, body in page_sections(main[at:end], level)[:1]:
             out.append((anchor, head, body))
     return out
 
@@ -184,7 +185,7 @@ def v1_site_chunks():
         for key in V1_PAGES:
             name = V1_IDS.get(key, key)
             path = v1_path(key, lang)
-            sections = v1_sections(read(os.path.join(SITE, v1_file(key, lang))))
+            sections = v1_sections(read(os.path.join(SITE, v1_file(key, lang))), "h3" if key == "questions" else "h2")
             for i, (anchor, head, body) in enumerate(sections):
                 pieces = split_long(head, body)
                 for j, (t, text) in enumerate(pieces):

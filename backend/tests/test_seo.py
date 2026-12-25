@@ -208,6 +208,9 @@ class StructuredDataTests(unittest.TestCase):
                 with self.subTest(page=path):
                     self.assertEqual(len(blocks), 1)
                     data = json.loads(blocks[0])
+                    if "@graph" in data:    # the questions page also carries what it asks and answers
+                        data, faq = data["@graph"]
+                        self.assertEqual(faq["@type"], "FAQPage")
                     self.assertEqual(data["@type"], "BreadcrumbList")
                     self.assertEqual(data["itemListElement"][-1]["item"], URL + path)
         self.assertEqual(head("404.html").ld, [])

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qui fait Raye, et comment · Raye Linux</title>
-<meta name="description" content="Qui fait Raye Linux, pourquoi, comment il est construit et vérifié, ses licences et le code source.">
+<title>À propos de Raye Linux</title>
+<meta name="description" content="Ce qu&#x27;est Raye Linux, pour qui, comment le projet a avancé depuis 2023, comment il est fait aujourd&#x27;hui et ce qui vient.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141318">
 <link rel="canonical" href="https://www.rayelinux.com/a-propos/">
@@ -12,12 +12,12 @@
 <link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/about/">
 <link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/a-propos/">
 <link rel="icon" href="/assets/favicon.svg?v=de3ed8fdee" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=99bbfa47c8">
-<link rel="stylesheet" href="/assets/v1.css?v=a3cf61b539">
+<link rel="stylesheet" href="/assets/site.css?v=a6838815e9">
+<link rel="stylesheet" href="/assets/v1.css?v=e7f5d4c56e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raye Linux">
-<meta property="og:title" content="Qui fait Raye, et comment · Raye Linux">
-<meta property="og:description" content="Qui fait Raye Linux, pourquoi, comment il est construit et vérifié, ses licences et le code source.">
+<meta property="og:title" content="À propos de Raye Linux">
+<meta property="og:description" content="Ce qu&#x27;est Raye Linux, pour qui, comment le projet a avancé depuis 2023, comment il est fait aujourd&#x27;hui et ce qui vient.">
 <meta property="og:url" content="https://www.rayelinux.com/a-propos/">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:image" content="https://www.rayelinux.com/assets/shots/desktop-fr-1600.jpg?v=1f60029020">
@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/lang.js?v=62c18d6627"></script>
 <script src="/assets/app.js?v=022bbeeae9" defer></script>
-<script src="/assets/support.js?v=4cc97a9ac9" defer></script>
+<script src="/assets/support.js?v=dac26b34d8" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -74,17 +74,116 @@
 <main id="main">
 <header class="page-head">
 <p class="eyebrow">Le projet</p>
-<h1>Qui fait Raye, et comment</h1>
-<p class="lede">Raye est fait par une seule personne, moi, au Québec. La première image de travail date du 30 octobre 2026.</p>
+<h1>À propos de Raye Linux</h1>
+<p class="lede">Raye Linux est un Linux gratuit qui ressemble à Windows 11 et se manie comme lui. J'ai commencé le projet au début de 2023, avec un ami.</p>
 </header>
 <div class="article">
-<p>La version stable est <a href="/nouveautes/">Raye Linux 3.0</a>.</p>
-<h2 id="why">Pourquoi</h2>
+<p>La version stable est <a href="/nouveautes/">Raye Linux 3.0.2</a>.</p>
+<h2 id="why">Pour qui</h2>
 <p>Je fais Raye pour quelqu'un qui connaît Windows 11 et qui veut changer de système sans réapprendre où sont les choses : la barre des tâches, Démarrer, les raccourcis, les Paramètres. Raye reprend cette disposition. Quand il s'en écarte, comme pour les lettres de lecteur, la page qui en parle dit pourquoi.</p>
-<h2 id="how">Comment c'est fait</h2>
-<p>Raye Linux est basé sur Ubuntu 26.04 LTS. Par-dessus, une quinzaine de dépôts de code sont ceux de Raye : le bureau et son thème, l'installateur, les Paramètres, le Store, Raye Update, l'Explorateur, le Gestionnaire des tâches et les autres applis, le noyau optionnel, le manuel et ce site.</p>
-<p>Avant de publier une version, je l'installe de zéro sur la machine de test et je la mets à jour depuis la précédente ; depuis la 0.3, des captures d'écran sont prises toutes les 250 ms pendant le démarrage. Les paquets sont signés, et publiés sur deux copies vérifiées identiques fichier par fichier.</p>
-<h2 id="licence">Licences et code source</h2>
+<h2 id="history">Comment ça a avancé</h2>
+<p>Le projet a commencé au début de 2023. Les dépôts de code publics sont venus bien plus tard. Voici ce que je peux dater, du plus ancien au plus récent.</p>
+<ol class="timeline">
+<li>
+<div class="tl-head">
+<h3>0.1</h3>
+<time datetime="2026-10-30">30 octobre 2026</time>
+</div>
+<p>La première image de travail, jamais publiée.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>Le site</h3>
+<time datetime="2026-10-31">31 octobre 2026</time>
+</div>
+<p>rayelinux.com ouvre, avec une page « bientôt ».</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.2 Bêta</h3>
+<time datetime="2026-11-08">8 novembre 2026</time>
+</div>
+<p>Les premiers paquets publiés.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.2 Bêta 2</h3>
+<time datetime="2026-11-09">9 novembre 2026</time>
+</div>
+<p>Deux séries de correctifs dans la même nuit.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.3 Bêta</h3>
+<time datetime="2026-11-11">11 novembre 2026</time>
+</div>
+<p>Le Gestionnaire des tâches et un Explorateur refait.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>0.5 Bêta</h3>
+<time datetime="2026-11-14">14 novembre 2026</time>
+</div>
+<p>La première image que tout le monde peut télécharger.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0 Bêta</h3>
+<time datetime="2026-11-19">19 novembre 2026</time>
+</div>
+<p>Les applis Horloge et Carte graphique, des avis dans le Store et le mode Essayer sans installer.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0 Bêta 2</h3>
+<time datetime="2026-11-21">21 novembre 2026</time>
+</div>
+<p>Un second bureau au choix, le style Windows 10 et le mode jeu automatique.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>1.0</h3>
+<time datetime="2026-11-26">26 novembre 2026</time>
+</div>
+<p>La première version stable.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>2.0</h3>
+<time datetime="2026-12-11">11 décembre 2026</time>
+</div>
+<p>Un noyau plus récent, le clavier à l'écran et les jeux Windows sur des puces graphiques plus anciennes.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0</h3>
+<time datetime="2026-12-19">19 décembre 2026</time>
+</div>
+<p>Connexion par code PIN, style Windows 10 et résolutions personnalisées.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0.1</h3>
+<time datetime="2026-12-20">20 décembre 2026</time>
+</div>
+<p>Une nouvelle image avec les correctifs de la 3.0.</p>
+</li>
+<li>
+<div class="tl-head">
+<h3>3.0.2</h3>
+<time datetime="2026-12-23">23 décembre 2026</time>
+</div>
+<p>Une mise à jour : des correctifs pour le Wi-Fi Broadcom, la barre des tâches, l'écran de verrouillage et les programmes Windows.</p>
+</li>
+</ol>
+<h2 id="how">Comment c'est fait aujourd'hui</h2>
+<p>C'est moi, techoraye, au Québec, qui fais Raye, avec une petite équipe et des testeurs. La page <a href="/equipe/">Équipe</a> les nomme.</p>
+<p>Raye Linux est basé sur Ubuntu 26.04 LTS. Par-dessus, les dépôts de code de Raye couvrent le bureau et son thème, l'installateur, les Paramètres, le Store, Raye Update, l'Explorateur, le Gestionnaire des tâches et les autres applis, le noyau, le manuel et ce site.</p>
+<p>Les mises à jour passent par quatre canaux : Dev, Bêta, Bêta publique et Stable. Une nouveauté part de Dev et avance vers Stable à mesure qu'elle est essayée. Le détail est sur la page <a href="/insider/">Raye Insider</a>.</p>
+<h2 id="next">Ce qui vient</h2>
+<p>La prochaine grande version est Raye Linux 4.0, « Moonbow ».</p>
+<h2 id="licence">Libre, et où est le code</h2>
+<p>Raye est gratuit. La page <a href="/code-source/">Code source</a> dit où trouver chaque dépôt.</p>
 <p>Raye est fait surtout de logiciels libres ; certains micrologiciels de matériel, dont des cartes Wi-Fi ou graphiques ont besoin, ne le sont pas. Ce que j'écris pour Raye est sous licence GPL, version 3 ou ultérieure ; les pièces reprises d'ailleurs gardent leur licence (GPL, LGPL, MIT, BSD), et le manuel est sous CC BY-SA 4.0. Vous pouvez l'utiliser, le copier et le modifier selon ces licences.</p>
 <p>Pour le code source d'un paquet de Raye, écrivez à <a href="mailto:bonjour@rayelinux.com">bonjour@rayelinux.com</a> en nommant le paquet et sa version : je vous l'envoie.</p>
 <h2 id="marks">Les marques</h2>

@@ -9,6 +9,7 @@ from an advertisement."""
 
 import datetime
 import hashlib
+import json
 import os
 import re
 import sys
@@ -153,6 +154,13 @@ class V1Tests(unittest.TestCase):
                     continue    # /api/ is the backend (the Discord link of the join forms)
                 target = value.split("#")[0].split("?")[0]
                 path = os.path.join(ROOT, target.lstrip("/"))
+                doc = re.fullmatch(r"(/en)?/docs/([a-z0-9-]+)/", target)
+                if doc:     # served by site-v2: the chapter must be one it builds
+                    with open(os.path.join(ROOT, "..", "site-v2/src/content/docs-data.json"), encoding="utf-8") as f:
+                        slugs = {p["slug"] for p in json.load(f)["pages"]["en" if doc[1] else "fr"]}
+                    with self.subTest(page=rel, link=value):
+                        self.assertIn(doc[2], slugs)
+                    continue
                 if target.endswith("/"):
                     path = public_page_file(target)
                 with self.subTest(page=rel, link=value):

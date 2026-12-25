@@ -5,7 +5,9 @@ schema.org data of each page. Every address is on https://www.rayelinux.com
 
 A data block, not a script: the CSP does not apply to it and nothing runs."""
 
+import html
 import json
+import re
 
 import site_v1_download as download
 import site_v1_text as V
@@ -76,5 +78,14 @@ def ldjson(site, lang, key, title):
                      "item": url + site.path("home", lang)},
                     {"@type": "ListItem", "position": 2, "name": site.name(key, lang),
                      "item": url + site.path(key, lang)}]}
+    if key == "questions":
+        # the same words as the page shows, links and tags taken out
+        plain = lambda pair: html.unescape(re.sub(r"<[^>]+>", "", site.t(pair, lang)))
+        faq = {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+            for kind, groups in V.QUESTIONS["blocks"] if kind == "faq"
+            for _, items in groups for q, a in items]}
+        context = data.pop("@context")
+        data = {"@context": context, "@graph": [data, faq]}
     text = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
     return f'\n<script type="application/ld+json">\n{text}\n</script>'
