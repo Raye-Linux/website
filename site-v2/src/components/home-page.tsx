@@ -18,8 +18,9 @@ import { DiscordCard } from "./discord-card";
 import { SiteStats } from "./site-stats";
 import { HomeHeaderScroll } from "./home-header-scroll";
 import { shotText } from "@/lib/hero-shot";
-import { isHolidaySeason } from "@/lib/season";
+import { holidayGreeting, isHolidaySeason } from "@/lib/season";
 import { Snow } from "./snow";
+import { HolidayGreeting } from "./holiday-greeting";
 
 const featureShots = ["explorer", "settings"];
 
@@ -38,7 +39,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-stack">
           <div>
-            {holidays && <p className="hero-greeting">{t.hero.holidays}</p>}
+            {holidays && <HolidayGreeting {...holidayGreeting(locale)} />}
             <h1 id="hero-title">
               <span>{t.hero.title[0]}</span>{" "}<span>{t.hero.title[1]}</span>
             </h1>

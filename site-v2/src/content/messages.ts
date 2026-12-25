@@ -32,7 +32,6 @@ export type Messages = {
   download: string;
   hero: {
     title: [string, string];
-    holidays: string;
     body: string;
     docsCta: string;
     whatsNewCta: string;
@@ -146,7 +145,6 @@ const fr: Messages = {
   download: "Télécharger Raye",
   hero: {
     title: ["Gardez vos habitudes Windows,", "sous Linux"],
-    holidays: "Joyeuses fêtes de toute l’équipe de Raye !",
     body: "Un Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur de fichiers. Sans publicité ni suivi.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
@@ -334,7 +332,6 @@ const en: Messages = {
   download: "Download Raye",
   hero: {
     title: ["Keep your Windows habits,", "on Linux"],
-    holidays: "Happy holidays from the Raye team!",
     body: "A free Linux with a Start menu, a taskbar and File Explorer. No ads, no tracking.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
