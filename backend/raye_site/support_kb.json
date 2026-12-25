@@ -52,7 +52,7 @@
   {
    "id": "faq:fr:7",
    "lang": "fr",
-   "text": "Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place. Voir le manuel.\n\nInstaller",
+   "text": "Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place. Voir le manuel.",
    "title": "Qu'est-ce que Raye ne fait pas ?",
    "url": "/questions/#q8"
   },
@@ -101,7 +101,7 @@
   {
    "id": "faq:fr:14",
    "lang": "fr",
-   "text": "Raye le voit : la première fois, il prévient, la deuxième fois de suite, il désactive la veille, et fermer le capot verrouille le PC et éteint l'écran. Paramètres > Système > Alimentation et batterie la réactive.\n\nProgrammes Windows et jeux",
+   "text": "Raye le voit : la première fois, il prévient, la deuxième fois de suite, il désactive la veille, et fermer le capot verrouille le PC et éteint l'écran. Paramètres > Système > Alimentation et batterie la réactive.",
    "title": "Mon portable ne sort pas de la veille.",
    "url": "/questions/#q15"
   },
@@ -122,7 +122,7 @@
   {
    "id": "faq:fr:17",
    "lang": "fr",
-   "text": "Envoyez son nom et sa version, ce que vous avez fait et ce qui est arrivé. La liste de ce qu'on me signale fixe l'ordre dans lequel je corrige.\n\nMises à jour et canaux",
+   "text": "Envoyez son nom et sa version, ce que vous avez fait et ce qui est arrivé. La liste de ce qu'on me signale fixe l'ordre dans lequel je corrige.",
    "title": "Et si un programme ne marche pas ?",
    "url": "/questions/#q18"
   },
@@ -143,7 +143,7 @@
   {
    "id": "faq:fr:20",
    "lang": "fr",
-   "text": "Stable est le canal de tout le monde. Bêta publique reçoit les nouveautés quelques semaines avant. Bêta les reçoit dès qu'elles sont finies, et Dev reçoit chaque changement dès qu'il est fait. Bêta et Dev demandent d'être accepté dans l'équipe. Voir Raye Insider.\n\nCompte et vie privée",
+   "text": "Stable est le canal de tout le monde. Bêta publique reçoit les nouveautés quelques semaines avant. Bêta les reçoit dès qu'elles sont finies, et Dev reçoit chaque changement dès qu'il est fait. Bêta et Dev demandent d'être accepté dans l'équipe. Voir Raye Insider.",
    "title": "C'est quoi, les quatre canaux ?",
    "url": "/questions/#q21"
   },
@@ -157,7 +157,7 @@
   {
    "id": "faq:fr:22",
    "lang": "fr",
-   "text": "Non : aucun rapport d'utilisation ni de plantage, et pas de publicité. Comme tout téléchargement, les serveurs de mises à jour voient l'adresse IP de votre PC et ce qui est téléchargé (Raye Update, le Store, Firefox). Le détail, avec les durées, est sur la page Confidentialité, et celle des témoins dit ce que le site garde dans votre navigateur.\n\nAider le projet",
+   "text": "Non : aucun rapport d'utilisation ni de plantage, et pas de publicité. Comme tout téléchargement, les serveurs de mises à jour voient l'adresse IP de votre PC et ce qui est téléchargé (Raye Update, le Store, Firefox). Le détail, avec les durées, est sur la page Confidentialité, et celle des témoins dit ce que le site garde dans votre navigateur.",
    "title": "Raye envoie-t-il des données sur moi ?",
    "url": "/questions/#q23"
   },
@@ -738,7 +738,7 @@
   {
    "id": "faq:en:7",
    "lang": "en",
-   "text": "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick Assist, no live captions, no find-my-device, no family accounts or backup to the Windows cloud. The handbook says, for each, what you can do instead. See the handbook.\n\nInstalling",
+   "text": "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick Assist, no live captions, no find-my-device, no family accounts or backup to the Windows cloud. The handbook says, for each, what you can do instead. See the handbook.",
    "title": "What doesn't Raye do?",
    "url": "/en/questions/#q8"
   },
@@ -787,7 +787,7 @@
   {
    "id": "faq:en:14",
    "lang": "en",
-   "text": "Raye notices: the first time it warns you, the second time in a row it turns sleep off, and closing the lid locks the PC and turns the screen off. Settings > System > Power & battery turns it back on.\n\nWindows programs and games",
+   "text": "Raye notices: the first time it warns you, the second time in a row it turns sleep off, and closing the lid locks the PC and turns the screen off. Settings > System > Power & battery turns it back on.",
    "title": "My laptop doesn't wake from sleep.",
    "url": "/en/questions/#q15"
   },
@@ -808,7 +808,7 @@
   {
    "id": "faq:en:17",
    "lang": "en",
-   "text": "Send its name and version, what you did and what happened. The list of what people report sets the order I fix things in.\n\nUpdates and channels",
+   "text": "Send its name and version, what you did and what happened. The list of what people report sets the order I fix things in.",
    "title": "What if a program doesn't work?",
    "url": "/en/questions/#q18"
   },
@@ -829,7 +829,7 @@
   {
    "id": "faq:en:20",
    "lang": "en",
-   "text": "Stable is everyone's channel. Public Beta gets new things a few weeks early. Beta gets them as soon as they're finished, and Dev gets every change as soon as it's made. Beta and Dev need you to be accepted in the team. See Raye Insider.\n\nAccount and privacy",
+   "text": "Stable is everyone's channel. Public Beta gets new things a few weeks early. Beta gets them as soon as they're finished, and Dev gets every change as soon as it's made. Beta and Dev need you to be accepted in the team. See Raye Insider.",
    "title": "What are the four channels?",
    "url": "/en/questions/#q21"
   },
@@ -843,7 +843,7 @@
   {
    "id": "faq:en:22",
    "lang": "en",
-   "text": "No: no usage reports and no crash reports, and no ads. Like any download, the update servers see your PC's IP address and what is downloaded (Raye Update, the Store, Firefox). The detail, with the durations, is on the Privacy page, and the cookies page says what the site keeps in your browser.\n\nHelping the project",
+   "text": "No: no usage reports and no crash reports, and no ads. Like any download, the update servers see your PC's IP address and what is downloaded (Raye Update, the Store, Firefox). The detail, with the durations, is on the Privacy page, and the cookies page says what the site keeps in your browser.",
    "title": "Does Raye send data about me?",
    "url": "/en/questions/#q23"
   },

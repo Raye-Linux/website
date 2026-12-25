@@ -174,7 +174,8 @@ def v1_sections(html_text, level="h2"):
     out = []
     for n, (at, anchor) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(main)
-        for head, body in page_sections(main[at:end], level):
+        part = main[at:end].split('<h2 class="qa-group"')[0]    # the next group's name is not the answer's
+        for head, body in page_sections(part, level):
             out.append((anchor, head, body))
     return out
 
