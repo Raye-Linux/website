@@ -1327,9 +1327,21 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 /* Holidays, 24 December to 1 January (lib/season.ts) */
 .brand { position: relative; }
 .brand img.brand-hat, .site-header .brand img.brand-hat { position: absolute; left: 7px; top: -7px; width: 21px; height: 17px; transform: rotate(8deg); }
-.hero-greeting { margin: 0 0 .75rem; color: var(--accent-text); font-size: 1.05rem; font-weight: 600; }
+.holiday { width: fit-content; margin-bottom: 1.5rem; }
+.holiday-greeting { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: 0; border: 0; background: none; color: #ff5a64; font: inherit; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 700; letter-spacing: -.02em; cursor: pointer; }
+[data-theme="light"] .holiday-greeting { color: #c4122c; }
+.holiday-greeting svg { transform-origin: 50% 90%; }
+.holiday-lights { display: flex; justify-content: space-between; margin-top: .3rem; padding-inline: .2rem; border-top: 2px solid var(--line); }
+.holiday-lights i { width: 9px; height: 13px; border-radius: 40% 40% 50% 50%; }
+.holiday-piece { position: fixed; z-index: 60; width: 9px; height: 9px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-greeting svg { animation: gift-shake 5s ease-in-out infinite; }
+  .holiday-lights i { animation: light-blink 2.7s ease-in-out infinite; }
+}
+@keyframes gift-shake { 0%, 86%, 100% { transform: none; } 89%, 95% { transform: rotate(-12deg); } 92%, 98% { transform: rotate(12deg); } }
+@keyframes light-blink { 50% { opacity: .35; } }
 .home-page { position: relative; }
 .snow { position: absolute; inset: 0 0 auto; height: 100vh; overflow: hidden; pointer-events: none; }
-.snow span { position: absolute; top: -10px; border-radius: 50%; background: var(--accent-text); opacity: .45; animation: snow-fall linear infinite; }
+.snow span { position: absolute; top: -10px; border-radius: 50%; background: color-mix(in srgb, var(--accent-text) 45%, var(--foreground)); opacity: .55; animation: snow-fall linear infinite; }
 @keyframes snow-fall { to { transform: translate3d(28px, 102vh, 0); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
