@@ -64,7 +64,9 @@ BADGES = {"beta": "beta-tester", "public-beta": "beta-tester", "beta-dev": "deve
           "developer": "developer", "team": "raye-team", "admin": "raye-team"}
 STAFF_ROLES = ("moderator",)               # start in probation
 OWNER_ROLES = ("moderator", "team", "admin")   # only the owner gives or takes them
-CLOSED_ROLES = ("admin",)                  # full: nobody new gets it (owner, 2026-12-19)
+# closed roles: a new person gets one only while a place is free (table places),
+# and only from the owner, on an active member
+CLOSED_ROLES = ("admin",)
 LEVEL2_SCORE, MIN_DAYS = 70, 3
 START_MAX = 60
 EVENT_MAX = 25
@@ -153,6 +155,8 @@ CREATE TABLE IF NOT EXISTS account_link_tokens (
     secret      TEXT
 );
 CREATE INDEX IF NOT EXISTS account_link_discord ON account_link_tokens(discord);
+CREATE TABLE IF NOT EXISTS places (role TEXT PRIMARY KEY, free INTEGER NOT NULL);
+INSERT OR IGNORE INTO places (role, free) VALUES ('admin', 1);
 """
 
 
@@ -1094,6 +1098,11 @@ class Team:
         if "site:" + role in roles:
             roles.remove("site:" + role)
 
+    def free_places(self, role):
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT free FROM places WHERE role = ?", (role,)).fetchone()
+        return row["free"] if row else 0
+
     def change_role(self, discord, role, add, by, note=None):
         """Give or take one role of the site from a member, with its access.
         Taking the last one is a removal (slower return) unless the note
@@ -1109,7 +1118,9 @@ class Team:
                 return False
             roles = json.loads(row["roles"])
             held = "site:" + role in roles or role in json.loads(row["suspended"] or "[]")
-            if add and role in CLOSED_ROLES and not held:
+            if add and role in CLOSED_ROLES and not held and not conn.execute(
+                    "UPDATE places SET free = free - 1 WHERE role = ? AND free > 0",
+                    (role,)).rowcount:
                 return False
             suspended = [r for r in json.loads(row["suspended"] or "[]") if r != role]
             # a new moderator starts in probation, like an accepted one
