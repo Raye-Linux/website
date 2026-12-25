@@ -1,5 +1,5 @@
 import docsData from "@/content/docs-data.json";
-import type { Locale } from "./locales";
+import type { PageLocale } from "./locales";
 
 export type DocHeading = {
   id: string;
@@ -36,19 +36,19 @@ export type DocSearchItem = {
 };
 
 const typedData = docsData as {
-  sections: Record<Locale, DocSection[]>;
-  pages: Record<Locale, DocPage[]>;
+  sections: Record<PageLocale, DocSection[]>;
+  pages: Record<PageLocale, DocPage[]>;
 };
 
-export function getDocSections(locale: Locale): DocSection[] {
+export function getDocSections(locale: PageLocale): DocSection[] {
   return typedData.sections[locale];
 }
 
-export function getDocs(locale: Locale): DocPage[] {
+export function getDocs(locale: PageLocale): DocPage[] {
   return typedData.pages[locale];
 }
 
-export function getDocHref(locale: Locale, slug: string): string {
+export function getDocHref(locale: PageLocale, slug: string): string {
   const isOverview = (locale === "en" && slug === "overview") || (locale === "fr" && slug === "apercu");
   if (isOverview) {
     return locale === "en" ? "/en/docs/" : "/docs/";
@@ -56,7 +56,7 @@ export function getDocHref(locale: Locale, slug: string): string {
   return locale === "en" ? `/en/docs/${slug}/` : `/docs/${slug}/`;
 }
 
-export function getDocBySlug(locale: Locale, slug?: string): DocPage | undefined {
+export function getDocBySlug(locale: PageLocale, slug?: string): DocPage | undefined {
   const pages = getDocs(locale);
   if (!slug) {
     return pages[0];
@@ -64,7 +64,7 @@ export function getDocBySlug(locale: Locale, slug?: string): DocPage | undefined
   return pages.find((p) => p.slug === slug);
 }
 
-export function getDocNeighbors(locale: Locale, slug: string): { prev?: DocPage; next?: DocPage } {
+export function getDocNeighbors(locale: PageLocale, slug: string): { prev?: DocPage; next?: DocPage } {
   const pages = getDocs(locale);
   const idx = pages.findIndex((p) => p.slug === slug);
   if (idx === -1) return {};
@@ -74,8 +74,8 @@ export function getDocNeighbors(locale: Locale, slug: string): { prev?: DocPage;
   };
 }
 
-export function getDocTwinHref(locale: Locale, pathname: string): string | undefined {
-  const other: Locale = locale === "fr" ? "en" : "fr";
+export function getDocTwinHref(locale: PageLocale, pathname: string): string | undefined {
+  const other: PageLocale = locale === "fr" ? "en" : "fr";
   const prefix = locale === "fr" ? "/docs/" : "/en/docs/";
   if (!pathname.startsWith(prefix)) return undefined;
   const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
@@ -87,7 +87,7 @@ export function getDocTwinHref(locale: Locale, pathname: string): string | undef
   return getDocHref(other, page.twinSlug);
 }
 
-export function getSearchIndex(locale: Locale): DocSearchItem[] {
+export function getSearchIndex(locale: PageLocale): DocSearchItem[] {
   const sectionMap = new Map(getDocSections(locale).map((s) => [s.key, s.title]));
   return getDocs(locale).map((p) => ({
     slug: p.slug,

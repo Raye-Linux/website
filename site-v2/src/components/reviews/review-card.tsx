@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { X } from "lucide-react";
 import { reviewMessages } from "@/content/reviews";
-import type { Locale } from "@/lib/locales";
+import { locales, type Locale } from "@/lib/locales";
 import { Stars } from "./stars";
 
 export type Reply = { text: string; date: string };
 export type Review = { name: string; stars: number; text: string; date: string; reply?: Reply | null };
 
-export const intlLocale = (locale: Locale) => (locale === "fr" ? "fr-CA" : "en-GB");
+export const intlLocale = (locale: Locale) => locales[locale].dates;
 
 function formatDate(date: string, locale: Locale) {
   const d = new Date(`${date}T00:00:00Z`);

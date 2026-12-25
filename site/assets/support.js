@@ -8,7 +8,7 @@
 
   if (!window.fetch || !window.TextDecoder || !document.querySelector) return;
 
-  var lang = document.documentElement.lang === "en" ? "en" : "fr";
+  var lang = document.documentElement.lang === "fr" ? "fr" : "en";
   var TEXT = {
     fr: {
       open: "Aide",

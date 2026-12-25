@@ -1,5 +1,5 @@
 import { messages } from "@/content/messages";
-import { externalLinks, locales, type Locale } from "@/lib/locales";
+import { externalLinks, locales, pageLocale, type Locale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 
 export function StructuredData({ locale }: { locale: Locale }) {
@@ -31,7 +31,7 @@ export function StructuredData({ locale }: { locale: Locale }) {
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
         url: `${siteOrigin}${locales[locale].home}`,
-        screenshot: `${siteOrigin}/assets/shots/desktop-${locale}-1600.jpg`,
+        screenshot: `${siteOrigin}/assets/shots/desktop-${pageLocale(locale)}-1600.jpg`,
         publisher: { "@id": `${siteOrigin}/#organization` },
       },
     ],

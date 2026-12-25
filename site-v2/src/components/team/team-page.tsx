@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { teamMessages } from "@/content/team";
-import { locales, pageHref, type Locale } from "@/lib/locales";
+import { locales, pageHref, type PageLocale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 import { getTeamDirectory } from "@/lib/team/provider";
 import { TeamDirectory, TeamDirectoryState } from "./team-directory";
 
-async function Directory({ locale }: { locale: Locale }) {
+async function Directory({ locale }: { locale: PageLocale }) {
   return <TeamDirectory locale={locale} result={await getTeamDirectory()} />;
 }
 
-export function TeamPage({ locale }: { locale: Locale }) {
+export function TeamPage({ locale }: { locale: PageLocale }) {
   const text = teamMessages[locale];
   return (
     <main id="main" className="team-page container" tabIndex={-1}>
@@ -25,7 +25,7 @@ export function TeamPage({ locale }: { locale: Locale }) {
   );
 }
 
-export function teamMetadata(locale: Locale): Metadata {
+export function teamMetadata(locale: PageLocale): Metadata {
   const text = teamMessages[locale];
   return {
     metadataBase: new URL(siteOrigin),

@@ -755,6 +755,14 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 .icon-button:hover { color: var(--foreground); background: var(--surface-elevated); border-color: var(--line); }
 .language-link { min-height: 36px; padding-inline: .35rem; border-radius: 7px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .language-link:hover { color: var(--foreground); background: var(--surface-elevated); }
+.language-menu { position: relative; }
+.language-menu summary { list-style: none; cursor: pointer; }
+.language-menu summary::-webkit-details-marker { display: none; }
+.language-menu ul { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 40; min-width: 11rem; margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 40px #0004; }
+.language-menu a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 40px; padding-inline: .65rem; border-radius: 7px; font-size: .9rem; }
+.language-menu a:hover, .language-menu a[aria-current] { background: var(--surface-elevated); }
+.in-english { font-size: .8em; font-weight: 400; opacity: .75; }
+.en-mark { margin-inline-start: .15rem; font-size: .6rem; font-weight: 600; letter-spacing: .02em; opacity: .65; }
 
 .search-trigger {
   display: inline-flex; align-items: center; gap: .4rem;
@@ -1215,6 +1223,17 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 }
 @media (min-width: 1181px) and (max-width: 1599px) {
   :lang(fr) .header-actions .account-slot .account-cta { display: none; }
+}
+/* Russian and Ukrainian menu words are long: the tools keep their icon only, at every desktop width. */
+@media (min-width: 1181px) {
+  :is(:lang(ru), :lang(uk)) .desktop-nav { gap: .55rem; font-size: .8rem; }
+  :is(:lang(ru), :lang(uk)) .search-trigger { width: 36px; justify-content: center; padding-inline: 0; }
+  :is(:lang(ru), :lang(uk)) :is(.search-trigger-text, .search-kbd, .header-discord > span:not(.visually-hidden), .account-slot .account-cta) { display: none; }
+  :is(:lang(ru), :lang(uk)) .header-discord { width: 36px; padding: 0; justify-content: center; }
+}
+@media (min-width: 1181px) and (max-width: 1340px) {
+  :is(:lang(ru), :lang(uk)) .header-tools > a.icon-button { display: none; }
+  :is(:lang(ru), :lang(uk)) .desktop-nav { gap: .45rem; margin-inline-start: 0; }
 }
 
 /* Partners: home band and the /partenaires/ page */

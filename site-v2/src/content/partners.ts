@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 
 export const schedule = {
   name: "Schedule",
@@ -159,4 +159,4 @@ export const partnersMessages = {
       body: "Do you run a community or a project close to Raye? Write to us.",
     },
   },
-} satisfies Record<Locale, PartnersMessages>;
+} satisfies Record<PageLocale, PartnersMessages>;

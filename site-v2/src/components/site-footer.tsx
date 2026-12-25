@@ -1,7 +1,7 @@
 import { messages } from "@/content/messages";
-import { externalLinks, pageHref, type Locale } from "@/lib/locales";
+import { externalLinks, leadsToEnglish, pageHref, type Locale } from "@/lib/locales";
 import { MessagesSquare } from "lucide-react";
-import { Brand, DiscordIcon, GithubIcon, TiktokIcon, YoutubeIcon } from "./ui";
+import { Brand, DiscordIcon, InEnglish, GithubIcon, TiktokIcon, YoutubeIcon } from "./ui";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -44,7 +44,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <ul>
                 {group.links.map((link) => (
                   <li key={link.page}>
-                    <a href={pageHref(link.page, locale)}>{link.label}</a>
+                    <a href={pageHref(link.page, locale)} hrefLang={leadsToEnglish(link.page, locale) ? "en" : undefined}>
+                      {link.label}
+                      {leadsToEnglish(link.page, locale) && <InEnglish locale={locale} short />}
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -55,11 +58,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p>© 2026 Raye Linux</p>
           <div>
             {t.footer.legal.map((link) => (
-              <a key={link.page} href={pageHref(link.page, locale)}>{link.label}</a>
+              <a key={link.page} href={pageHref(link.page, locale)} hrefLang={leadsToEnglish(link.page, locale) ? "en" : undefined}>
+                {link.label}
+                {leadsToEnglish(link.page, locale) && <InEnglish locale={locale} short />}
+              </a>
             ))}
             <a href={t.footer.distroscope.href} rel="noopener">{t.footer.distroscope.label}</a>
           </div>
-          <p>{t.footer.note}</p>
+          <p>{t.footer.note}{t.englishLegend && ` ${t.englishLegend}`}</p>
         </div>
       </div>
     </footer>
