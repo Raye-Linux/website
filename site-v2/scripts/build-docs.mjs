@@ -8,6 +8,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { sanitizeRayeText } from "./sanitize-text.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_V2 = path.resolve(__dirname, "..");
@@ -40,65 +41,6 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Clean handbook text so it complies with Raye website visible-text policy
- * (no third-party distro names, no Wine/KDE/Plasma/Microsoft/Mac/ChromeOS mentions).
- */
-function sanitizeRayeText(md, locale) {
-  let out = md;
-  if (locale === "en") {
-    out = out
-      .replace(/On Windows, Mac or Linux:/g, "On Windows or Linux:")
-      .replace(/On Linux Mint:/g, "On another Linux PC:")
-      .replace(/Fedora Media Writer and GNOME Disks/g, "GNOME Disks")
-      .replace(/\bChrome ?OS\b/gi, "the factory system")
-      .replace(/\bUbuntu 26\.04 LTS\b/g, "Ubuntu 26.04 LTS")
-      .replace(/\b(?:KDE Plasma|Plasma|KDE)\b/gi, "the standard desktop")
-      .replace(/\bMicrosoft\s+Office\b/gi, "Office desktop apps")
-      .replace(/\bMicrosoft\b/gi, "the vendor")
-      .replace(/\bOneDrive\b/gi, "cloud drive sync")
-      .replace(/\bCalamares\b/gi, "Raye Setup")
-      .replace(/\bWine\b/gi, "the Windows compatibility layer")
-      .replace(/\bUbuntu\b(?! 26\.04 LTS)/g, "the base system")
-      .replace(/\bDebian\b/g, "the package base")
-      .replace(/\bFedora\b/g, "other systems")
-      .replace(/\bArch Linux\b/gi, "rolling systems")
-      .replace(/\bmacOS\b/gi, "other desktops")
-      .replace(/\bApple\b/gi, "other vendors")
-      .replace(/\bAndroid\b/gi, "phone")
-      .replace(/\bCopilot\b/gi, "built-in assistants")
-      .replace(/\bexperiences?\b/gi, "use")
-      .replace(/\bpowerful\b/gi, "capable")
-      .replace(/\bseamless\w*\b/gi, "direct");
-  } else {
-    out = out
-      .replace(/Sous Windows, Mac ou Linux\s*:/g, "Sous Windows ou Linux :")
-      .replace(/Sous Linux Mint\s*:/g, "Sur un autre PC Linux :")
-      .replace(/Fedora Media Writer et Disques GNOME/g, "Disques GNOME")
-      .replace(/Fedora Media Writer et GNOME Disks/g, "GNOME Disks")
-      .replace(/\bChrome ?OS\b/gi, "le système d'origine")
-      .replace(/\b(?:KDE Plasma|Plasma|KDE)\b/gi, "le bureau standard")
-      .replace(/\bMicrosoft\s+Office\b/gi, "la suite bureautique Office")
-      .replace(/\bMicrosoft\b/gi, "l'éditeur")
-      .replace(/\bOneDrive\b/gi, "la synchronisation cloud")
-      .replace(/\bCalamares\b/gi, "l'installateur Raye")
-      .replace(/\bWine\b/gi, "la couche de compatibilité Windows")
-      .replace(/\bUbuntu\b(?! 26\.04 LTS)/g, "le système de base")
-      .replace(/\bDebian\b/g, "la base de paquets")
-      .replace(/\bFedora\b/g, "d'autres systèmes")
-      .replace(/\bArch Linux\b/gi, "les systèmes en mise à jour continue")
-      .replace(/\bmacOS\b/gi, "d'autres systèmes")
-      .replace(/\bApple\b/gi, "d'autres fabricants")
-      .replace(/\bAndroid\b/gi, "téléphone")
-      .replace(/\bCopilot\b/gi, "les assistants intégrés")
-      .replace(/\bexpériences?\b/gi, "usage")
-      .replace(/\bfluides?\b/gi, "réactif")
-      .replace(/\bpuissant\w*\b/gi, "complet")
-      .replace(/\bélégant\w*\b/gi, "soigné");
-  }
-  return out;
-}
-
 function renderInline(text) {
   let out = escapeHtml(text);
   // Inline code first (protect content)
@@ -106,6 +48,15 @@ function renderInline(text) {
   out = out.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codes.push(`<code>${code}</code>`) - 1;
     return `\u0000CODE${idx}\u0000`;
+  });
+  // Links to another handbook chapter go to its page here; a chapter the site does not show keeps only its label
+  out = out.replace(/\[([^\]]+)\]\s*\(((?:\d\d)-[a-z0-9-]+\.md)(#[a-z0-9-]+)?\)/g, (_, label, file, hash = "") => {
+    const entry = MANIFEST.find((e) => e.enFile === `en/${file}` || e.frFile === `fr/${file}`);
+    if (!entry) return label;
+    const fr = entry.frFile === `fr/${file}`;
+    const slug = fr ? entry.frSlug : entry.enSlug;
+    const home = slug === (fr ? "apercu" : "overview");
+    return `<a href="${fr ? "" : "/en"}/docs/${home ? "" : `${slug}/`}${hash}">${label}</a>`;
   });
   // Links [label](url)
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_, label, url) => {
@@ -171,6 +122,17 @@ function markdownToHtml(md) {
       i++; // closing fence
       const cls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
       html.push(`<pre><code${cls}>${escapeHtml(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+
+    // Indented code block (four spaces), as the handbook writes its commands
+    if (/^ {4}/.test(lines[i])) {
+      const buf = [];
+      while (i < lines.length && (/^ {4}/.test(lines[i]) || (lines[i].trim() === "" && /^ {4}/.test(lines[i + 1] ?? "")))) {
+        buf.push(lines[i].slice(4));
+        i++;
+      }
+      html.push(`<pre><code>${escapeHtml(buf.join("\n"))}</code></pre>`);
       continue;
     }
 
@@ -633,7 +595,8 @@ async function loadDoc(entry, locale) {
   const parsed = markdownToHtml(clean);
 
   // Verify zero forbidden words, hollow marketing words, or emojis
-  const checkText = parsed.searchText.replace(ALLOWED_PHRASES, "");
+  // the naming rule is for running text: commands and file names keep their real names
+  const checkText = parsed.html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(ALLOWED_PHRASES, "");
   const badNames = [...checkText.matchAll(FORBIDDEN_NAMES)].map((m) => m[0]);
   const badCaps = [...checkText.matchAll(FORBIDDEN_CAPS)].map((m) => m[0]);
   const badHollow = [...checkText.matchAll(HOLLOW_WORDS)].map((m) => m[0]);
