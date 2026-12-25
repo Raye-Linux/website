@@ -257,30 +257,25 @@ def _html(lang, subject, hello, blocks, sign):
 """
 
 
-GITHUB_ASK = ("Hi {name}! Raye developers now work on GitHub first. Please reply to this message "
-              "with your GitHub username (for example: octocat) so we can give you access. "
-              "No account yet? Create one at https://github.com/signup and reply when it's done.")
-GITHUB_DEADLINE = (" Developers and translators: if we don't have your GitHub username within 48 hours, "
-                   "your role is removed and you will need to apply again.")
-GITHUB_UNRANKED = ("We didn't get your GitHub username within 48 hours, so your Raye Team role was "
-                   "removed. You can apply again any time: https://rayelinux.com/en/join/")
+GITHUB_PAGE = "https://rayelinux.com/api/team/github"
+GITHUB_ASK = ("Hi {name}! Please connect your GitHub account to your Raye Team record, so your work is "
+              "counted as yours: {page}\nYou sign in with Discord, then with GitHub. No GitHub account "
+              "yet? You can create one on the same page.\n\n"
+              "Bonjour {name} ! Connectez votre compte GitHub à votre fiche de la Raye Team, pour que "
+              "votre travail soit compté à votre nom : {page}\nVous vous connectez avec Discord, puis "
+              "avec GitHub. Pas encore de compte GitHub ? Vous pouvez en créer un sur la même page.")
+GITHUB_REPLY = ("I cannot read a GitHub name here. Please use this page: {page}\n"
+                "Je ne peux pas lire un nom GitHub ici. Utilisez cette page : {page}").format(page=GITHUB_PAGE)
 
 
 def needs_github(member):
-    """Developers and translators must give their GitHub account in 48 hours."""
+    """Developers and translators connect their GitHub account; the Raye Team sets its own."""
     roles = set(member["roles"])
     return bool({"site:developer", "site:translator"} & roles) and "site:team" not in roles
 
 
 def github_ask_text(member):
-    return GITHUB_ASK.format(name=member["discord"]) + (GITHUB_DEADLINE if needs_github(member) else "")
-
-
-GITHUB_THANKS = "Thanks! Your GitHub account {login} is saved in your Raye Team record."
-GITHUB_TAKEN = ("That GitHub account is already on another member's record. The team will look at it "
-                "with you.")
-GITHUB_AGAIN = ("I couldn't read a GitHub username in that. Please reply with just your username, "
-                "for example: octocat")
+    return GITHUB_ASK.format(name=member["discord"], page=GITHUB_PAGE)
 
 
 def dm_text(member):

@@ -7,6 +7,8 @@ else."""
 import base64
 import email.parser
 import email.policy
+import hashlib
+import hmac
 import ipaddress
 import json
 import logging
@@ -556,6 +558,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._task_page(query.get("t"))
         if path == "/api/team/link-account":
             return self._link_account_page(query.get("t"))
+        if path == "/api/team/github":
+            return self._link_github(failed="oauth_error" in query)
         if path == "/api/team/public":
             return self._json(200, self.app.public_team(),
                               extra={"Cache-Control": "public, max-age=300"})
@@ -606,6 +610,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/team/link-account":
                 kind, fields = self._read_body()
                 return self._link_account_post(fields)
+            if path == "/api/team/github":
+                kind, fields = self._read_body()
+                return self._link_github(fields)
             if path in (member_page.ANSWER_PATH, member_page.PROOF_PATH):
                 return member_page.handle(self, "POST", path, query)
             if path == "/api/team/link-discord":
@@ -888,6 +895,49 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(409, {"ok": False, "error": "cannot"})
         self.app.team_mail.soon()
         return self._json(200, {"ok": True})
+
+    def _link_github(self, fields=None, failed=False):
+        """A present member connects GitHub: Discord (OAuth) says who they are, no Raye
+        account needed. GET shows the next step; only the POST of the last one, with the
+        token of this session and this GitHub account, changes the record."""
+        if self._limited():
+            return
+        lang = "fr" if self.headers.get("Accept-Language", "").lower().startswith("fr") else "en"
+        oauth, team_ = self.app.join_oauth, self.app.team
+
+        def show(status, state, **more):
+            body = pages.render_link_github(state, lang, failed=failed, **more)
+            self._send(status, body.encode("utf-8"), "text/html; charset=utf-8")
+
+        if not all(oauth.available().values()):
+            return show(503, "off")
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        connected = oauth.connected(sid)
+        discord, github = connected["discord"], connected["github"]
+        if not discord:
+            return show(200, "discord")
+        name = team_.by_discord_id(discord["id"])
+        if name is None:
+            return show(403, "unknown")
+        member = team_.member(name)
+        if not github:
+            return show(200, "github", member=member)
+        token = hashlib.sha256(f"link-github:{sid}:{discord['id']}:{github['id']}".encode()).hexdigest()
+        if fields is None:
+            return show(200, "confirm", member=member, github=github["username"], token=token)
+        origin = self.headers.get("Origin")
+        if (origin not in (None, "null") + reviews.ORIGINS
+                or not hmac.compare_digest(str(fields.get("t")).encode(), token.encode())):
+            return show(403, "retry", member=member)
+        try:
+            name = team_.link_github(discord["id"], github["username"], github["id"])
+        except team.GithubTaken:
+            oauth.disconnect(sid, "github")
+            return show(409, "taken", member=member)
+        if name is None:
+            return show(403, "unknown")
+        oauth.clear(sid)
+        return show(200, "done", member=team_.member(name))
 
     def _link_account_post(self, fields):
         if self._limited():
