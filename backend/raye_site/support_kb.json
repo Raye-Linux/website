@@ -24,128 +24,156 @@
   {
    "id": "faq:fr:3",
    "lang": "fr",
-   "text": "Oui, et c'est ce que fait la clé USB d'office : elle démarre sur « Try Raye Linux without installing ». Raye tourne depuis la clé et ne touche ni au disque ni à la mémoire d'échange de votre PC. L'icône Installer est sur le bureau quand vous voulez passer à l'installation.",
-   "title": "Je peux l'essayer sans l'installer ?",
+   "text": "Moi, techoraye, au Québec. Il y a plus de détails sur la page À propos.",
+   "title": "Qui fait Raye ?",
    "url": "/questions/#q4"
   },
   {
    "id": "faq:fr:4",
    "lang": "fr",
-   "text": "Un .exe se lance d'un double-clic. Au premier lancement, Raye lui donne seul ce qu'il demande souvent (.NET 6 à 9, Visual Basic 6, MFC, OpenAL, PhysX). Le Store a des programmes Windows installés et essayés un par un, et dit lesquels ne marchent qu'en partie, comme FL Studio et Affinity. Discord, Steam, VLC, GIMP ou LibreOffice existent en version pour Raye, dans le Store.",
-   "title": "Mes programmes vont-ils marcher ?",
+   "text": "Oui, il y en a un second au choix. La page des deux bureaux le présente.",
+   "title": "Y a-t-il un autre bureau que celui qui ressemble à Windows ?",
    "url": "/questions/#q5"
   },
   {
    "id": "faq:fr:5",
    "lang": "fr",
-   "text": "Steam et Heroic sont dans le Store, et le mode jeu s'active tout seul pendant une partie. Roblox passe par Sober. Les jeux qui ont un anti-triche dans le noyau de Windows, comme Valorant, ne marchent pas. Easy Anti-Cheat v2 attend que la clé de Raye soit acceptée par Epic : tout est sur la page Jeux.",
-   "title": "Et mes jeux ?",
+   "text": "Oui : Paramètres > Personnalisation > Style du bureau > Style Windows 10. La barre des tâches passe à gauche avec une zone de recherche, les coins deviennent carrés et Démarrer a une liste d'applis avec des tuiles.",
+   "title": "Je peux avoir le look de Windows 10 ?",
    "url": "/questions/#q6"
   },
   {
    "id": "faq:fr:6",
    "lang": "fr",
-   "text": "Si Secure Boot est actif et que vous passez au noyau de Raye, le micrologiciel de votre PC demande une fois d'inscrire la clé de Raye. Raye vous montre avant un code à six chiffres : appuyez sur une touche dans les 10 secondes, choisissez Enroll MOK, Continue, Yes, tapez le code, puis Reboot. Si vous manquez l'écran, rien de grave. Voir la page Installer.",
-   "title": "Qu'est-ce que c'est, cet écran bleu au redémarrage ?",
+   "text": "Parce qu'une lettre ne dit rien de ce qu'il y a sur un disque. Le disque du système s'appelle Raye, une partition Windows s'appelle Windows.",
+   "title": "Pourquoi n'y a-t-il pas de lecteur C: ?",
    "url": "/questions/#q7"
   },
   {
    "id": "faq:fr:7",
    "lang": "fr",
-   "text": "Oui. Vous pouvez choisir KDE Plasma (standard) ou Hyprland.",
-   "title": "Y a-t-il un autre bureau que celui qui ressemble à Windows ?",
+   "text": "Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place. Voir le manuel.\n\nInstaller",
+   "title": "Qu'est-ce que Raye ne fait pas ?",
    "url": "/questions/#q8"
   },
   {
    "id": "faq:fr:8",
    "lang": "fr",
-   "text": "Oui, Raye peut s'installer à côté. Si Windows est chiffré par BitLocker, il faut d'abord désactiver ce chiffrement dans Windows. Lisez la mise en garde de la page Installer, et sauvegardez vos fichiers.",
-   "title": "Puis-je garder Windows ?",
+   "text": "Oui, et c'est ce que fait la clé USB d'office : elle démarre sur « Try Raye Linux without installing ». Raye tourne depuis la clé et ne touche ni au disque ni à la mémoire d'échange de votre PC. L'icône Installer est sur le bureau quand vous voulez passer à l'installation. Voir le manuel.",
+   "title": "Je peux l'essayer sans l'installer ?",
    "url": "/questions/#q9"
   },
   {
    "id": "faq:fr:9",
    "lang": "fr",
-   "text": "Si Windows est à côté, sa partition apparaît dans Ce PC sous le nom Windows, et après la première connexion, Raye propose Paramètres > Comptes > Fichiers de Windows pour copier vos dossiers, le fond d'écran et les favoris. Si Raye remplace Windows, « Remplacer Windows et garder mes fichiers » garde vos dossiers, le fond d'écran, les réseaux Wi-Fi et le profil du navigateur.",
-   "title": "Et mes fichiers Windows ?",
+   "text": "2 cœurs de processeur et 2 Go de mémoire au minimum, 8 Go conseillés. Une fois la session ouverte, Raye utilise 850 Mo, mesurés sur la machine de test. Voir la page Matériel. Voir le manuel.",
+   "title": "Quel PC faut-il au minimum ?",
    "url": "/questions/#q10"
   },
   {
    "id": "faq:fr:10",
    "lang": "fr",
-   "text": "Oui : Paramètres > Personnalisation > Style du bureau > Style Windows 10. La barre des tâches passe à gauche avec une zone de recherche, les coins deviennent carrés et Démarrer a une liste d'applis avec des tuiles.",
-   "title": "Je peux avoir le look de Windows 10 ?",
+   "text": "Raye démarre aussi dans l'ancien mode BIOS, sur des processeurs comme le Core 2 Duo, et avec peu de mémoire un mode léger s'active tout seul. Le détail est sur la page Vieux PC.",
+   "title": "Et sur un vieux PC ?",
    "url": "/questions/#q11"
   },
   {
    "id": "faq:fr:11",
    "lang": "fr",
-   "text": "850 Mo une fois la session ouverte, mesurés sur la machine de test, qui n'a pas de carte graphique. Sur un vrai PC, ce sera un autre chiffre, et il sera sur la page Matériel. 8 Go sont conseillés.",
-   "title": "Combien de mémoire Raye utilise-t-il ?",
+   "text": "Oui, Raye peut s'installer à côté. Si Windows est chiffré par BitLocker, il faut d'abord désactiver ce chiffrement dans Windows. Lisez la mise en garde de la page Installer, et sauvegardez vos fichiers. Voir le manuel.",
+   "title": "Puis-je garder Windows ?",
    "url": "/questions/#q12"
   },
   {
    "id": "faq:fr:12",
    "lang": "fr",
-   "text": "Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, l'installateur le dit dès sa première page, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Aucun vrai vieux PC n'a encore été essayé : tout est sur la page Vieux PC.",
-   "title": "Et sur un vieux PC ?",
+   "text": "Si Windows est à côté, sa partition apparaît dans Ce PC sous le nom Windows, et après la première connexion, Raye propose Paramètres > Comptes > Fichiers de Windows pour copier vos dossiers, le fond d'écran et les favoris. Si Raye remplace Windows, « Remplacer Windows et garder mes fichiers » garde vos dossiers, le fond d'écran, les réseaux Wi-Fi et le profil du navigateur.",
+   "title": "Et mes fichiers Windows ?",
    "url": "/questions/#q13"
   },
   {
    "id": "faq:fr:13",
    "lang": "fr",
-   "text": "Raye le voit : la première fois, il prévient, la deuxième fois de suite, il désactive la veille, et fermer le capot verrouille le PC et éteint l'écran. Paramètres > Système > Alimentation et batterie la réactive.",
-   "title": "Mon portable ne sort pas de la veille.",
+   "text": "Si Secure Boot est actif et que vous passez au noyau de Raye, le micrologiciel de votre PC demande une fois d'inscrire la clé de Raye. Raye vous montre avant un code à six chiffres : appuyez sur une touche dans les 10 secondes, choisissez Enroll MOK, Continue, Yes, tapez le code, puis Reboot. Si vous manquez l'écran, rien de grave. Voir la page Installer. Voir le manuel.",
+   "title": "Qu'est-ce que c'est, cet écran bleu au redémarrage ?",
    "url": "/questions/#q14"
   },
   {
    "id": "faq:fr:14",
    "lang": "fr",
-   "text": "Parce qu'une lettre ne dit rien de ce qu'il y a sur un disque. Le disque du système s'appelle Raye, une partition Windows s'appelle Windows.",
-   "title": "Pourquoi n'y a-t-il pas de lecteur C: ?",
+   "text": "Raye le voit : la première fois, il prévient, la deuxième fois de suite, il désactive la veille, et fermer le capot verrouille le PC et éteint l'écran. Paramètres > Système > Alimentation et batterie la réactive.\n\nProgrammes Windows et jeux",
+   "title": "Mon portable ne sort pas de la veille.",
    "url": "/questions/#q15"
   },
   {
    "id": "faq:fr:15",
    "lang": "fr",
-   "text": "Non. Celles qui n'ont pas besoin d'un redémarrage s'installent pendant que vous travaillez ; les autres attendent que vous choisissiez « Mettre à jour et redémarrer ». Voir Mises à jour.",
-   "title": "Une mise à jour va-t-elle redémarrer mon PC pendant que je travaille ?",
+   "text": "Un .exe se lance d'un double-clic. Au premier lancement, Raye lui donne seul ce qu'il demande souvent (.NET 6 à 9, Visual Basic 6, MFC, OpenAL, PhysX). Le Store a des programmes Windows installés et essayés un par un, et dit lesquels ne marchent qu'en partie, comme FL Studio et Affinity. Discord, Steam, VLC, GIMP ou LibreOffice existent en version pour Raye, dans le Store. Voir le manuel.",
+   "title": "Mes programmes vont-ils marcher ?",
    "url": "/questions/#q16"
   },
   {
    "id": "faq:fr:16",
    "lang": "fr",
-   "text": "Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place.",
-   "title": "Qu'est-ce que Raye ne fait pas ?",
+   "text": "Steam et Heroic sont dans le Store, et le mode jeu s'active tout seul pendant une partie. Roblox passe par Sober. Les jeux qui ont un anti-triche dans le noyau de Windows, comme Valorant, ne marchent pas. Easy Anti-Cheat v2 attend que la clé de Raye soit acceptée par Epic : tout est sur la page Jeux. Voir le manuel.",
+   "title": "Et mes jeux ?",
    "url": "/questions/#q17"
   },
   {
    "id": "faq:fr:17",
    "lang": "fr",
-   "text": "Non : aucun rapport d'utilisation ni de plantage, et pas de publicité. Comme tout téléchargement, les serveurs de mises à jour voient l'adresse IP de votre PC et ce qui est téléchargé (Raye Update, le Store, Firefox). Le détail, avec les durées, est sur la page Confidentialité, et celle des témoins dit ce que le site garde dans votre navigateur.",
-   "title": "Raye envoie-t-il des données sur moi ?",
+   "text": "Envoyez son nom et sa version, ce que vous avez fait et ce qui est arrivé. La liste de ce qu'on me signale fixe l'ordre dans lequel je corrige.\n\nMises à jour et canaux",
+   "title": "Et si un programme ne marche pas ?",
    "url": "/questions/#q18"
   },
   {
    "id": "faq:fr:18",
    "lang": "fr",
-   "text": "Non, il est facultatif : Raye marche pareil sans. Un compte Raye, ouvert depuis la 1.0 sur account.rayelinux.com, garde une liste de réglages, votre photo et votre bibliothèque d'applications d'un PC à l'autre ; jamais vos mots de passe ni vos fichiers. Il sert aussi à entrer dans Raye Community et à débloquer les canaux Bêta et Dev de Raye Insider.",
-   "title": "Faut-il un compte Raye ?",
+   "text": "Non. Celles qui n'ont pas besoin d'un redémarrage s'installent pendant que vous travaillez ; les autres attendent que vous choisissiez « Mettre à jour et redémarrer ». Voir Mises à jour.",
+   "title": "Une mise à jour va-t-elle redémarrer mon PC pendant que je travaille ?",
    "url": "/questions/#q19"
   },
   {
    "id": "faq:fr:19",
    "lang": "fr",
-   "text": "Moi, techoraye, au Québec. Il y a plus de détails sur la page À propos.",
-   "title": "Qui fait Raye ?",
+   "text": "Raye Update l'apporte tout seul, ou tout de suite par Paramètres > Raye Update > Rechercher les mises à jour. Pour une nouvelle installation, prenez l'image de la page Télécharger. Voir le manuel.",
+   "title": "Comment avoir la nouvelle version ?",
    "url": "/questions/#q20"
   },
   {
    "id": "faq:fr:20",
    "lang": "fr",
-   "text": "Sur le serveur Discord, dans #bugs, ou à bonjour@rayelinux.com : quel PC vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran aide beaucoup.",
-   "title": "Comment signaler un problème ?",
+   "text": "Stable est le canal de tout le monde. Bêta publique reçoit les nouveautés quelques semaines avant. Bêta les reçoit dès qu'elles sont finies, et Dev reçoit chaque changement dès qu'il est fait. Bêta et Dev demandent d'être accepté dans l'équipe. Voir Raye Insider.\n\nCompte et vie privée",
+   "title": "C'est quoi, les quatre canaux ?",
    "url": "/questions/#q21"
+  },
+  {
+   "id": "faq:fr:21",
+   "lang": "fr",
+   "text": "Non, Raye marche pareil sans. Un compte Raye n'est obligatoire que pour postuler dans l'équipe. Si vous en créez un, il garde une liste de réglages, votre photo et votre bibliothèque d'applications d'un PC à l'autre, jamais vos mots de passe ni vos fichiers.",
+   "title": "Faut-il un compte Raye ?",
+   "url": "/questions/#q22"
+  },
+  {
+   "id": "faq:fr:22",
+   "lang": "fr",
+   "text": "Non : aucun rapport d'utilisation ni de plantage, et pas de publicité. Comme tout téléchargement, les serveurs de mises à jour voient l'adresse IP de votre PC et ce qui est téléchargé (Raye Update, le Store, Firefox). Le détail, avec les durées, est sur la page Confidentialité, et celle des témoins dit ce que le site garde dans votre navigateur.\n\nAider le projet",
+   "title": "Raye envoie-t-il des données sur moi ?",
+   "url": "/questions/#q23"
+  },
+  {
+   "id": "faq:fr:23",
+   "lang": "fr",
+   "text": "Vous pouvez tester, traduire, modérer, coder ou dessiner : voir Contribuer. Signaler un bogue ou proposer une idée aide aussi.",
+   "title": "Comment aider le projet ?",
+   "url": "/questions/#q24"
+  },
+  {
+   "id": "faq:fr:24",
+   "lang": "fr",
+   "text": "Sur le serveur Discord, dans #bugs, ou à bonjour@rayelinux.com : quel PC vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran aide beaucoup. Voir le manuel.",
+   "title": "Comment signaler un problème ?",
+   "url": "/questions/#q25"
   },
   {
    "id": "download:fr:0.0",
@@ -682,128 +710,156 @@
   {
    "id": "faq:en:3",
    "lang": "en",
-   "text": "Yes, and that's what the USB stick does by default: it starts on “Try Raye Linux without installing”. Raye runs from the stick and touches neither your PC's disk nor its swap. The Install icon is on the desktop when you want to go on to the install.",
-   "title": "Can I try it without installing?",
+   "text": "Me, techoraye, in Quebec. There's more on the About page.",
+   "title": "Who makes Raye?",
    "url": "/en/questions/#q4"
   },
   {
    "id": "faq:en:4",
    "lang": "en",
-   "text": "An .exe starts with a double-click. On its first start, Raye gives it what programs often ask for (.NET 6 to 9, Visual Basic 6, MFC, OpenAL, PhysX) by itself. The Store has Windows programs installed and tried one by one, and says which ones only partly work, such as FL Studio and Affinity. Discord, Steam, VLC, GIMP or LibreOffice exist as Raye versions, in the Store.",
-   "title": "Will my programs work?",
+   "text": "Yes, there is a second one to choose. The page about the two desktops presents it.",
+   "title": "Is there another desktop besides the one that looks like Windows?",
    "url": "/en/questions/#q5"
   },
   {
    "id": "faq:en:5",
    "lang": "en",
-   "text": "Steam and Heroic are in the Store, and Game Mode turns on by itself while you play. Roblox runs through Sober. Games with an anti-cheat in the Windows kernel, such as Valorant, don't work. Easy Anti-Cheat v2 waits for Raye's key to be accepted by Epic: it's all on the Games page.",
-   "title": "What about my games?",
+   "text": "Yes: Settings > Personalization > Desktop style > Windows 10 style. The taskbar moves to the left with a search box, corners become square and Start gets an app list with tiles.",
+   "title": "Can I have the Windows 10 look?",
    "url": "/en/questions/#q6"
   },
   {
    "id": "faq:en:6",
    "lang": "en",
-   "text": "If Secure Boot is on and you move to Raye's kernel, your PC's firmware asks once to enroll Raye's key. Raye shows you a six-digit code beforehand: press a key within 10 seconds, choose Enroll MOK, Continue, Yes, type the code, then Reboot. If you miss the screen, no harm done. See the Install page.",
-   "title": "What is that blue screen at restart?",
+   "text": "Because a letter says nothing about what's on a disk. The system disk is called Raye, a Windows partition is called Windows.",
+   "title": "Why is there no C: drive?",
    "url": "/en/questions/#q7"
   },
   {
    "id": "faq:en:7",
    "lang": "en",
-   "text": "Yes. You can choose KDE Plasma (standard) or Hyprland.",
-   "title": "Is there another desktop besides the one that looks like Windows?",
+   "text": "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick Assist, no live captions, no find-my-device, no family accounts or backup to the Windows cloud. The handbook says, for each, what you can do instead. See the handbook.\n\nInstalling",
+   "title": "What doesn't Raye do?",
    "url": "/en/questions/#q8"
   },
   {
    "id": "faq:en:8",
    "lang": "en",
-   "text": "Yes, Raye can go alongside it. If Windows is encrypted by BitLocker, you first have to turn that encryption off in Windows. Read the warning on the Install page, and back up your files.",
-   "title": "Can I keep Windows?",
+   "text": "Yes, and that's what the USB stick does by default: it starts on “Try Raye Linux without installing”. Raye runs from the stick and touches neither your PC's disk nor its swap. The Install icon is on the desktop when you want to go on to the install. See the handbook.",
+   "title": "Can I try it without installing?",
    "url": "/en/questions/#q9"
   },
   {
    "id": "faq:en:9",
    "lang": "en",
-   "text": "If Windows is alongside, its partition shows in This PC under the name Windows, and after the first sign-in Raye offers Settings > Accounts > Files from Windows to copy your folders, wallpaper and favorites. If Raye replaces Windows, “Replace Windows and keep my files” keeps your folders, wallpaper, Wi-Fi networks and browser profile.",
-   "title": "What about my Windows files?",
+   "text": "2 processor cores and 2 GB of memory at least, 8 GB recommended. Once you've signed in, Raye uses 850 MB, measured on the test machine. See the Hardware page. See the handbook.",
+   "title": "What PC do I need at least?",
    "url": "/en/questions/#q10"
   },
   {
    "id": "faq:en:10",
    "lang": "en",
-   "text": "Yes: Settings > Personalization > Desktop style > Windows 10 style. The taskbar moves to the left with a search box, corners become square and Start gets an app list with tiles.",
-   "title": "Can I have the Windows 10 look?",
+   "text": "Raye also starts in the older BIOS mode, on processors like the Core 2 Duo, and with little memory a light mode turns itself on. The detail is on the Older PCs page.",
+   "title": "What about an older PC?",
    "url": "/en/questions/#q11"
   },
   {
    "id": "faq:en:11",
    "lang": "en",
-   "text": "850 MB once you've signed in, measured on the test machine, which has no graphics card. On a real PC the figure will differ, and it will be on the Hardware page. 8 GB is recommended.",
-   "title": "How much memory does Raye use?",
+   "text": "Yes, Raye can go alongside it. If Windows is encrypted by BitLocker, you first have to turn that encryption off in Windows. Read the warning on the Install page, and back up your files. See the handbook.",
+   "title": "Can I keep Windows?",
    "url": "/en/questions/#q12"
   },
   {
    "id": "faq:en:12",
    "lang": "en",
-   "text": "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it in a 2 GB virtual machine. If the processor is old, the installer says so on its first page, without stopping: some apps and games need a newer one. No real old PC has been tried yet: it's all on the Older PCs page.",
-   "title": "What about an older PC?",
+   "text": "If Windows is alongside, its partition shows in This PC under the name Windows, and after the first sign-in Raye offers Settings > Accounts > Files from Windows to copy your folders, wallpaper and favorites. If Raye replaces Windows, “Replace Windows and keep my files” keeps your folders, wallpaper, Wi-Fi networks and browser profile.",
+   "title": "What about my Windows files?",
    "url": "/en/questions/#q13"
   },
   {
    "id": "faq:en:13",
    "lang": "en",
-   "text": "Raye notices: the first time it warns you, the second time in a row it turns sleep off, and closing the lid locks the PC and turns the screen off. Settings > System > Power & battery turns it back on.",
-   "title": "My laptop doesn't wake from sleep.",
+   "text": "If Secure Boot is on and you move to Raye's kernel, your PC's firmware asks once to enroll Raye's key. Raye shows you a six-digit code beforehand: press a key within 10 seconds, choose Enroll MOK, Continue, Yes, type the code, then Reboot. If you miss the screen, no harm done. See the Install page. See the handbook.",
+   "title": "What is that blue screen at restart?",
    "url": "/en/questions/#q14"
   },
   {
    "id": "faq:en:14",
    "lang": "en",
-   "text": "Because a letter says nothing about what's on a disk. The system disk is called Raye, a Windows partition is called Windows.",
-   "title": "Why is there no C: drive?",
+   "text": "Raye notices: the first time it warns you, the second time in a row it turns sleep off, and closing the lid locks the PC and turns the screen off. Settings > System > Power & battery turns it back on.\n\nWindows programs and games",
+   "title": "My laptop doesn't wake from sleep.",
    "url": "/en/questions/#q15"
   },
   {
    "id": "faq:en:15",
    "lang": "en",
-   "text": "No. The ones that don't need a restart install while you work; the others wait until you choose “Update and restart”. See Updates.",
-   "title": "Will an update restart my PC while I work?",
+   "text": "An .exe starts with a double-click. On its first start, Raye gives it what programs often ask for (.NET 6 to 9, Visual Basic 6, MFC, OpenAL, PhysX) by itself. The Store has Windows programs installed and tried one by one, and says which ones only partly work, such as FL Studio and Affinity. Discord, Steam, VLC, GIMP or LibreOffice exist as Raye versions, in the Store. See the handbook.",
+   "title": "Will my programs work?",
    "url": "/en/questions/#q16"
   },
   {
    "id": "faq:en:16",
    "lang": "en",
-   "text": "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick Assist, no live captions, no find-my-device, no family accounts or backup to the Windows cloud. The handbook says, for each, what you can do instead.",
-   "title": "What doesn't Raye do?",
+   "text": "Steam and Heroic are in the Store, and Game Mode turns on by itself while you play. Roblox runs through Sober. Games with an anti-cheat in the Windows kernel, such as Valorant, don't work. Easy Anti-Cheat v2 waits for Raye's key to be accepted by Epic: it's all on the Games page. See the handbook.",
+   "title": "What about my games?",
    "url": "/en/questions/#q17"
   },
   {
    "id": "faq:en:17",
    "lang": "en",
-   "text": "No: no usage reports and no crash reports, and no ads. Like any download, the update servers see your PC's IP address and what is downloaded (Raye Update, the Store, Firefox). The detail, with the durations, is on the Privacy page, and the cookies page says what the site keeps in your browser.",
-   "title": "Does Raye send data about me?",
+   "text": "Send its name and version, what you did and what happened. The list of what people report sets the order I fix things in.\n\nUpdates and channels",
+   "title": "What if a program doesn't work?",
    "url": "/en/questions/#q18"
   },
   {
    "id": "faq:en:18",
    "lang": "en",
-   "text": "No, it's optional: Raye works the same without one. A Raye account, open since 1.0 on account.rayelinux.com, keeps a list of settings, your picture and your app library from one PC to another; never your passwords or your files. It is also how you enter Raye Community and unlock the Beta and Dev channels of Raye Insider.",
-   "title": "Do I need a Raye account?",
+   "text": "No. The ones that don't need a restart install while you work; the others wait until you choose “Update and restart”. See Updates.",
+   "title": "Will an update restart my PC while I work?",
    "url": "/en/questions/#q19"
   },
   {
    "id": "faq:en:19",
    "lang": "en",
-   "text": "Me, techoraye, in Quebec. There's more on the About page.",
-   "title": "Who makes Raye?",
+   "text": "Raye Update brings it by itself, or right away through Settings > Raye Update > Check for updates. For a new install, take the image on the Download page. See the handbook.",
+   "title": "How do I get a new version?",
    "url": "/en/questions/#q20"
   },
   {
    "id": "faq:en:20",
    "lang": "en",
-   "text": "On the Discord server, in #bugs, or at bonjour@rayelinux.com: which PC you have, what you did, what you expected and what happened. A photo of the screen helps a lot.",
-   "title": "How do I report a problem?",
+   "text": "Stable is everyone's channel. Public Beta gets new things a few weeks early. Beta gets them as soon as they're finished, and Dev gets every change as soon as it's made. Beta and Dev need you to be accepted in the team. See Raye Insider.\n\nAccount and privacy",
+   "title": "What are the four channels?",
    "url": "/en/questions/#q21"
+  },
+  {
+   "id": "faq:en:21",
+   "lang": "en",
+   "text": "No, Raye works the same without one. A Raye account is only required to apply to join the team. If you create one, it keeps a list of settings, your picture and your app library from one PC to another, never your passwords or your files.",
+   "title": "Do I need a Raye account?",
+   "url": "/en/questions/#q22"
+  },
+  {
+   "id": "faq:en:22",
+   "lang": "en",
+   "text": "No: no usage reports and no crash reports, and no ads. Like any download, the update servers see your PC's IP address and what is downloaded (Raye Update, the Store, Firefox). The detail, with the durations, is on the Privacy page, and the cookies page says what the site keeps in your browser.\n\nHelping the project",
+   "title": "Does Raye send data about me?",
+   "url": "/en/questions/#q23"
+  },
+  {
+   "id": "faq:en:23",
+   "lang": "en",
+   "text": "You can test, translate, moderate, write code or draw: see Join the team. Reporting a bug or suggesting an idea helps too.",
+   "title": "How can I help the project?",
+   "url": "/en/questions/#q24"
+  },
+  {
+   "id": "faq:en:24",
+   "lang": "en",
+   "text": "On the Discord server, in #bugs, or at bonjour@rayelinux.com: which PC you have, what you did, what you expected and what happened. A photo of the screen helps a lot. See the handbook.",
+   "title": "How do I report a problem?",
+   "url": "/en/questions/#q25"
   },
   {
    "id": "download:en:0.0",
@@ -3342,7 +3398,7 @@
   "en/hardware/index.html": "0ebaac3683c98ffd",
   "en/install/index.html": "a8a889f10f81d42a",
   "en/old-pcs/index.html": "3adc86f4b78b0676",
-  "en/questions/index.html": "4e0aaf3e3f8ece8c",
+  "en/questions/index.html": "018d7b34ec18b58e",
   "en/security/index.html": "0d592baf0a3bed0f",
   "en/two-desktops/index.html": "11d49eed5b400dd2",
   "en/updates/index.html": "3601005a8388447d",
@@ -3377,7 +3433,7 @@
   "mises-a-jour/index.html": "28971a6bbf323a57",
   "nouveautes/index.html": "fdeeed251dad92d6",
   "programmes-windows/index.html": "4f2e6580b3b98412",
-  "questions/index.html": "9bd7697e396aaa3a",
+  "questions/index.html": "319a6055e3b1ea3b",
   "securite/index.html": "17f09d9b53bef7b5",
   "telecharger/index.html": "300950ad8a5b5d21",
   "vieux-pc/index.html": "a3e3a632b2c871c2"
