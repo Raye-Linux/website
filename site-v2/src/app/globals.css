@@ -1364,3 +1364,6 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 .snow span { position: absolute; top: -10px; border-radius: 50%; background: color-mix(in srgb, var(--accent-text) 45%, var(--foreground)); opacity: .55; animation: snow-fall linear infinite; }
 @keyframes snow-fall { to { transform: translate3d(28px, 102vh, 0); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+/* command blocks scroll inside a phone, they never widen the page */
+@media (max-width: 860px) { .docs-grid { grid-template-columns: minmax(0, 1fr); } }
