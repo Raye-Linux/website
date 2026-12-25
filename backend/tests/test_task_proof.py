@@ -20,12 +20,14 @@ FAKE = {"kind": "github-pr", "checked": True, "fake": True, "match": False,
 UNCHECKED = {"kind": "github-pr", "checked": False, "fake": False, "match": False,
              "title": "", "note": "GitHub did not answer"}
 DONE = {"verdict": "done", "confidence": 0.95, "reason": "matches"}
+HEAD = "a" * 40
 
 
 class Env:
     def __init__(self, ai=None, evidence=None):
         self.calls = []
         self.ai_out, self.evidence = ai, evidence
+        self.pr = (200, {"merged": False, "state": "open", "head": {"sha": HEAD}})
 
     def ai(self, task, text, evidence):
         self.calls.append(("ai", evidence))
@@ -86,7 +88,7 @@ class ProofTests(unittest.TestCase):
         self.tmpctx.__exit__(None, None, None)
 
     def proofs(self, env):
-        p = tp.Proofs(self.tasks, ai=env.ai, fetch=env.fetch)
+        p = tp.Proofs(self.tasks, ai=env.ai, fetch=env.fetch, github=lambda url: env.pr)
         p.init()
         return p
 
@@ -108,8 +110,9 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(self.score(), 40)
         self.assertEqual(p.pending_merges(), [])                 # nothing goes to the merge job
         self.assertTrue(p.approve(pid, "account:someone.else"))
+        p.merge_done(pid, "merged", "abc")
         self.assertEqual(self.score(), 45)
-        self.assertEqual(len(p.pending_merges()), 1)
+        self.assertEqual(p.pending_merges(), [])
 
     def test_a_moderator_is_known_by_the_member_not_the_account_name(self):
         from types import SimpleNamespace
@@ -196,6 +199,7 @@ class ProofTests(unittest.TestCase):
         p = self.proofs(Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, UNCHECKED))
         pid = self.submit(p)["id"]
         self.assertEqual([r["id"] for r in p.list("review")], [pid])
+        p.github = lambda url: (200, {"merged": True})
         self.assertTrue(p.approve(pid, "staff"))
         self.assertEqual(self.tasks.get(self.tid)["state"], "done")
         self.assertEqual(self.score(), 45)
@@ -270,24 +274,193 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertGreaterEqual(calls[0], 60)
 
-    def test_staff_approval_of_a_pull_request_queues_the_merge(self):
-        p = self.proofs(Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, UNCHECKED))
-        pid = self.submit(p)["id"]
+    def waiting(self, pr=None):
+        env = Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, UNCHECKED)
+        if pr:
+            env.pr = pr
+        p = self.proofs(env)
+        return p, env, self.submit(p)["id"]
+
+    def accepted(self, pr=None):
+        p, env, pid = self.waiting(pr)
         self.assertTrue(p.approve(pid, "staff"))
-        self.assertEqual(p.pending_merges(), [{"id": pid, "owner": "Raye-Linux", "repo": "apps", "number": 12}])
-        p.merge_done(pid, "failed", "merge conflict")
-        self.assertEqual(p.pending_merges(), [])
-        self.assertEqual(p.get(pid)["merge_state"], "failed")
-        self.assertTrue(p.retry_merge(pid, "staff"))
+        return p, env, pid
+
+    def events(self):
+        with self.store._connect() as conn:
+            return conn.execute("SELECT COUNT(*) FROM member_events WHERE source = ?",
+                                ("task:%d" % self.tid,)).fetchone()[0]
+
+    def test_every_address_of_a_pull_request_is_one(self):
+        for link in (PR, PR + "/", PR + "/files", PR + "/commits/abc", PR + "?x=1", PR.replace("//g", "//www.g")):
+            self.assertEqual(tp.pull_of(link), ("Raye-Linux", "apps", 12), link)
+        for link in ("https://github.com/other/apps/pull/12", "https://github.com/Raye-Linux/../pull/1",
+                     "https://github.com/Raye-Linux/apps/issues/12", PR + "abc"):
+            self.assertIsNone(tp.pull_of(link), link)
+
+    def test_accepting_an_open_pull_request_gives_nothing_yet(self):
+        p, env, pid = self.accepted()
+        row = p.get(pid)
+        self.assertEqual((row["outcome"], row["merge_state"], row["merge_head"], row["decided_by"]),
+                         ("accepting", "pending", HEAD, "staff"))
+        self.assertEqual(self.tasks.get(self.tid)["state"], "taken")
+        self.assertEqual(self.score(), 40)
+        job = p.pending_merges()[0]
+        self.assertEqual((job["id"], job["owner"], job["repo"], job["number"], job["head"]),
+                         (pid, "Raye-Linux", "apps", 12, HEAD))
+        self.assertFalse(p.approve(pid, "staff"))
+        self.assertFalse(p.reject(pid, "staff"))             # the job is working on it
+        with self.assertRaises(ValueError):
+            self.submit(p)
+
+    def test_nothing_else_moves_a_task_that_is_being_merged(self):
+        p, env, pid = self.accepted()
+        for state in ("done", "closed"):
+            self.assertFalse(self.tasks.set_state(self.tid, state, "staff"))
+        self.clock.now += 30 * 86400
+        from raye_site import task_rules
+        rules = task_rules.Rules(self.tasks)
+        rules.init()
+        self.assertEqual(rules.sweep(), [])
+
+    def test_the_merge_gives_the_points_once_and_tells_the_member(self):
+        p, env, pid = self.accepted()
+        p.merge_done(pid, "merged", "merge commit abc into main")
+        p.merge_done(pid, "merged", "again")
+        row = p.get(pid)
+        self.assertEqual((row["outcome"], row["merge_state"], row["decided_by"]), ("approved", "merged", "staff"))
+        self.assertEqual(self.tasks.get(self.tid)["state"], "done")
+        self.assertEqual((self.score(), self.events()), (45, 1))
+        with self.store._connect() as conn:
+            told = conn.execute("SELECT (SELECT COUNT(*) FROM grants WHERE value LIKE 'points:%'),"
+                                " (SELECT COUNT(*) FROM kit_mail WHERE key LIKE 'points:%')").fetchone()
+        self.assertEqual(tuple(told), (1, 1))                # one Discord message, one email
+
+    def test_a_crash_after_the_task_was_done_is_repaired_without_double_points(self):
+        p, env, pid = self.accepted()
+        with self.store._connect() as conn, conn:            # done, then the process died
+            conn.execute("UPDATE tasks SET state = 'done', done_at = 1 WHERE id = ?", (self.tid,))
         self.assertEqual(len(p.pending_merges()), 1)
-        p.merge_done(pid, "merged", "abc123")
+        p.merge_done(pid, "merged", "x")
+        p.merge_done(pid, "merged", "x")
+        self.assertEqual((self.score(), self.events(), p.get(pid)["outcome"]), (45, 1, "approved"))
+
+    def test_a_refusal_goes_back_to_waiting_and_can_be_accepted_again(self):
+        p, env, pid = self.accepted()
+        p.merge_done(pid, "failed", "merge conflict")
+        row = p.get(pid)
+        self.assertEqual((row["outcome"], row["merge_state"], row["merge_note"], row["decided_by"]),
+                         ("review", "failed", "merge conflict", None))
+        self.assertEqual((self.score(), p.pending_merges()), (40, []))
         self.assertFalse(p.retry_merge(pid, "staff"))
+        self.assertTrue(p.approve(pid, "staff"))
+        self.assertEqual(p.get(pid)["outcome"], "accepting")
+
+    def test_an_already_merged_pull_request_is_accepted_at_once(self):
+        p, env, pid = self.accepted(pr=(200, {"merged": True}))
+        row = p.get(pid)
+        self.assertEqual((row["outcome"], row["merge_state"]), ("approved", "merged"))
+        self.assertEqual((self.score(), p.pending_merges()), (45, []))
+
+    def test_seen_merged_while_waiting_gives_no_points(self):
+        p, env, pid = self.waiting()
+        self.assertEqual([j["id"] for j in p.watch_merges()], [pid])
+        p.merge_done(pid, "seen")
+        self.assertEqual(p.watch_merges(), [])               # once an hour
+        self.clock.now += tp.WATCH_EVERY + 1
+        self.assertEqual(len(p.watch_merges()), 1)
+        p.merge_done(pid, "merged", "merged on GitHub")
+        row = p.get(pid)
+        self.assertEqual((row["outcome"], row["merge_state"], self.score()), ("review", "github", 40))
+
+    def test_github_silent_leaves_the_commit_to_the_job(self):
+        p, env, pid = self.accepted(pr=(None, None))
+        self.assertEqual(p.get(pid)["merge_head"], "")
+        self.assertIn("job records", p.get(pid)["merge_note"])
+        self.assertEqual(p.set_head(pid, "b" * 40), "b" * 40)
+        self.assertEqual(p.set_head(pid, "c" * 40), "b" * 40)
+        with self.assertRaises(ValueError):
+            p.set_head(pid, "$(id)")
+
+    def test_only_a_release_lets_an_owner_wait_go_on(self):
+        p, env, pid = self.accepted()
+        self.assertFalse(p.release(pid, "staff"))
+        p.merge_done(pid, "owner", "it changes grub")
+        self.assertEqual(p.pending_merges(), [])
+        self.assertTrue(p.release(pid, "staff"))
+        job = p.pending_merges()[0]
+        self.assertEqual((job["released"], job["head"]), (HEAD, HEAD))
+
+    def test_a_proof_waiting_for_the_owner_can_be_rejected(self):
+        p, env, pid = self.accepted()
+        p.merge_done(pid, "owner", "it changes grub")
+        self.assertTrue(p.reject(pid, "staff"))
+        self.assertEqual((p.get(pid)["outcome"], self.score(), p.pending_merges()), ("rejected", 40, []))
+
+    def test_nothing_is_merged_for_a_task_no_longer_theirs(self):
+        p, env, pid = self.accepted()
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE tasks SET state = 'open', assignee = NULL WHERE id = ?", (self.tid,))
+        self.assertEqual(p.pending_merges(), [])
+        self.assertEqual(p.get(pid)["outcome"], "review")
+
+    def test_rows_approved_before_this_change_are_still_merged(self):
+        p, env, pid = self.waiting()
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE task_proofs SET outcome = 'approved', merge_state = 'failed' WHERE id = ?", (pid,))
+        self.assertTrue(p.retry_merge(pid, "staff"))
+        self.assertEqual(p.pending_merges()[0]["head"], "")
+        p.merge_done(pid, "merged", "x")
+        self.assertEqual((p.get(pid)["merge_state"], p.get(pid)["outcome"], self.score()),
+                         ("merged", "approved", 40))
+
+    def test_an_old_table_gets_the_new_columns(self):
+        p = self.proofs(Env())
+        with self.store._connect() as conn, conn:
+            for col in ("merge_head", "merge_released", "merge_since"):
+                conn.execute("ALTER TABLE task_proofs DROP COLUMN " + col)
+        p.init()
+        self.assertEqual(p.watch_merges(), [])
+        self.assertEqual(self.submit(p)["outcome"], "review")
+
+    def test_only_the_owner_in_person_releases_a_merge(self):
+        from types import SimpleNamespace as NS
+        from raye_site import staff_routes as sr
+        p, env, pid = self.accepted()
+        p.merge_done(pid, "owner", "it changes grub")
+        sf = NS(team=self.team, record=lambda *a: None, on_change=lambda: None, enabled=lambda: True,
+                authenticate=lambda *a: self.who)
+        got = []
+        h = NS(app=NS(tasks=self.tasks, proofs=p, staff=sf), headers={"Content-Type": "application/json"}, _ip=lambda: "x",
+               _json=lambda status, body, extra=None: got.append((status, body.get("error"))),
+               _read_body=lambda n: ("json", {}), close_connection=False)
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET discord_id = '1' WHERE discord = 'dev.one'")
+        for self.who in ("account:dev.one", "admin:dev.one", "staff:dev.one"):
+            sr.handle(h, "POST", "/api/staff/proofs/%d/release" % pid, {})
+            self.assertEqual(got.pop(), (403, "owner_only"), self.who)
+        self.assertEqual(p.pending_merges(), [])
+        self.who = "staff:the owner"
+        sr.handle(h, "POST", "/api/staff/proofs/%d/release" % pid, {})
+        self.assertEqual(got.pop()[0], 200)
+        self.assertEqual(len(p.pending_merges()), 1)
+
+    def test_discord_approve_says_it_is_being_merged(self):
+        from raye_site import member_commands as mc
+        p, env, pid = self.waiting()
+        cmd = mc.Commands.__new__(mc.Commands) if hasattr(mc, "Commands") else None
+        cls = type(cmd) if cmd else next(v for v in vars(mc).values()
+                                         if isinstance(v, type) and hasattr(v, "proofs_view"))
+        cmd = cls(self.tasks, proofs=p, record=lambda *a: None)
+        cmd._member = lambda d: {"discord": "boss", "lang": "en"}
+        cmd._staff = lambda m: "staff:boss"
+        self.assertIn("Merging on GitHub", json.dumps(cmd.decide("1", pid, True), ensure_ascii=False))
 
     def test_a_proof_without_a_pull_request_queues_no_merge(self):
         p = self.proofs(Env({"verdict": "unsure", "confidence": 0.4, "reason": "?"}, None))
         pid = self.submit(p, link="https://example.org/proof")["id"]
-        p.approve(pid, "staff")
-        self.assertEqual(p.pending_merges(), [])
+        self.assertTrue(p.approve(pid, "staff"))
+        self.assertEqual((p.get(pid)["outcome"], p.pending_merges(), self.score()), ("approved", [], 45))
 
     def test_ai_saying_fake_without_checkable_data_goes_to_staff(self):
         p = self.proofs(Env({"verdict": "not_done", "confidence": 0.99, "reason": "x"}, UNCHECKED))

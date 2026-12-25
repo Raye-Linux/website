@@ -1,48 +1,37 @@
 """The merge job's side of the proofs table, run on the site host:
     python3 -m raye_site.merge_queue list
-    python3 -m raye_site.merge_queue done <proof id> merged|failed [note]
-VM 114 reads the approved pull requests from `list`, merges them, and reports
-each result with `done`. The site itself never holds a GitHub token."""
+    echo '{"state": "merged", "note": "..."}' | python3 -m raye_site.merge_queue done <proof id>
+    python3 -m raye_site.merge_queue head <proof id> <commit>
+VM 114 reads the work from `list`, merges, and reports each result with `done`.
+The note goes on the standard input: it holds text from GitHub and must never
+be part of a command line. The site itself never holds a GitHub token."""
 
 import json
 import sys
+import time
 
-from . import task_proof
+from . import applications, task_proof, tasks, team
 
 DB = "/var/lib/raye-site/site.db"
 
 
 def _proofs():
-    import sqlite3
-    from contextlib import contextmanager
-
-    class Team:
-        clock = staticmethod(__import__("time").time)
-
-        @contextmanager
-        def _conn(self):
-            yield
-
-        def _connect(self):
-            conn = sqlite3.connect(DB, timeout=30)
-            conn.row_factory = sqlite3.Row
-            return conn
-
-    class Tasks:
-        team = Team()
-        clock = Team.clock
-
-    return task_proof.Proofs(Tasks())
+    crew = team.Team(applications.Store(DB, time.time), time.time, ai=lambda a: None)
+    return task_proof.Proofs(tasks.Tasks(crew))
 
 
-def main(argv):
+def main(argv, stdin=None):
     proofs = _proofs()
     if argv[:1] == ["list"]:
         proofs.init()
-        print(json.dumps(proofs.pending_merges()))
+        print(json.dumps({"merge": proofs.pending_merges(), "watch": proofs.watch_merges()}))
         return 0
-    if argv[:1] == ["done"] and len(argv) >= 3 and argv[1].isdigit():
-        proofs.merge_done(int(argv[1]), argv[2], " ".join(argv[3:]))
+    if len(argv) == 2 and argv[0] == "done" and argv[1].isdigit():
+        answer = json.load(stdin or sys.stdin)
+        proofs.merge_done(int(argv[1]), answer["state"], str(answer.get("note", "")))
+        return 0
+    if len(argv) == 3 and argv[0] == "head" and argv[1].isdigit():
+        print(proofs.set_head(int(argv[1]), argv[2]))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

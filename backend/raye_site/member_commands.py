@@ -46,6 +46,7 @@ TEXT = {
         "e_wait": "Your last proof is still being checked.", "e_attempts": "You used all 3 tries for this task.",
         "proofs": "Proofs to check", "no_proofs": "Nothing to check right now.", "by": "by",
         "approve": "Approve", "reject": "Reject", "p_ok": "Approved: the points are given.",
+        "p_merge": "Merging on GitHub… The points are given once it is merged.",
         "p_no": "Rejected.", "p_gone": "This proof was already decided.", "not_staff": "This is for the staff only.",
         "ai": "Check", "no_text": "No details."},
     "fr": {
@@ -74,6 +75,7 @@ TEXT = {
         "e_wait": "Ta dernière preuve est en cours de vérification.", "e_attempts": "Tu as utilisé tes 3 essais pour cette tâche.",
         "proofs": "Preuves à vérifier", "no_proofs": "Rien à vérifier pour l'instant.", "by": "par",
         "approve": "Approuver", "reject": "Refuser", "p_ok": "Approuvée : les points sont donnés.",
+        "p_merge": "Fusion sur GitHub… Les points seront donnés une fois fusionnée.",
         "p_no": "Refusée.", "p_gone": "Cette preuve a déjà été traitée.", "not_staff": "Réservé à l'équipe.",
         "ai": "Vérification", "no_text": "Pas de détails."},
 }
@@ -316,7 +318,8 @@ class Commands:
         ok = (self.proofs.approve if approve else self.proofs.reject)(pid, who)
         if ok:
             self.record(who, "task proof " + ("approve" if approve else "reject"), None, str(pid))
-        text = (t["p_ok"] if approve else t["p_no"]) if ok else t["p_gone"]
+        merging = ok and approve and self.proofs.get(pid)["outcome"] == "accepting"
+        text = (t["p_merge" if merging else "p_ok"] if approve else t["p_no"]) if ok else t["p_gone"]
         return _view(t["proofs"], text, lang, [_btn("mystaff:page:0", "◀")])
 
     # /trust

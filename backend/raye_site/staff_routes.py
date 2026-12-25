@@ -136,7 +136,8 @@ def handle(h, method, path, query):
             rows, bar = tasks.page(query)
             for t in rows:
                 t["proofs"] = proofs.list(task_id=t["id"]) if proofs else []
-            return ok({"tasks": rows, "list": bar, "skills": list(tasks_mod.SKILLS)})
+            return ok({"tasks": rows, "list": bar, "skills": list(tasks_mod.SKILLS),
+                       "releases": _the_owner(who, sf.team)})
         if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and parts[2] == "shot" \
                 and getattr(app, "proofs", None):
             shot = app.proofs.shot(int(parts[1]))
@@ -286,9 +287,12 @@ def handle(h, method, path, query):
     if len(parts) == 3 and parts[0] == "proofs" and parts[1].isdigit() and getattr(app, "proofs", None):
         pid, verb = int(parts[1]), parts[2]
         action = {"approve": app.proofs.approve, "reject": app.proofs.reject,
-                  "undo": app.proofs.undo, "merge": app.proofs.retry_merge}.get(verb)
+                  "undo": app.proofs.undo, "merge": app.proofs.retry_merge,
+                  "release": app.proofs.release}.get(verb)
         if action is None:
             return fail(404, "not_found")
+        if verb == "release" and not _the_owner(who, sf.team):
+            return fail(403, "owner_only")
         if not action(pid, who):
             return fail(409, "cannot")
         sf.record(who, "task proof " + verb, None, str(pid))

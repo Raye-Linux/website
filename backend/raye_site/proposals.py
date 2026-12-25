@@ -363,7 +363,7 @@ class Proposals:
         if not p or p["state"] != "accepted" or not p["task_id"]:
             return False
         task = self.tasks.get(p["task_id"])
-        if task and task["state"] == "done":
+        if task and (task["state"] == "done" or self.tasks.accepting(task["id"])):
             return False
         if task and task["state"] != "closed":
             if task["state"] == "taken" and task["assignee"] == OWNER:
