@@ -468,8 +468,19 @@ FORM = {
     "skills_hint": L("En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.",
                      "In a few words: your hardware, your tools, what you've done before."),
     "github": L("Votre compte GitHub", "Your GitHub account"),
-    "github_hint": L("Votre nom d'utilisateur. Les développeurs acceptés travaillent d'abord sur GitHub.",
-                     "Your username. Accepted developers start working on GitHub."),
+    # the GitHub account is connected, not typed (backend: join_oauth.py)
+    "github_hint": L("Obligatoire : connectez votre compte GitHub, pour que votre travail soit compté "
+                     "à votre nom. Nous gardons seulement votre nom d'utilisateur et son identifiant.",
+                     "Required: connect your GitHub account, so your work is counted as yours. We only "
+                     "keep your username and its id."),
+    "github_name": L("Nom d'utilisateur GitHub", "GitHub username"),
+    "github_name_hint": L("Seulement votre nom, par exemple : octocat.",
+                          "Just your name, for example: octocat."),
+    "github_name_noscript": L("Nom d'utilisateur GitHub (seulement si le bouton ne marche pas)",
+                              "GitHub username (only if the button does not work)"),
+    "github_connect": L("Connecter GitHub", "Connect GitHub"),
+    "github_failed": L("La connexion à GitHub n'a pas abouti. Réessayez.",
+                       "Connecting to GitHub did not work. Please try again."),
     "links": L("Liens vers vos travaux : un a trois exemples", "Links to your past work: one to three examples"),
     "links_hint": L("Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, "
                     "projets. Un travail qu'on peut voir compte dans votre score de départ.",
@@ -504,8 +515,11 @@ FORM = {
         "other": L("Jusqu'à trois adresses https : votre portfolio ou des exemples de votre travail.",
                    "Up to three https addresses: your portfolio or examples of your work."),
     },
-    "github_tr": L("Les traductions passent par GitHub : votre nom d'utilisateur.",
-                   "Translations go through GitHub: your username."),
+    "github_tr": L("Obligatoire : les traductions passent par GitHub. Pas encore de compte ? Vous "
+                   "pouvez en créer un sur la même page. Nous gardons seulement votre nom "
+                   "d'utilisateur et son identifiant.",
+                   "Required: translations go through GitHub. No account yet? You can create one on "
+                   "the same page. We only keep your username and its id."),
     "why": L("Pourquoi voulez-vous aider ?", "Why do you want to help?"),
     "why_hint": L("Entre 30 et 1 500 caractères.", "Between 30 and 1,500 characters."),
     "consent": L("J'accepte que la Raye Team garde cette candidature pour l'étudier, comme le "

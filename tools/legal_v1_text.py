@@ -11,6 +11,7 @@ words and not reviewed by a lawyer (the project's choice)."""
 from legal_text import (H, L, P, PRIVACY, PRIVACY_SUMMARY, S, T, TERMS, TERMS_SUMMARY)
 
 UPDATED = {"fr": "12 décembre 2026", "en": "December 12, 2026"}
+PRIVACY_UPDATED = {"fr": "25 décembre 2026", "en": "December 25, 2026"}
 VERSION = "4.1"
 DRAFT = {
     "fr": "Version préparée pour la V1 du site. Elle s'appliquera à sa mise en ligne ; "
@@ -115,6 +116,12 @@ APPLICATIONS = S(
        "if you wish, your <strong>Discord account</strong>, which you connect through Discord: "
        "its id and your username, to give you the role (Discord gives us nothing else). It is "
        "optional: without Discord, you need a Raye Community account to be accepted;"),
+      ("pour les rôles de développeur et de traducteur, votre <strong>compte GitHub</strong>, que "
+       "vous connectez par GitHub : son identifiant et votre nom d'utilisateur, pour compter "
+       "votre travail à votre nom. Je ne garde aucun accès à votre compte ;",
+       "for the developer and translator roles, your <strong>GitHub account</strong>, which you "
+       "connect through GitHub: its id and your username, to count your work as yours. I keep "
+       "no access to your account;"),
       ("ce que vous écrivez : langues, ce que vous savez faire, pourquoi vous voulez aider ;",
        "what you write: languages, what you're good at, why you want to help;"),
       ("la version du texte d'accord que vous avez coché, et les dates : envoi, décision, "
@@ -183,7 +190,8 @@ APPLICATIONS = S(
       "and no text, and is deleted after one year. Notes are deleted with the application."),
     H("Une fois dans l'équipe : le Trust Score", "Once on the team: the Trust Score"),
     P("Si vous êtes accepté, votre fiche d'équipe garde votre nom et votre identifiant Discord, "
-      "votre identifiant de compte Raye, votre nom GitHub si vous le donnez, vos rôles et un "
+      "votre identifiant de compte Raye, votre nom et votre identifiant GitHub si vous les donnez, "
+      "vos rôles et un "
       "<strong>Trust Score</strong> avec son historique (points, raison, date). Le score monte "
       "avec vos contributions : pull requests fusionnées et revues sur GitHub, tâches terminées, "
       "votre activité sur notre serveur Discord (dont mon serveur compte chaque jour le "
@@ -192,7 +200,8 @@ APPLICATIONS = S(
       "dans votre compte Raye (version de Raye et dernière synchronisation, sans aucun traceur). "
       "Les sanctions données par un modérateur le font baisser.",
       "If you are accepted, your team record keeps your Discord name and ID, your Raye account "
-      "ID, your GitHub name if you give it, your roles and a <strong>Trust Score</strong> with "
+      "ID, your GitHub name and ID if you give them, your roles and a "
+      "<strong>Trust Score</strong> with "
       "its history (points, reason, date). The score grows with your contributions: merged pull "
       "requests and reviews on GitHub, tasks done, your activity on our Discord server (where "
       "my server counts each day the <strong>number of messages</strong> of the day before, "

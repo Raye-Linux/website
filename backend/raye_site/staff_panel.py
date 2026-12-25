@@ -167,6 +167,14 @@ JS = r"""
   var PROBATION_ROLES = ['moderator'];
   var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
   var NO_CONTACT = 'Cannot accept: this person has no Discord linked and no Raye Community account, so the team cannot reach them in chat. Ask them to connect Discord or sign in to community.rayelinux.com with their Raye account, then accept again.';
+  // one GitHub account, one member: who else has it, and how to settle it
+  function githubTaken(names) {
+    return 'This GitHub account is also on the record of ' + names.join(', ') + '. Find out who owns it, ' +
+      'correct or clear the GitHub login of the other member, then try again.';
+  }
+  function githubText(x) {
+    return x.github ? x.github + ' (' + { verified: 'verified: connected with GitHub', staff: 'set by staff', typed: 'typed, not verified' }[x.github_state] + ')' : '';
+  }
   var ERRORS = {
     no_contact: NO_CONTACT,
     owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.', role_full: 'Admin is full: nobody new can get it.',
@@ -272,7 +280,8 @@ JS = r"""
       api('POST', opts.path, opts.body ? opts.body(values) : {}).then(function (j) {
         ok.disabled = false;
         if (!j.ok) {
-          err.textContent = (opts.errors || {})[j.error] || ERRORS[j.error] || 'That did not work. Try again.';
+          err.textContent = j.error === 'github_taken' ? githubTaken(j.names) :
+            (opts.errors || {})[j.error] || ERRORS[j.error] || 'That did not work. Try again.';
           return;
         }
         box.textContent = '';
@@ -539,11 +548,12 @@ JS = r"""
       ['Contact', reach(a)], ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : ''],
       ['Raye Community profile', a.community_url || ''],
       ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
-      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''], ['Raye Community', a.community || ''],
+      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', githubText(a)], ['Raye Community', a.community || ''],
       ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
       ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)],
       ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
       ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']]));
+    if ((a.github_conflict || []).length && a.state !== 'accepted') box.appendChild(el('p', githubTaken(a.github_conflict), 'error'));
     box.appendChild(el('h3', 'Why they want to join'));
     box.appendChild(el('p', a.why, 'text'));
 
@@ -665,13 +675,15 @@ JS = r"""
       ['Raye Community', m.community ? 'account' + (m.community_url ? ': ' + m.community_url : '') : (m.community_known === false ? 'unknown' : 'no account')],
       ['Raye Linux', osLabel],
       ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
-      ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
+      ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', githubText(m)], ['Access', m.roles.join(', ')],
       ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
       ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
       ['Away until', m.away_until ? when(m.away_until) + (m.away_reason ? ', ' + m.away_reason : '') : ''],
       ['Suspended for inactivity', (m.suspended || []).join(', ')],
       ['Return penalty', m.slow_until && m.slow_until * 1000 > Date.now() ? 'automatic points count half until ' + when(m.slow_until) : ''],
       ['Removals', m.removals ? m.removals + (m.last_removal ? ' (last: ' + m.last_removal + ')' : '') : '']]));
+
+    if ((m.github_conflict || []).length) box.appendChild(el('p', githubTaken(m.github_conflict), 'error'));
 
     var base = 'members/' + encodeURIComponent(m.discord) + '/';
     if (m.status === 'active' && m.probation) {
@@ -690,6 +702,12 @@ JS = r"""
     function act(label, opts, cls) {
       opts.path = base + opts.path; opts.done = opts.done || saved;
       row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
+    }
+    function actGithub() {
+      act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
+        text: m.github_state === 'verified' ? 'The member connected this account with GitHub. A change here is marked as set by staff.' : null,
+        fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
+        body: function (v) { return { login: v.login }; } });
     }
     if (m.status === 'active' && m.has_email && emailLevel) {
       row.appendChild(button('Email this member', null, function () { composeMail(area, m.discord, null, '', function () { showMember(m, 'Email sent.'); }); }));
@@ -728,9 +746,7 @@ JS = r"""
                  { name: 'about', label: 'What they do (one line, 300 characters)', input: input('text', m.about || '', { maxlength: '300' }) }],
         body: function (v) { return { specialty: v.specialty, about: v.about }; },
         errors: { bad_request: 'Specialty only for the Other role; no < > & characters; 300 characters at most.' } });
-      act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
-        fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
-        body: function (v) { return { login: v.login }; } });
+      actGithub();
       if (owner && !m.level3) act('Open level 3', { text: 'Give ' + m.discord + ' access to the servers (level 3)?',
         ok: 'Open level 3', path: 'flag', body: function () { return { field: 'level3', value: true }; } });
       act('Set absence', { title: 'Absence / Absence', ok: 'Save', path: 'away',
@@ -745,6 +761,7 @@ JS = r"""
         ok: 'Revoke all access', danger: true, path: 'revoke', fields: bugFields(),
         body: function (v) { return { note: v.note, bug: v.bug === true }; } });
     }
+    if (m.status !== 'active' && m.github) actGithub();
     if (m.inactivity_rules) {
       var rules = el('details', null, 'rules');
       rules.appendChild(el('summary', 'Inactivity and returns / Inactivité et retours'));

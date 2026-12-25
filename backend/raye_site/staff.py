@@ -256,6 +256,9 @@ class Staff:
                     languages=row["languages"], skills=row["skills"], why=row["why"],
                     decided_by=row["decided_by"], decision_note=row["decision_note"],
                     links=row.get("links") or "", discord_id=row.get("discord_id"),
+                    github=row["github"], github_state="verified" if row["github_id"] else "typed",
+                    github_conflict=self.team.github_conflict(
+                        row["discord"], row["github"], row["github_id"]) if self.team else [],
                     moderation_reason=row.get("moderation_reason"),
                     start_reasons=json.loads(row.get("start_reasons") or "[]"),
                     notes=self.notes(ref))
@@ -286,7 +289,13 @@ class Staff:
                 raise NoContact()
             ok = self.store.decide(ref, "approved", staff, note)
             if ok and self.team:
-                self.team.accept(self.store.get(ref), staff)
+                from .team import GithubTaken
+                try:
+                    self.team.accept(self.store.get(ref), staff)
+                except GithubTaken as exc:      # nothing was given: it waits again
+                    self.store.reopen(ref)
+                    self.record(staff, "accept refused", ref, "GitHub also on %s" % exc)
+                    raise
         elif action == "declined":
             ok = self.store.decide(ref, "declined", staff, note)
             if ok and self.team:

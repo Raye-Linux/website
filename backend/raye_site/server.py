@@ -90,6 +90,15 @@ JOIN_ANSWERS = {
                    "en": "Links: up to three https addresses, one per line."},
     "github": {"fr": "Compte GitHub : seulement votre nom d'utilisateur (ou l'adresse de votre profil).",
                "en": "GitHub account: just your username (or your profile address)."},
+    "github_link": {"fr": "Connectez d'abord votre compte GitHub avec le bouton « Connecter GitHub ». "
+                          "Si vous ne voyez pas ce bouton, rechargez la page.",
+                    "en": "Connect your GitHub account first, with the \u201cConnect GitHub\u201d "
+                          "button. If you do not see this button, reload the page."},
+    "github_taken": {"fr": "Ce compte GitHub est déjà lié à un autre membre de l'équipe. Connectez "
+                           "le vôtre. Si c'est une erreur, écrivez à bonjour@rayelinux.com.",
+                     "en": "This GitHub account is already linked to another member of the team. "
+                           "Connect your own. If this is a mistake, write to "
+                           "bonjour@rayelinux.com."},
     "links": {"fr": "Trop de liens dans le texte : trois au plus.",
               "en": "Too many links in the text: three at most."},
     "too_long": {"fr": "Un des champs est trop long.", "en": "One of the fields is too long."},
@@ -119,6 +128,11 @@ JOIN_ANSWERS = {
     "rate": ANSWERS["rate"],
     "bad_request": ANSWERS["bad_request"],
 }
+
+
+# the pages of a form sent without JavaScript; any other error is "join_error"
+JOIN_PAGES = {"ok": "join_ok", "rate": "join_rate", "github_link": "join_github_link",
+              "github_taken": "join_github_taken"}
 
 
 def _limit_key(address: str) -> str:
@@ -315,6 +329,14 @@ class App:
         """Discord is optional; only an explicit config.join_require_discord = "1" requires it."""
         switch = getattr(self.config, "join_require_discord", "0")
         return switch in ("1", "true", "yes", "on")
+
+    def require_github(self, role=None):
+        """These roles connect GitHub (config.join_require_github). Never without the
+        GitHub sign-in: a missing setting must not close the form."""
+        if role is not None and role not in applications.GITHUB_REQUIRED:
+            return False
+        switch = getattr(self.config, "join_require_github", "auto")
+        return "github" in self.join_oauth.providers and switch not in ("0", "false", "no", "off")
 
     def require_account(self):
         """A linked Raye Account is needed to apply (config.join_require_account)."""
@@ -703,8 +725,7 @@ class Handler(BaseHTTPRequestHandler):
                 if ref:
                     payload["reference"] = ref
                 return self._json(status, payload, extra)
-            return self._page(status, "join_ok" if key == "ok" else "join_" + (
-                "rate" if key == "rate" else "error"), lang, extra=extra)
+            return self._page(status, JOIN_PAGES.get(key, "join_error"), lang, extra=extra)
 
         try:
             kind, fields = self._read_body(applications.MAX_BODY)
@@ -728,6 +749,9 @@ class Handler(BaseHTTPRequestHandler):
         site_acct = reviews.site_account(self)
         if self.app.require_account() and not site_acct and not fields.get("account_token"):
             return answer(400, "account_link")
+        need_github = self.app.require_github(str(fields.get("role")))
+        if need_github and not connected["github"]:
+            return answer(400, "github_link")
         account_id = None
         raye_os = None
         email_verified = False
@@ -750,7 +774,10 @@ class Handler(BaseHTTPRequestHandler):
             app["discord_verified"] = True
             app["discord_id"] = connected["discord"]["id"]
         if connected["github"]:
-            app["github_verified"] = True
+            app["github_id"] = connected["github"]["id"]
+            if need_github and self.app.team.github_is_other(
+                    app["github_id"], app["discord"], app.get("discord_id"), account_id):
+                return answer(409, "github_taken")
         # only well-formed applications count: a typo must not lock anyone out
         ip = self._ip()
         ip_hash = applications.hash_ip(self.app.ip_hmac_key, ip)
@@ -907,7 +934,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _oauth_status(self):
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
-        return self._json(200, self.app.join_oauth.status(sid))
+        return self._json(200, dict(self.app.join_oauth.status(sid),
+                                    require={"github": self.app.require_github()}))
 
     def _oauth_start(self, provider: str, return_to: str | None):
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))

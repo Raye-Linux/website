@@ -23,6 +23,7 @@ import logging
 import os
 import re
 import secrets
+import sqlite3
 import time
 import urllib.parse
 import urllib.request
@@ -153,6 +154,37 @@ CREATE TABLE IF NOT EXISTS account_link_tokens (
 );
 CREATE INDEX IF NOT EXISTS account_link_discord ON account_link_tokens(discord);
 """
+
+
+class GithubTaken(Exception):
+    """This GitHub account is on the record of other members (names)."""
+
+    def __init__(self, names):
+        super().__init__(", ".join(names))
+        self.names = names
+
+
+def ensure_github_columns(conn):
+    """members.github_id: the id GitHub gave when the member connected the account (one
+    member only). github_source: 'staff' for a name set by hand. Neither: a typed name."""
+    have = {r[1] for r in conn.execute("PRAGMA table_info(members)")}
+    for name in ("github_id", "github_source"):
+        if name not in have:
+            try:
+                conn.execute("ALTER TABLE members ADD COLUMN %s TEXT" % name)
+            except sqlite3.OperationalError as exc:   # the site and the worker started together
+                if "duplicate column" not in str(exc):
+                    raise
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS members_github_id ON members(github_id)"
+                 " WHERE github_id IS NOT NULL")
+
+
+def github_state(row):
+    """How the GitHub name is known: verified, staff, typed, or None without one."""
+    if not row.get("github"):
+        return None
+    return "verified" if row.get("github_id") else row.get("github_source") or "typed"
+
 
 RAYE_OS_ACTIVE_DAYS = 30
 RAYE_OS_UPDATE_CAP = 3        # at most 3 upgrade bonuses (+2 pts each = +6 max)
@@ -401,6 +433,8 @@ class Team:
                 if col not in cols:
                     conn.execute("ALTER TABLE members ADD COLUMN %s %s" % (col, kind))
             ia.ensure_columns(conn)
+            ensure_github_columns(conn)
+            conn.commit()
 
     def give_probation_roles(self):
         """Members already in probation get the probation role they lack (run at
@@ -484,6 +518,9 @@ class Team:
                 "SELECT id, kind, value, op, state, error, at FROM grants WHERE discord = ?"
                 " ORDER BY id DESC LIMIT 30", (discord,))]
             m["last_active"] = min(self.clock(), ia.last_active(conn, m, self.clock()))
+            m["github_state"] = github_state(m)
+            m["github_conflict"] = self._github_holders(
+                conn, discord, m["github"] if m["status"] == "active" else None, m["github_id"])
         m["idle_days"] = int((self.clock() - m["last_active"]) // ia.DAY)
         m["inactivity_rules"] = ia.rules()
         m["suspended"] = json.loads(m["suspended"] or "[]")
@@ -624,6 +661,7 @@ class Team:
     def accept(self, app, staff):
         """An application was just accepted: make or update the member,
         queue the level 0 access and the mail. Returns the member's name."""
+        from .applications import GITHUB_REQUIRED
         role, name = app["role"], app["discord"]
         if app.get("start_score") is None:
             self.score_application(app["id"])
@@ -635,15 +673,25 @@ class Team:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
             roles = json.loads(row["roles"]) if row else []
+            github, github_id, source, note = self._github_for(row, app)
+            if app.get("github") and (row is None or row["status"] != "active" or
+                                      (github, github_id) != (row["github"], row["github_id"])):
+                taken = self._github_holders(conn, name, github, github_id)
+                if taken and role in GITHUB_REQUIRED:
+                    raise GithubTaken(taken)
+                if taken:           # the other roles need no GitHub: accepted without it
+                    note = "GitHub %s not saved: also on the record of %s" % (github, ", ".join(taken))
+                    github, github_id, source = (row["github"], row["github_id"], row["github_source"]
+                                                 ) if row else (None, None, None)
             if row is None:
                 os_info = parse_raye_os(app.get("raye_os")) or {}
                 conn.execute(
                     "INSERT INTO members (discord, account_id, email, lang, probation, score,"
-                    " start_reasons, joined_at, github, discord_id, raye_os_devices,"
+                    " start_reasons, joined_at, github, github_id, discord_id, raye_os_devices,"
                     " raye_os_version, raye_os_seen_at, raye_os_highest, raye_os_updated_at)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (name, app.get("account_id"), app.get("email"), app["lang"], staff_role,
-                     score, json.dumps(reasons), self.clock(), app.get("github"),
+                     score, json.dumps(reasons), self.clock(), github, github_id,
                      app.get("discord_id"), int(os_info.get("devices") or 0),
                      os_info.get("version"), os_info.get("last_seen"), os_info.get("version"),
                      self.clock() if os_info else None))
@@ -654,10 +702,12 @@ class Team:
                     " score = ?, probation = MAX(probation, ?), returned_at = ?,"
                     " email = COALESCE(email, ?), account_id = COALESCE(account_id, ?),"
                     " account_due_at = CASE WHEN COALESCE(account_id, ?) IS NOT NULL THEN NULL ELSE account_due_at END,"
-                    " github = COALESCE(github, ?), discord_id = COALESCE(discord_id, ?)"
+                    " github = ?, github_id = ?, github_source = ?, discord_id = COALESCE(discord_id, ?)"
                     " WHERE discord = ?",
                     (score, staff_role, self.clock(), app.get("email"), app.get("account_id"),
-                     app.get("account_id"), app.get("github"), app.get("discord_id"), name))
+                     app.get("account_id"), github, github_id, source, app.get("discord_id"), name))
+            if note:
+                self._event(conn, name, 0, note, staff)
             for key in LEVEL0_ROLES.get(role, []):
                 if "discord:" + key not in roles:
                     roles.append("discord:" + key)
@@ -672,6 +722,54 @@ class Team:
             self._event(conn, name, 0, "accepted as %s, start score %d" % (role, score), staff)
         self.queue_mail(app["id"], "accepted")
         return name
+
+    # one GitHub account, one member
+
+    def _github_holders(self, conn, discord, login, github_id=None):
+        """The other members this GitHub account is on: the same id (even revoked: the id is
+        unique), or the same name on an active record, where GitHub points could go."""
+        return [r[0] for r in conn.execute(
+            "SELECT discord FROM members WHERE discord != ? AND (github_id = ? OR"
+            " (status = 'active' AND lower(github) = lower(?))) ORDER BY discord",
+            (discord, github_id, login or None))]
+
+    def github_conflict(self, discord, login, github_id=None):
+        """_github_holders(), to show staff before they decide."""
+        with closing(self._connect()) as conn:
+            return self._github_holders(conn, discord, login, github_id)
+
+    def github_is_other(self, github_id, discord, discord_id=None, account_id=None):
+        """True when another active member connected this GitHub account. A name somebody
+        typed proves nothing, so it never stops the owner of the account."""
+        from .applications import same_person
+        with closing(self._connect()) as conn:
+            row = conn.execute("SELECT discord, discord_id, account_id FROM members WHERE github_id = ?"
+                               " AND status = 'active'", (github_id,)).fetchone()
+        return bool(row) and row["discord"] != discord and not same_person(row, discord_id, account_id)
+
+    @staticmethod
+    def _github_for(row, app):
+        """(github, github_id, github_source, history note) a member has once this application
+        is accepted. A connected account counts as verified, and replaces a typed name, only
+        when the application is proven to come from that member (a Discord name can be typed);
+        a typed name never replaces anything."""
+        from .applications import same_person
+        login, gid = app.get("github"), app.get("github_id")
+        if row is None:
+            return login, gid if login else None, None, None
+        # app["discord"] came from Discord when it has an id, and it is this member's name
+        same = (same_person(row, app.get("discord_id"), app.get("account_id"))
+                or (app.get("discord_id") and not row["discord_id"]))
+        if not row["github"]:
+            return login, gid if login and same else None, None, None
+        old, old_id = row["github"], row["github_id"]
+        if gid and (gid == old_id or not old_id and (same or login.lower() == old.lower())):
+            note = "GitHub account connected: %s (was %s)" % (login, old)
+            return login, gid, None, None if gid == old_id and login == old else note
+        note = None
+        if login and login.lower() != old.lower():
+            note = "GitHub kept as %s: the application gives %s%s" % (old, login, "" if gid else " (typed)")
+        return old, old_id, row["github_source"], note
 
     # inactivity, removals and returns (the numbers are in inactivity.py)
 
@@ -1296,15 +1394,30 @@ class Team:
             conn.execute("UPDATE members SET roles = ? WHERE discord = ?", (json.dumps(roles), discord))
         return todo
 
-    def set_github(self, discord, login, by):
+    def set_github(self, discord, login, by, staff=True):
+        """The GitHub name set by hand. From staff it replaces everything, the connected
+        account too; a name the member typed (staff=False) never replaces a connected one."""
         if login and not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):
             raise ValueError("github")
+        login = login or None
         with closing(self._connect()) as conn, conn:
-            n = conn.execute("UPDATE members SET github = ? WHERE discord = ?",
-                             (login or None, discord)).rowcount
-            if n:
-                self._event(conn, discord, 0, "GitHub login set to %s" % (login or "none"), by)
-        return n > 0
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT github, github_id FROM members WHERE discord = ?",
+                               (discord,)).fetchone()
+            if row is None or (row["github_id"] and not staff):
+                return False
+            if row["github_id"] and login == row["github"]:
+                return True             # saved without a change: still connected
+            taken = self._github_holders(conn, discord, login)
+            if taken:
+                raise GithubTaken(taken)
+            conn.execute("UPDATE members SET github = ?, github_id = NULL, github_source = ?"
+                         " WHERE discord = ?", (login, "staff" if staff and login else None, discord))
+            if staff:       # staff took care of it: an old question must not take the role 48 h later
+                conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ? AND done_at IS NULL",
+                             (self.clock(), discord))
+            self._event(conn, discord, 0, "GitHub login set to %s" % (login or "none"), by)
+        return True
 
     def revoke(self, discord, by, note=None, bug=False, penalty=True):
         """One click: every access is queued for removal, the key dies. The

@@ -100,7 +100,7 @@ class Discord:
 def run_once(db_path, conf, discord, clock=time.time):
     """Apply the pending Discord grants. Returns {"done", "waiting", "failed"}."""
     from .applications import Store
-    from .team import Team
+    from .team import Team, ensure_github_columns
 
     out = {"done": 0, "waiting": 0, "failed": 0, "skipped": 0}
     role_ids = conf["roles"]
@@ -108,6 +108,8 @@ def run_once(db_path, conf, discord, clock=time.time):
     conn.row_factory = sqlite3.Row
     with closing(conn):
         inactivity.ensure_columns(conn)     # before anything writes points (older database)
+        ensure_github_columns(conn)
+        conn.commit()
         follow_names(conn, discord)
         github_replies(conn, db_path, discord, clock)
         missing = Team(Store(db_path), clock).reconcile_senior_roles(conn, role_ids)
@@ -315,8 +317,8 @@ def github_replies(conn, db_path, discord, clock):
     """Reads the answers to the GitHub question (two weeks at most): the first
     reply that holds a username fills the member's record."""
     from .applications import Store, github_login
-    from .team import Team
-    from .team_mail import GITHUB_AGAIN, GITHUB_THANKS, GITHUB_UNRANKED, needs_github
+    from .team import GithubTaken, Team
+    from .team_mail import GITHUB_AGAIN, GITHUB_TAKEN, GITHUB_THANKS, GITHUB_UNRANKED, needs_github
     asks = conn.execute("SELECT a.*, m.discord_id FROM github_asks a JOIN members m"
                         " ON m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at > ?",
                         (clock() - ASK_DAYS * 86400,)).fetchall()
@@ -339,8 +341,15 @@ def github_replies(conn, db_path, discord, clock):
             continue
         login = login if real else None
         if login:
-            Team(Store(db_path)).set_github(a["discord"], login, "discord reply")
-            discord.dm(a["discord_id"], GITHUB_THANKS.format(login=login))
+            team = Team(Store(db_path))
+            try:
+                if team.set_github(a["discord"], login, "discord reply", staff=False):
+                    discord.dm(a["discord_id"], GITHUB_THANKS.format(login=login))
+            except GithubTaken as exc:      # answered: staff decides, and no role is taken
+                discord.dm(a["discord_id"], GITHUB_TAKEN)
+                with conn:
+                    team._event(conn, a["discord"], 0, "gave GitHub %s, already on the record of %s"
+                                % (login, exc), "discord reply")
             with conn:
                 conn.execute("UPDATE github_asks SET done_at = ?, after = ? WHERE discord = ?",
                              (clock(), last, a["discord"]))

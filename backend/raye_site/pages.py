@@ -108,6 +108,22 @@ MESSAGES = {
                "Go back to the form and check the email address, the Discord name, the text "
                "(30 characters at least) and the consent box."),
     },
+    "join_github_link": {
+        "fr": ("Connectez votre compte GitHub",
+               "Ce rôle demande un compte GitHub. Revenez au formulaire, utilisez le bouton "
+               "« Connecter GitHub », puis envoyez votre candidature."),
+        "en": ("Connect your GitHub account",
+               "This role needs a GitHub account. Go back to the form, use the "
+               "\u201cConnect GitHub\u201d button, then send your application."),
+    },
+    "join_github_taken": {
+        "fr": ("Ce compte GitHub est déjà lié",
+               "Il est lié à un autre membre de l'équipe. Revenez au formulaire et connectez le "
+               "vôtre. Si c'est une erreur, écrivez à bonjour@rayelinux.com."),
+        "en": ("This GitHub account is already linked",
+               "It is linked to another member of the team. Go back to the form and connect your "
+               "own. If this is a mistake, write to bonjour@rayelinux.com."),
+    },
     "join_rate": {
         "fr": ("Un instant",
                "Trop de candidatures en peu de temps. Réessayez dans une heure."),
