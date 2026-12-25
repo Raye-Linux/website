@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, Menu, MessageSquare, Search, X } from "lucide-react";
 import type { DocPage, DocSection } from "@/lib/docs";
-import { externalLinks, type Locale } from "@/lib/locales";
+import { externalLinks, type PageLocale } from "@/lib/locales";
 
 type SidebarDoc = {
   slug: string;
@@ -13,7 +13,7 @@ type SidebarDoc = {
 };
 
 type DocsLayoutProps = {
-  locale: Locale;
+  locale: PageLocale;
   sections: DocSection[];
   sidebarDocs: SidebarDoc[];
   current: DocPage;

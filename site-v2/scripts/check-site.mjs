@@ -42,6 +42,33 @@ for (const [path, lang, heading] of [["/", "fr", "Gardez vos habitudes Windows, 
   console.log(`PASS ${path}: language, metadata, navigation, desktop screenshot, fit and reviews sections and main heading`);
 }
 
+const localHomes = new Set();
+for (const [path, lang, heading, note] of [
+  ["/ru/", "ru", "Привычки из Windows остаются с вами в Linux", "(на английском)"],
+  ["/uk/", "uk", "Ваші звички з Windows залишаються з вами в Linux", "(англійською)"],
+]) {
+  const response = await fetch(new URL(path, origin), { redirect: "manual" });
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  assert.ok(html.includes(`<html lang="${lang}"`), path);
+  assert.equal(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "").trim(), heading, path);
+  assert.ok(html.includes(`rel="canonical" href="https://www.rayelinux.com${path}"`), path);
+  for (const code of ["fr", "en", "ru", "uk", "x-default"]) assert.ok(html.includes(`hrefLang="${code}"`), `${path} ${code}`);
+  assert.ok(html.includes('class="language-menu"') && html.includes('id="reviews"') && html.includes(note), path);
+  for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#]*)(?:#[^"]*)?"/g)) {
+    assert.ok(!/^\/(ru|uk)\/./.test(href), `${path} links a page that does not exist: ${href}`);
+    localHomes.add(href.replaceAll("&amp;", "&"));
+  }
+  console.log(`PASS ${path}: language, metadata, language menu and no page missing in this language`);
+}
+for (const target of localHomes) {
+  if (target.startsWith("/api/")) continue;
+  const response = await fetch(new URL(target, origin));
+  assert.equal(response.status, 200, target);
+  await response.arrayBuffer();
+}
+console.log(`PASS ${localHomes.size} links and assets of the Russian and Ukrainian pages`);
+
 for (const [path, lang, twin, label] of [
   ["/don/", "fr", "/en/donate/", "Faire un don"],
   ["/en/donate/", "en", "/don/", "Donate"],
@@ -50,7 +77,7 @@ for (const [path, lang, twin, label] of [
   assert.equal(response.status, 200, path);
   const html = await response.text();
   assert.ok(html.includes(`<html lang="${lang}"`), path);
-  assert.ok(html.includes(`class="language-link" href="${twin}"`), path);
+  assert.ok(html.includes(`href="${twin}" hrefLang="${lang === "fr" ? "en" : "fr"}"`), path);
   const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
   assert.ok(footer?.includes(`<a href="${path}">${label}</a>`), path);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
@@ -75,7 +102,7 @@ for (const [path, lang, twin, download, heading] of [
   const html = await response.text();
   assert.ok(html.includes(`<html lang="${lang}"`), path);
   assert.match(html, /<meta name="robots" content="noindex\b/, path);
-  assert.ok(html.includes(`class="language-link" href="${twin}"`), path);
+  assert.ok(html.includes(`href="${twin}" hrefLang="${lang === "fr" ? "en" : "fr"}"`), path);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main?.includes(`<h1>${heading}`), path);
   for (const href of [download, "https://discord.gg/rayelinux", "https://hcb.hackclub.com/raye-linux"]) {
@@ -118,7 +145,7 @@ for (const target of targets) {
 }
 console.log(`PASS ${targets.size} homepage links and assets`);
 
-for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"], ["/avis/", "/#avis"], ["/avis/index.html", "/#avis"], ["/en/reviews/", "/en/#reviews"], ["/en/reviews/?a=1", "/en/?a=1#reviews"]]) {
+for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"], ["/avis/", "/#avis"], ["/avis/index.html", "/#avis"], ["/en/reviews/", "/en/#reviews"], ["/en/reviews/?a=1", "/en/?a=1#reviews"], ["/ru/reviews/", "/ru/#reviews"], ["/uk/reviews/", "/uk/#reviews"]]) {
   const response = await fetch(new URL(from, origin), { redirect: "manual" });
   assert.equal(response.status, 308, from);
   assert.equal(new URL(response.headers.get("location"), origin).href, new URL(to, origin).href, from);

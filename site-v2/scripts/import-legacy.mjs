@@ -29,12 +29,31 @@ async function visit(relative = "") {
     }
   }
 }
+function addHomes(xml, codes) {
+  const origin = "https://www.rayelinux.com";
+  const homes = [`${origin}/`, `${origin}/en/`];
+  const links = codes.map((code) => `<xhtml:link rel="alternate" hreflang="${code}" href="${origin}/${code}/"/>\n`).join("");
+  const blocks = xml.match(/<url>[\s\S]*?<\/url>\n/g) ?? [];
+  let model;
+  for (const block of blocks) {
+    if (!homes.some((home) => block.includes(`<loc>${home}</loc>`))) continue;
+    const withAll = block.replace(/(?=<xhtml:link rel="alternate" hreflang="x-default")/, links);
+    xml = xml.replace(block, withAll);
+    if (block.includes(`<loc>${origin}/</loc>`)) model = withAll;
+  }
+  if (!model) throw new Error("No home page in the sitemap");
+  const added = codes.map((code) => model.replace(`<loc>${origin}/</loc>`, `<loc>${origin}/${code}/</loc>`)).join("");
+  return xml.replace("</urlset>", `${added}</urlset>`);
+}
 await mkdir(destination, { recursive: true });
 await cp(path.join(source, "assets"), path.join(destination, "assets"), { recursive: true });
 await visit();
 for (const name of ["sitemap.xml", "robots.txt", "stats.json", "761e54fd28c384f5fe38aec2ab1de2b7.txt"]) {
   await cp(path.join(source, name), path.join(destination, name));
 }
+// Russian and Ukrainian have a home page only, rendered here and unknown to ../site.
+const sitemapFile = path.join(destination, "sitemap.xml");
+await writeFile(sitemapFile, addHomes(await readFile(sitemapFile, "utf8"), ["ru", "uk"]));
 await mkdir(path.join(root, "src/content"), { recursive: true });
 await writeFile(path.join(root, "src/content/legacy-routes.json"), JSON.stringify(pages.sort((a, b) => a.source.localeCompare(b.source)), null, 2) + "\n");
 await writeFile(path.join(root, "src/content/legacy-languages.json"), JSON.stringify(languages, null, 2) + "\n");

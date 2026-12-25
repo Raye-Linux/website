@@ -1,10 +1,10 @@
 import { Code2, MessageSquare } from "lucide-react";
 import { messages } from "@/content/messages";
 import { getSearchIndex } from "@/lib/docs";
-import { externalLinks, pageHref, reviewsReturn, type Locale } from "@/lib/locales";
-import { Brand, DiscordIcon } from "./ui";
+import { externalLinks, leadsToEnglish, pageHref, pageLocale, reviewsReturn, type Locale, type PageKey } from "@/lib/locales";
+import { Brand, DiscordIcon, InEnglish } from "./ui";
 import { MobileNav } from "./mobile-nav";
-import { LanguageLink } from "./language-link";
+import { LanguageMenu } from "./language-menu";
 import { ThemeToggle } from "./theme-toggle";
 import { DocsSearch } from "./docs-search";
 import { AccountButton } from "./reviews/account-button";
@@ -12,15 +12,17 @@ import { SIGN_UP, signInHref } from "@/lib/account-links";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = messages[locale];
-  const searchItems = getSearchIndex(locale);
+  const searchItems = getSearchIndex(pageLocale(locale));
+  const link = (page: PageKey, label: string, className?: string) =>
+    ({ href: pageHref(page, locale), label, className, english: leadsToEnglish(page, locale) });
   const links = [
-    { href: pageHref("docs", locale), label: t.nav.docs },
-    { href: pageHref("whatsNew", locale), label: t.nav.whatsNew },
-    { href: pageHref("reviews", locale), label: t.nav.reviews },
-    { href: pageHref("team", locale), label: t.nav.team },
-    { href: pageHref("community", locale), label: t.nav.community },
-    { href: pageHref("download", locale), label: t.nav.download },
-    { href: pageHref("donate", locale), label: t.nav.donate, className: "nav-donate" },
+    link("docs", t.nav.docs),
+    link("whatsNew", t.nav.whatsNew),
+    link("reviews", t.nav.reviews),
+    link("team", t.nav.team),
+    link("community", t.nav.community),
+    link("download", t.nav.download),
+    link("donate", t.nav.donate, "nav-donate"),
   ];
 
   return (
@@ -31,14 +33,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <Brand locale={locale} label={t.home} />
           <nav className="desktop-nav" aria-label={t.nav.label}>
             {links.map((link) => (
-              <a key={link.href} href={link.href} className={link.className}>
+              <a key={link.href} href={link.href} className={link.className} hrefLang={link.english ? "en" : undefined}>
                 {link.label}
+                {link.english && <InEnglish locale={locale} short />}
               </a>
             ))}
           </nav>
           <div className="header-actions">
             <DocsSearch
               items={searchItems}
+              resultsLang={pageLocale(locale)}
               labels={{
                 button: t.nav.search,
                 placeholder: t.nav.searchPlaceholder,
@@ -76,15 +80,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 <Code2 size={17} aria-hidden="true" />
               </a>
               <ThemeToggle lightLabel={t.nav.lightTheme} darkLabel={t.nav.darkTheme} />
-              <LanguageLink locale={locale} label={t.nav.language} />
+              <LanguageMenu locale={locale} label={t.nav.language} />
             </div>
             <AccountButton labels={{ signIn: t.nav.signIn, signUp: t.nav.signUp, signOut: t.nav.signOut }} />
           </div>
           <MobileNav label={t.nav.menu}>
             <nav aria-label={t.nav.label}>
               {links.map((link) => (
-                <a key={link.href} href={link.href} className={link.className}>
+                <a key={link.href} href={link.href} className={link.className} hrefLang={link.english ? "en" : undefined}>
                   {link.label}
+                  {link.english && <InEnglish locale={locale} />}
                 </a>
               ))}
               <a className="mobile-discord" href={externalLinks.discord} target="_blank" rel="noopener noreferrer">

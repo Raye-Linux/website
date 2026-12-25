@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 
 type TeamMessages = {
   title: string;
@@ -42,4 +42,4 @@ export const teamMessages = {
       loading: { title: "Loading the team…", body: "Fetching the list of members and their roles." },
     },
   },
-} satisfies Record<Locale, TeamMessages>;
+} satisfies Record<PageLocale, TeamMessages>;

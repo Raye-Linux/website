@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { thankYouMessages } from "@/content/thank-you";
-import { externalLinks, pageHref, routes, type Locale } from "@/lib/locales";
+import { externalLinks, pageHref, routes, type PageLocale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 import { ButtonLink, DiscordIcon } from "../ui";
 
-export function ThankYouPage({ locale }: { locale: Locale }) {
+export function ThankYouPage({ locale }: { locale: PageLocale }) {
   const text = thankYouMessages[locale];
   return (
     <main id="main" className="partners-page container" tabIndex={-1}>
@@ -29,7 +29,7 @@ export function ThankYouPage({ locale }: { locale: Locale }) {
   );
 }
 
-export function thankYouMetadata(locale: Locale): Metadata {
+export function thankYouMetadata(locale: PageLocale): Metadata {
   const text = thankYouMessages[locale];
   return {
     metadataBase: new URL(siteOrigin),

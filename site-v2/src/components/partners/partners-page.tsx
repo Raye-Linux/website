@@ -2,13 +2,13 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, Monitor, ShieldCheck, Undo2 } from "lucide-react";
 import { partnerContact, partnersMessages, schedule, securityEdition } from "@/content/partners";
-import { locales, pageHref, type Locale } from "@/lib/locales";
+import { locales, pageHref, type PageLocale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 import { DiscordIcon, GithubIcon, TiktokIcon } from "../ui";
 
 const pointIcons = [ShieldCheck, Undo2, Monitor];
 
-function SecurityEdition({ locale }: { locale: Locale }) {
+function SecurityEdition({ locale }: { locale: PageLocale }) {
   const text = partnersMessages[locale];
   const t = text.security;
   return (
@@ -46,7 +46,7 @@ function SecurityEdition({ locale }: { locale: Locale }) {
   );
 }
 
-export function PartnersPage({ locale }: { locale: Locale }) {
+export function PartnersPage({ locale }: { locale: PageLocale }) {
   const text = partnersMessages[locale];
   const t = text.partner;
   return (
@@ -127,7 +127,7 @@ export function PartnersPage({ locale }: { locale: Locale }) {
   );
 }
 
-export function partnersMetadata(locale: Locale): Metadata {
+export function partnersMetadata(locale: PageLocale): Metadata {
   const text = partnersMessages[locale];
   return {
     metadataBase: new URL(siteOrigin),

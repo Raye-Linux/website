@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 import type { TeamMember } from "@/lib/team/schema";
 import { releaseFallbackSlot, useTeamAvatar } from "./team-avatars-context";
 
-function initials(name: string, locale: Locale): string {
+function initials(name: string, locale: PageLocale): string {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] ?? "")
     .join("").toLocaleUpperCase(locale);
 }
 
 export function TeamMemberRow({ member, locale }: {
   member: TeamMember;
-  locale: Locale;
+  locale: PageLocale;
 }) {
   const rowRef = useRef<HTMLLIElement | null>(null);
   const settledRef = useRef(false);

@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import Image from "next/image";
+import { messages } from "@/content/messages";
 import { locales, type Locale } from "@/lib/locales";
 import { isHolidaySeason } from "@/lib/season";
 
@@ -43,6 +44,19 @@ export function ButtonLink({
     <a className={`button button-${variant} ${className}`} {...props}>
       {children}
     </a>
+  );
+}
+
+/** After a link that leaves for an English page: written out in text, a small "EN" where room is short. */
+export function InEnglish({ locale, short = false }: { locale: Locale; short?: boolean }) {
+  const note = messages[locale].inEnglish;
+  if (!note) return null;
+  if (!short) return <span className="in-english"> {note}</span>;
+  return (
+    <>
+      <span className="visually-hidden"> {note}</span>
+      <sup className="en-mark" aria-hidden="true">EN</sup>
+    </>
   );
 }
 

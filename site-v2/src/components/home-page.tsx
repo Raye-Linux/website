@@ -10,8 +10,8 @@ import {
   Users,
 } from "lucide-react";
 import { messages } from "@/content/messages";
-import { externalLinks, pageHref, type Locale } from "@/lib/locales";
-import { ButtonLink } from "./ui";
+import { externalLinks, pageHref, pageLocale, type Locale } from "@/lib/locales";
+import { ButtonLink, InEnglish } from "./ui";
 import { StructuredData } from "./structured-data";
 import { HomeReviews } from "./reviews/home-reviews";
 import { DiscordCard } from "./discord-card";
@@ -26,9 +26,10 @@ const featureShots = ["explorer", "settings"];
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = messages[locale];
-  const notInRayeHref = locale === "en" ? "/en/docs/not-in-raye/" : "/docs/pas-dans-raye/";
+  const shotLocale = pageLocale(locale);
+  const notInRayeHref = shotLocale === "en" ? "/en/docs/not-in-raye/" : "/docs/pas-dans-raye/";
   const holidays = isHolidaySeason();
-  const installDocHref = locale === "en" ? "/en/docs/installing/" : "/docs/installer/";
+  const installDocHref = shotLocale === "en" ? "/en/docs/installing/" : "/docs/installer/";
 
   return (
     <main id="main" className="home-page" tabIndex={-1}>
@@ -50,14 +51,17 @@ export function HomePage({ locale }: { locale: Locale }) {
             <ButtonLink href={pageHref("download", locale)}>
               <Download size={18} aria-hidden="true" />
               {t.download}
+              <InEnglish locale={locale} short />
             </ButtonLink>
             <div className="hero-links">
               <a href={pageHref("docs", locale)}>
                 <BookOpen size={16} aria-hidden="true" />
                 {t.hero.docsCta}
+                <InEnglish locale={locale} />
               </a>
               <a href={pageHref("whatsNew", locale)}>
                 {t.hero.whatsNewCta}
+                <InEnglish locale={locale} />
                 <ArrowRight size={15} aria-hidden="true" />
               </a>
             </div>
@@ -74,7 +78,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             </div>
             <Image
               className="desktop-image"
-              src={`/assets/shots/desktop-${locale}-1600.webp`}
+              src={`/assets/shots/desktop-${shotLocale}-1600.webp`}
               alt={shotText(t.hero.shotAlt, locale)}
               width={1600}
               height={1000}
@@ -103,13 +107,14 @@ export function HomePage({ locale }: { locale: Locale }) {
                   <p>{item.body}</p>
                   <a className="card-link" href={item.href}>
                     {item.link}
+                    <InEnglish locale={locale} />
                     <ArrowRight size={15} aria-hidden="true" />
                   </a>
                 </div>
                 {screenshot && (
                   <div className="why-shot">
                     <Image
-                      src={`/assets/shots/${screenshot}-${locale}-800.webp`}
+                      src={`/assets/shots/${screenshot}-${shotLocale}-800.webp`}
                       alt=""
                       width={800}
                       height={500}
@@ -155,6 +160,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="fit-footer">
             <a className="card-link" href={notInRayeHref}>
               {t.fit.docsLink}
+              <InEnglish locale={locale} />
               <ArrowRight size={15} aria-hidden="true" />
             </a>
           </div>
@@ -176,12 +182,14 @@ export function HomePage({ locale }: { locale: Locale }) {
               </ButtonLink>
               <ButtonLink variant="secondary" href={pageHref("join", locale)}>
                 {t.community.contribute}
+                <InEnglish locale={locale} short />
               </ButtonLink>
             </div>
             <div className="community-links">
               <a className="source-link" href={pageHref("team", locale)}>
                 <Users size={17} aria-hidden="true" />
                 {t.community.team}
+                <InEnglish locale={locale} />
               </a>
               <a className="source-link" href={externalLinks.github}>
                 <Code2 size={17} aria-hidden="true" />
@@ -201,6 +209,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
           <ButtonLink variant="secondary" href={pageHref("partners", locale)}>
             {t.partners.link}
+            <InEnglish locale={locale} short />
             <ArrowRight size={16} aria-hidden="true" />
           </ButtonLink>
         </div>
@@ -215,9 +224,11 @@ export function HomePage({ locale }: { locale: Locale }) {
           <ButtonLink href={pageHref("download", locale)}>
             <Download size={19} aria-hidden="true" />
             {t.download}
+            <InEnglish locale={locale} short />
           </ButtonLink>
           <a className="text-link" href={installDocHref}>
             {t.start.guide}
+            <InEnglish locale={locale} />
           </a>
         </div>
       </section>

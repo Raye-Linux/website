@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { messages } from "@/content/messages";
 import { getDiscordCounts, type DiscordCounts } from "@/lib/discord";
-import { externalLinks, type Locale } from "@/lib/locales";
+import { externalLinks, locales, type Locale } from "@/lib/locales";
 import { DiscordIcon } from "./ui";
 
 function Counts({ counts, locale }: { counts: DiscordCounts; locale: Locale }) {
   const t = messages[locale].discord;
-  const format = new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA").format;
+  const format = new Intl.NumberFormat(locales[locale].intl).format;
   return (
     <p className="discord-counts">
       <span>

@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
     { source: "/avis/index.html", destination: "/#avis", permanent: true },
     { source: "/en/reviews", destination: "/en/#reviews", permanent: true },
     { source: "/en/reviews/index.html", destination: "/en/#reviews", permanent: true },
+    ...["ru", "uk"].flatMap(lang => [
+      { source: `/${lang}/reviews`, destination: `/${lang}/#reviews`, permanent: true },
+      { source: `/${lang}/index.html`, destination: `/${lang}/`, permanent: true },
+    ]),
     { source: "/index.html", destination: "/", permanent: true },
     { source: "/en/index.html", destination: "/en/", permanent: true },
     ...legacyRoutes.map(route => ({ source: `${route.source}index.html`, destination: route.source, permanent: true })),

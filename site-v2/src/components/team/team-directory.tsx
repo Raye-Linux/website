@@ -1,5 +1,5 @@
 import { teamMessages } from "@/content/team";
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 import type { TeamDirectoryResult } from "@/lib/team/schema";
 import { TeamAvatarsProvider } from "./team-avatars-context";
 import { splitTeamGroups } from "@/lib/team/split";
@@ -8,7 +8,7 @@ import { TeamMemberRow } from "./team-member";
 const categoryOrder = ["raye-team", "admins", "moderators", "developers", "translators", "contributors", "testers"] as const;
 
 export function TeamDirectoryState({ locale, status }: {
-  locale: Locale;
+  locale: PageLocale;
   status: Exclude<TeamDirectoryResult["status"], "ready"> | "loading";
 }) {
   const text = teamMessages[locale].states[status];
@@ -20,7 +20,7 @@ export function TeamDirectoryState({ locale, status }: {
   );
 }
 
-export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult; locale: Locale }) {
+export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult; locale: PageLocale }) {
   if (result.status !== "ready") return <TeamDirectoryState locale={locale} status={result.status} />;
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
   const groups = splitTeamGroups(result.directory.groups);

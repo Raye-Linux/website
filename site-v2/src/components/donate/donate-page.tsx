@@ -1,14 +1,14 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { donateMessages } from "@/content/donate";
-import { pageHref, routes, type Locale } from "@/lib/locales";
+import { pageHref, routes, type PageLocale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 import styles from "./donate.module.css";
 
 const graphUrl = "https://graph.hcb.hackclub.com/raye-linux";
 const donationUrl = "https://hcb.hackclub.com/donations/start/raye-linux";
 
-export function DonatePage({ locale }: { locale: Locale }) {
+export function DonatePage({ locale }: { locale: PageLocale }) {
   const text = donateMessages[locale];
   return (
     <main id="main" className="partners-page container" tabIndex={-1}>
@@ -39,7 +39,7 @@ export function DonatePage({ locale }: { locale: Locale }) {
   );
 }
 
-export function donateMetadata(locale: Locale): Metadata {
+export function donateMetadata(locale: PageLocale): Metadata {
   const text = donateMessages[locale];
   return {
     metadataBase: new URL(siteOrigin),
