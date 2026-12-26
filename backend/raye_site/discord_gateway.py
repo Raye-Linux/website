@@ -18,6 +18,8 @@ from .config import DiscordAIConfig
 LOG = logging.getLogger(__name__)
 CONTEXT_TTL = timedelta(minutes=15)
 MAX_CONVERSATIONS = 512
+CLAUDE_TIMEOUT = 12         # then our own model answers
+CLAUDE_AT_ONCE = 4
 
 
 # Claude thinks before it writes, and the thinking counts in max_tokens: with 768
@@ -108,7 +110,7 @@ async def run():
     client = discord.Client(intents=intents, allowed_mentions=no_mentions, max_messages=None)
     conversations = OrderedDict()
     drafts, queue, seldom = talk.Drafts(), talk.Queue(), talk.Seldom()
-    model_slot = asyncio.Semaphore(1)
+    claude_slot, model_slot = asyncio.Semaphore(CLAUDE_AT_ONCE), asyncio.Semaphore(1)
     outage_notified = False
 
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=90)) as session:
@@ -125,7 +127,7 @@ async def run():
             headers = {"x-api-key": claude_key, "anthropic-version": "2023-06-01"}
             async with session.post(
                 "https://api.anthropic.com/v1/messages", json=payload, headers=headers,
-                timeout=aiohttp.ClientTimeout(total=30), allow_redirects=False,
+                timeout=aiohttp.ClientTimeout(total=CLAUDE_TIMEOUT), allow_redirects=False,
             ) as response:
                 if response.status != 200:
                     raise ValueError(f"Claude HTTP {response.status}")
@@ -152,7 +154,7 @@ async def run():
                 return stats_cache["text"]
             stats_cache["at"] = now
             try:
-                async with session.get("https://rayelinux.com/stats.json", timeout=aiohttp.ClientTimeout(total=5),
+                async with session.get("https://rayelinux.com/stats.json", timeout=aiohttp.ClientTimeout(total=2),
                                        headers={"User-Agent": "RayeLinuxBot/1.0"}, allow_redirects=False) as r:
                     s = await r.json(content_type=None) if r.status == 200 else {}
                 stats_cache["text"] = (
@@ -173,7 +175,8 @@ async def run():
             sees_images = any(m.get("images") for m in body["messages"])
             if claude_key and not sees_images:
                 try:
-                    return await ask_claude(body)
+                    async with claude_slot:
+                        return await ask_claude(body)
                 except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as exc:
                     LOG.warning("Claude unavailable (%s), falling back to Ollama", exc.__class__.__name__ if not isinstance(exc, ValueError) else exc)
             return await ask_ollama(body)
@@ -198,7 +201,7 @@ async def run():
                 stats = body.pop("stats")
                 body["messages"] = [dict(body["messages"][0], content=body["messages"][0]["content"] + "\n\n" + stats)] + body["messages"][1:]
             try:
-                async with session.post(
+                async with model_slot, session.post(
                     config.ollama_url + "/api/chat", json=body, allow_redirects=False
                 ) as response:
                     if response.status != 200:
@@ -315,7 +318,13 @@ async def run():
             key = (message.channel.id, message.author.id)
             if key not in drafts.open and not await spoken_to(message, place):
                 return
-            burst = await drafts.finished(key, message)
+            direct = is_mentioned(message) and bool(
+                ai.clean(message.content) or message.attachments or message.reference)
+            waiting = drafts.finished(key, message, direct)
+            if direct:
+                burst, _ = await asyncio.gather(waiting, show_typing(message.channel))
+            else:
+                burst = await waiting
             if burst is None:
                 return
             member = message.author.id
@@ -327,7 +336,7 @@ async def run():
                 return
             try:
                 async with queue.locks[member]:
-                    await respond(burst, place, key)
+                    await respond(message, burst, place, key)
             finally:
                 queue.leave(member)
 
@@ -413,8 +422,13 @@ async def run():
             return (mentioned or place.help) and seldom.allows(
                 (message.channel.id, message.author.id), datetime.now(timezone.utc))
 
-        async def respond(burst, place, key):
-            message = burst[-1]
+        async def show_typing(channel):
+            try:
+                await channel.typing()
+            except discord.HTTPException:
+                LOG.warning("Typing sign not shown")
+
+        async def respond(message, burst, place, key):
             mentioned = any(is_mentioned(m) for m in burst)
             question = ai.clean("\n".join(filter(None, (ai.clean(m.content) for m in burst))))
             parent = None
@@ -439,13 +453,12 @@ async def run():
                 answer = ai.handover(question)
             else:
                 images = await media.collect(sources, fetch_attachment) if seeable else []
-                async with model_slot:
-                    async with message.channel.typing():
-                        answer = await assistant.answer(
-                            question, said.lines, images=images, replied="" if to_bot else replied,
-                            team=place.team, topic=str(message.channel.name) if place.thread else "",
-                            tried=said.tried)
-                    await report_outage(answer)
+                async with message.channel.typing():
+                    answer = await assistant.answer(
+                        question, said.lines, images=images, replied="" if to_bot else replied,
+                        team=place.team, topic=str(message.channel.name) if place.thread else "",
+                        tried=said.tried)
+                await report_outage(answer)
                 if seeable and not images and answer.kind in ("answer", "human"):
                     answer = ai.Answer(ai.NO_IMAGE + "\n\n" + answer, answer.kind)
                 if place.thread and answer.kind == "answer" and said.tried and talk.repeats(answer, said.answers):
@@ -462,6 +475,7 @@ async def run():
                 ping = (config.helper_role, discord.AllowedMentions(
                     everyone=False, users=False, replied_user=False, roles=[discord.Object(config.helper_role)]))
             await reply_with_embed(message, discord.Embed, no_mentions, answer, handed, ping)
+            LOG.info("Replied %.1f s after the message", (datetime.now(timezone.utc) - message.created_at).total_seconds())
             if answer.kind in ("answer", "human"):
                 conversations[key] = (datetime.now(timezone.utc), said.said(question, ai.clean(answer), handed))
                 conversations.move_to_end(key)

@@ -26,6 +26,7 @@ def test_settings_match_production_and_reject_public_ollama():
 @pytest.fixture
 def discord_runtime(tmp_path, monkeypatch):
     monkeypatch.setattr(gateway.talk, "QUIET", 0)
+    monkeypatch.setattr(gateway.talk, "DIRECT", 0)
     credential_dir = tmp_path / "credentials"
     credential_dir.mkdir()
     (credential_dir / "discord-bot-token").write_text("test-discord-token\n")
@@ -87,14 +88,24 @@ def discord_runtime(tmp_path, monkeypatch):
     return SimpleNamespace(client=client, session=session, response=response, thread=Thread, Message=Message)
 
 
+class Typing(MagicMock):
+    """channel.typing(): awaited once, or used around the answer."""
+    def __await__(self):
+        yield from ()
+
+
+def typing_sign():
+    return MagicMock(side_effect=lambda: Typing())
+
+
 def message(member=42, *, channel=None, content="Pilote AMD ?", guild_id=ai.GUILD_ID):
     now = datetime.now(timezone.utc)
     if channel is None:
         channel = SimpleNamespace(id=1570839286687727711, permissions_for=lambda _: SimpleNamespace(
             view_channel=True
-        ), typing=MagicMock())
+        ), typing=typing_sign())
     if not hasattr(channel, "typing"):
-        channel.typing = MagicMock()
+        channel.typing = typing_sign()
     return SimpleNamespace(
         author=SimpleNamespace(id=member, bot=False, created_at=now - timedelta(days=30)),
         channel=channel, guild=SimpleNamespace(id=guild_id, default_role=object()),

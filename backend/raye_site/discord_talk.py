@@ -7,9 +7,10 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-QUIET = 5.0             # seconds without a new message before the answer starts
+QUIET = 3.0             # seconds without a new message before the answer starts
+DIRECT = 1.5            # a question that mentions the assistant is answered after this
 TYPING = 9.0            # Discord repeats "is typing" about every 8 seconds
-MAX_WAIT = 40.0         # somebody who keeps typing is answered anyway
+MAX_WAIT = 15.0         # somebody who keeps typing is answered anyway
 HUMAN_ACTIVE = timedelta(hours=24)
 OFFTOPIC_EVERY = timedelta(minutes=15)
 MAX_WAITING = 8
@@ -127,22 +128,32 @@ class Drafts:
     """Several messages in a row are one question: the last one is answered, for all."""
 
     def __init__(self):
-        self.open, self.typing = {}, {}
+        self.open, self.typing, self.direct = {}, {}, {}
 
     def typed(self, key, now):
         if key in self.open:
             self.typing[key] = now
 
-    async def finished(self, key, message):
-        """Every message of the burst, or None when a later one answers for this one."""
+    async def finished(self, key, message, direct=False):
+        """Every message of the burst, or None when another one answers for this one.
+
+        A direct question is answered after a short fixed time, whatever the person writes next."""
         clock = asyncio.get_running_loop().time
         draft = self.open.setdefault(key, [])
         draft.append(message)
+        if self.direct.get(key) is draft:
+            return None
+        if direct:
+            self.direct[key] = draft
+            await asyncio.sleep(DIRECT)
+            for waiting in (self.open, self.typing, self.direct):
+                waiting.pop(key, None)
+            return draft
         self.typing.pop(key, None)      # the message is there: that typing is over
         start = clock()
         while QUIET:
             await asyncio.sleep(QUIET)
-            if draft[-1] is not message:
+            if draft[-1] is not message or self.open.get(key) is not draft:
                 return None
             if clock() - self.typing.get(key, -TYPING) >= TYPING or clock() - start >= MAX_WAIT:
                 break

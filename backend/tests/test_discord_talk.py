@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from test_discord_gateway import BOT_MENTION, attachment, discord_runtime, message, reply_to  # noqa: F401
+from test_discord_gateway import BOT_MENTION, attachment, discord_runtime, message, reply_to, typing_sign  # noqa: F401
 
 from raye_site import discord_ai as ai
 from raye_site import discord_gateway as gateway
@@ -102,7 +102,7 @@ def help_thread(runtime, *history, name="Freezes when I open an app", owner=42):
             yield item
     return runtime.thread(id=77, parent_id=HELP_FORUM, owner_id=owner, name=name, is_private=lambda: False,
                           permissions_for=lambda _: SimpleNamespace(view_channel=True), history=read,
-                          typing=MagicMock())
+                          typing=typing_sign())
 
 
 def channel(number, public=True):
@@ -136,6 +136,64 @@ def test_the_answer_waits_while_the_person_is_typing(discord_runtime, monkeypatc
     assert shown(first) is None and shown(second)
 
 
+def test_a_mention_is_answered_soon_whatever_the_person_writes_next(discord_runtime, monkeypatch):
+    monkeypatch.setattr(talk, "QUIET", 0.2)
+    monkeypatch.setattr(talk, "DIRECT", 0.05)
+    room = channel(5)
+    asked = message(content=BOT_MENTION + " how do I update?", channel=room)
+    chat = [message(content=t, channel=room) for t in ("???", "that's the bot bro")]
+
+    async def start(token):
+        tasks = [asyncio.create_task(discord_runtime.client.on_message(asked))]
+        await asyncio.sleep(0.02)
+        await discord_runtime.client.on_typing(room, asked.author, None)
+        tasks.append(asyncio.create_task(discord_runtime.client.on_message(chat[0])))
+        await asyncio.sleep(0.08)
+        assert shown(asked)
+        room.typing.assert_called()
+        await discord_runtime.client.on_message(chat[1])
+        await asyncio.gather(*tasks)
+    discord_runtime.client.start = start
+    asyncio.run(gateway.run())
+    assert [m.reply.await_count for m in chat] == [0, 0]
+    assert discord_runtime.session.post.call_count == 1
+
+
+def test_a_lone_mention_waits_for_the_question_that_follows(discord_runtime, monkeypatch):
+    monkeypatch.setattr(talk, "QUIET", 0.02)
+    monkeypatch.setattr(talk, "TYPING", 0.0)
+    room = channel(5)
+    pair = [message(content=t, channel=room) for t in (BOT_MENTION, "how do I update?")]
+    run(discord_runtime, *pair, together=True)
+    assert shown(pair[0]) is None and shown(pair[1]) not in (None, ai.ASK_WHAT)
+
+
+def test_a_mention_takes_over_a_question_already_waiting(discord_runtime, monkeypatch):
+    monkeypatch.setattr(talk, "QUIET", 0.05)
+    monkeypatch.setattr(talk, "TYPING", 0.0)
+    pair = [message(content=t) for t in ("my screen is black", BOT_MENTION + " after an update")]
+    run(discord_runtime, *pair, together=True)
+    assert shown(pair[0]) is None and shown(pair[1])
+    sent = discord_runtime.session.post.call_args.kwargs["json"]["messages"][1]["content"]
+    assert "my screen is black" in sent and "after an update" in sent
+
+
+def test_claude_answers_several_people_at_once(discord_runtime, tmp_path):
+    claude(discord_runtime, tmp_path, {"stop_reason": "end_turn", "content": [{"type": "text", "text": "[answer] Yes."}]})
+    busy = most = 0
+
+    async def slow(*args, **kwargs):
+        nonlocal busy, most
+        busy += 1
+        most = max(most, busy)
+        await asyncio.sleep(0.02)
+        busy -= 1
+        return {"stop_reason": "end_turn", "content": [{"type": "text", "text": "[answer] Yes."}]}
+    discord_runtime.response.json.side_effect = slow
+    run(discord_runtime, *[message(n) for n in range(1, 4)], together=True)
+    assert most == 3
+
+
 def test_silent_for_thanks_and_when_the_model_says_so(discord_runtime):
     answers(discord_runtime, "[silent]")
     thanks, remark = message(content="Sorted it Ty"), message(content="this one is just a remark")
@@ -159,7 +217,7 @@ def test_staff_channel_gets_no_joke_answers(discord_runtime):
         m = reply_to(discord_runtime, "Hello", content=content)
         m.channel, m.reference.channel_id, m.reference.resolved.author.id = staff, TEAM_CHAT, 99
         m.reference.resolved.reference, m.reference.resolved.type = None, "default"
-        staff.typing = MagicMock()
+        staff.typing = typing_sign()
         return m
     plain, joking = message(channel=staff, content="time to vote"), joke("lemme crack")
     hello, again = message(channel=staff, content=BOT_MENTION + " yo"), message(channel=staff, content=BOT_MENTION + " yo yo")
@@ -238,7 +296,7 @@ def test_a_mention_after_the_handover_gets_a_short_line_without_a_ping(discord_r
 def test_a_photo_alone_in_reply_to_the_assistant_is_looked_at(discord_runtime):
     photo = reply_to(discord_runtime, "Send a photo of it", content="")
     photo.channel = channel(25)
-    photo.channel.typing = MagicMock()
+    photo.channel.typing = typing_sign()
     photo.reference.channel_id, photo.reference.resolved.author.id = 25, 99
     photo.reference.resolved.reference, photo.reference.resolved.type = None, "default"
     photo.attachments = [attachment()]
