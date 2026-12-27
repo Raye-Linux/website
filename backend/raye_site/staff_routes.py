@@ -8,10 +8,6 @@
     POST /api/staff/applications/<ref>/state        {"action": in_review|new|accepted|declined|role_given, "note"}
     POST /api/staff/applications/<ref>/note         {"text"}
     GET  /api/staff/log                             what staff did
-    GET  /api/staff/email/threads | threads/<id> | log | template?member=&lang=   the Email section
-    POST /api/staff/email/send                      {"member", "subject", "text", "lang", "thread"}
-    POST /api/staff/email/sync                      read new replies now
-                                                    (Raye Team: all; admins: their own conversations; moderators: 403)
     GET  /api/staff/members                         the team, with level and score
     GET  /api/staff/members/<discord>               one member: score history, access
     POST /api/staff/members/<discord>/event         {"points", "reason", "red"}
@@ -103,12 +99,8 @@ def handle(h, method, path, query):
     parts = tail.split("/")
     if method == "GET":
         if tail == "me":
-            mail = app.staff_mail
             return ok({"staff": who, "owner": _owner(who), "counts": sf.counts(),
-                       "roles": apps.ROLE_NAMES, "email": mail.level(who),
-                       "replies": mail.replies_connected() if mail.level(who) else False})
-        if parts[0] == "email":
-            return _email(h, app, who, "GET", parts[1:], query, {}, ok, fail)
+                       "roles": apps.ROLE_NAMES})
         if tail == "applications":
             if query.get("state") not in (None, "waiting", "any") + st.STATES:
                 return fail(400, "bad_request")
@@ -169,8 +161,6 @@ def handle(h, method, path, query):
     except Exception as exc:  # BadRequest, kept generic here
         status = getattr(exc, "status", HTTPStatus.BAD_REQUEST)
         return fail(status.value, "bad_request")
-    if parts[0] == "email":
-        return _email(h, app, who, "POST", parts[1:], query, fields, ok, fail)
     if len(parts) == 3 and parts[0] == "applications" and st.REF_RE.match(parts[1]):
         ref = parts[1]
         if parts[2] == "state":
@@ -381,49 +371,6 @@ def _hide_address(member):
     out = dict(member, has_email=bool(member.get("email")))
     out.pop("email", None)
     return out
-
-
-def _email(h, app, who, method, parts, query, fields, ok, fail):
-    """The Email section (staff_email.py): who may do what is decided there, not in the page."""
-    from . import staff_email as se
-    mail, sf = app.staff_mail, app.staff
-    if mail.level(who) is None:
-        return fail(403, "forbidden")
-    name = (query.get("member") or fields.get("member") or "")
-    try:
-        if method == "GET" and parts == ["threads"]:
-            rows, bar = mail.page(who, query)
-            return ok({"threads": rows, "list": bar, "replies": mail.replies_connected(),
-                       "error": mail.status()["error"]})
-        if method == "GET" and len(parts) == 2 and parts[0] == "threads" and parts[1].isdigit():
-            thread = mail.thread(who, int(parts[1]))
-            return ok({"thread": thread}) if thread else fail(404, "not_found")
-        if method == "GET" and parts == ["log"]:
-            return ok({"log": mail.log(who)})
-        if method == "GET" and parts == ["template"]:
-            lang = query.get("lang")
-            tpl = mail.template(who, name, lang if lang in ("en", "fr") else None)
-            return ok({"template": tpl, "lang": tpl["lang"]})
-        if method == "POST" and parts == ["sync"]:
-            return ok({"kept": mail.sync(), "replies": mail.replies_connected()})
-        if method == "POST" and parts == ["send"]:
-            thread = fields.get("thread")
-            if thread is not None and (isinstance(thread, bool) or not isinstance(thread, int)):
-                return fail(400, "bad_request")
-            row = mail.send(who, name, fields.get("subject"), fields.get("text"),
-                            lang=fields.get("lang") if fields.get("lang") in ("en", "fr") else None,
-                            thread_id=thread)
-            sf.record(who, "email sent", None, row["member"])
-            return ok({"message": row})
-    except se.Denied:
-        return fail(403, "forbidden")
-    except LookupError:
-        return fail(404, "not_found")
-    except ValueError:
-        return fail(400, "bad_request")
-    except se.SendFailed:
-        return fail(502, "send_failed")
-    return fail(404, "not_found")
 
 
 def _note(fields):

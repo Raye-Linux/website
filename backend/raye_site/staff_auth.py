@@ -116,7 +116,7 @@ class StaffAuth:
             if m and "site:team" in m["roles"]:
                 return "staff:" + m["discord"]          # the Raye Team: every right
             if m and not m["probation"] and "site:admin" in m["roles"]:
-                return "admin:" + m["discord"]      # the Email section: a part of it
+                return "admin:" + m["discord"]
             if m and not m["probation"] and "site:moderator" in m["roles"]:
                 return "account:" + m["discord"]
         return None

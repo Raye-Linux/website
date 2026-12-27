@@ -332,47 +332,5 @@ class StaffRoleTests(ListCase):
                 self.assertNotIn("hidden.example", json.dumps(data))
 
 
-class EmailListTests(ListCase):
-    def thread(self, member, by, direction="out"):
-        with closing(self.app.team._connect()) as conn, conn:
-            tid = conn.execute("INSERT INTO staff_mail_threads (member, subject, started_by, created_at)"
-                               " VALUES (?,'Hello',?,0)", (member, by)).lastrowid
-            conn.execute("INSERT INTO staff_mail (thread, at, direction, staff, member, subject, body,"
-                         " message_id) VALUES (?,?,?,?,?,'Hello','text',?)",
-                         (tid, self.clock() - tid, direction, by, member, "<%d@x>" % tid))
-        return tid
-
-    def members(self, **params):
-        return [t["member"] for t in self.get("email/threads", **params)["threads"]]
-
-    def test_waiting_replies_first_and_the_member_filter(self):
-        self.thread("ann", "staff:one")
-        self.thread("bob", "staff:one", "in")
-        self.assertEqual(self.members(), ["bob", "ann"])
-        self.assertEqual(self.members(state="reply"), ["bob"])
-        self.assertEqual(self.members(member="ann"), ["ann"])
-
-    def test_an_admin_only_filters_and_counts_their_own_conversations(self):
-        self.app.team.add_member("boss", "boss@example.org", "beta", "owner")
-        with closing(self.app.team._connect()) as conn, conn:
-            conn.execute("UPDATE members SET roles = '[\"site:admin\"]', probation = 0"
-                         " WHERE discord = 'boss'")
-        self.thread("ann", "admin:boss")
-        self.thread("secret.name", "staff:one", "in")
-        self.as_staff("admin:boss")
-        for params in ({}, {"member": "secret.name"}, {"q": "secret"}, {"state": "reply"}):
-            self.assertNotIn("secret.name", self.members(**params))
-        data = self.get("email/threads")
-        self.assertEqual(data["list"]["total"], 1)
-        self.assertNotIn("secret.name", json.dumps(data))
-        self.as_staff("account:mod")
-        for query in ("", "?member=ann", "?state=reply", "?q=secret", "?page=2&sort=name"):
-            r, data = self.call("GET", "/api/staff/email/threads" + query)
-            self.assertEqual(r.status, 403)
-            self.assertNotIn("secret.name", json.dumps(data))
-            self.assertNotIn("list", data)
-
-
-
 if __name__ == "__main__":
     unittest.main()
