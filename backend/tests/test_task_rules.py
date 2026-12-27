@@ -155,6 +155,16 @@ class RulesTests(Base):
         for part in ("taken off your list", "/tasks", "/trust"):
             self.assertIn(part, text)
 
+    def test_a_late_task_costs_all_of_its_points(self):
+        for points in (15, 25, 40):
+            with self.team._connect() as conn, conn:
+                conn.execute("UPDATE members SET score = 90 WHERE discord = 'dev.one'")
+            tid = self.take("dev.one", title="Test it %d" % points, points=min(points, 25))
+            self.tasks.set_points(tid, points)
+            self.clock.advance(8 * DAY)
+            self.assertEqual(self.rules.sweep(), [tid])
+            self.assertEqual(self.team.member("dev.one")["score"], 90 - points)
+
     def test_the_sweep_runs_once_per_task(self):
         self.take("dev.one")
         self.clock.now += 8 * DAY

@@ -10,6 +10,7 @@ from contextlib import closing
 
 from . import member_dm, task_proof
 from . import tasks as tk
+from . import team as tm
 
 TASK_DAYS = 7
 DAY = 86400
@@ -83,7 +84,7 @@ class Rules:
                 (limit,))]
         taken_back = []
         for task in late:
-            loss = task_proof.penalty_for(task["points"])
+            loss = int(task["points"])          # all of what it was worth (owner)
             with closing(self._connect()) as conn, conn:
                 n = conn.execute(
                     "UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
@@ -101,7 +102,8 @@ class Rules:
                 self.team._queue(conn, task["assignee"], "notice", "task-late:%d" % task["id"], "add")
             self.team.add_event(task["assignee"], -loss, "Task not done in %d days: %s"
                                 % (TASK_DAYS, task["title"][:60]), "task rules",
-                                source="task-late:%d:%s" % (task["id"], task["assignee"]))
+                                source="task-late:%d:%s" % (task["id"], task["assignee"]),
+                                cap=tm.OWNER_MAX)
             self.tasks.offer(task["id"], "task rules")
             taken_back.append(task["id"])
         return taken_back
