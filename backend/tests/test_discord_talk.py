@@ -178,20 +178,41 @@ def test_a_mention_takes_over_a_question_already_waiting(discord_runtime, monkey
     assert "my screen is black" in sent and "after an update" in sent
 
 
-def test_claude_answers_several_people_at_once(discord_runtime, tmp_path):
-    claude(discord_runtime, tmp_path, {"stop_reason": "end_turn", "content": [{"type": "text", "text": "[answer] Yes."}]})
+def test_claude_fallback_answers_several_people_at_once(discord_runtime, tmp_path):
+    (tmp_path / "credentials" / "anthropic-api-key").write_text("sk-test")
     busy = most = 0
 
-    async def slow(*args, **kwargs):
+    async def fake_post(url, **kwargs):
         nonlocal busy, most
+        if "api.anthropic.com" not in url:
+            raise TimeoutError("ollama down")
         busy += 1
         most = max(most, busy)
         await asyncio.sleep(0.02)
         busy -= 1
         return {"stop_reason": "end_turn", "content": [{"type": "text", "text": "[answer] Yes."}]}
-    discord_runtime.response.json.side_effect = slow
+
+    def post(url, **kwargs):
+        ctx = MagicMock()
+        resp = ctx.__aenter__.return_value
+        resp.status = 200
+        async def _json():
+            return await fake_post(url, **kwargs)
+        resp.json = _json
+        return ctx
+
+    discord_runtime.session.post.side_effect = post
     run(discord_runtime, *[message(n) for n in range(1, 4)], together=True)
     assert most == 3
+
+
+def test_direct_mention_is_never_dropped_silently(discord_runtime):
+    answers(discord_runtime, "[silent]")
+    ping = message(content=BOT_MENTION + " test")
+    run(discord_runtime, ping)
+    sent = discord_runtime.session.post.call_args.kwargs["json"]["messages"][1]["content"]
+    assert '"mentioned": true' in sent
+    assert shown(ping) == ai.ASK_WHAT
 
 
 def test_silent_for_thanks_and_when_the_model_says_so(discord_runtime):
@@ -321,25 +342,37 @@ def test_the_helper_role_is_pinged_only_when_configured(discord_runtime, monkeyp
 
 
 def claude(runtime, tmp_path, data):
+    """Simulate Ollama failing so gateway falls back to Claude Haiku returning `data`."""
     (tmp_path / "credentials" / "anthropic-api-key").write_text("sk-test")
-    runtime.response.json.side_effect = [data, {"done": True, "message": {"content": "From the local model."}}]
+    runtime.response.json.side_effect = [TimeoutError("ollama down"), data]
+
+
+def test_local_ollama_runs_first_and_claude_haiku_is_fallback(discord_runtime, tmp_path):
+    (tmp_path / "credentials" / "anthropic-api-key").write_text("sk-test")
+    discord_runtime.response.json.side_effect = [{"done": True, "message": {"content": "[answer] Local OK."}}]
+    question = message()
+    run(discord_runtime, question)
+    assert [c.args[0] for c in discord_runtime.session.post.call_args_list] == ["http://127.0.0.1:11434/api/chat"]
+    assert shown(question) == "Local OK."
 
 
 def test_claude_has_room_to_think_and_a_failure_says_why(discord_runtime, tmp_path, caplog):
     claude(discord_runtime, tmp_path, {"stop_reason": "max_tokens", "content": [{"type": "thinking", "thinking": ""}]})
     question = message()
     run(discord_runtime, question)
-    payload = discord_runtime.session.post.call_args_list[0].kwargs["json"]
+    urls = [c.args[0] for c in discord_runtime.session.post.call_args_list]
+    assert urls == ["http://127.0.0.1:11434/api/chat", "https://api.anthropic.com/v1/messages"]
+    payload = discord_runtime.session.post.call_args_list[1].kwargs["json"]
     assert payload["max_tokens"] >= 4096 and payload["output_config"] == {"effort": "low"}
     assert "stop_reason=max_tokens blocks=thinking" in caplog.text
-    assert shown(question) == "From the local model."
+    assert shown(question) == ai.UNAVAILABLE
 
 
 def test_a_request_claude_declines_goes_to_a_person_not_to_the_local_model(discord_runtime, tmp_path):
     claude(discord_runtime, tmp_path, {"stop_reason": "refusal", "content": []})
     question = message()
     run(discord_runtime, question)
-    assert discord_runtime.session.post.call_count == 1
+    assert discord_runtime.session.post.call_count == 2
     assert shown(question) == ai.HANDOVER
 
 

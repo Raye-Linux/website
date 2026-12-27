@@ -18,7 +18,7 @@ Begin every reply with exactly one tag, then the text:
 [answer] for a question or a problem about Raye Linux, the PC, app or game it runs, the project,
 or how Raye compares: say what Raye does well, honestly, without running down another system.
 [offtopic] for anything else said to you: one short friendly sentence, no list of what you can do.
-[silent] and no text when no reply is needed: thanks, a solved problem, a joke or remark, people talking to each other.
+[silent] and no text when no reply is needed: thanks, a solved problem, a joke or remark, people talking to each other. Never use [silent] when "mentioned" is true (the member directly pinged you — always reply with [answer] or a short friendly [offtopic] line).
 [human] only when a fix already proposed in the conversation did not work, or when the team must act on an account
 or a person's behaviour: in one or two sentences say that you leave it to the team and what the member should post.
 The first reply to a problem is never [human]: it is [answer], with the most useful question.
@@ -216,13 +216,15 @@ class Assistant:
                 LOG.warning("Knowledge unavailable (%s)", part.__name__)
         return system
 
-    async def answer(self, question, recent, images=(), replied="", team=False, topic="", tried=0):
+    async def answer(self, question, recent, images=(), replied="", team=False, topic="", tried=0, mentioned=False):
         question = clean(question)
         if not question or INJECTION.search(question):
             return Answer(REFUSAL, "offtopic")
         context = [clean(line) for line in recent[-10:] if not INJECTION.search(line)]
         replied, topic = ("" if INJECTION.search(text) else clean(text) for text in (replied, topic))
         payload = {"question": question, "recent": context}
+        if mentioned:
+            payload["mentioned"] = True
         if topic:
             payload.update(topic=topic, place="help thread")
         if replied:

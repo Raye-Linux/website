@@ -93,7 +93,7 @@ async def run():
     token = read_credential("discord-bot-token")
     try:
         claude_key = read_credential("anthropic-api-key")
-        LOG.info("Claude %s enabled, Ollama as fallback", CLAUDE_MODEL)
+        LOG.info("Ollama %s enabled, Claude %s as fallback", config.model, CLAUDE_MODEL)
     except (KeyError, OSError, ValueError):
         claude_key = None
         LOG.warning("No Claude key, Ollama only")
@@ -173,13 +173,20 @@ async def run():
                 body = dict(body, messages=[dict(body["messages"][0])] + body["messages"][1:])
                 body["stats"] = extra
             sees_images = any(m.get("images") for m in body["messages"])
-            if claude_key and not sees_images:
-                try:
-                    async with claude_slot:
-                        return await ask_claude(body)
-                except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as exc:
-                    LOG.warning("Claude unavailable (%s), falling back to Ollama", exc.__class__.__name__ if not isinstance(exc, ValueError) else exc)
-            return await ask_ollama(body)
+            try:
+                return await ask_ollama(body)
+            except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, KeyError) as exc:
+                if claude_key and not sees_images:
+                    LOG.warning("Ollama unavailable (%s), falling back to Claude %s",
+                                exc.__class__.__name__, CLAUDE_MODEL)
+                    try:
+                        async with claude_slot:
+                            return await ask_claude(body)
+                    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as c_exc:
+                        LOG.warning("Claude fallback failed (%s)",
+                                    c_exc if isinstance(c_exc, ValueError) else c_exc.__class__.__name__)
+                        raise
+                raise
 
         async def fetch_attachment(url, limit):
             if not media.is_discord_url(url):
@@ -202,11 +209,15 @@ async def run():
                 body["messages"] = [dict(body["messages"][0], content=body["messages"][0]["content"] + "\n\n" + stats)] + body["messages"][1:]
             try:
                 async with model_slot, session.post(
-                    config.ollama_url + "/api/chat", json=body, allow_redirects=False
+                    config.ollama_url + "/api/chat", json=body,
+                    timeout=aiohttp.ClientTimeout(total=30), allow_redirects=False
                 ) as response:
                     if response.status != 200:
                         raise ValueError("Ollama request rejected")
                     data = await response.json()
+                    content = (data.get("message") or {}).get("content") if isinstance(data, dict) else None
+                    if not data.get("done") or not isinstance(content, str) or not content.strip():
+                        raise ValueError("Ollama returned empty response")
                     LOG.info("Answered by Ollama %s", config.model)
                     return data
             except aiohttp.ClientError as exc:
@@ -457,8 +468,10 @@ async def run():
                     answer = await assistant.answer(
                         question, said.lines, images=images, replied="" if to_bot else replied,
                         team=place.team, topic=str(message.channel.name) if place.thread else "",
-                        tried=said.tried)
+                        tried=said.tried, mentioned=mentioned)
                 await report_outage(answer)
+                if mentioned and answer.kind == "silent":
+                    answer = ai.Answer(ai.ASK_WHAT, "answer")
                 if seeable and not images and answer.kind in ("answer", "human"):
                     answer = ai.Answer(ai.NO_IMAGE + "\n\n" + answer, answer.kind)
                 if place.thread and answer.kind == "answer" and said.tried and talk.repeats(answer, said.answers):
