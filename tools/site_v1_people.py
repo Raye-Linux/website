@@ -15,7 +15,7 @@ import site_v1_join_text as J
 ARROW = ('<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
          '<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" '
          'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-ROLE_ORDER = ["beta", "public-beta", "beta-dev", "moderator", "translator", "developer", "other"]
+ROLE_ORDER = ["beta", "beta-dev", "moderator", "translator", "developer", "other"]
 
 
 def t(site, pair, lang):
@@ -84,7 +84,7 @@ def join_index(site, lang):
 # the same rules as the backend's validate() (raye_site/applications.py)
 GITHUB_REQUIRED = ("developer", "translator")
 LINKS_REQUIRED = ("developer", "translator", "other")
-SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+SKILLS_REQUIRED = ("moderator", "beta", "beta-dev")
 
 
 def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_id=None):

@@ -428,17 +428,23 @@ class RoleFieldsTests(unittest.TestCase):
         self.assertEqual(app["links"], "")
 
     def test_testers_need_no_github_nor_links(self):
-        for role in ("beta", "public-beta", "beta-dev"):
+        for role in ("beta", "beta-dev"):
             with self.subTest(role=role):
                 app = apps.validate(good(role=role, github="", links="",
                                          skills="ThinkPad T480, i5-8350U, Intel UHD 620, 16 GB."))
                 self.assertIsNone(app["github"])
 
     def test_moderators_and_testers_must_describe_themselves(self):
-        for role in ("moderator", "beta", "public-beta", "beta-dev"):
+        for role in ("moderator", "beta", "beta-dev"):
             with self.subTest(role=role), self.assertRaises(ValueError) as caught:
                 apps.validate(good(role=role, github="", links="", skills=""))
             self.assertEqual(str(caught.exception), "skills")
+
+    def test_public_beta_is_no_longer_an_application_role(self):
+        with self.assertRaises(ValueError) as caught:
+            apps.validate(good(role="public-beta", github="", links="",
+                               skills="ThinkPad T480, i5-8350U, Intel UHD 620, 16 GB."))
+        self.assertEqual(str(caught.exception), "bad_role")
 
     def test_a_developer_still_needs_github_and_links(self):
         for missing, err in (("github", "github"), ("links", "work_links")):

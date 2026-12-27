@@ -3,7 +3,7 @@ and one page per role), the Community page and the community rules.
 French and English side by side, as in site_v1_text.py, which merges the
 PAGES below into its own.
 
-The role keys ("beta", "public-beta", ...) are the ones the backend
+The role keys ("beta", "beta-dev", ...) are the ones the backend
 accepts (backend/raye_site/applications.py, DISCORD_ROLES); a test checks
 that both lists agree. Nothing here promises what is not built: applications
 require a verified Raye account (Discord is optional, but to be accepted a person
@@ -22,8 +22,6 @@ PAGES = {
              "name": L("Rejoindre l'équipe", "Join the team")},
     "jbeta": {"path": L("/rejoindre/beta-privee/", "/en/join/beta/"),
               "name": L("Testeur de la bêta privée", "Beta tester")},
-    "jpublic": {"path": L("/rejoindre/beta-publique/", "/en/join/public-beta/"),
-                "name": L("Testeur de la bêta publique", "Public beta tester")},
     "jdev": {"path": L("/rejoindre/beta-dev/", "/en/join/beta-dev/"),
              "name": L("Testeur Dev", "Beta tester Dev")},
     "jmod": {"path": L("/rejoindre/moderation/", "/en/join/moderator/"),
@@ -174,33 +172,6 @@ ROLES = {
               "pour une bêta donnée.",
               "Keeping unreleased things to yourself whenever the team asks for a given "
               "beta."),
-        ],
-    },
-    "public-beta": {
-        "page": "jpublic",
-        "summary": L("Passer à la bêta publique et en parler dans un salon dédié.",
-                     "Switch to the public beta and talk about it in its own channel."),
-        "lede": L("La bêta publique est la version presque finie, ouverte à qui veut. Le rôle "
-                  "vous donne le salon où ses testeurs se parlent et où l'équipe répond.",
-                  "The public beta is the nearly finished version, open to anyone who wants it. "
-                  "The role gives you the channel where its testers talk and the team "
-                  "answers."),
-        "at": [(L("Temps", "Time"), L("à votre rythme", "at your own pace")),
-               (L("Discord", "Discord"), L("rôle Public Beta Tester, salon #public-beta",
-                                           "Public Beta Tester role, #public-beta channel")),
-               (L("Canal de mises à jour", "Update channel"),
-                L("bêta publique", "public beta"))],
-        "means": [
-            L("Vous utilisez la bêta publique au quotidien et vous dites ce qui vous gêne.",
-              "You use the public beta every day and say what gets in your way."),
-            L("Vous aidez les autres testeurs quand vous connaissez la réponse.",
-              "You help other testers when you know the answer."),
-        ],
-        "expect": [
-            L("Aucune connaissance technique : savoir décrire ce que vous voyez suffit.",
-              "No technical knowledge: being able to describe what you see is enough."),
-            L("Suivre les règles de la communauté, comme partout sur le serveur.",
-              "Following the community rules, as everywhere on the server."),
         ],
     },
     "beta-dev": {

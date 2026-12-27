@@ -23,7 +23,6 @@
     "/insider/": "/en/insider/",
     "/rejoindre/": "/en/join/",
     "/rejoindre/beta-privee/": "/en/join/beta/",
-    "/rejoindre/beta-publique/": "/en/join/public-beta/",
     "/rejoindre/beta-dev/": "/en/join/beta-dev/",
     "/rejoindre/moderation/": "/en/join/moderator/",
     "/rejoindre/traduction/": "/en/join/translator/",

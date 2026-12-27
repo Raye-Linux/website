@@ -272,20 +272,6 @@
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-privee/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/beta-publique/</loc>
-<lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-publique/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/public-beta/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-publique/"/>
-</url>
-<url>
-<loc>https://www.rayelinux.com/en/join/public-beta/</loc>
-<lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-publique/"/>
-<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/public-beta/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-publique/"/>
-</url>
-<url>
 <loc>https://www.rayelinux.com/rejoindre/beta-dev/</loc>
 <lastmod>2026-12-20</lastmod>
 <xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-dev/"/>

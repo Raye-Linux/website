@@ -27,7 +27,7 @@ Inspected for the first site-v2 iteration. These are contracts found in the repo
 
 Source: `backend/raye_site/applications.py`, `server.py`, and `tools/site_v1.js`.
 
-`POST /api/join` fields are `role`, `lang`, `email` or `account_token`, `discord`, `languages`, `skills`, `why`, `links`, `github`, `consent`, and the `website` honeypot. The developer role key is `developer`; other accepted keys are `beta`, `public-beta`, `beta-dev`, `moderator`, `translator`, and `other`.
+`POST /api/join` fields are `role`, `lang`, `email` or `account_token`, `discord`, `languages`, `skills`, `why`, `links`, `github`, `consent`, and the `website` honeypot. The developer role key is `developer`; other accepted keys are `beta`, `beta-dev`, `moderator`, `translator`, and `other`.
 
 The backend validates identity and consent. `why` must be 30–1500 characters; skills allow 600, languages 120; work links allow up to three HTTPS URLs and 600 characters total. The optional GitHub field normalizes a login or profile URL. The stored consent version is backend-owned (`2026-12-02` in this checkout). Translation applications require languages. Supported submitted languages are currently only `fr` and `en`; enabling Norwegian or Swedish in the frontend alone does not extend the database constraint or backend responses.
 

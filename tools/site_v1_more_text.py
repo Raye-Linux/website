@@ -485,13 +485,11 @@ INSIDER = {
         H("join", "Comment entrer", "How to join"),
         ("steps", [
             (L("Bêta publique", "Public Beta"),
-             L("Inscrivez-vous sur la page <a href=\"{p:jpublic}\">Testeur de la bêta "
-               "publique</a> si vous voulez le salon Discord, puis ouvrez Paramètres › Raye "
-               "Update › Raye Insider et choisissez Bêta publique. Le choix seul suffit pour "
-               "recevoir les mises à jour.",
-               "Sign up on the <a href=\"{p:jpublic}\">Public beta tester</a> page if you want "
-               "the Discord channel, then open Settings › Raye Update › Raye Insider and pick "
-               "Public Beta. Picking it is enough to get the updates.")),
+             L("Ouvrez Paramètres › Raye Update › Raye Insider et choisissez Bêta publique. "
+               "Pas de compte ni de candidature : le choix seul suffit pour recevoir les mises "
+               "à jour.",
+               "Open Settings › Raye Update › Raye Insider and pick Public Beta. No account or "
+               "application needed: picking it is enough to get the updates.")),
             (L("Bêta ou Dev", "Beta or Dev"),
              L("Posez votre candidature sur la page <a "
                "href=\"{p:jbeta}\">Testeur de la bêta privée</a> ou <a href=\"{p:jdev}\">Testeur "

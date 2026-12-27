@@ -55,7 +55,6 @@ MAX_BODY = 8192
 # (discord/state.json "roles"; the ids are read there, never copied here)
 DISCORD_ROLES = {
     "beta": "beta_tester",
-    "public-beta": "public_beta_tester",
     "beta-dev": "beta_tester_dev",
     "moderator": "moderator",
     "translator": "translator",
@@ -246,7 +245,7 @@ def validate(fields):
 # they made. Moderators and testers describe their moderation or their PC instead.
 GITHUB_REQUIRED = ("developer", "translator")
 LINKS_REQUIRED = ("developer", "translator", "other")
-SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+SKILLS_REQUIRED = ("moderator", "beta", "beta-dev")
 SKILLS_MIN = 10
 
 GITHUB_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")

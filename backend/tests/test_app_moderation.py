@@ -342,7 +342,7 @@ class JoinPagesTests(unittest.TestCase):
         site = os.path.join(os.path.dirname(__file__), "..", "..", "site")
         pages = [p for pat in ("rejoindre/*/index.html", "en/join/*/index.html")
                  for p in glob.glob(os.path.join(site, pat))]
-        self.assertGreaterEqual(len(pages), 14)
+        self.assertGreaterEqual(len(pages), 12)
         for page in pages:
             html = open(page, encoding="utf-8").read()
             with self.subTest(page=page):

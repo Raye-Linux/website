@@ -96,10 +96,6 @@
     "destination": "/legacy/en/join/moderator/index.html"
   },
   {
-    "source": "/en/join/public-beta/",
-    "destination": "/legacy/en/join/public-beta/index.html"
-  },
-  {
     "source": "/en/join/translator/",
     "destination": "/legacy/en/join/translator/index.html"
   },
@@ -214,10 +210,6 @@
   {
     "source": "/rejoindre/beta-privee/",
     "destination": "/legacy/rejoindre/beta-privee/index.html"
-  },
-  {
-    "source": "/rejoindre/beta-publique/",
-    "destination": "/legacy/rejoindre/beta-publique/index.html"
   },
   {
     "source": "/rejoindre/design-et-autres/",

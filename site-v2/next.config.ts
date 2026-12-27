@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
     { source: "/avis/index.html", destination: "/#avis", permanent: true },
     { source: "/en/reviews", destination: "/en/#reviews", permanent: true },
     { source: "/en/reviews/index.html", destination: "/en/#reviews", permanent: true },
+    { source: "/en/join/public-beta", destination: "/en/insider/", permanent: true },
+    { source: "/en/join/public-beta/index.html", destination: "/en/insider/", permanent: true },
+    { source: "/rejoindre/beta-publique", destination: "/insider/", permanent: true },
+    { source: "/rejoindre/beta-publique/index.html", destination: "/insider/", permanent: true },
     ...["ru", "uk"].flatMap(lang => [
       { source: `/${lang}/reviews`, destination: `/${lang}/#reviews`, permanent: true },
       { source: `/${lang}/index.html`, destination: `/${lang}/`, permanent: true },
