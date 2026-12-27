@@ -112,7 +112,7 @@ def _task_html(i, section, lang, t):
         return '<div class="mp-row"><span>%s</span><span class="mp-meta">+%d %s · %s</span></div>' % (
             _e(i["title"]), i["points"], t["pts"], _e(member_dm.day(i["done_at"])))
     if section == "progress":
-        meta += " · %s %s" % (t["until"], member_dm.day(i["until"]))
+        meta += " · " + mc.until_text(t, i["until"], mc.TEXT[lang]["no_limit"])
     return '<details class="mp-task"><summary><span>%s</span><span class="mp-meta">%s</span></summary>%s</details>' % (
         _e(i["title"]), _e(meta), _task_body(i, section, lang, t))
 

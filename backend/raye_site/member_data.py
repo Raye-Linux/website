@@ -25,7 +25,7 @@ def items(team, name, now):
             " AND done_at > ? ORDER BY done_at DESC LIMIT ?", (name, now - RECENT_DAYS * rules.DAY, DONE_SHOWN))]
     out = [dict(o, section="offered", value="o%d" % o["id"]) for o in offers]
     out += [dict(t, section="progress", value="t%d" % t["id"],
-                 until=t["taken_at"] + rules.TASK_DAYS * rules.DAY) for t in taken]
+                 until=t["taken_at"] and t["taken_at"] + rules.TASK_DAYS * rules.DAY) for t in taken]
     out += [dict(d, section="done", value=None) for d in done]
     return out
 

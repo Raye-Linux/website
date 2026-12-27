@@ -23,7 +23,7 @@ TEXT = {
     "en": {
         "not_member": "You are not in the Raye Team.", "tasks": "Your tasks", "trust": "Your Trust Score",
         "offered": "Offered to you", "progress": "In progress", "done": "Done recently",
-        "none": "No tasks right now. New ones show up here.", "pts": "pts", "until": "until",
+        "none": "No tasks right now. New ones show up here.", "pts": "pts", "until": "until", "no_limit": "no deadline",
         "pick": "Choose a task…", "accept": "Accept task", "decline": "Decline", "back": "Back to my tasks",
         "proof": "Send proof", "details": "Full details", "newer": "Newer", "older": "Older",
         "first": "The first person who accepts takes it. You then have 7 days to finish.",
@@ -52,7 +52,7 @@ TEXT = {
     "fr": {
         "not_member": "Tu n'es pas dans la Raye Team.", "tasks": "Tes tâches", "trust": "Ton Trust Score",
         "offered": "Proposées", "progress": "En cours", "done": "Terminées récemment",
-        "none": "Aucune tâche pour l'instant. Les nouvelles apparaîtront ici.", "pts": "pts", "until": "jusqu'au",
+        "none": "Aucune tâche pour l'instant. Les nouvelles apparaîtront ici.", "pts": "pts", "until": "jusqu'au", "no_limit": "sans date limite",
         "pick": "Choisis une tâche…", "accept": "Accepter la tâche", "decline": "Refuser", "back": "Retour à mes tâches",
         "proof": "Envoyer la preuve", "details": "Détails complets", "newer": "Plus récent", "older": "Plus ancien",
         "first": "La première personne qui accepte la prend. Tu as ensuite 7 jours pour la finir.",
@@ -84,6 +84,11 @@ TEXT = {
 def _view(title, description, lang="en", buttons=(), select=None, footer=None):
     return {"title": title, "description": description, "footer": footer or FOOTER[lang],
             "buttons": list(buttons), "select": select}
+
+
+def until_text(t, until, no_limit):
+    """The end date of a held task, or that it has none."""
+    return "%s %s" % (t["until"], member_dm.day(until)) if until else no_limit
 
 
 def _short(text, n):
@@ -174,7 +179,7 @@ class Commands:
                 last = it["section"]
             meta = "%d %s · %s" % (it["points"], t["pts"], _skill(it["skill"]))
             if it["section"] == "progress":
-                meta += " · %s %s" % (t["until"], member_dm.day(it["until"]))
+                meta += " · " + until_text(t, it["until"], t["no_limit"])
             elif it["section"] == "done":
                 meta = "+%d %s · %s" % (it["points"], t["pts"], member_dm.day(it["done_at"]))
             lines.append("%s\n`%s`" % (_short(it["title"], 90), meta))
@@ -215,10 +220,12 @@ class Commands:
             buttons = [_btn("mytasks:accept:%d" % task["id"], t["accept"], "success"),
                        _btn("mytasks:decline:%d" % task["id"], t["decline"]), back]
         else:
-            left = max(0, rules.TASK_DAYS - int((self.clock() - task["taken_at"]) // rules.DAY))
-            until = member_dm.day(task["taken_at"] + rules.TASK_DAYS * rules.DAY)
+            limit = t["no_limit"]
+            if task["taken_at"]:        # none: the owner set no deadline for this task
+                left = max(0, rules.TASK_DAYS - int((self.clock() - task["taken_at"]) // rules.DAY))
+                limit = t["left"] % (left, member_dm.day(task["taken_at"] + rules.TASK_DAYS * rules.DAY))
             text = "%s\n\n%s\n\n**%s**" % (meta, _short(task["details"], DETAIL_SHOWN) or t["no_text"],
-                                          t["left"] % (left, until))
+                                          limit)
             url = self.tasks.refresh_link(task["id"], name)
             buttons = [_btn("mytasks:proof:%d" % task["id"], t["proof"], "primary"), back]
         if url:

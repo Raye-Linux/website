@@ -262,6 +262,21 @@ class AnswerTests(Base):
         self.assertIn("Translate it.", data)
         self.assertEqual(self.tasks.get(t1)["state"], "open")
 
+    def test_a_task_without_a_deadline_is_never_late(self):
+        from raye_site.task_rules import DAY, TASK_DAYS, Rules
+        tid = self.make_task("No hurry", only={"dev.one"})
+        self.answer(self.sign_in(1), self.offer_id(tid, "dev.one"))
+        with self.team._connect() as conn, conn:
+            conn.execute("UPDATE tasks SET taken_at = NULL WHERE id = ?", (tid,))
+        self.clock.advance((TASK_DAYS + 30) * DAY)
+        rules, before = Rules(self.tasks), self.score("dev.one")
+        self.assertEqual(rules.sweep(), [])
+        self.assertEqual(rules.remind_daily(), 0)
+        self.assertEqual(self.score("dev.one"), before)
+        self.assertIn("no deadline", self.page(self.sign_in(1))[1])
+        self.assertIn("no deadline", self.cmd.tasks_view("101")["description"])
+        self.assertIn("**no deadline**", self.cmd.detail("101", "t%d" % tid)["description"])
+
 
 class ProofTests(Base):
     def taken(self):
