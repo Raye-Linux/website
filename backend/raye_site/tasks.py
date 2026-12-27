@@ -70,7 +70,7 @@ class Tasks:
 
     # the staff side
 
-    def create(self, title, details, skill, points, by):
+    def create(self, title, details, skill, points, by, cap=tm.EVENT_MAX):
         title = (title or "").strip() if isinstance(title, str) else ""
         details = (details or "").strip() if isinstance(details, str) else ""
         if not TITLE_MIN <= len(title) <= TITLE_MAX or len(details) > DETAILS_MAX:
@@ -78,13 +78,24 @@ class Tasks:
         if skill not in SKILLS:
             raise ValueError("skill")
         points = int(points)
-        if not 1 <= points <= tm.EVENT_MAX:
+        if not 1 <= points <= cap:
             raise ValueError("points")
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO tasks (title, details, skill, points, created_by, created_at)"
                 " VALUES (?,?,?,?,?,?)", (title, details, skill, points, by[:80], self.clock()))
         return cur.lastrowid
+
+    def set_points(self, task_id, points):
+        """The owner changes what a task gives, as long as it is not finished."""
+        points = int(points)
+        if not 1 <= points <= tm.OWNER_MAX:
+            raise ValueError("points")
+        if self.accepting(task_id):
+            return False
+        with closing(self._connect()) as conn, conn:
+            return conn.execute("UPDATE tasks SET points = ? WHERE id = ? AND state IN ('open', 'taken')",
+                                (points, task_id)).rowcount > 0
 
     def get(self, task_id):
         with closing(self._connect()) as conn:
@@ -196,7 +207,7 @@ class Tasks:
                          " WHERE task_id = ? AND state = 'offered'", (task_id,))
         if n and state == "done":
             self.team.add_event(task["assignee"], task["points"], "Task done: " + task["title"],
-                                by, source="task:%d" % task_id)
+                                by, source="task:%d" % task_id, cap=tm.OWNER_MAX)
         return n > 0
 
     # the member side, through the link

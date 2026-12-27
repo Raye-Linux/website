@@ -182,7 +182,7 @@ JS = r"""
     forbidden: 'You cannot do this.', send_failed: 'The email could not be sent. Try again later.',
     not_found: 'Not found.', denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
   };
-  var creds = null, owner = false, section = 'applications', current = null;
+  var creds = null, owner = false, anyPoints = false, section = 'applications', current = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -341,6 +341,7 @@ JS = r"""
       $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
       setupNotify();
       owner = !!j.owner;
+      anyPoints = !!j.any_points;
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
       var at = fromAddress(location.hash) || fromAddress(sessionStorage.getItem(KEY + '-at'));
       sessionStorage.removeItem(KEY + '-at');
@@ -713,7 +714,7 @@ JS = r"""
     if (m.status === 'active') {
       var have = m.roles.filter(function (r) { return r.indexOf('site:') === 0; }).map(function (r) { return r.slice(5); });
       act('Change score', { title: 'Change the score', ok: 'Save', path: 'event',
-        fields: [{ name: 'points', label: 'Points, from -25 to 25', input: input('number', '5', { min: '-25', max: '25', step: '1', required: '' }) },
+        fields: [{ name: 'points', label: anyPoints ? 'Points (you have no limit)' : 'Points, from -25 to 25', input: input('number', '5', pointsRange(-25)) },
                  { name: 'reason', label: 'Reason (kept in the history)', input: input('text', '', { required: '' }) }],
         body: function (v) { return { points: parseInt(v.points, 10) || 0, reason: v.reason }; } }, '');
       act('Red flag', { title: 'Red flag', text: 'The score freezes until someone unfreezes it.', ok: 'Add red flag', danger: true,
@@ -898,6 +899,13 @@ JS = r"""
     });
   }
 
+  function pointsRange(min) {
+    var r = { step: '1', required: '' };
+    if (!anyPoints) r.max = '25';
+    if (min > 0 || !anyPoints) r.min = String(min);
+    return r;
+  }
+
   function newTask(skills) {
     unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
@@ -906,7 +914,7 @@ JS = r"""
       fields: [
         { name: 'title', label: 'Title (4 to 120 characters)', input: input('text', '', { required: '', minlength: '4', maxlength: '120' }) },
         { name: 'skill', label: 'Skill it needs', input: choice(skills, 'developer') },
-        { name: 'points', label: 'Points added to the score when done (1 to 25)', input: input('number', '5', { min: '1', max: '25', step: '1', required: '' }) },
+        { name: 'points', label: 'Points added to the score when done ' + (anyPoints ? '(you have no limit)' : '(1 to 25)'), input: input('number', '5', pointsRange(1)) },
         { name: 'details', label: 'Details (optional, up to 4000 characters)', input: input('textarea', '', { maxlength: '4000' }) }],
       path: 'tasks',
       body: function (v) { return { title: v.title, skill: v.skill, points: parseInt(v.points, 10), details: v.details }; },
@@ -939,6 +947,9 @@ JS = r"""
     if (t.state === 'taken') act('Mark done', { path: 'state', ok: 'Mark done',
       text: 'Mark "' + t.title + '" done? ' + t.assignee + ' gets ' + t.points + ' points.',
       body: function () { return { state: 'done' }; } }, '');
+    if (anyPoints && (t.state === 'open' || t.state === 'taken')) act('Change points', { path: 'points', ok: 'Save',
+      fields: [{ name: 'points', label: 'Points added to the score when done', input: input('number', String(t.points), pointsRange(1)) }],
+      body: function (v) { return { points: parseInt(v.points, 10) }; } });
     if (t.state === 'open' || t.state === 'taken') act('Withdraw', { path: 'state', ok: 'Withdraw', danger: true,
       text: 'Withdraw this task? Open offers close.', body: function () { return { state: 'closed' }; } });
     if (row.childNodes.length) box.appendChild(row);

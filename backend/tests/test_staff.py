@@ -104,6 +104,38 @@ class PanelTests(unittest.TestCase):
         self.assertEqual({s["id"]: s["state"] for s in j["sanctions"]}, {"w1": "dismissed", "w2": "returned"})
         self.assertEqual(self.call("GET", "/api/staff/sanctions", token=None)[0].status, 401)
 
+    def test_only_the_owner_goes_past_25_points(self):
+        app = self.httpd.app
+        for name in ("mod.one", "crew.one", "dev.one"):
+            app.team.add_member(name, name[:3] + "@example.org", "developer", "owner")
+        score = lambda: app.team.member("dev.one")["score"]
+        task = lambda n: {"title": "Release the beta", "details": "", "skill": "developer", "points": n}
+        real = app.staff.authenticate
+        for who in ("account:mod.one", "staff:crew.one"):
+            app.staff.authenticate = lambda *a, who=who: who
+            self.assertFalse(self.call("GET", "/api/staff/me")[1]["any_points"])
+            self.assertEqual(self.call("POST", "/api/staff/tasks", task(26))[0].status, 400)
+            r, j = self.call("POST", "/api/staff/tasks", task(25))
+            self.assertEqual(r.status, 200)
+            url = "/api/staff/tasks/%d/points" % j["task"]["id"]
+            self.assertEqual(self.call("POST", url, {"points": 2})[0].status, 403)
+            before = score()
+            self.call("POST", "/api/staff/members/dev.one/event", {"points": 100, "reason": "help"})
+            self.assertEqual(score(), before + 25)
+        app.staff.authenticate = real
+        self.assertTrue(self.call("GET", "/api/staff/me")[1]["any_points"])
+        self.assertEqual(self.call("POST", url, {"points": 0})[0].status, 400)
+        self.assertEqual(self.call("POST", url, {"points": 100})[1]["task"]["points"], 100)
+        before = score()
+        self.call("POST", "/api/staff/members/dev.one/event", {"points": -40, "reason": "mistake"})
+        self.assertEqual(score(), before - 40)
+        tid = j["task"]["id"]
+        with app.team._connect() as conn, conn:
+            conn.execute("UPDATE tasks SET state = 'taken', assignee = 'dev.one' WHERE id = ?", (tid,))
+        self.assertEqual(self.call("POST", "/api/staff/tasks/%d/state" % tid, {"state": "done"})[0].status, 200)
+        self.assertEqual(score(), before + 60)
+        self.assertEqual(self.call("POST", url, {"points": 5})[0].status, 409)
+
     # ---- closed to the public
 
     def test_every_data_route_refuses_without_the_token(self):

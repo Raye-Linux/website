@@ -70,6 +70,7 @@ CLOSED_ROLES = ("admin",)
 LEVEL2_SCORE, MIN_DAYS = 70, 3
 START_MAX = 60
 EVENT_MAX = 25
+OWNER_MAX = 1_000_000          # the owner in person has no real limit
 URL = re.compile(r"https?://[^\s<>\"']{4,200}", re.I)
 WORK_HOSTS = ("github.com", "gitlab.com", "codeberg.org", "git.rayelinux.com",
               "sr.ht", "crowdin.com", "weblate.org", "transifex.com")
@@ -875,11 +876,11 @@ class Team:
                          (score, json.dumps(reasons), ref))
         return score
 
-    def add_event(self, discord, points, reason, by, red=False, source=None, at=None):
+    def add_event(self, discord, points, reason, by, red=False, source=None, at=None, cap=EVENT_MAX):
         """A change of score with its reason. A red flag freezes the score.
         source (a PR address...) is unique: the same thing never counts twice.
         at: when it happened, if that is not now."""
-        points = max(-EVENT_MAX, min(EVENT_MAX, int(points)))
+        points = max(-cap, min(cap, int(points)))
         reason = (reason or "").strip()
         if not reason:
             raise ValueError("reason")

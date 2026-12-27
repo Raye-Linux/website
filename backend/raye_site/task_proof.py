@@ -532,7 +532,7 @@ class Proofs:
         theirs = bool(task) and task["assignee"] == proof["discord"]
         if theirs and task["state"] == "done":
             self.team.add_event(task["assignee"], task["points"], "Task done: " + task["title"], by,
-                                source="task:%d" % task["id"])
+                                source="task:%d" % task["id"], cap=tm.OWNER_MAX)
         elif theirs and task["state"] == "taken":
             if not self.tasks.set_state(task["id"], "done", by, merged=True):
                 return

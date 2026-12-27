@@ -99,7 +99,7 @@ def handle(h, method, path, query):
     parts = tail.split("/")
     if method == "GET":
         if tail == "me":
-            return ok({"staff": who, "owner": _owner(who), "counts": sf.counts(),
+            return ok({"staff": who, "owner": _owner(who), "any_points": _the_owner(who, sf.team), "counts": sf.counts(),
                        "roles": apps.ROLE_NAMES})
         if tail == "applications":
             if query.get("state") not in (None, "waiting", "any") + st.STATES:
@@ -256,7 +256,7 @@ def handle(h, method, path, query):
     if tail == "tasks" and tasks:
         try:
             tid = tasks.create(fields.get("title"), fields.get("details"), fields.get("skill"),
-                                   fields.get("points", 5), who)
+                                   fields.get("points", 5), who, cap=_points_cap(who, sf.team))
         except (ValueError, TypeError):
             return fail(400, "bad_request")
         sf.record(who, "task created", None, str(tid))
@@ -268,6 +268,17 @@ def handle(h, method, path, query):
             sf.record(who, "task offered", None, "%d: %d people" % (tid, len(names)))
             sf.on_change()
             return ok({"offered": names, "task": tasks.get(tid)})
+        if parts[2] == "points":
+            if not _the_owner(who, sf.team):
+                return fail(403, "owner_only")
+            try:
+                done = tasks.set_points(tid, fields.get("points"))
+            except (ValueError, TypeError):
+                return fail(400, "bad_request")
+            if not done:
+                return fail(409, "cannot")
+            sf.record(who, "task points", None, "%d: %d" % (tid, tasks.get(tid)["points"]))
+            return ok({"task": tasks.get(tid)})
         if parts[2] == "state" and fields.get("state") in ("done", "closed"):
             if not tasks.set_state(tid, fields["state"], who):
                 return fail(409, "cannot")
@@ -357,6 +368,12 @@ def _owner(who):
     return not who.startswith(("account:", "admin:"))
 
 
+def _points_cap(who, team):
+    """Only the owner in person goes past the usual limit."""
+    from .team import EVENT_MAX, OWNER_MAX
+    return OWNER_MAX if _the_owner(who, team) else EVENT_MAX
+
+
 def _the_owner(who, team):
     """The owner in person. _owner() also lets every member of the Raye Team in, and they
     must not decide about their own sanctions."""
@@ -394,7 +411,7 @@ def _member_action(sf, who, name, action, fields, ok, fail):
     try:
         if action == "event":
             done = team.add_event(name, int(fields.get("points", 0)), fields.get("reason"), who,
-                                  red=fields.get("red") is True)
+                                  red=fields.get("red") is True, cap=_points_cap(who, team))
         elif action == "flag":
             field = fields.get("field")
             if field == "level3" and not _owner(who):
