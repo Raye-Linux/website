@@ -28,6 +28,8 @@ import logging
 import re
 import sqlite3
 import time
+
+from . import ai_client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -211,28 +213,25 @@ class Result:
 
 # ---- the local AI ----------------------------------------------------------------
 
-def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT):
-    """("clean" | "suspicious" | "dangerous", reason) from the local Ollama, or None."""
-    if not url:
+def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT,
+               claude_key=None, claude_model=None):
+    """("clean" | "suspicious" | "dangerous", reason) from local Ollama, with Claude Haiku fallback."""
+    if not url and not claude_key:
         return None
-    body = json.dumps({"model": model, "stream": False, "format": "json",
-                       "options": {"num_predict": 160},
-                       "messages": [{"role": "user",
-                                     "content": AI_PROMPT + json.dumps(shown)}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            out = json.loads(json.loads(r.read(262144))["message"]["content"])
-        verdict = str(out.get("verdict", "")).lower()
-        return (verdict if verdict in VERDICTS else "suspicious", str(out.get("reason", ""))[:200])
-    except Exception as exc:    # a person sees the link instead
-        log.warning("link AI not reached (%s)", type(exc).__name__)
+    out = ai_client.chat_json(
+        url, model, AI_PROMPT + json.dumps(shown),
+        timeout=timeout, num_predict=180, temperature=0.1,
+        claude_key=claude_key, claude_model=claude_model,
+        opener=opener, label="link AI",
+    )
+    if not isinstance(out, dict):
         return None
+    verdict = str(out.get("verdict", "")).lower()
+    return (verdict if verdict in VERDICTS else "suspicious", str(out.get("reason", ""))[:200])
 
 
-def _ask_ai(shown, url, model):
-    return ai_verdict(url, model, shown)
+def _ask_ai(shown, url, model, claude_key=None, claude_model=None):
+    return ai_verdict(url, model, shown, claude_key=claude_key, claude_model=claude_model)
 
 
 # ---- VirusTotal -------------------------------------------------------------------
@@ -558,7 +557,10 @@ def from_env(env, config, state_dir=None, key_file=None):
     vt = VirusTotal(key, submit=submit) if key else None
     log.info("link check on: VirusTotal %s, submissions %s", "on" if vt else "off (no key)",
              "on" if vt and submit else "off")
-    ai = functools.partial(_ask_ai, url=config.ollama_url, model=config.model)
+    claude_key = ai_client.load_claude_key(env=env)
+    claude_model = ai_client.default_claude_model(env=env)
+    ai = functools.partial(_ask_ai, url=config.ollama_url, model=config.model,
+                           claude_key=claude_key, claude_model=claude_model)
     try:
         cache = Cache(state_dir / "link-scan.db")
     except (sqlite3.Error, OSError):

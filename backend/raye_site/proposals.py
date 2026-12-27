@@ -33,6 +33,7 @@ from contextlib import closing
 
 from . import listing
 from . import team as tm
+from . import ai_client
 from . import tasks as tk
 
 log = logging.getLogger(__name__)
@@ -104,19 +105,29 @@ def reserved(title):
     return any(set(keys) <= got for keys in RESERVED)
 
 
-def ollama_ai(url, model, timeout=120, opener=None):
-    """A callable(prompt) -> text for generate(), or None when no server is set."""
-    if not url:
+def ollama_ai(url, model, timeout=120, opener=None, claude_key=None, claude_model=None):
+    """A callable(prompt) -> text for generate(): local Ollama first, Claude Haiku fallback."""
+    if not url and not claude_key:
         return None
 
     def ask(prompt):
-        body = json.dumps({"model": model, "stream": False, "format": "json", "think": False,
-                           "options": {"num_predict": 1800, "temperature": 0.2},
-                           "messages": [{"role": "user", "content": prompt}]}).encode()
-        req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            return json.loads(r.read(1 << 20))["message"]["content"]
+        if url:
+            try:
+                return ai_client.ask_ollama_raw(
+                    url, model, [{"role": "user", "content": prompt}],
+                    fmt="json", timeout=timeout, num_predict=1800, temperature=0.2,
+                    opener=opener, max_bytes=1 << 20,
+                )
+            except Exception as exc:
+                if not claude_key:
+                    raise
+                log.warning("proposals local Ollama failed (%s), falling back to Claude Haiku",
+                            type(exc).__name__)
+        return ai_client.ask_claude_text(
+            claude_key, [{"role": "user", "content": prompt}],
+            model=claude_model, max_tokens=4096, timeout=min(timeout, 60),
+            opener=opener, max_bytes=1 << 20,
+        )
     return ask
 
 
@@ -394,9 +405,10 @@ def main(argv=None):
     tasks.init()
     prop = Proposals(team, tasks)
     prop.init()
-    ai = ollama_ai(args.ollama, args.model)
+    ai = ollama_ai(args.ollama, args.model, claude_key=ai_client.load_claude_key(),
+                   claude_model=ai_client.default_claude_model())
     if ai is None:
-        raise SystemExit("no Ollama address")
+        raise SystemExit("no AI server configured")
     prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs else []
     with open(args.backlog, encoding="utf-8") as f:
         ids = prop.generate(f.read(), ai, prs)

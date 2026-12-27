@@ -20,7 +20,7 @@ import re
 import time
 import urllib.request
 
-from . import moderation
+from . import ai_client, moderation
 
 log = logging.getLogger(__name__)
 
@@ -109,25 +109,23 @@ def precheck(app):
     return None, None
 
 
-def ai_verdict(url, model, app, opener=None, timeout=AI_TIMEOUT):
-    """("approve" | "flag" | "reject", reason) from the local Ollama, or None."""
-    if not url:
+def ai_verdict(url, model, app, opener=None, timeout=AI_TIMEOUT,
+               claude_key=None, claude_model=None):
+    """("approve" | "flag" | "reject", reason) from local Ollama, with Claude Haiku fallback."""
+    if not url and not claude_key:
         return None
     shown = {k: app.get(k) for k in ("discord", "github", "role") + TEXT_FIELDS}
-    body = json.dumps({"model": model, "stream": False, "format": "json",
-                       "messages": [{"role": "user",
-                                     "content": AI_PROMPT + json.dumps(shown)}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            out = json.loads(json.loads(r.read(262144))["message"]["content"])
-        verdict = str(out.get("verdict", "")).lower()
-        return (verdict if verdict in ("approve", "flag", "reject") else "flag",
-                str(out.get("reason", ""))[:200])
-    except Exception as exc:    # checked again later, shown with a warning meanwhile
-        log.info("application AI not reached (%s)", type(exc).__name__)
+    out = ai_client.chat_json(
+        url, model, AI_PROMPT + json.dumps(shown),
+        timeout=timeout, num_predict=220, temperature=0.1,
+        claude_key=claude_key, claude_model=claude_model,
+        opener=opener, label="application moderation",
+    )
+    if not isinstance(out, dict):
         return None
+    verdict = str(out.get("verdict", "")).lower()
+    return (verdict if verdict in ("approve", "flag", "reject") else "flag",
+            str(out.get("reason", ""))[:200])
 
 
 class Moderator:

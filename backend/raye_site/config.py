@@ -42,6 +42,9 @@ class Config:
     # the help bubble: an Ollama server; unset, the bubble answers 503
     support_ollama_url: str | None = None
     support_model: str = "TechorayeAI:latest"
+    # optional Claude Haiku fallback (loaded from /etc/raye-site/anthropic-api-key)
+    claude_key_paths: tuple = ()
+    claude_model: str = "claude-haiku-5-5"
     # the key behind desktop notifications for panel staff (made on first start)
     vapid_key_path: str = "/var/lib/private/raye-site/vapid.pem"
     # optional second AI for task proofs (free Groq API); a secret, never logged, unset = off
@@ -134,6 +137,9 @@ class Config:
         github_oauth_paths.append(env.get("RAYE_GITHUB_OAUTH_ENV", DEFAULT_GITHUB_OAUTH_ENV))
         ip_hmac_paths = [os.path.join(creds, "smtp_ip-hmac-key")] if creds else []
         ip_hmac_paths.append(env.get("RAYE_SITE_IP_HMAC_KEY", DEFAULT_IP_HMAC_KEY))
+        claude_key_paths = ([os.path.join(creds, "smtp_anthropic-api-key"),
+                             os.path.join(creds, "anthropic-api-key")] if creds else [])
+        claude_key_paths.append(env.get("RAYE_ANTHROPIC_KEY_FILE", "/etc/raye-site/anthropic-api-key"))
         oauth_base = (env.get("RAYE_OAUTH_BASE_URL") or "").strip().rstrip("/") or None
         if oauth_base and not oauth_base.startswith("https://"):
             raise ValueError("RAYE_OAUTH_BASE_URL must be https")
@@ -148,6 +154,8 @@ class Config:
             smtp_cafile=env.get("RAYE_SITE_SMTP_CAFILE") or None,
             support_ollama_url=support_url(env.get("RAYE_SUPPORT_OLLAMA_URL")),
             support_model=env.get("RAYE_SUPPORT_MODEL") or "TechorayeAI:latest",
+            claude_key_paths=tuple(claude_key_paths),
+            claude_model=(env.get("RAYE_AI_CLAUDE_MODEL") or "claude-haiku-5-5").strip(),
             vapid_key_path=env.get("RAYE_VAPID_KEY") or "/var/lib/private/raye-site/vapid.pem",
             groq_api_key=(env.get("RAYE_GROQ_API_KEY") or "").strip() or None,
             groq_model=(env.get("RAYE_GROQ_MODEL") or "").strip() or None,

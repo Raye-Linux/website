@@ -22,7 +22,7 @@ import urllib.request
 from contextlib import closing
 
 from . import listing
-from . import moderation
+from . import ai_client, moderation
 from .ratelimit import RateLimiter
 from .staff_auth import StaffAuth, load_public_key  # noqa: F401  (load_public_key for server.py)
 from .validate import normalise_email
@@ -146,23 +146,22 @@ def parse_who(raw):
     return None
 
 
-def ai_verdict(url, model, text, opener=None, timeout=AI_TIMEOUT):
-    """("approve" | "hold" | "reject", reason) from the local Ollama, or None."""
-    if not url:
+def ai_verdict(url, model, text, opener=None, timeout=AI_TIMEOUT,
+               claude_key=None, claude_model=None):
+    """("approve" | "hold" | "reject", reason) from local Ollama, with Claude Haiku fallback."""
+    if not url and not claude_key:
         return None
-    body = json.dumps({"model": model, "stream": False, "format": "json",
-                       "messages": [{"role": "user", "content": AI_PROMPT + text}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            out = json.loads(json.loads(r.read(262144))["message"]["content"])
-        verdict = str(out.get("verdict", "")).lower()
-        return (verdict if verdict in ("approve", "hold", "reject") else "hold",
-                str(out.get("reason", ""))[:200])
-    except Exception as exc:    # held for a person
-        log.info("review AI not reached (%s)", type(exc).__name__)
+    out = ai_client.chat_json(
+        url, model, AI_PROMPT + text,
+        timeout=timeout, num_predict=220, temperature=0.1,
+        claude_key=claude_key, claude_model=claude_model,
+        opener=opener, label="review AI",
+    )
+    if not isinstance(out, dict):
         return None
+    verdict = str(out.get("verdict", "")).lower()
+    return (verdict if verdict in ("approve", "hold", "reject") else "hold",
+            str(out.get("reason", ""))[:200])
 
 
 class Reviews:

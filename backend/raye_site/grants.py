@@ -401,11 +401,16 @@ def after_grants(db_path, conf, make_discord):
         rules.announce(make_discord(), conf.get("team_channel"))
 
     def review_retries():
+        from . import ai_client
         from .applications import Store
         url = os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434")
         model = os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest")
+        claude_key = ai_client.load_claude_key()
+        claude_model = ai_client.default_claude_model()
         r = reviews.Reviews(Store(db_path), time.time,
-                            ai=lambda text: reviews.ai_verdict(url, model, text, timeout=180))
+                            ai=lambda text: reviews.ai_verdict(
+                                url, model, text, timeout=180,
+                                claude_key=claude_key, claude_model=claude_model))
         r.init()
         if r.retry_unanswered():
             log.info("reviews sent to the AI again")

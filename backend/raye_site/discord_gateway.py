@@ -196,8 +196,8 @@ async def run():
             return bytes(data)
 
         async def ask_ollama(body):
+            body = dict(body, keep_alive=-1, think=False)
             if body.get("stats"):
-                body = dict(body)
                 stats = body.pop("stats")
                 body["messages"] = [dict(body["messages"][0], content=body["messages"][0]["content"] + "\n\n" + stats)] + body["messages"][1:]
             try:

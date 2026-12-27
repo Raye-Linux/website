@@ -18,11 +18,12 @@ import sys
 import threading
 import time
 import urllib.parse
+from contextlib import closing
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
+from . import (ai_client, app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
                sanctions, staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail)
 from . import identity, kits, notify, proposals, reviews, verify
 from .config import Config
@@ -172,11 +173,17 @@ class App:
         self.signups = RateLimiter(SIGNUPS_PER_IP_HOUR, 3600, clock)
         self.links = RateLimiter(LINK_HITS_PER_IP, 600, clock)
         self.global_cap = GLOBAL_SIGNUPS_HOUR
-        self.support = support.Support(config.support_ollama_url, config.support_model, clock)
+        claude_key = ai_client.load_claude_key(config.claude_key_paths)
+        claude_model = config.claude_model
+        self.support = support.Support(
+            config.support_ollama_url, config.support_model, clock,
+            claude_key=claude_key, claude_model=claude_model)
         self.bugs = bugs.Bugs(
             bugs.load_webhook(config.bug_webhook_paths), clock,
             review_url=bugs.load_webhook(config.bug_review_paths),
-            classifier=moderation.Classifier(config.support_ollama_url, config.support_model))
+            classifier=moderation.Classifier(
+                config.support_ollama_url, config.support_model,
+                claude_key=claude_key, claude_model=claude_model))
         self.feed = bugs.Feed(config.bugs_api_url, config.bugs_guild, clock)
         join_store = applications.Store(config.db_path, clock)
         join_store.init()
@@ -184,13 +191,15 @@ class App:
             join_store, config.join_webhook_paths, clock,
             accounts=applications.Accounts(config.account_api_url))
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
-            config.support_ollama_url, config.support_model, a),
+            config.support_ollama_url, config.support_model, a,
+            claude_key=claude_key, claude_model=claude_model),
             latest_raye_version=config.latest_raye_version)
         self.team.init()
         self.team.give_probation_roles()
         # every application is moderated before staff sees it (app_moderation.py)
         self.moderator = app_moderation.Moderator(join_store, clock, ai=lambda a: app_moderation.ai_verdict(
-            config.support_ollama_url, config.support_model, a))
+            config.support_ollama_url, config.support_model, a,
+            claude_key=claude_key, claude_model=claude_model))
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
@@ -200,7 +209,7 @@ class App:
         self.proposals.init()
         self.verifier = verify.Verifier(join_store, clock)
         self.verifier.init()
-        self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config))
+        self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config, claude_key, claude_model))
         self.proofs.init()
         self.sanctions = sanctions.Sanctions(self.team)
         self.task_rules = task_rules.Rules(self.tasks)
@@ -231,7 +240,8 @@ class App:
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(
-            config.support_ollama_url, config.support_model, text))
+            config.support_ollama_url, config.support_model, text,
+            claude_key=claude_key, claude_model=claude_model))
         self.reviews.init()
         self.site_auth = reviews.SiteAuth(
             staff_auth.load_public_key(config.site_ticket_key_paths), None, clock, join_store)
@@ -365,24 +375,77 @@ class App:
         else:
             work()
 
+    def _auto_decide_application(self, ref, decision, reason):
+        """Apply an AI application decision ('accept' or 'decline') automatically.
+        Returns True when the application was decided automatically (no human needed)."""
+        row = self.join.store.get(ref)
+        if not row or row["status"] != "pending" or row.get("moderation") == "restored":
+            return False
+        note = ("AI review: " + reason) if reason else "AI review"
+        if decision == "accept" and row.get("moderation") == "clear":
+            try:
+                if self.staff.act(ref, "accepted", "ai", note) == "accepted":
+                    log.info("application %s auto-accepted by AI", ref)
+                    return True
+            except staff.NoContact:
+                self.staff.add_note(ref, "ai", "AI recommended accept, waiting for Discord or Raye Community link")
+                return False
+            except team.GithubTaken as exc:
+                self.staff.add_note(ref, "ai", "AI recommended accept, GitHub conflict (%s)" % exc)
+                return False
+        elif decision == "decline":
+            if self.staff.act(ref, "declined", "ai", note) == "declined":
+                log.info("application %s auto-declined by AI", ref)
+                return True
+        elif decision == "review" and reason:
+            self.staff.add_note(ref, "ai", note)
+        return False
+
     def _cleared(self, ref):
-        """Moderation let it through (or staff restored it): the "received"
-        mail, the start score, the staff channel."""
-        self.team.queue_mail(ref, "received")
+        """Moderation let it through (or staff restored it): run AI review &
+        score. If AI clearly accepts or declines, handle automatically (no human
+        needed); otherwise send the 'received' mail and notify staff."""
+        decision, reason = None, ""
         try:
-            self.team.score_application(ref)
+            _, decision, reason = self.team.review_application(ref)
         except Exception:   # the score is worked out again at acceptance
             log.exception("start score failed")
+        if decision and self._auto_decide_application(ref, decision, reason):
+            self.team_mail.process_once()
+            return
+        self.team.queue_mail(ref, "received")
         self.join.notify_soon()
         self.team_mail.process_once()
 
+    def retry_unreviewed_applications(self):
+        """Retry AI review for pending applications whose previous AI review timed out."""
+        with closing(self.join.store._connect()) as conn:
+            refs = [r[0] for r in conn.execute(
+                "SELECT id FROM applications WHERE status = 'pending'"
+                " AND COALESCE(moderation, '') IN ('clear', 'flagged')"
+                " AND (start_score IS NULL OR start_reasons LIKE '%AI review not reached%')"
+                " ORDER BY created_at LIMIT 20")]
+        done = 0
+        for ref in refs:
+            try:
+                _, decision, reason = self.team.review_application(ref)
+                if decision and self._auto_decide_application(ref, decision, reason):
+                    done += 1
+            except Exception:
+                log.exception("retry AI review of %s failed", ref)
+        if done:
+            self.team_mail.process_once()
+        return done
 
-def _proof_ai(config):
-    """The local AI, checked by a second one when a Groq key is set."""
+
+def _proof_ai(config, claude_key=None, claude_model=None):
+    """Local Ollama first, Claude Haiku fallback; optionally cross-checked by Groq."""
     def ask(task, text, ev):
         shown = {"task": {"title": task["title"], "details": task["details"]},
                  "checked_link_data": ev, "member_text": text}
-        local = task_proof.ai_verdict(config.support_ollama_url, config.support_model, shown)
+        local = task_proof.ai_verdict(
+            config.support_ollama_url, config.support_model, shown,
+            claude_key=claude_key, claude_model=claude_model)
         if not config.groq_api_key:
             return local
         second = task_proof.second_verdict(config.groq_api_key, config.groq_model, shown)
@@ -1022,7 +1085,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self._json(status, {"ok": False, "error": code}, extra)
 
-        if not s.url or not s.kb:
+        if not s.enabled() or not s.kb:
             return refuse(503, "not_configured")
         try:
             kind, fields = self._read_body(support.MAX_BODY)
@@ -1286,6 +1349,7 @@ def main() -> int:
             time.sleep(600)
             try:
                 httpd.app.moderator.scan(apply=True)   # what the AI could not read yet
+                httpd.app.retry_unreviewed_applications()
                 httpd.app.join.deliver_pending()
                 httpd.app.team_mail.process_once()
             except Exception:   # never let this thread die

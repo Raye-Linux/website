@@ -14,6 +14,7 @@ import time
 import unicodedata
 import urllib.request
 
+from . import ai_client
 from .ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -246,9 +247,13 @@ def visible_part(raw):
 class Support:
     """Shared by the request threads."""
 
-    def __init__(self, ollama_url, model=DEFAULT_MODEL, clock=time.time, kb=None):
+    def __init__(self, ollama_url, model=DEFAULT_MODEL, clock=time.time, kb=None,
+                 claude_key=None, claude_model=None, claude_opener=None):
         self.url = ollama_url.rstrip("/") + "/api/chat" if ollama_url else None
         self.model = model
+        self.claude_key = claude_key
+        self.claude_model = claude_model or ai_client.DEFAULT_CLAUDE_MODEL
+        self.claude_opener = claude_opener
         self.kb = kb
         self.limiter = RateLimiter(QUESTIONS_PER_WINDOW, QUESTIONS_WINDOW, clock)
         self.model_lock = threading.Lock()   # one answer at a time on the card
@@ -256,11 +261,14 @@ class Support:
         self._queue_lock = threading.Lock()
         self.questions = 0
         self.errors = 0
-        if self.url and self.kb is None:
+        if (self.url or self.claude_key) and self.kb is None:
             try:
                 self.kb = load_kb()
             except (OSError, ValueError) as exc:
                 log.error("support knowledge base unreadable: %s", exc)
+
+    def enabled(self):
+        return bool(self.url or self.claude_key)
 
     def enter(self):
         with self._queue_lock:
@@ -283,36 +291,60 @@ class Support:
                         + [{"role": r, "content": t} for r, t in messages],
             "stream": True,
             "think": False,
+            "keep_alive": -1,
             # no num_ctx: changing it reloads the model for every other user
             "options": {"temperature": 0.3, "num_predict": 500},
         }
         return body, sources_of(chunks)
 
+    def _fallback_claude(self, body):
+        """Ask Claude Haiku when local Ollama fails or is unavailable."""
+        messages = body["messages"]
+        system = messages[0]["content"] if messages and messages[0].get("role") == "system" else None
+        convo = [m for m in messages if m.get("role") != "system"]
+        text = ai_client.ask_claude_text(
+            self.claude_key, convo, system=system, model=self.claude_model,
+            max_tokens=2048, timeout=ai_client.CLAUDE_TIMEOUT, opener=self.claude_opener,
+        )
+        log.info("support answered by Claude %s (local Ollama fallback)", self.claude_model)
+        return text
+
     def stream(self, body, keepalive):
-        """Yields pieces of visible text; raises RuntimeError when the model
-        fails. keepalive() is called every KEEPALIVE seconds of silence: the
-        model can take more than a minute to load, and the proxies in front
-        cut a quiet connection after 30 s."""
+        """Yields pieces of visible text; tries local Ollama first, then falls
+        back to Claude Haiku if local Ollama fails before producing text."""
+        if not self.url:
+            if not self.claude_key:
+                raise RuntimeError("no model")
+            yield self._fallback_claude(body)
+            return
         deadline = time.monotonic() + MODEL_TIMEOUT
         while not self.model_lock.acquire(timeout=KEEPALIVE):
             if time.monotonic() > deadline:
+                if self.claude_key:
+                    log.warning("support local Ollama queue timeout, falling back to Claude Haiku")
+                    yield self._fallback_claude(body)
+                    return
                 raise RuntimeError("queue timeout")
             keepalive()
+        sent = 0
+        fail_reason = None
         try:
             pieces = queue.Queue()
             threading.Thread(target=self._read_model, args=(body, pieces), daemon=True).start()
-            raw, sent = "", 0
+            raw = ""
             deadline = time.monotonic() + MODEL_TIMEOUT
             while True:
                 try:
                     kind, value = pieces.get(timeout=KEEPALIVE)
                 except queue.Empty:
                     if time.monotonic() > deadline:
-                        raise RuntimeError("model timeout")
+                        fail_reason = "model timeout"
+                        break
                     keepalive()
                     continue
                 if kind == "fail":
-                    raise RuntimeError(value)
+                    fail_reason = value
+                    break
                 if kind == "end":
                     break
                 raw += value
@@ -320,10 +352,18 @@ class Support:
                 if seen is not None and len(seen) > sent:
                     yield seen[sent:]
                     sent = len(seen)
-            if not sent:
-                raise RuntimeError("empty answer")
         finally:
             self.model_lock.release()
+        if fail_reason or not sent:
+            if not sent and self.claude_key:
+                log.warning("support local Ollama failed (%s), falling back to Claude Haiku",
+                            fail_reason or "empty answer")
+                try:
+                    yield self._fallback_claude(body)
+                    return
+                except Exception as exc:
+                    log.warning("support Claude fallback failed (%s)", type(exc).__name__)
+            raise RuntimeError(fail_reason or "empty answer")
 
     def _read_model(self, body, pieces):
         try:

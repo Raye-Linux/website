@@ -158,9 +158,12 @@ def applications_command(args, join) -> int:
         print(f"deleted: {join.delete_person(email=args.email, discord=args.discord)}")
     elif args.what == "moderate":
         # the AI address comes from the same place as the service's; the text is never printed
+        from . import ai_client
         config = Config.from_env()
+        claude_key = ai_client.load_claude_key(config.claude_key_paths)
         mod = app_moderation.Moderator(join, ai=lambda a: app_moderation.ai_verdict(
-            config.support_ollama_url, config.support_model, a))
+            config.support_ollama_url, config.support_model, a,
+            claude_key=claude_key, claude_model=config.claude_model))
         results = mod.scan(apply=args.apply, include_checking=False)
         for r in results:
             print(f"{r['ref']}\t{r['was'] or '-'} -> {r['state']}\t{r['reason']}")

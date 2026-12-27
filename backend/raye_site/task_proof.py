@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 
+from . import ai_client
 from . import tasks as tk
 from . import team as tm
 from . import tokens
@@ -192,24 +193,34 @@ def pull_of(link):
 
 # ---- the local AI ---------------------------------------------------------------------
 
-def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT, tries=AI_TRIES, pause=time.sleep):
-    """The AI's JSON answer for a proof, or None when it did not answer (asked `tries` times)."""
-    if not url:
+def ai_verdict(url, model, shown, opener=None, timeout=AI_TIMEOUT, tries=AI_TRIES,
+               pause=time.sleep, claude_key=None, claude_model=None):
+    """The AI's JSON answer for a proof: local Ollama first (`tries` times), then Claude Haiku."""
+    if not url and not claude_key:
         return None
-    body = json.dumps({"model": model, "stream": False, "format": "json", "think": False,
-                       "keep_alive": -1, "options": {"num_predict": 200},
-                       "messages": [{"role": "user",
-                                     "content": AI_PROMPT + json.dumps(shown)}]}).encode()
-    for attempt in range(max(1, tries)):
-        req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
-        try:
-            with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-                return json.loads(json.loads(r.read(262144))["message"]["content"])
-        except Exception as exc:
-            log.info("proof AI not reached, try %d (%s)", attempt + 1, type(exc).__name__)
-            if attempt + 1 < tries:
-                pause(3)
+    prompt = AI_PROMPT + json.dumps(shown)
+    if url:
+        body = json.dumps({"model": model, "stream": False, "format": "json", "think": False,
+                           "keep_alive": -1, "options": {"num_predict": 200},
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        for attempt in range(max(1, tries)):
+            req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
+                                         headers={"Content-Type": "application/json"})
+            try:
+                with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
+                    return json.loads(json.loads(r.read(262144))["message"]["content"])
+            except Exception as exc:
+                log.info("proof AI not reached, try %d (%s)", attempt + 1, type(exc).__name__)
+                if attempt + 1 < tries:
+                    pause(3)
+    if claude_key:
+        out = ai_client.chat_json(
+            None, model, prompt, timeout=timeout, num_predict=220, temperature=0.1,
+            claude_key=claude_key, claude_model=claude_model,
+            opener=opener, label="proof AI",
+        )
+        if isinstance(out, dict):
+            return out
     return None
 
 
