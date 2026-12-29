@@ -444,13 +444,15 @@ class App:
 
 
 def _proof_ai(config, claude_key=None, claude_model=None):
-    """Local Ollama first, Claude Haiku fallback; optionally cross-checked by Groq."""
+    """Claude AI first for GitHub PR diff & proof review (local Ollama fallback);
+    optionally cross-checked by Groq."""
     def ask(task, text, ev):
         shown = {"task": {"title": task["title"], "details": task["details"]},
                  "checked_link_data": ev, "member_text": text}
         local = task_proof.ai_verdict(
             config.support_ollama_url, config.support_model, shown,
-            claude_key=claude_key, claude_model=claude_model)
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key))
         if not config.groq_api_key:
             return local
         second = task_proof.second_verdict(config.groq_api_key, config.groq_model, shown)
@@ -1355,6 +1357,7 @@ def main() -> int:
             try:
                 httpd.app.moderator.scan(apply=True)   # what the AI could not read yet
                 httpd.app.retry_unreviewed_applications()
+                httpd.app.proofs.recheck_pending()
                 httpd.app.join.deliver_pending()
                 httpd.app.team_mail.process_once()
             except Exception:   # never let this thread die

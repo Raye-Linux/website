@@ -85,6 +85,10 @@ def main(argv=None) -> int:
     tr.add_argument("--apply", action="store_true", help="really change the scores (owner's go only)")
     tb = tsub.add_parser("badges", help="queue Raye account badges owed to linked members")
     tb.add_argument("--send", action="store_true", help="really queue them")
+    pr = sub.add_parser("proofs", help="task proofs reviewed by AI")
+    prsub = pr.add_subparsers(dest="what", required=True)
+    prr = prsub.add_parser("recheck", help="re-fetch GitHub PR diffs and re-run AI review on waiting proofs")
+    prr.add_argument("--force", action="store_true", help="recheck even recently checked proofs")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -96,6 +100,8 @@ def main(argv=None) -> int:
         return applications_command(args, join)
     if args.command == "team":
         return team_command(args, join)
+    if args.command == "proofs":
+        return proofs_command(args, join)
 
     if args.command == "count":
         for key, value in store.counts().items():
@@ -169,6 +175,21 @@ def applications_command(args, join) -> int:
             print(f"{r['ref']}\t{r['was'] or '-'} -> {r['state']}\t{r['reason']}")
         blocked = sum(r["state"] == "blocked" for r in results)
         print(f"{'done' if args.apply else 'dry run'}: {len(results)} checked, {blocked} blocked")
+    return 0
+
+
+def proofs_command(args, join) -> int:
+    from . import ai_client, server as srv, task_proof, tasks as tk, team as tm
+    config = Config.from_env()
+    claude_key = ai_client.load_claude_key(config.claude_key_paths)
+    group = tm.Team(join)
+    group.init()
+    tasks = tk.Tasks(group)
+    tasks.init()
+    proofs = task_proof.Proofs(tasks, ai=srv._proof_ai(config, claude_key, config.claude_model))
+    proofs.init()
+    out = proofs.recheck_pending(force=args.force)
+    print(f"checked: {out['checked']}, approved: {out['approved']}, queued_merge: {out['queued_merge']}")
     return 0
 
 

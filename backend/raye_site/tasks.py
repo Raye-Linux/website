@@ -45,8 +45,10 @@ CREATE TABLE IF NOT EXISTS task_offers (
 
 # the skills a task can ask for: the roles of the join form
 SKILLS = ("developer", "translator", "other", "moderator", "beta", "public-beta", "beta-dev")
+KINDS = ("bug", "idea", "maintenance", "website", "server", "other")
 TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 4000
-HELD_DAYS = 7          # how long a member holds a task (task_rules.py takes it back after)
+HELD_DAYS = 7          # how long a member holds a bug/regular task (task_rules.py takes it back after)
+IDEA_HELD_DAYS = 30    # monthly release cadence for feature/update ideas
 LINK = "https://www.rayelinux.com/api/team/task?t="
 
 
@@ -67,10 +69,14 @@ class Tasks:
     def init(self):
         with closing(self._connect()) as conn:
             conn.executescript(SCHEMA)
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)")}
+            if "kind" not in cols:
+                conn.execute("ALTER TABLE tasks ADD COLUMN kind TEXT NOT NULL DEFAULT 'other'")
+            conn.commit()
 
     # the staff side
 
-    def create(self, title, details, skill, points, by, cap=tm.EVENT_MAX):
+    def create(self, title, details, skill, points, by, cap=tm.EVENT_MAX, kind="other"):
         title = (title or "").strip() if isinstance(title, str) else ""
         details = (details or "").strip() if isinstance(details, str) else ""
         if not TITLE_MIN <= len(title) <= TITLE_MAX or len(details) > DETAILS_MAX:
@@ -80,10 +86,11 @@ class Tasks:
         points = int(points)
         if not 1 <= points <= cap:
             raise ValueError("points")
+        kind = kind if kind in KINDS else "other"
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
-                "INSERT INTO tasks (title, details, skill, points, created_by, created_at)"
-                " VALUES (?,?,?,?,?,?)", (title, details, skill, points, by[:80], self.clock()))
+                "INSERT INTO tasks (title, details, skill, points, created_by, created_at, kind)"
+                " VALUES (?,?,?,?,?,?,?)", (title, details, skill, points, by[:80], self.clock(), kind))
         return cur.lastrowid
 
     def set_points(self, task_id, points):
@@ -119,14 +126,15 @@ class Tasks:
 
     def page(self, query):
         """The panel's list: filtered, counted and cut in pages. Withdrawn tasks are never in it."""
-        held, now = HELD_DAYS * listing.DAY, self.clock()
+        held, idea_held, now = HELD_DAYS * listing.DAY, IDEA_HELD_DAYS * listing.DAY, self.clock()
         proof = "EXISTS (SELECT 1 FROM task_proofs p WHERE p.task_id = t.id AND %s)"
+        span = "CASE WHEN COALESCE(t.kind, 'other') = 'idea' THEN ? ELSE ? END"
         base = ("SELECT t.*, " + proof % "(p.outcome = 'review' OR p.merge_state = 'owner')" + " AS proof_waiting, "
                 + proof % "p.merge_state = 'failed'" + " AS merge_failed,"
-                " CASE WHEN t.state = 'taken' THEN t.taken_at + ? END AS due,"
-                " COALESCE(t.state = 'taken' AND t.taken_at + ? < ?, 0) AS late"
+                " CASE WHEN t.state = 'taken' THEN t.taken_at + " + span + " END AS due,"
+                " COALESCE(t.state = 'taken' AND t.taken_at + " + span + " < ?, 0) AS late"
                 " FROM tasks t WHERE t.state <> 'closed'")
-        args = (held, held, now)
+        args = (idea_held, held, idea_held, held, now)
         with closing(self._connect()) as conn:
             filters = [
                 listing.Filter("state", "State", [

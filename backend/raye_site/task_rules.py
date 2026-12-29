@@ -13,6 +13,7 @@ from . import tasks as tk
 from . import team as tm
 
 TASK_DAYS = 7
+IDEA_TASK_DAYS = 30
 DAY = 86400
 # the holder of a task is still in the team (the owner's own tasks have no member row)
 ACTIVE = "EXISTS (SELECT 1 FROM members m WHERE m.discord = tasks.assignee AND m.status = 'active')"
@@ -70,21 +71,26 @@ class Rules:
         return released
 
     def sweep(self):
-        """Take back every task held for more than TASK_DAYS, unless its proof waits for
-        staff: the member did their part. Returns the task ids."""
-        limit = self.clock() - TASK_DAYS * DAY
+        """Take back every task held past its deadline (7 days for bug/regular tasks,
+        30 days for monthly feature/update ideas), unless its proof waits for staff."""
+        now = self.clock()
+        bug_limit = now - TASK_DAYS * DAY
+        idea_limit = now - IDEA_TASK_DAYS * DAY
         with closing(self._connect()) as conn:
             pause = conn.execute("SELECT value FROM team_settings WHERE key = 'late_pause_until'").fetchone()
-            if pause and self.clock() < float(pause[0]):      # holidays: nobody is late before that day
+            if pause and now < float(pause[0]):      # holidays: nobody is late before that day
                 return []
             late = [dict(r) for r in conn.execute(
-                "SELECT id, title, points, assignee FROM tasks WHERE state = 'taken'"
-                " AND taken_at IS NOT NULL AND taken_at < ? AND NOT EXISTS (SELECT 1 FROM task_proofs p"
+                "SELECT id, title, points, assignee, COALESCE(kind, 'other') AS kind FROM tasks"
+                " WHERE state = 'taken' AND taken_at IS NOT NULL"
+                " AND taken_at < CASE WHEN COALESCE(kind, 'other') = 'idea' THEN ? ELSE ? END"
+                " AND NOT EXISTS (SELECT 1 FROM task_proofs p"
                 " WHERE p.task_id = tasks.id AND p.discord = tasks.assignee AND p.outcome IN ('review', 'accepting'))",
-                (limit,))]
+                (idea_limit, bug_limit))]
         taken_back = []
         for task in late:
             loss = int(task["points"])          # all of what it was worth (owner)
+            limit_days = IDEA_TASK_DAYS if task.get("kind") == "idea" else TASK_DAYS
             with closing(self._connect()) as conn, conn:
                 n = conn.execute(
                     "UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
@@ -101,7 +107,7 @@ class Rules:
                              (task["id"], task["assignee"], self.clock(), loss))
                 self.team._queue(conn, task["assignee"], "notice", "task-late:%d" % task["id"], "add")
             self.team.add_event(task["assignee"], -loss, "Task not done in %d days: %s"
-                                % (TASK_DAYS, task["title"][:60]), "task rules",
+                                % (limit_days, task["title"][:60]), "task rules",
                                 source="task-late:%d:%s" % (task["id"], task["assignee"]),
                                 cap=tm.OWNER_MAX)
             self.tasks.offer(task["id"], "task rules")

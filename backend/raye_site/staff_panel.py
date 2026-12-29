@@ -919,8 +919,8 @@ JS = r"""
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
     ask(box, { title: 'Auto-accept', ok: 'Save', cancel: closeDetail, path: 'proposals/auto',
-      text: 'off: every proposal waits for you. small: the AI is sure, the task is small, the assignee is a member with the right role and no lab access. medium: small and medium. Every automatic task is marked and can be undone here.',
-      fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium'], now) }],
+      text: 'off: every proposal waits for you. small: S tasks. medium: S and M tasks. all: S, M and L tasks (bugs & ideas, never lab/owner). Every automatic task is marked and can be undone here.',
+      fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium', 'all'], now) }],
       body: function (v) { return { mode: v.mode }; }, done: function () { loadProposals('Saved.'); } });
   }
 

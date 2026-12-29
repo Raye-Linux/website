@@ -41,12 +41,13 @@ log = logging.getLogger(__name__)
 OWNER = "owner"
 OWNER_WEEKLY_MIN = 3
 OWNER_KINDS = ("maintenance", "website", "server")
+ALL_KINDS = ("bug", "idea", "maintenance", "website", "server", "other")
 RESERVED_UNTIL = calendar.timegm((2026, 12, 19, 0, 0, 0))
 # the ideas given to developers as team tasks #2 to #4: every word must be in the title
 RESERVED = (("volume", "slider"), ("equalizer",), ("file", "types", "new"),
             ("file", "types", "right-click"))
 SIZES, ACCESS = ("S", "M", "L"), ("none", "repo", "lab")
-AUTO_MODES = ("off", "small", "medium")
+AUTO_MODES = ("off", "small", "medium", "all")
 AUTO_MIN_CONFIDENCE = 0.8
 SIMILAR = 0.6
 STOP = {"the", "a", "an", "to", "in", "of", "on", "for", "and", "or", "with", "is", "are", "add",
@@ -66,14 +67,19 @@ CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT N
 """
 
 PROMPT = (
-    "You help the Raye Linux team split its Discord bugs and ideas backlog into small tasks "
-    "for volunteers. Reply with JSON only: {\"tasks\": [ ... ]}. Each task has: title (4 to "
-    "120 characters), details (what to do and how to check it, plain words), skill (one of "
-    "%s), points (1 to %d: 3 small, 5 medium, 8 or more big), size (S under a day, M one "
-    "session, L several), access (none, repo when it needs a code repository, lab when it "
-    "needs the lab server), kind (maintenance, website, server or other), source (the backlog "
-    "title it comes from) and confidence (0 to 1: how sure you are the task is clear and "
-    "doable). Never invent a bug that is not in the text. Skip anything already listed under "
+    "You help the Raye Linux team turn its Discord #bugs, Discord #ideas, GitHub repository "
+    "findings, and Claude notes into concrete tasks for volunteers. Reply with JSON only: "
+    "{\"tasks\": [ ... ]}. Each task has: title (4 to 120 characters), details (what to do and "
+    "how to check it, plain words), skill (one of %s), points (1 to %d: 3 small, 5 medium, 8 or "
+    "more big), size (S under a day, M one session, L several), access (none, repo when it needs "
+    "a code repository, lab when it needs the lab server), kind (bug, idea, maintenance, website, "
+    "server or other), source (the backlog title/id it comes from) and confidence (0 to 1: how "
+    "sure you are the task is clear and doable). "
+    "PRIORITIZATION RULES: "
+    "1) Put real BUG FIXES (kind='bug') FIRST — bug fixes are always top priority (weekly cadence). "
+    "2) Only include genuinely high-impact, useful IDEAS (kind='idea') for the monthly release "
+    "cycle; skip trivial, vague, low-value, or noisy suggestions. "
+    "3) Never invent a bug that is not supported by the text. Skip anything already listed under "
     "ALREADY. At most %d tasks.\n\nALREADY:\n%s\n\nBACKLOG:\n%s")
 MAX_TASKS = 8
 
@@ -156,7 +162,7 @@ def _clean(d):
             return None
         size = d.get("size") if d.get("size") in SIZES else "M"
         access = d.get("access") if d.get("access") in ACCESS else "repo"
-        kind = d.get("kind") if d.get("kind") in OWNER_KINDS else "other"
+        kind = d.get("kind") if d.get("kind") in ALL_KINDS else "other"
         conf = max(0.0, min(1.0, float(d.get("confidence", 0.5))))
     except (KeyError, TypeError, ValueError):
         return None
@@ -238,19 +244,25 @@ class Proposals:
 
     def generate(self, backlog, ai, open_prs=()):
         """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
+        self.last_error = None
         known = self._known_titles()
         already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
         prompt = PROMPT % (", ".join(tk.SKILLS), tm.EVENT_MAX, MAX_TASKS, already, backlog[:30000])
         try:
             raw = ai(prompt)
         except Exception as exc:
-            log.info("task AI not reached (%s)", type(exc).__name__)
+            self.last_error = type(exc).__name__
+            log.info("task AI not reached (%s)", self.last_error)
             return []
-        ids = []
+        cleaned = []
         for d in _items(raw)[:MAX_TASKS]:
             item = _clean(d)
-            if item is None:
-                continue
+            if item is not None:
+                cleaned.append(item)
+        # Always prioritize bug fixes first before feature ideas or other tasks
+        cleaned.sort(key=lambda it: (0 if it["kind"] == "bug" else 1, -it["confidence"]))
+        ids = []
+        for item in cleaned:
             if self.clock() < RESERVED_UNTIL and reserved(item["title"]):
                 continue
             titles = self._known_titles() + list(open_prs)
@@ -275,7 +287,7 @@ class Proposals:
         return pid
 
     def _auto_ok(self, item, assignee):
-        sizes = {"small": ("S",), "medium": ("S", "M")}.get(self.auto_mode(), ())
+        sizes = {"small": ("S",), "medium": ("S", "M"), "all": SIZES}.get(self.auto_mode(), ())
         return (item["size"] in sizes and item["confidence"] >= AUTO_MIN_CONFIDENCE
                 and assignee != OWNER and item["access"] != "lab")
 
@@ -304,7 +316,19 @@ class Proposals:
             rows = conn.execute(
                 "SELECT discord, roles, github, level3, away_until FROM members"
                 " WHERE status = 'active' ORDER BY score DESC, joined_at").fetchall()
-        for m in rows:
+            done_bug_week = set()
+            if item["kind"] == "bug":
+                done_bug_week = {
+                    r[0] for r in conn.execute(
+                        "SELECT DISTINCT assignee FROM tasks WHERE state = 'done'"
+                        " AND COALESCE(kind, 'other') = 'bug' AND done_at > ? AND assignee IS NOT NULL",
+                        (now - 7 * 86400,),
+                    )
+                }
+        # For bug fixes, prioritize eligible members who have not completed a bug fix this week yet
+        ordered = (sorted(rows, key=lambda m: (1 if m["discord"] in done_bug_week else 0))
+                   if item["kind"] == "bug" else rows)
+        for m in ordered:
             if m["discord"] in busy or "site:" + item["skill"] not in json.loads(m["roles"]):
                 continue
             if m["away_until"] and m["away_until"] > now:
@@ -324,7 +348,8 @@ class Proposals:
         p = self.get(pid)
         if not p or p["state"] != "proposed":
             return None
-        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by)
+        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by,
+                                kind=p.get("kind") or "other")
         with closing(self._connect()) as conn, conn:
             n = conn.execute("UPDATE proposals SET state = 'accepted', task_id = ?, decided_by = ?,"
                              " decided_at = ? WHERE id = ? AND state = 'proposed'",
@@ -391,13 +416,19 @@ class Proposals:
 def main(argv=None):
     import argparse
     from .applications import Store
-    p = argparse.ArgumentParser(description="Propose team tasks from the Discord backlog.")
+    from . import backlog_sync, grants
+    p = argparse.ArgumentParser(description="Propose team tasks from live Discord, GitHub and Claude notes.")
     p.add_argument("--db", default="/var/lib/raye-site/site.db")
     p.add_argument("--backlog", default=os.environ.get("RAYE_PROPOSALS_BACKLOG",
                                                        "/var/lib/raye-site/backlog.md"))
     p.add_argument("--ollama", default=os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434"))
     p.add_argument("--model", default=os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest"))
-    p.add_argument("--prs", help="a text file, one open pull request title per line")
+    p.add_argument("--prs", default=os.environ.get("RAYE_PROPOSALS_PRS", "/var/lib/raye-site/open-prs.txt"),
+                   help="a text file, one open pull request title per line")
+    p.add_argument("--conf", default="/etc/raye-site/team-discord.json")
+    p.add_argument("--sync", action="store_true",
+                   default=os.environ.get("RAYE_PROPOSALS_SYNC", "1") not in ("0", "false", "no"),
+                   help="refresh backlog from live Discord #bugs/#ideas + VM 114 GitHub/Claude notes")
     args = p.parse_args(argv)
     team = tm.Team(Store(args.db))
     team.init()
@@ -405,13 +436,34 @@ def main(argv=None):
     tasks.init()
     prop = Proposals(team, tasks)
     prop.init()
-    ai = ollama_ai(args.ollama, args.model, claude_key=ai_client.load_claude_key(),
+    discord_client, conf = None, {}
+    if args.sync and os.path.isfile(args.conf) and os.path.isfile(grants.TOKEN_FILE):
+        try:
+            with open(args.conf, encoding="utf-8") as f:
+                conf = json.load(f)
+            with open(grants.TOKEN_FILE, encoding="utf-8") as f:
+                tok = f.read().strip()
+            if tok and conf.get("guild"):
+                discord_client = grants.Discord(tok, conf["guild"])
+                info = backlog_sync.sync_live_backlog(conf, discord_client, args.backlog)
+                log.info("backlog synced: %d bugs, %d ideas, github=%s, claude=%s",
+                         info["bugs"], info["ideas"], info["has_github"], info["has_claude"])
+        except Exception as exc:
+            log.warning("live backlog sync failed (%s), using existing backlog file", type(exc).__name__)
+    claude_key = ai_client.load_claude_key()
+    ai = ollama_ai(args.ollama, args.model, claude_key=claude_key,
                    claude_model=ai_client.default_claude_model())
     if ai is None:
         raise SystemExit("no AI server configured")
-    prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs else []
+    prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs and os.path.isfile(args.prs) else []
     with open(args.backlog, encoding="utf-8") as f:
         ids = prop.generate(f.read(), ai, prs)
+    if ids and discord_client and conf.get("team_channel"):
+        created = [prop.get(pid) for pid in ids]
+        backlog_sync.post_digest(discord_client, conf["team_channel"], [c for c in created if c])
+    elif getattr(prop, "last_error", None) and discord_client and conf.get("team_channel"):
+        role_id = (conf.get("roles") or {}).get("team")
+        backlog_sync.post_failure_alert(discord_client, conf["team_channel"], role_id, prop.last_error)
     print("%d tasks proposed" % len(ids))
     return 0
 
