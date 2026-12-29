@@ -128,6 +128,30 @@ PROMPT = (
     "TRANSLATOR LANGUAGE PLAN (Today: %s | Week 1 milestone: %s | Week 2 milestone: %s):\n%s\n\n"
     "AVAILABLE MEMBERS (from applications & team profiles):\n%s\n\n"
     "ALREADY:\n%s\n\nBACKLOG:\n%s")
+COVERAGE_PROMPT = (
+    "You are assigning ONE clear, concrete, personalized task to EACH idle Raye Linux team member "
+    "listed in IDLE MEMBERS below so nobody stays without a task and everyone knows exactly where "
+    "to go and what to do. Reply with JSON only: {\"tasks\": [ ... ]}.\n"
+    "STRICT RULES:\n"
+    "1) Generate EXACTLY ONE task per member listed in IDLE MEMBERS (and NO tasks for roles or "
+    "people NOT listed in IDLE MEMBERS).\n"
+    "2) Every task MUST set: target (exact Discord username from IDLE MEMBERS), skill (one of THAT "
+    "member's listed roles, valid choices: %s), title (4-120 chars, unique — do not repeat ALREADY), "
+    "details (clear step-by-step instructions naming exact repo/path/channel/page + milestone dates), "
+    "points (1 to %d), size (S, M, or L), access ('repo' ONLY if that member has github: yes AND "
+    "the task needs a GitHub PR, otherwise 'none'), kind (bug, maintenance, website, server or other; "
+    "do NOT use 'idea'), source (unique short id including the username, e.g. 'cov-<username>-<topic>'), "
+    "due_days (7 for bugs/testing/team/admin/mod, 14 for solo translator, 10 for split translator), "
+    "confidence (0.85 to 0.95).\n"
+    "3) Follow the TRANSLATOR LANGUAGE PLAN strictly for any translator (Raye 4.0 is not out yet; "
+    "goal is full translation before Raye 5.0 with 1-2 week smart milestone dates).\n"
+    "4) For beta/public-beta/beta-dev testers, pick real open bugs from BACKLOG EXCERPT matched to "
+    "their hardware/setup. For team/admin/moderator, assign concrete triage, proof/PR review, or "
+    "team audit tasks.\n\n"
+    "TRANSLATOR LANGUAGE PLAN (Today: %s | Week 1: %s | Week 2: %s):\n%s\n\n"
+    "IDLE MEMBERS TO ASSIGN NOW:\n%s\n\n"
+    "ALREADY (do not duplicate):\n%s\n\n"
+    "BACKLOG EXCERPT:\n%s")
 MAX_TASKS = 12
 MAX_RUN_TASKS = 24
 
@@ -480,16 +504,22 @@ class Proposals:
             lines.append(" | ".join(bits))
         return "\n".join(lines)[:8000]
 
-    def _generate_pass(self, backlog, ai, open_prs, profiles, mode, budget):
+    def _generate_pass(self, backlog, ai, open_prs, profiles, mode, budget, *, coverage=False):
         known = self._known_titles()
         already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
         roster = self.format_profiles(profiles)
         today, week1, week2, tplan = translator_plan(profiles, self.clock())
-        mode_note = MODE_NOTES.get(mode, MODE_NOTES["full"])
-        prompt = PROMPT % (
-            ", ".join(tk.SKILLS), tm.EVENT_MAX, mode_note, budget,
-            today, week1, week2, tplan, roster, already, backlog[:24000],
-        )
+        if coverage:
+            prompt = COVERAGE_PROMPT % (
+                ", ".join(tk.SKILLS), tm.EVENT_MAX,
+                today, week1, week2, tplan, roster, already, backlog[:10000],
+            )
+        else:
+            mode_note = MODE_NOTES.get(mode, MODE_NOTES["full"])
+            prompt = PROMPT % (
+                ", ".join(tk.SKILLS), tm.EVENT_MAX, mode_note, budget,
+                today, week1, week2, tplan, roster, already, backlog[:24000],
+            )
         try:
             raw = ai(prompt)
         except Exception as exc:
@@ -501,7 +531,7 @@ class Proposals:
             item = _clean(d)
             if item is None:
                 continue
-            if mode == "bugs" and item["kind"] == "idea":
+            if (mode == "bugs" or coverage) and item["kind"] == "idea":
                 continue
             cleaned.append(item)
         # Always prioritize bug fixes first before feature ideas or other tasks
@@ -529,7 +559,9 @@ class Proposals:
                 if not remaining:
                     break
                 extra_budget = min(MAX_RUN_TASKS, max(4, len(remaining)))
-                more = self._generate_pass(backlog, ai, open_prs, remaining, mode, extra_budget)
+                more = self._generate_pass(
+                    backlog, ai, open_prs, remaining, mode, extra_budget, coverage=True,
+                )
                 if not more:
                     break
                 ids += more
