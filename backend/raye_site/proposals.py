@@ -524,10 +524,15 @@ class Proposals:
         budget = min(MAX_RUN_TASKS, max(MAX_TASKS, len(profiles)))
         ids = self._generate_pass(backlog, ai, open_prs, profiles, mode, budget)
         if fill_all and not self.last_error:
-            remaining = self.member_profiles()
-            if remaining:
+            for _ in range(3):
+                remaining = self.member_profiles()
+                if not remaining:
+                    break
                 extra_budget = min(MAX_RUN_TASKS, max(4, len(remaining)))
-                ids += self._generate_pass(backlog, ai, open_prs, remaining, mode, extra_budget)
+                more = self._generate_pass(backlog, ai, open_prs, remaining, mode, extra_budget)
+                if not more:
+                    break
+                ids += more
         return ids
 
     def _insert(self, item):
