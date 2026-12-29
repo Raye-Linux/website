@@ -478,6 +478,11 @@ class PersonalizedRoleTasksTests(unittest.TestCase):
         self.assertIn("Indonesian (SOLO translator: id_solo)", plan)
         self.assertIn(w1, plan)
         self.assertIn(w2, plan)
+        # Distinct languages and distinct split parts must NOT be flagged as duplicates
+        self.assertFalse(proposals.similar("Dutch Translation: Raye 4.0->5.0",
+                                           "Indonesian Translation: Raye 4.0->5.0"))
+        self.assertFalse(proposals.similar("Fix Volume Bug Part 1: Backend",
+                                           "Fix Volume Bug Part 2: Frontend"))
 
         calls = []
 

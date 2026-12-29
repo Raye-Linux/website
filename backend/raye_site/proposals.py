@@ -181,16 +181,25 @@ _LANG_ALIASES = {
 }
 
 
-def parse_target_languages(raw):
-    """Extract normalized non-English target languages from an application's languages field."""
+def _known_languages(raw, full_only=False):
     if not raw:
         return []
     found = []
     low = raw.lower()
     for alias, canon in _LANG_ALIASES.items():
+        if full_only and len(alias) < 4:
+            continue
         if re.search(r"(?<![a-z])" + re.escape(alias) + r"(?![a-z])", low):
             if canon not in found:
                 found.append(canon)
+    return found
+
+
+def parse_target_languages(raw):
+    """Extract normalized non-English target languages from an application's languages field."""
+    if not raw:
+        return []
+    found = _known_languages(raw)
     if not found:
         for part in re.split(r"[,;/&\n]+", raw):
             tok = part.strip().title()
@@ -258,7 +267,16 @@ def words(text):
     return {w for w in re.findall(r"[a-z0-9_-]+", (text or "").lower()) if w not in STOP}
 
 
+_PART_RE = re.compile(r"\bpart\s*([0-9]+)\b", re.I)
+
+
 def similar(a, b):
+    la, lb = set(_known_languages(a, full_only=True)), set(_known_languages(b, full_only=True))
+    if la and lb and la != lb:
+        return False
+    pa, pb = _PART_RE.findall(a or ""), _PART_RE.findall(b or "")
+    if pa and pb and pa != pb:
+        return False
     wa, wb = words(a), words(b)
     return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= SIMILAR
 
