@@ -62,17 +62,20 @@ class StoreRequestsTests(unittest.TestCase):
         }
         orig_cat = store_requests.load_store_catalogs
         orig_fh = store_requests.search_flathub
+        orig_url = store_requests._url_reachable
         store_requests.load_store_catalogs = lambda *a, **k: {"windows": [], "extras": [], "alternatives": []}
         store_requests.search_flathub = lambda *a, **k: []
+        store_requests._url_reachable = lambda *a, **k: (True, "HTTP 200")
         try:
             res = self.sr.evaluate({
                 "kind": "wine", "channel_id": "1", "thread_id": "101", "message_id": "201",
                 "author_id": "301", "author_name": "alice", "title": "VLC Media Player",
-                "content": "Please add VLC to Wine",
+                "content": "name: VLC\nversion: 3.0.21\nurl: https://www.videolan.org/vlc/",
             })
         finally:
             store_requests.load_store_catalogs = orig_cat
             store_requests.search_flathub = orig_fh
+            store_requests._url_reachable = orig_url
         self.assertEqual(res["status"], "rejected")
         self.assertEqual(res["tag"], "Rejected")
         self.assertIn("flathub.org/apps/org.videolan.VLC", res["embed"]["description"])
@@ -138,35 +141,44 @@ class StoreRequestsTests(unittest.TestCase):
             self.assertEqual(r1["status"], "rejected")
             self.assertEqual(self.sr.pending_for_worker(), [])
 
-            # 2. If AI is unreachable, NEVER fail-open to queued!
+            # 2. Wine post missing version/url asks for template before calling AI
             r2 = self.sr.evaluate({
                 "kind": "wine", "channel_id": "1", "thread_id": "111", "message_id": "211",
                 "author_id": "311", "author_name": "bob", "title": "SomeRealTool",
                 "content": "please add SomeRealTool",
             })
             self.assertEqual(r2["status"], "needs_info")
+            self.assertIn("version:", r2["embed"]["description"])
             self.assertEqual(self.sr.pending_for_worker(), [])
 
-            # 3. Untrusted file host (mediafire) is immediately rejected
+            # 3. Troll/meme & untrusted file host (mediafire) are immediately rejected
             r3 = self.sr.evaluate({
                 "kind": "wine", "channel_id": "1", "thread_id": "112", "message_id": "212",
-                "author_id": "312", "author_name": "bob", "title": "SomeTool",
+                "author_id": "312", "author_name": "bob2", "title": "SomeTool 1.0",
                 "content": "https://www.mediafire.com/file/abc/tool.exe",
             })
             self.assertEqual(r3["status"], "rejected")
-
-            # 4. Even if AI accepts, missing verified HTTPS URL requires official link before queueing
-            self.ai_answer = {
-                "verdict": "accepted", "is_real_app": True, "is_safe_and_legal": True,
-                "app_name": "SomeRealTool", "version": "1.0", "installer_url": "",
-            }
-            r4 = self.sr.evaluate({
-                "kind": "wine", "channel_id": "1", "thread_id": "113", "message_id": "213",
-                "author_id": "313", "author_name": "bob", "title": "SomeRealTool",
-                "content": "add SomeRealTool",
+            r3b = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "112b", "message_id": "212b",
+                "author_id": "312b", "author_name": "troll", "title": "skibidi bonzibuddy",
+                "content": "name: bonzibuddy\nversion: 1.0\nurl: https://example.com/b.exe",
             })
-            self.assertEqual(r4["status"], "needs_info")
-            self.assertEqual(self.sr.pending_for_worker(), [])
+            self.assertEqual(r3b["status"], "rejected")
+
+            # 4. If AI is unreachable even with version+url, NEVER fail-open to queued!
+            orig_url = store_requests._url_reachable
+            store_requests._url_reachable = lambda *a, **k: (True, "HTTP 200")
+            try:
+                self.ai_answer = None
+                r4 = self.sr.evaluate({
+                    "kind": "wine", "channel_id": "1", "thread_id": "113", "message_id": "213",
+                    "author_id": "313", "author_name": "carol", "title": "SomeRealTool",
+                    "content": "name: SomeRealTool\nversion: 1.0\nurl: https://example.com/tool-1.0.exe",
+                })
+                self.assertEqual(r4["status"], "needs_info")
+                self.assertEqual(self.sr.pending_for_worker(), [])
+            finally:
+                store_requests._url_reachable = orig_url
         finally:
             store_requests.load_store_catalogs = orig_cat
             store_requests.search_flathub = orig_fh

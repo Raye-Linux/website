@@ -52,19 +52,30 @@ UNTRUSTED_HOSTS = {
     "www.dropbox.com", "cdn.discordapp.com", "media.discordapp.net", "tinyurl.com", "bit.ly",
     "t.co", "gofile.io", "pixeldrain.com", "anonfiles.com", "1fichier.com", "rapidgator.net",
     "sendspace.com", "zippyshare.com", "wetransfer.com", "catbox.moe", "files.catbox.moe",
+    "youtube.com", "www.youtube.com", "youtu.be", "tiktok.com", "www.tiktok.com",
+    "pornhub.com", "xvideos.com", "xnxx.com", "onlyfans.com", "rule34.xxx",
 }
 NOT_AN_APP_RE = re.compile(
     r"\b(?:kali\s*linux|ubuntu|debian|arch\s*linux|fedora|linux\s*mint|manjaro|parrot\s*os|"
     r"tails\s*os|gentoo|nixos|freebsd|openbsd|windows\s*(?:7|8|10|11|xp|vista)|macos|hackintosh|"
-    r"android\s*os|ios|proxmox|esxi|chrome\s*os|steamos|bazzite|cachyos|nobara|pop!?_?os|zorin)\b",
+    r"android\s*os|ios|proxmox|esxi|chrome\s*os|steamos|bazzite|cachyos|nobara|pop!?_?os|zorin|"
+    r"temple\s*os|amog\s*os|hannah\s*montana\s*linux|red\s*star\s*os|biebian)\b",
+    re.I,
+)
+TROLL_REQ_RE = re.compile(
+    r"\b(?:skibidi|deez\s*nuts|ligma|sugma|rick\s*roll|bonzi\s*buddy|memz|porn(?:hub)?|hentai|"
+    r"onlyfans|rule34|xvideos|nsfw|free\s*(?:robux|vbucks|v-bucks|nitro|money)|"
+    r"your\s*mom|ur\s*mom|joe\s*mama|penis|vagina|dildo|boobs|nudes|hitler|nazi)\b",
     re.I,
 )
 UNSAFE_REQ_RE = re.compile(
     r"\b(?:crack(?:ed)?|keygen|warez|pirat(?:e|ed|ing)|kmspico|activator|nulled|repack|"
     r"aimbot|wallhack|esp\s*hack|cheat\s*engine|trojan|ransomware|keylogger|stealer|rat\s*builder|"
-    r"ddos|booter|stresser|metasploit|cobalt\s*strike)\b",
+    r"ddos|booter|stresser|metasploit|cobalt\s*strike|hydra|sqlmap|aircrack|wifite)\b",
     re.I,
 )
+USER_RATE_LIMIT = 3
+USER_RATE_WINDOW = 3600
 CATALOG_CACHE_TTL = 900  # 15 minutes
 _CATALOG_CACHE = {"at": 0.0, "windows": [], "extras": [], "alternatives": []}
 
@@ -113,6 +124,12 @@ STORE_TEMPLATE = (
     "source: <deb | appimage | tarball | github | flatpak>"
 )
 
+WINE_TEMPLATE = (
+    "name: <Windows app name>\n"
+    "version: <version, e.g. 5.1.2>\n"
+    "url: <https://... official download link, website, or GitHub repo>"
+)
+
 WINE_AI_PROMPT = (
     "You are Lio, the Raye Linux Store & Wine package verifier. A user requested a Windows app "
     "to be added to Raye Store via Wine (#wine-app-requests).\n"
@@ -126,10 +143,11 @@ WINE_AI_PROMPT = (
     "the provided Raye Store catalog or Flathub matches, you MUST reject it for Wine with "
     "`verdict`: \"has_linux_native\" (or \"already_exists\" if already in Raye Store) and provide "
     "the exact official Linux repository/Flathub/download URL in `existing_url`!\n"
-    "3) Reject operating systems / Linux distributions (Kali Linux, Ubuntu, Windows, etc.), "
+    "3) Be RUTHLESS against trolls: reject operating systems / Linux distributions (Kali Linux, "
+    "Ubuntu, Windows, TempleOS, etc.), meme/joke/troll posts, fake or nonexistent apps, NSFW, "
     "piracy, cracks, warez, game cheats, kernel anti-cheat games (Valorant/Vanguard, "
-    "Fortnite/EAC-blocked, LoL/Vanguard), hacking/pentest distros, malware, spam, jokes, or "
-    "gibberish with `verdict`: \"rejected\".\n"
+    "Fortnite/EAC-blocked, LoL/Vanguard), hacking/pentest suites, malware, spam, gibberish, OR "
+    "requests whose URL does not genuinely belong to the named application with `verdict`: \"rejected\".\n"
     "4) ONLY return `verdict`: \"accepted\" when you are 100% certain this is a REAL, legitimate, "
     "safe, Windows-only desktop application NOT yet in Raye Store, AND you can verify a real "
     "official vendor/GitHub HTTPS `installer_url` (never guess or invent a URL; if no verified "
@@ -163,8 +181,10 @@ STORE_AI_PROMPT = (
     "extras.json). Never accept Windows-only .exe/.msi apps here (tell them to use #wine-app-requests).\n"
     "2) If the app is ALREADY in Raye Store extras.json or already published on Flathub (check the "
     "provided matches), return `verdict`: \"already_exists\" with the exact `existing_url`!\n"
-    "3) Reject operating systems/Linux distros, piracy, cracks, malware, hacking/exploit tools, "
-    "suspicious/unofficial re-host URLs, jokes, gibberish, or mismatched metadata with `verdict`: \"rejected\".\n"
+    "3) Be RUTHLESS against trolls: reject operating systems/Linux distros, meme/joke/troll posts, "
+    "fake or nonexistent apps, NSFW, piracy, cracks, malware, hacking/exploit tools, "
+    "suspicious/unofficial re-host URLs, gibberish, OR requests whose URL/version/license does not "
+    "genuinely match the named application with `verdict`: \"rejected\".\n"
     "4) ONLY return `verdict`: \"accepted\" when this is a REAL, legitimate, safe, properly licensed "
     "Linux application from its official upstream URL and genuinely missing from Raye Store.\n"
     "Answer ONLY JSON:\n"
@@ -244,26 +264,51 @@ def parse_store_fields(title, content):
 
 
 def parse_wine_request(title, content):
-    """Extract app name, optional version and optional URL from a #wine-app-requests post."""
-    raw = ((title or "") + "\n" + (content or "")).strip()
-    urls = URL_RE.findall(raw)
-    url = urls[0] if urls else ""
-    name = ""
-    version = ""
-    for line in (content or "").splitlines():
-        m = re.match(r"^\s*(?:name|app|nom)\s*:\s*(.+)$", line, re.I)
-        if m and not name:
-            name = m.group(1).strip().strip("`")[:80]
-        vm = re.match(r"^\s*(?:version|ver)\s*:\s*(.+)$", line, re.I)
-        if vm and not version:
-            version = vm.group(1).strip().strip("`")[:64]
-    if not name:
-        name = (title or "").strip()[:80]
-    if not version:
-        vm2 = re.search(r"\bv?(\d+(?:\.\d+){1,3})\b", raw)
-        if vm2:
-            version = vm2.group(1)
-    return {"name": name, "version": version, "url": url}
+    """Extract & require app name, version, and official HTTPS URL for #wine-app-requests.
+    Returns (fields_dict, missing_list, error_code_or_none)."""
+    text = (content or "").replace("```", "\n")
+    fields = {"name": "", "version": "", "url": ""}
+    aliases = {
+        "name": "name", "app": "name", "nom": "name", "program": "name",
+        "version": "version", "ver": "version",
+        "url": "url", "link": "url", "repo": "url", "website": "url", "site": "url", "download": "url",
+    }
+    lines = text.splitlines()
+    for idx, raw_line in enumerate(lines):
+        line = raw_line.strip().lstrip("-*• ").strip()
+        m = re.match(r"^([A-Za-z_-]{2,20})\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        key = aliases.get(m.group(1).lower())
+        if not key:
+            continue
+        val = m.group(2).strip().strip("`<>")
+        if not val and idx + 1 < len(lines):
+            nxt = lines[idx + 1].strip().strip("`<>")
+            if nxt and not re.match(r"^[A-Za-z_-]{2,20}\s*:", nxt):
+                val = nxt
+        if val and not fields[key]:
+            fields[key] = val[:300]
+    raw = ((title or "") + "\n" + text).strip()
+    if fields["url"]:
+        um = URL_RE.search(fields["url"])
+        fields["url"] = um.group(0) if um else fields["url"]
+    else:
+        urls = URL_RE.findall(raw)
+        if urls:
+            fields["url"] = urls[0]
+    if not fields["name"]:
+        fields["name"] = (title or "").strip()[:80]
+    if not fields["version"]:
+        vm = re.search(r"\bv?(\d+(?:\.\d+){1,3}(?:[-+][A-Za-z0-9.]+)?)\b", raw)
+        if vm:
+            fields["version"] = vm.group(1)
+    missing = [k for k in ("name", "version", "url") if not fields[k]]
+    if missing:
+        return fields, missing, "missing_fields"
+    if not URL_RE.fullmatch(fields["url"]):
+        return fields, [], "bad_url"
+    return fields, [], None
 
 
 def _http_json(url, timeout=8, opener=None):
@@ -285,12 +330,17 @@ def _is_untrusted_url(url):
 
 
 def _security_precheck(title, content, url):
-    """Hard deterministic security & sanity gate BEFORE AI runs."""
+    """Hard deterministic security & anti-troll gate BEFORE AI runs."""
     combined = f"{title or ''}\n{content or ''}"
     if NOT_AN_APP_RE.search(combined):
         return (
             "This is an operating system or Linux distribution, not a desktop application for Raye Store.",
             "Ceci est un système d'exploitation ou une distribution Linux, pas une application pour le Raye Store.",
+        )
+    if TROLL_REQ_RE.search(combined):
+        return (
+            "Rejected: troll, meme, joke, or inappropriate requests are not allowed.",
+            "Refusé : les demandes troll, blagues, mèmes ou contenus inappropriés sont interdits.",
         )
     if UNSAFE_REQ_RE.search(combined):
         return (
@@ -299,8 +349,8 @@ def _security_precheck(title, content, url):
         )
     if _is_untrusted_url(url):
         return (
-            "Unofficial file-sharing or re-host links are blocked for security. Provide the official developer website or GitHub release URL.",
-            "Les liens d'hébergement tiers non officiels sont bloqués par sécurité. Fournis le lien officiel du développeur ou la release GitHub.",
+            "Unofficial file-sharing, social media, or re-host links are blocked for security. Provide the official developer website or GitHub release URL.",
+            "Les liens d'hébergement tiers, réseaux sociaux ou non officiels sont bloqués par sécurité. Fournis le site officiel du développeur ou la release GitHub.",
         )
     return None
 
@@ -444,7 +494,8 @@ def build_embed(kind, status, app_name, version="", url="", note_en="", note_fr=
     if note_fr:
         lines.append(f"🇫🇷 {note_fr}")
     if missing_template:
-        lines.append(f"\n```yaml\n{STORE_TEMPLATE}\n```")
+        tpl = WINE_TEMPLATE if kind == "wine" else STORE_TEMPLATE
+        lines.append(f"\n```yaml\n{tpl}\n```")
     return {
         "title": titles.get(status, status),
         "description": "\n".join(lines).strip()[:3900],
@@ -579,6 +630,32 @@ class StoreRequests:
             "status": "checking", "verdict_note": "", "existing_url": "", "ai_json": {},
         }
 
+        # Anti-troll / spam rate limit per user (max 3 new threads per hour)
+        if author_id:
+            with closing(self._connect()) as conn:
+                recent = conn.execute(
+                    "SELECT COUNT(*) FROM store_requests WHERE author_id = ? AND thread_id <> ?"
+                    " AND created_at > ?",
+                    (author_id, thread_id, self.clock() - USER_RATE_WINDOW),
+                ).fetchone()[0]
+            if recent >= USER_RATE_LIMIT:
+                note_en = "Slow down: you can submit at most 3 app requests per hour."
+                note_fr = "Doucement : tu peux soumettre au maximum 3 demandes d'applications par heure."
+                base.update(status="rejected", verdict_note=note_en)
+                rid = self._upsert(base)
+                return {"ok": True, "id": rid, "status": "rejected", "tag": TAG_NAMES["rejected"],
+                        "embed": build_embed(kind, "rejected", title, note_en=note_en, note_fr=note_fr)}
+
+        # Deterministic security & anti-troll gate FIRST (blocks OS/distros, trolls, piracy/malware, bad hosts)
+        raw_urls = URL_RE.findall(content or "")
+        sec_err = _security_precheck(title, content, raw_urls[0] if raw_urls else "")
+        if sec_err:
+            note_en, note_fr = sec_err
+            base.update(app_name=title[:80], status="rejected", verdict_note=note_en)
+            rid = self._upsert(base)
+            return {"ok": True, "id": rid, "status": "rejected", "tag": TAG_NAMES["rejected"],
+                    "embed": build_embed(kind, "rejected", title[:80], note_en=note_en, note_fr=note_fr)}
+
         if kind == "store":
             fields, missing, err = parse_store_fields(title, content)
             base.update(
@@ -616,24 +693,38 @@ class StoreRequests:
                 return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
                         "embed": build_embed(kind, "needs_info", fields["name"], note_en=note_en, note_fr=note_fr, missing_template=True)}
         else:
-            parsed = parse_wine_request(title, content)
+            parsed, missing, err = parse_wine_request(title, content)
             base.update(app_name=parsed["name"], version=parsed["version"], url=parsed["url"], source_kind="wine")
-            if len(parsed["name"].strip()) < 2:
-                note_en = "Please include the Windows app name (and version or official download URL if you have it)."
-                note_fr = "Indique le nom de l'application Windows (ainsi que sa version ou son lien officiel si possible)."
+            if err == "missing_fields":
+                note_en = (
+                    f"Missing required info: {', '.join(missing)}. You must include the app name, "
+                    "version, and official HTTPS website, GitHub repo, or download URL. Reply using the format below:"
+                )
+                note_fr = (
+                    f"Informations obligatoires manquantes : {', '.join(missing)}. Tu dois indiquer le nom, "
+                    "la version et le lien HTTPS officiel (site officiel, dépôt GitHub ou lien de téléchargement). Réponds avec ce format :"
+                )
                 base.update(status="needs_info", verdict_note=note_en)
                 rid = self._upsert(base)
                 return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
-                        "embed": build_embed(kind, "needs_info", title, note_en=note_en, note_fr=note_fr)}
+                        "embed": build_embed(kind, "needs_info", parsed["name"] or title,
+                                             note_en=note_en, note_fr=note_fr, missing_template=True)}
+            if err == "bad_url":
+                note_en = "The `url:` must be a valid official `https://` website, repository, or download link."
+                note_fr = "Le champ `url:` doit être un lien officiel `https://` valide (site, dépôt ou téléchargement)."
+                base.update(status="needs_info", verdict_note=note_en)
+                rid = self._upsert(base)
+                return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
+                        "embed": build_embed(kind, "needs_info", parsed["name"], note_en=note_en, note_fr=note_fr, missing_template=True)}
 
-        # Deterministic security & sanity gate (blocks OS/distros, piracy/malware, untrusted file hosts)
-        sec_err = _security_precheck(title, content, base["url"])
-        if sec_err:
-            note_en, note_fr = sec_err
+        # Re-check parsed URL against untrusted hosts
+        sec_err2 = _security_precheck(title, content, base["url"])
+        if sec_err2:
+            note_en, note_fr = sec_err2
             base.update(status="rejected", verdict_note=note_en)
             rid = self._upsert(base)
             return {"ok": True, "id": rid, "status": "rejected", "tag": TAG_NAMES["rejected"],
-                    "embed": build_embed(kind, "rejected", base["app_name"] or title, base["version"], base["url"],
+                    "embed": build_embed(kind, "rejected", base["app_name"], base["version"], base["url"],
                                          note_en=note_en, note_fr=note_fr)}
 
         # Live catalog & Flathub checks
