@@ -208,6 +208,8 @@ class CadenceAndProposalsTests(unittest.TestCase):
         self.assertEqual((second["kind"], second["assignee"], second["state"]), ("idea", "dev.one", "accepted"))
         self.assertEqual(self.tasks.get(first["task_id"])["kind"], "bug")
         self.assertEqual(self.tasks.get(second["task_id"])["kind"], "idea")
+        # Auto-accepted offers mark the first assignee busy so the next task spreads to another member
+        self.assertNotEqual(first["assignee"], second["assignee"])
 
 
 class BacklogSyncTests(unittest.TestCase):

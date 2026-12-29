@@ -294,11 +294,15 @@ class Proposals:
     # the assignee
 
     def _busy(self, conn):
-        """Members who hold a task or already have a proposal waiting for them."""
+        """Members who hold a task, have a live task offer, or already have a proposal waiting."""
         busy = {r[0] for r in conn.execute(
             "SELECT assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL")}
         busy |= {r[0] for r in conn.execute(
             "SELECT assignee FROM proposals WHERE state = 'proposed'")}
+        busy |= {r[0] for r in conn.execute(
+            "SELECT DISTINCT o.discord FROM task_offers o"
+            " JOIN tasks t ON t.id = o.task_id"
+            " WHERE t.state = 'open' AND o.state = 'offered'")}
         return busy
 
     def _owner_load(self, conn):
