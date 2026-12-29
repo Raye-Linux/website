@@ -210,6 +210,65 @@ class VoluntaryPRs:
             ).rowcount
         return LINK + raw if n else None
 
+    def pending_merges(self):
+        """Voluntary PRs approved by Lio while still open, ready for merge-approved-prs.py."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT id, repo, pr_number, evidence, submitted_at FROM voluntary_prs"
+                " WHERE status = 'accepting' ORDER BY id"
+            ).fetchall()
+        out = []
+        for r in rows:
+            ev = json.loads(r["evidence"] or "{}") if r["evidence"] else {}
+            out.append({
+                "id": f"vol:{r['id']}",
+                "owner": "Raye-Linux",
+                "repo": r["repo"],
+                "number": int(r["pr_number"]),
+                "head": str(ev.get("head_sha") or ""),
+                "released": "",
+                "since": float(r["submitted_at"] or self.clock()),
+                "note": "",
+            })
+        return out
+
+    def merge_done(self, vid, state, note=""):
+        row = self.get(vid)
+        if not row or row["status"] != "accepting":
+            return False
+        now = self.clock()
+        if state == "merged":
+            with closing(self._connect()) as conn, conn:
+                conn.execute(
+                    "UPDATE voluntary_prs SET pr_state = 'merged', status = 'approved',"
+                    " reason = ?, decided_at = ? WHERE id = ? AND status = 'accepting'",
+                    ((note or row["reason"])[:400], now, int(vid)),
+                )
+                self._award_points(conn, row, row["points"] or 4, "voluntary pr merge")
+            return True
+        if state == "failed":
+            with closing(self._connect()) as conn, conn:
+                conn.execute(
+                    "UPDATE voluntary_prs SET status = 'review', reason = ? WHERE id = ? AND status = 'accepting'",
+                    (("Auto-merge failed: " + note)[:400], int(vid)),
+                )
+            return True
+        return True
+
+    def set_head(self, vid, sha):
+        if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
+            raise ValueError("sha")
+        row = self.get(vid)
+        if not row:
+            return ""
+        ev = json.loads(row["evidence"] or "{}") if row["evidence"] else {}
+        if not ev.get("head_sha"):
+            ev["head_sha"] = sha
+            with closing(self._connect()) as conn, conn:
+                conn.execute("UPDATE voluntary_prs SET evidence = ? WHERE id = ?",
+                             (json.dumps(ev), int(vid)))
+        return str(ev.get("head_sha") or sha)
+
     def forget_secret(self, vid):
         with closing(self._connect()) as conn, conn:
             conn.execute("UPDATE voluntary_prs SET secret = NULL WHERE id = ?", (int(vid),))
