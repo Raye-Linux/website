@@ -41,8 +41,8 @@ def load_claude_key(paths=None, env=None):
         creds = env.get("CREDENTIALS_DIRECTORY")
         paths = []
         if creds:
-            paths += [os.path.join(creds, "smtp_anthropic-api-key"),
-                      os.path.join(creds, "anthropic-api-key")]
+            paths += [os.path.join(creds, "anthropic-api-key"),
+                      os.path.join(creds, "smtp_anthropic-api-key")]
         if env.get("RAYE_ANTHROPIC_KEY_FILE"):
             paths.append(env["RAYE_ANTHROPIC_KEY_FILE"])
         paths.append(DEFAULT_ANTHROPIC_KEY)

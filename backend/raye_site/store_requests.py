@@ -47,6 +47,24 @@ TAG_NAMES = {
 ALLOWED_SOURCES = ("deb", "appimage", "tarball", "github", "flatpak", "binary")
 URL_RE = re.compile(r"https://[^\s<>\"'`)\]]{4,300}", re.I)
 WIN_EXT_RE = re.compile(r"\.(?:exe|msi)(?:[?#].*)?$", re.I)
+UNTRUSTED_HOSTS = {
+    "mega.nz", "mediafire.com", "www.mediafire.com", "drive.google.com", "dropbox.com",
+    "www.dropbox.com", "cdn.discordapp.com", "media.discordapp.net", "tinyurl.com", "bit.ly",
+    "t.co", "gofile.io", "pixeldrain.com", "anonfiles.com", "1fichier.com", "rapidgator.net",
+    "sendspace.com", "zippyshare.com", "wetransfer.com", "catbox.moe", "files.catbox.moe",
+}
+NOT_AN_APP_RE = re.compile(
+    r"\b(?:kali\s*linux|ubuntu|debian|arch\s*linux|fedora|linux\s*mint|manjaro|parrot\s*os|"
+    r"tails\s*os|gentoo|nixos|freebsd|openbsd|windows\s*(?:7|8|10|11|xp|vista)|macos|hackintosh|"
+    r"android\s*os|ios|proxmox|esxi|chrome\s*os|steamos|bazzite|cachyos|nobara|pop!?_?os|zorin)\b",
+    re.I,
+)
+UNSAFE_REQ_RE = re.compile(
+    r"\b(?:crack(?:ed)?|keygen|warez|pirat(?:e|ed|ing)|kmspico|activator|nulled|repack|"
+    r"aimbot|wallhack|esp\s*hack|cheat\s*engine|trojan|ransomware|keylogger|stealer|rat\s*builder|"
+    r"ddos|booter|stresser|metasploit|cobalt\s*strike)\b",
+    re.I,
+)
 CATALOG_CACHE_TTL = 900  # 15 minutes
 _CATALOG_CACHE = {"at": 0.0, "windows": [], "extras": [], "alternatives": []}
 
@@ -108,17 +126,22 @@ WINE_AI_PROMPT = (
     "the provided Raye Store catalog or Flathub matches, you MUST reject it for Wine with "
     "`verdict`: \"has_linux_native\" (or \"already_exists\" if already in Raye Store) and provide "
     "the exact official Linux repository/Flathub/download URL in `existing_url`!\n"
-    "3) Reject piracy, cracks, warez, game cheats, kernel anti-cheat games (Valorant/Vanguard, "
-    "Fortnite/EAC-blocked, LoL/Vanguard), malware, spam, or gibberish with `verdict`: \"rejected\".\n"
-    "4) If it IS a legitimate Windows-only application not yet in Raye Store, return "
-    "`verdict`: \"accepted\" and fill in accurate metadata (official HTTPS download URL if known "
-    "or provided, version, developer, homepage, SPDX license, categories, concise EN & FR summaries).\n"
+    "3) Reject operating systems / Linux distributions (Kali Linux, Ubuntu, Windows, etc.), "
+    "piracy, cracks, warez, game cheats, kernel anti-cheat games (Valorant/Vanguard, "
+    "Fortnite/EAC-blocked, LoL/Vanguard), hacking/pentest distros, malware, spam, jokes, or "
+    "gibberish with `verdict`: \"rejected\".\n"
+    "4) ONLY return `verdict`: \"accepted\" when you are 100% certain this is a REAL, legitimate, "
+    "safe, Windows-only desktop application NOT yet in Raye Store, AND you can verify a real "
+    "official vendor/GitHub HTTPS `installer_url` (never guess or invent a URL; if no verified "
+    "official HTTPS installer URL is known or provided, set `installer_url` to empty string).\n"
     "Answer ONLY JSON:\n"
     "{\n"
     '  "verdict": "accepted" | "has_linux_native" | "already_exists" | "rejected",\n'
+    '  "is_real_app": true | false,\n'
+    '  "is_safe_and_legal": true | false,\n'
     '  "app_name": "<canonical name>",\n'
     '  "version": "<version or latest>",\n'
-    '  "installer_url": "<official https download url or empty>",\n'
+    '  "installer_url": "<verified official https download url or empty>",\n'
     '  "homepage": "<official https homepage or empty>",\n'
     '  "developer": "<developer/publisher name>",\n'
     '  "license": "<SPDX license or LicenseRef-proprietary>",\n'
@@ -140,13 +163,15 @@ STORE_AI_PROMPT = (
     "extras.json). Never accept Windows-only .exe/.msi apps here (tell them to use #wine-app-requests).\n"
     "2) If the app is ALREADY in Raye Store extras.json or already published on Flathub (check the "
     "provided matches), return `verdict`: \"already_exists\" with the exact `existing_url`!\n"
-    "3) Reject piracy, cracks, malware, suspicious/unofficial re-host URLs, gibberish, or mismatched "
-    "metadata with `verdict`: \"rejected\".\n"
-    "4) If legitimate, safe, open or properly licensed, and genuinely missing from Raye Store, "
-    "return `verdict`: \"accepted\" with clean metadata.\n"
+    "3) Reject operating systems/Linux distros, piracy, cracks, malware, hacking/exploit tools, "
+    "suspicious/unofficial re-host URLs, jokes, gibberish, or mismatched metadata with `verdict`: \"rejected\".\n"
+    "4) ONLY return `verdict`: \"accepted\" when this is a REAL, legitimate, safe, properly licensed "
+    "Linux application from its official upstream URL and genuinely missing from Raye Store.\n"
     "Answer ONLY JSON:\n"
     "{\n"
     '  "verdict": "accepted" | "already_exists" | "rejected" | "use_wine",\n'
+    '  "is_real_app": true | false,\n'
+    '  "is_safe_and_legal": true | false,\n'
     '  "app_name": "<canonical name>",\n'
     '  "version": "<version>",\n'
     '  "homepage": "<official https homepage or repo>",\n'
@@ -249,6 +274,34 @@ def _http_json(url, timeout=8, opener=None):
                 return json.loads(r.read(2 * 1024 * 1024))
     except Exception:
         return None
+    return None
+
+
+def _is_untrusted_url(url):
+    if not url:
+        return False
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return host in UNTRUSTED_HOSTS or any(host.endswith("." + h) for h in UNTRUSTED_HOSTS)
+
+
+def _security_precheck(title, content, url):
+    """Hard deterministic security & sanity gate BEFORE AI runs."""
+    combined = f"{title or ''}\n{content or ''}"
+    if NOT_AN_APP_RE.search(combined):
+        return (
+            "This is an operating system or Linux distribution, not a desktop application for Raye Store.",
+            "Ceci est un système d'exploitation ou une distribution Linux, pas une application pour le Raye Store.",
+        )
+    if UNSAFE_REQ_RE.search(combined):
+        return (
+            "Rejected for security reasons: piracy, cracks, cheats, or unsafe tools are never allowed in Raye Store.",
+            "Refusé pour raisons de sécurité : les cracks, logiciels piratés, cheats ou outils malveillants sont interdits.",
+        )
+    if _is_untrusted_url(url):
+        return (
+            "Unofficial file-sharing or re-host links are blocked for security. Provide the official developer website or GitHub release URL.",
+            "Les liens d'hébergement tiers non officiels sont bloqués par sécurité. Fournis le lien officiel du développeur ou la release GitHub.",
+        )
     return None
 
 
@@ -573,6 +626,16 @@ class StoreRequests:
                 return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
                         "embed": build_embed(kind, "needs_info", title, note_en=note_en, note_fr=note_fr)}
 
+        # Deterministic security & sanity gate (blocks OS/distros, piracy/malware, untrusted file hosts)
+        sec_err = _security_precheck(title, content, base["url"])
+        if sec_err:
+            note_en, note_fr = sec_err
+            base.update(status="rejected", verdict_note=note_en)
+            rid = self._upsert(base)
+            return {"ok": True, "id": rid, "status": "rejected", "tag": TAG_NAMES["rejected"],
+                    "embed": build_embed(kind, "rejected", base["app_name"] or title, base["version"], base["url"],
+                                         note_en=note_en, note_fr=note_fr)}
+
         # Live catalog & Flathub checks
         catalogs = load_store_catalogs(self.clock(), opener=self.opener)
         existing = find_in_catalog(base["app_name"], catalogs)
@@ -612,16 +675,25 @@ class StoreRequests:
         }
         prompt = (WINE_AI_PROMPT if kind == "wine" else STORE_AI_PROMPT) + json.dumps(lookup)
         ai_res = self.ai(prompt) if self.ai else None
+        # FAIL CLOSED: NEVER accept or queue a request if Lio (AI) did not answer!
         if not isinstance(ai_res, dict):
-            note_en = "Verification passed basic checks and is queued for automated build & testing."
-            note_fr = "La vérification de base est passée ; la demande est en file d'attente pour test et ajout automatique."
-            base.update(status="queued", verdict_note=note_en)
+            note_en = (
+                "Automated security verification (Lio) is temporarily unavailable. "
+                "For security, requests are never queued without verification — please retry shortly."
+            )
+            note_fr = (
+                "La vérification de sécurité automatique (Lio) est temporairement indisponible. "
+                "Par sécurité, aucune demande n'est acceptée sans vérification — réessaie dans un instant."
+            )
+            base.update(status="needs_info", verdict_note=note_en)
             rid = self._upsert(base)
-            return {"ok": True, "id": rid, "status": "queued", "tag": TAG_NAMES["queued"],
-                    "embed": build_embed(kind, "queued", base["app_name"], base["version"], base["url"],
+            return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
+                    "embed": build_embed(kind, "needs_info", base["app_name"], base["version"], base["url"],
                                          note_en=note_en, note_fr=note_fr)}
 
         verdict = str(ai_res.get("verdict") or "rejected").lower()
+        is_real = ai_res.get("is_real_app", True) is not False
+        is_safe = ai_res.get("is_safe_and_legal", True) is not False
         app_name = str(ai_res.get("app_name") or base["app_name"])[:80]
         version = str(ai_res.get("version") or base["version"])[:64]
         installer_url = str(ai_res.get("installer_url") or base["url"])[:300]
@@ -636,6 +708,11 @@ class StoreRequests:
             existing_url=existing_url,
             ai_json=ai_res,
         )
+
+        if not is_real or not is_safe:
+            verdict = "rejected"
+            reason_en = reason_en or "Rejected: only real, verified, safe applications are accepted in Raye Store."
+            reason_fr = reason_fr or "Refusé : seules de vraies applications vérifiées et sûres sont acceptées dans le Raye Store."
 
         if verdict in ("has_linux_native", "already_exists"):
             st = "already_exists" if verdict == "already_exists" else "rejected"
@@ -654,12 +731,44 @@ class StoreRequests:
                     "embed": build_embed(kind, st, app_name, version, existing_url=existing_url,
                                          note_en=reason_en, note_fr=reason_fr)}
 
-        if verdict in ("rejected", "use_wine"):
+        if verdict != "accepted":
             base.update(status="rejected", verdict_note=reason_en)
             rid = self._upsert(base)
             return {"ok": True, "id": rid, "status": "rejected", "tag": TAG_NAMES["rejected"],
                     "embed": build_embed(kind, "rejected", app_name, version, base["url"],
                                          existing_url=existing_url, note_en=reason_en, note_fr=reason_fr)}
+
+        # Security check on final URL: MUST be a verified, trusted, reachable HTTPS URL!
+        final_url = base["url"]
+        if not final_url or not URL_RE.fullmatch(final_url) or _is_untrusted_url(final_url):
+            note_en = (
+                f"{app_name} looks legitimate, but a verified official HTTPS download URL (from the "
+                "official developer website or GitHub releases) is required before automated testing. "
+                "Please reply in this thread with the official download URL."
+            )
+            note_fr = (
+                f"{app_name} semble légitime, mais un lien HTTPS officiel vérifié (site officiel du "
+                "développeur ou release GitHub) est obligatoire avant tout test automatique. "
+                "Réponds dans ce fil avec le lien officiel de téléchargement."
+            )
+            base.update(status="needs_info", verdict_note=note_en)
+            rid = self._upsert(base)
+            return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
+                    "embed": build_embed(kind, "needs_info", app_name, version,
+                                         note_en=note_en, note_fr=note_fr)}
+        final_ok, final_st = _url_reachable(final_url, opener=self.opener)
+        if not final_ok:
+            note_en = (
+                f"The download URL could not be verified ({final_st}). Reply with a working official HTTPS URL."
+            )
+            note_fr = (
+                f"Le lien de téléchargement n'a pas pu être vérifié ({final_st}). Réponds avec un lien HTTPS officiel valide."
+            )
+            base.update(status="needs_info", verdict_note=note_en)
+            rid = self._upsert(base)
+            return {"ok": True, "id": rid, "status": "needs_info", "tag": TAG_NAMES["needs_info"],
+                    "embed": build_embed(kind, "needs_info", app_name, version, final_url,
+                                         note_en=note_en, note_fr=note_fr)}
 
         # Accepted -> queued for VM 114 automated test/fix/publish worker
         ok_en = reason_en or (

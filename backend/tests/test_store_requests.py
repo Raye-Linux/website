@@ -122,6 +122,55 @@ class StoreRequestsTests(unittest.TestCase):
         self.sr.ack_notification(rid)
         self.assertEqual(self.sr.pending_notifications(), [])
 
+    def test_os_distro_and_ai_outage_and_missing_url_never_queue(self):
+        orig_cat = store_requests.load_store_catalogs
+        orig_fh = store_requests.search_flathub
+        store_requests.load_store_catalogs = lambda *a, **k: {"windows": [], "extras": [], "alternatives": []}
+        store_requests.search_flathub = lambda *a, **k: []
+        try:
+            # 1. Kali Linux (an OS, not an app) is immediately rejected even if AI is offline
+            self.ai_answer = None
+            r1 = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "110", "message_id": "210",
+                "author_id": "310", "author_name": "nave", "title": "kali linux",
+                "content": "add kali linux",
+            })
+            self.assertEqual(r1["status"], "rejected")
+            self.assertEqual(self.sr.pending_for_worker(), [])
+
+            # 2. If AI is unreachable, NEVER fail-open to queued!
+            r2 = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "111", "message_id": "211",
+                "author_id": "311", "author_name": "bob", "title": "SomeRealTool",
+                "content": "please add SomeRealTool",
+            })
+            self.assertEqual(r2["status"], "needs_info")
+            self.assertEqual(self.sr.pending_for_worker(), [])
+
+            # 3. Untrusted file host (mediafire) is immediately rejected
+            r3 = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "112", "message_id": "212",
+                "author_id": "312", "author_name": "bob", "title": "SomeTool",
+                "content": "https://www.mediafire.com/file/abc/tool.exe",
+            })
+            self.assertEqual(r3["status"], "rejected")
+
+            # 4. Even if AI accepts, missing verified HTTPS URL requires official link before queueing
+            self.ai_answer = {
+                "verdict": "accepted", "is_real_app": True, "is_safe_and_legal": True,
+                "app_name": "SomeRealTool", "version": "1.0", "installer_url": "",
+            }
+            r4 = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "113", "message_id": "213",
+                "author_id": "313", "author_name": "bob", "title": "SomeRealTool",
+                "content": "add SomeRealTool",
+            })
+            self.assertEqual(r4["status"], "needs_info")
+            self.assertEqual(self.sr.pending_for_worker(), [])
+        finally:
+            store_requests.load_store_catalogs = orig_cat
+            store_requests.search_flathub = orig_fh
+
 
 class StrictReviewAndMailTests(unittest.TestCase):
     def setUp(self):
