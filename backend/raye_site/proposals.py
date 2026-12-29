@@ -268,12 +268,25 @@ def reserved(title):
     return any(set(keys) <= got for keys in RESERVED)
 
 
-def ollama_ai(url, model, timeout=180, opener=None, claude_key=None, claude_model=None):
-    """A callable(prompt) -> text for generate(): local Ollama first, Claude Haiku fallback."""
+def ollama_ai(url, model, timeout=180, opener=None, claude_key=None, claude_model=None,
+              prefer_claude=False):
+    """A callable(prompt) -> text for generate(): local Ollama and Claude Haiku with fallback."""
     if not url and not claude_key:
         return None
 
     def ask(prompt):
+        if prefer_claude and claude_key:
+            try:
+                return ai_client.ask_claude_text(
+                    claude_key, [{"role": "user", "content": prompt}],
+                    model=claude_model, max_tokens=4096, timeout=min(timeout, 90),
+                    opener=opener, max_bytes=1 << 20,
+                )
+            except Exception as exc:
+                if not url:
+                    raise
+                log.warning("proposals Claude Haiku failed (%s), falling back to local Ollama",
+                            type(exc).__name__)
         if url:
             try:
                 return ai_client.ask_ollama_raw(
@@ -282,7 +295,7 @@ def ollama_ai(url, model, timeout=180, opener=None, claude_key=None, claude_mode
                     opener=opener, max_bytes=1 << 20,
                 )
             except Exception as exc:
-                if not claude_key:
+                if not claude_key or prefer_claude:
                     raise
                 log.warning("proposals local Ollama failed (%s), falling back to Claude Haiku",
                             type(exc).__name__)
@@ -781,7 +794,8 @@ def main(argv=None):
             log.warning("live backlog sync failed (%s), using existing backlog file", type(exc).__name__)
     claude_key = ai_client.load_claude_key()
     ai = ollama_ai(args.ollama, args.model, claude_key=claude_key,
-                   claude_model=ai_client.default_claude_model())
+                   claude_model=ai_client.default_claude_model(),
+                   prefer_claude=bool(claude_key))
     if ai is None:
         raise SystemExit("no AI server configured")
     prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs and os.path.isfile(args.prs) else []
