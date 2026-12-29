@@ -112,10 +112,10 @@ def handle(h, method, path):
                 })
             )
             out = ai_client.chat_json(
-                app.config.support_ollama_url, app.config.support_model, prompt,
+                None, None, prompt,
                 timeout=45, num_predict=500, temperature=0.1,
                 claude_key=claude_key, claude_model=claude_model,
-                label=f"GitHub PR review {repo}#{number}", prefer_claude=False,
+                label=f"GitHub PR review {repo}#{number}", prefer_claude=True,
             )
             if not isinstance(out, dict):
                 return h._json(503, {"ok": False, "error": "ai_unavailable"})
