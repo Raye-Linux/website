@@ -79,8 +79,8 @@ def _lang(member):
     return member.get("lang") if member and member.get("lang") in TEXT else "en"
 
 
-def render(member, tasks_data, trust, note=None, bad=False):
-    """The whole page: a score card, the tasks in three parts, the score history."""
+def render(member, tasks_data, trust, note=None, bad=False, voluntary=()):
+    """The whole page: a score card, the tasks in three parts, voluntary PRs, and score history."""
     lang = _lang(member)
     t, c = TEXT[lang], mc.TEXT[lang]
     parts = ['<h1>%s</h1><p class="mp-lead">%s</p>' % (_e(t["title"]), _e(t["lead"]))]
@@ -89,8 +89,31 @@ def render(member, tasks_data, trust, note=None, bad=False):
     if note:
         parts.append('<p class="mp-note%s" role="status">%s</p>' % (" mp-bad" if bad else "", _e(t[note])))
     parts.append(_tasks_html(tasks_data, lang, t, c))
+    if voluntary:
+        parts.append(_voluntary_html(voluntary, lang))
     parts.append(_history_html(trust, t, lang))
     return _shell(lang, t["title"], "".join(parts))
+
+
+def _voluntary_html(rows, lang):
+    heading = "Contributions GitHub volontaires" if lang == "fr" else "Voluntary GitHub contributions"
+    btn = "Remplir le formulaire" if lang == "fr" else "Fill proof form"
+    items = []
+    for v in rows:
+        link_btn = ""
+        if v.get("form_url") and v["status"] in ("pending_form", "rejected"):
+            link_btn = ' · <a class="btn btn-accent" href="%s">%s</a>' % (_e(v["form_url"]), _e(btn))
+        pts = (" · +%d pts" % v["points"]) if v.get("points") else ""
+        items.append(
+            '<div class="mp-row"><span><a href="%s" target="_blank" rel="noopener">%s#%d</a> — %s'
+            '<br><small>%s%s%s</small></span></div>' % (
+                _e(v["pr_url"]), _e(v["repo"]), v["pr_number"], _e(v["pr_title"]),
+                _e(v["status"]), _e(pts), link_btn,
+            )
+        )
+    return '<section class="mp-card"><h2>%s <small>%d</small></h2>%s</section>' % (
+        _e(heading), len(rows), "".join(items)
+    )
 
 
 def _tasks_html(items, lang, t, c):
@@ -224,7 +247,13 @@ def _page(h, member, name, query, note=None, bad=False, status=200):
             full = md.task_detail(app.team, name, i["value"][:1], i["value"][1:])
             i["details"] = (full or {}).get("details", "")
     trust = md.trust_page(app.team, name, page, HISTORY_PAGE)
-    return _html(h, status, render(member, items, trust, note, bad))
+    vol = []
+    if hasattr(app, "voluntary_prs"):
+        for v in app.voluntary_prs.for_member(name):
+            if v["status"] in ("pending_form", "rejected"):
+                v["form_url"] = app.voluntary_prs.fresh_link(v["id"], name)
+            vol.append(v)
+    return _html(h, status, render(member, items, trust, note, bad, voluntary=vol))
 
 
 def _answer(h, name):

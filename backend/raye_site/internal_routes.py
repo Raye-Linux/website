@@ -18,7 +18,7 @@ import hmac
 import re
 
 ID = re.compile(r"^[0-9]{1,12}$")
-GITHUB_ROUTES = ("developers", "event", "store-requests")   # the GitHub & Store worker on VM 114
+GITHUB_ROUTES = ("developers", "event", "store-requests", "voluntary-pr")   # VM 114 GitHub & Store workers
 DISCORD_ROUTES = ("discord", "store-request", "store-requests-notify", "store-requests-ack")  # local bot on prod-01
 
 
@@ -76,6 +76,21 @@ def handle(h, method, path):
         except Exception:
             return h._json(400, {"ok": False, "error": "bad_request"})
         return h._json(200, {"ok": True})
+    if method == "POST" and tail == "voluntary-pr":
+        try:
+            _, fields = h._read_body(4096)
+            res = app.voluntary_prs.register_pr(
+                str(fields.get("github") or ""),
+                str(fields.get("repo") or ""),
+                int(fields.get("number") or 0),
+                pr_title=str(fields.get("title") or ""),
+                pr_state=str(fields.get("state") or "open"),
+            )
+            if res.get("registered"):
+                app.team_mail.soon()
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, {"ok": True, **res})
     if method == "GET" and tail == "store-requests":
         return h._json(200, {"ok": True, "requests": app.store_requests.pending_for_worker()})
     if method == "POST" and tail == "event":

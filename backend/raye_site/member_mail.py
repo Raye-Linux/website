@@ -12,7 +12,7 @@ from .applications import ROLE_NAMES
 from .team_mail import DISCORD, GITHUB, ROLE_FR, _address, _html
 
 PAGE_PATH = "/api/team/me"
-KEYS = ("task:", "points:", "role:", "promoted:")
+KEYS = ("task:", "points:", "role:", "promoted:", "voluntary:")
 
 PROMO_LABELS = {
     "en": {
@@ -80,6 +80,15 @@ TEXT = {
         "promoted_staff": " This promotion was granted by the Raye Team staff.",
         "promoted_next": "Open your team page below to see your updated roles, permissions, and "
                          "tasks, and read the guide for your new level: {guide}.",
+        "voluntary_subject": "Your voluntary GitHub PR ({repo}#{number}): fill the short proof form",
+        "voluntary": "We detected your voluntary GitHub pull request ({repo}#{number} — {title}) "
+                     "which is not linked to an assigned task. Thank you for contributing on your own initiative!",
+        "voluntary_steps": [
+            "1. Open the dedicated contribution proof form using the button below.",
+            "2. Explain briefly WHY you built this (problem fixed or improvement) and WHAT you did / how you tested it (plus an optional screenshot).",
+            "3. Lio (AI) will review your real GitHub PR diff together with your explanation and award your Trust Score points cleanly.",
+        ],
+        "voluntary_open": "Fill contribution proof form",
         "open": "Open my page", "why": "You get this because you are in the Raye Team. Only you can see your page."},
     "fr": {
         "hello": "Bonjour {name},", "sign": "L'équipe Raye Linux",
@@ -113,6 +122,15 @@ TEXT = {
         "promoted_staff": " Cette promotion a été accordée par le staff de la Raye Team.",
         "promoted_next": "Ouvre ta page membre ci-dessous pour voir tes nouveaux rôles, accès et "
                          "tâches, et consulte le guide de ton nouveau niveau : {guide}.",
+        "voluntary_subject": "Ta PR GitHub volontaire ({repo}#{number}) : remplis le formulaire de preuve",
+        "voluntary": "Nous avons détecté ta pull request GitHub volontaire ({repo}#{number} — {title}) "
+                     "qui n'était liée à aucune tâche assignée. Merci d'avoir contribué de ton propre gré !",
+        "voluntary_steps": [
+            "1. Ouvre le formulaire dédié de contribution volontaire avec le bouton ci-dessous.",
+            "2. Explique brièvement POURQUOI tu as fait cette contribution (bug corrigé ou amélioration) et CE QUE tu as fait / comment tu l'as testée (avec capture facultative).",
+            "3. Lio (l'IA) vérifiera ton vrai diff GitHub avec tes explications et t'attribuera tes points de Trust Score proprement.",
+        ],
+        "voluntary_open": "Remplir le formulaire de preuve",
         "open": "Ouvrir ma page", "why": "Tu reçois ce message car tu es dans la Raye Team. Toi seul vois ta page."},
 }
 
@@ -170,6 +188,21 @@ def _facts(team, key, member):
     if not rest.isdigit():
         return None
     with closing(team._connect()) as conn:
+        if kind == "voluntary":
+            row = conn.execute(
+                "SELECT id, repo, pr_number, pr_url, pr_title, secret, status"
+                " FROM voluntary_prs WHERE id = ? AND discord = ?",
+                (int(rest), member["discord"]),
+            ).fetchone()
+            if not row or row["status"] != "pending_form" or not row["secret"]:
+                return None
+            return "voluntary", {
+                "repo": row["repo"],
+                "number": row["pr_number"],
+                "title": _short(row["pr_title"] or f"{row['repo']}#{row['pr_number']}", 70),
+                "pr_url": row["pr_url"],
+                "form_url": "/api/team/voluntary?t=" + row["secret"],
+            }
         if kind == "task":
             row = conn.execute(
                 "SELECT t.title, t.details, t.points, t.skill, o.state, t.state AS task_state"
@@ -202,7 +235,8 @@ def build(team, key, member, sender, site_url="https://www.rayelinux.com"):
     values = dict(values, name=member["discord"])
     subject, body = t[kind + "_subject"].format(**values), t[kind].format(**values)
     extra_para = t[kind + "_next"].format(**values) if (kind + "_next") in t else None
-    url = site_url.rstrip("/") + PAGE_PATH
+    url = site_url.rstrip("/") + (values.get("form_url") if kind == "voluntary" and values.get("form_url") else PAGE_PATH)
+    btn_label = t["voluntary_open"] if kind == "voluntary" else t["open"]
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, sender, _address(member["email"])
     msg["Date"] = formatdate(localtime=False)
@@ -221,11 +255,21 @@ def build(team, key, member, sender, site_url="https://www.rayelinux.com"):
         if steps:
             plain += ["", steps_title, "-" * len(steps_title)] + ["- " + s for s in steps]
             blocks += [("h", steps_title), ("li", steps)]
+    elif kind == "voluntary":
+        if values.get("pr_url"):
+            pr_line = ("Pull request : " if lang == "fr" else "Pull request: ") + values["pr_url"]
+            plain += ["", pr_line]
+            blocks.append(("p", pr_line))
+        steps_title = "Comment valider ta contribution" if lang == "fr" else "How to validate your contribution"
+        steps = t.get("voluntary_steps") or []
+        if steps:
+            plain += ["", steps_title, "-" * len(steps_title)] + ["- " + s for s in steps]
+            blocks += [("h", steps_title), ("li", steps)]
     if extra_para:
         plain += ["", extra_para]
         blocks.append(("p", extra_para))
-    plain += ["", "%s: %s" % (t["open"], url), "", t["why"], "", t["sign"]]
-    blocks += [("a", (t["open"], url)), ("small", t["why"])]
+    plain += ["", "%s: %s" % (btn_label, url), "", t["why"], "", t["sign"]]
+    blocks += [("a", (btn_label, url)), ("small", t["why"])]
     msg.set_content("\n".join(plain) + "\n", cte="quoted-printable")
     msg.add_alternative(_html(lang, subject, hello, blocks, t["sign"]), subtype="html",
                         cte="quoted-printable")

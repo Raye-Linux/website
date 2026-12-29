@@ -122,7 +122,9 @@ PROMPT = (
     "size (S under a day, M one session, L several), access (none for testing/moderation/team/"
     "admin/non-code, repo when a GitHub PR is needed, lab only when the lab server is needed), "
     "kind (bug, idea, maintenance, website, server or other), source (a unique short id/title "
-    "including part/member suffix when split), target (exact Discord username from AVAILABLE "
+    "including part/member suffix when split), source_thread_id (exact numeric Discord thread ID "
+    "from the Thread / ID column when derived from Discord #bugs or #ideas, else empty), "
+    "target (exact Discord username from AVAILABLE "
     "MEMBERS when tailored to that person), due_days (optional integer 3..60: 7 for bugs, "
     "14 for solo full-language translation tasks, 10 for split translation tasks, 30 for monthly "
     "ideas), and confidence (0 to 1: how sure you are the task is clear and doable).\n"
@@ -402,6 +404,47 @@ def _sanitize_details(skill, details):
     return details
 
 
+_SNOWFLAKE_RE = re.compile(r"\b(\d{17,20})\b")
+_THREAD_ROW_RE = re.compile(
+    r"^\|\s*(?:thread:)?(\d{17,20})(?:\s+author:(\d{17,20}))?\s*\|\s*([^|]+?)\s*\|", re.M
+)
+
+
+def extract_backlog_threads(backlog):
+    """Parse Discord #bugs/#ideas thread IDs, author IDs, and titles from backlog Markdown."""
+    out = {}
+    for m in _THREAD_ROW_RE.finditer(backlog or ""):
+        tid, author, title = m.group(1), m.group(2) or "", m.group(3).strip()
+        out[tid] = {"id": tid, "owner_id": author, "title": title}
+    return out
+
+
+def match_backlog_thread(item, thread_map):
+    """Return (thread_id, owner_id) for a proposal item matched against backlog threads."""
+    if not thread_map:
+        return "", ""
+    # 1. Explicit source_thread_id or snowflake inside source/details
+    for raw in (item.get("source_thread_id"), item.get("source"), item.get("details")):
+        for sid in _SNOWFLAKE_RE.findall(str(raw or "")):
+            if sid in thread_map:
+                return sid, thread_map[sid].get("owner_id", "")
+    # 2. High-overlap title match for bug/idea items
+    if item.get("kind") in ("bug", "idea"):
+        best_id, best_score = "", 0.0
+        iw = words(item.get("title", ""))
+        if iw:
+            for tid, info in thread_map.items():
+                tw = words(info.get("title", ""))
+                if not tw:
+                    continue
+                ratio = len(iw & tw) / len(iw | tw)
+                if ratio >= 0.45 and ratio > best_score:
+                    best_id, best_score = tid, ratio
+            if best_id:
+                return best_id, thread_map[best_id].get("owner_id", "")
+    return "", ""
+
+
 def _clean(d):
     """A proposal from the AI's item, or None when it is not valid."""
     try:
@@ -426,9 +469,14 @@ def _clean(d):
     else:
         due_days = None
     target = str(d.get("target") or "").strip().lower()[:60]
+    stid = str(d.get("source_thread_id") or "").strip()
+    stid = stid if _SNOWFLAKE_RE.fullmatch(stid) else ""
+    sauth = str(d.get("source_author_id") or "").strip()
+    sauth = sauth if _SNOWFLAKE_RE.fullmatch(sauth) else ""
     return {"title": title, "details": details, "skill": skill, "points": points, "size": size,
             "access": access, "kind": kind, "confidence": conf, "target": target,
-            "due_days": due_days, "source": str(d.get("source") or title)[:80]}
+            "due_days": due_days, "source_thread_id": stid, "source_author_id": sauth,
+            "source": str(d.get("source") or title)[:80]}
 
 
 def route_to_claude(item, inbox_path, now):
@@ -475,6 +523,10 @@ class Proposals:
             cols = {r[1] for r in conn.execute("PRAGMA table_info(proposals)")}
             if "due_days" not in cols:
                 conn.execute("ALTER TABLE proposals ADD COLUMN due_days INTEGER")
+            if "source_thread_id" not in cols:
+                conn.execute("ALTER TABLE proposals ADD COLUMN source_thread_id TEXT NOT NULL DEFAULT ''")
+            if "source_author_id" not in cols:
+                conn.execute("ALTER TABLE proposals ADD COLUMN source_author_id TEXT NOT NULL DEFAULT ''")
             conn.commit()
 
     # settings
@@ -653,6 +705,7 @@ class Proposals:
             self.last_error = type(exc).__name__
             log.info("task AI not reached (%s)", self.last_error)
             return []
+        thread_map = extract_backlog_threads(backlog)
         cleaned = []
         for d in _items(raw)[:budget]:
             item = _clean(d)
@@ -660,6 +713,11 @@ class Proposals:
                 continue
             if (mode == "bugs" or coverage) and item["kind"] == "idea":
                 continue
+            tid_match, auth_match = match_backlog_thread(item, thread_map)
+            if tid_match:
+                item["source_thread_id"] = tid_match
+                if auth_match:
+                    item["source_author_id"] = auth_match
             cleaned.append(item)
         # Always prioritize bug fixes first before feature ideas or other tasks
         cleaned.sort(key=lambda it: (0 if it["kind"] == "bug" else 1, -it["confidence"]))
@@ -710,10 +768,12 @@ class Proposals:
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO proposals (title, details, skill, points, size, access, kind, source,"
-                " confidence, assignee, created_at, due_days) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                " confidence, assignee, created_at, due_days, source_thread_id, source_author_id)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (item["title"], item["details"], item["skill"], item["points"], item["size"],
                  item["access"], item["kind"], item["source"], item["confidence"], assignee,
-                 self.clock(), item.get("due_days")))
+                 self.clock(), item.get("due_days"), item.get("source_thread_id") or "",
+                 item.get("source_author_id") or ""))
         pid = cur.lastrowid
         if self._auto_ok(item, assignee):
             self.accept(pid, "auto")
@@ -810,8 +870,12 @@ class Proposals:
         p = self.get(pid)
         if not p or p["state"] != "proposed":
             return None
-        tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by,
-                                kind=p.get("kind") or "other", due_days=p.get("due_days"))
+        tid = self.tasks.create(
+            p["title"], p["details"], p["skill"], p["points"], by,
+            kind=p.get("kind") or "other", due_days=p.get("due_days"),
+            source_thread_id=p.get("source_thread_id") or "",
+            source_author_id=p.get("source_author_id") or "",
+        )
         with closing(self._connect()) as conn, conn:
             n = conn.execute("UPDATE proposals SET state = 'accepted', task_id = ?, decided_by = ?,"
                              " decided_at = ? WHERE id = ? AND state = 'proposed'",

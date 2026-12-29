@@ -77,11 +77,16 @@ class Tasks:
                 conn.execute("ALTER TABLE tasks ADD COLUMN kind TEXT NOT NULL DEFAULT 'other'")
             if "due_days" not in cols:
                 conn.execute("ALTER TABLE tasks ADD COLUMN due_days INTEGER")
+            if "source_thread_id" not in cols:
+                conn.execute("ALTER TABLE tasks ADD COLUMN source_thread_id TEXT NOT NULL DEFAULT ''")
+            if "source_author_id" not in cols:
+                conn.execute("ALTER TABLE tasks ADD COLUMN source_author_id TEXT NOT NULL DEFAULT ''")
             conn.commit()
 
     # the staff side
 
-    def create(self, title, details, skill, points, by, cap=tm.EVENT_MAX, kind="other", due_days=None):
+    def create(self, title, details, skill, points, by, cap=tm.EVENT_MAX, kind="other", due_days=None,
+               source_thread_id="", source_author_id=""):
         title = (title or "").strip() if isinstance(title, str) else ""
         details = (details or "").strip() if isinstance(details, str) else ""
         if not TITLE_MIN <= len(title) <= TITLE_MAX or len(details) > DETAILS_MAX:
@@ -94,11 +99,13 @@ class Tasks:
         kind = kind if kind in KINDS else "other"
         if due_days is not None:
             due_days = max(DUE_DAYS_MIN, min(DUE_DAYS_MAX, int(due_days)))
+        stid = str(source_thread_id or "").strip()[:32]
+        sauth = str(source_author_id or "").strip()[:32]
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
-                "INSERT INTO tasks (title, details, skill, points, created_by, created_at, kind, due_days)"
-                " VALUES (?,?,?,?,?,?,?,?)",
-                (title, details, skill, points, by[:80], self.clock(), kind, due_days))
+                "INSERT INTO tasks (title, details, skill, points, created_by, created_at, kind,"
+                " due_days, source_thread_id, source_author_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (title, details, skill, points, by[:80], self.clock(), kind, due_days, stid, sauth))
         return cur.lastrowid
 
     def set_points(self, task_id, points):
@@ -223,6 +230,8 @@ class Tasks:
                              (state, self.clock(), task_id, task["state"])).rowcount
             conn.execute("UPDATE task_offers SET state = 'closed', secret = NULL"
                          " WHERE task_id = ? AND state = 'offered'", (task_id,))
+            if n and state == "done" and (task.get("source_thread_id") or task.get("kind") in ("bug", "idea")):
+                self.team._queue(conn, task["assignee"], "notice", "thread-done:%d" % task_id, "add")
         if n and state == "done":
             self.team.add_event(task["assignee"], task["points"], "Task done: " + task["title"],
                                 by, source="task:%d" % task_id, cap=tm.OWNER_MAX)

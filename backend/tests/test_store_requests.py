@@ -6,7 +6,7 @@ import unittest
 from contextlib import closing
 
 from helpers import Clock, TempDir, make_config
-from raye_site import app_moderation, applications, member_mail, proposals, store_requests, task_proof, tasks, team
+from raye_site import app_moderation, applications, backlog_sync, grants, member_mail, proposals, store_requests, task_proof, tasks, team, voluntary_prs
 
 
 class StoreRequestsTests(unittest.TestCase):
@@ -183,3 +183,110 @@ class StrictReviewAndMailTests(unittest.TestCase):
         self.assertIn("Comment ça fonctionne", body)
         self.assertIn("po/<lang>/", body)
         self.assertIn("Lio", body)
+
+
+class ThreadCompletionAndVoluntaryPRTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = self.enterContext(TempDir())
+        self.clock = Clock()
+        self.cfg = make_config(self.tmp)
+        self.store = applications.Store(self.cfg.db_path, self.clock)
+        self.store.init()
+        self.team = team.Team(self.store, self.clock, ai=lambda a: None)
+        self.team.init()
+        self.tasks = tasks.Tasks(self.team)
+        self.tasks.init()
+        self.props = proposals.Proposals(self.team, self.tasks)
+        self.props.init()
+        self.proofs = task_proof.Proofs(self.tasks, ai=lambda *a: None)
+        self.proofs.init()
+        self.team.add_member("dev_alex", "alex@example.org", "developer", "owner", lang="fr")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET github = 'alex-gh', score = 40 WHERE discord = 'dev_alex'")
+
+    def test_completed_bug_task_messages_member_in_original_discord_thread(self):
+        backlog = backlog_sync.build_backlog(
+            bugs=[{"id": "1587000000000000001", "owner_id": "1404000000000000099",
+                   "title": "Wi-Fi icon disappears after sleep", "excerpt": "Happens after resume"}]
+        )
+        tmap = proposals.extract_backlog_threads(backlog)
+        tid, author = proposals.match_backlog_thread(
+            {"title": "Fix Wi-Fi icon disappears after sleep", "kind": "bug", "source": "bug-wifi"}, tmap
+        )
+        self.assertEqual(tid, "1587000000000000001")
+        self.assertEqual(author, "1404000000000000099")
+
+        task_id = self.tasks.create(
+            "Fix Wi-Fi icon disappears after sleep", "Fix panel icon", "developer", 5, "owner",
+            kind="bug", source_thread_id=tid, source_author_id=author,
+        )
+        self.tasks.offer(task_id, "owner", only=["dev_alex"])
+        with closing(self.team._connect()) as conn:
+            offer_id = conn.execute("SELECT id FROM task_offers WHERE task_id = ?", (task_id,)).fetchone()[0]
+        self.tasks.answer_offer(offer_id, "dev_alex", True)
+        self.assertTrue(self.tasks.set_state(task_id, "done", "ai"))
+
+        posted = []
+        class FakeDiscord:
+            def call(self, method, path, body=None):
+                posted.append((method, path, body))
+                return 200, {"id": "999"}
+
+        with closing(self.team._connect()) as conn:
+            ok, err = grants._notify_thread_done(conn, self.cfg.db_path, f"thread-done:{task_id}", FakeDiscord())
+        self.assertTrue(ok, err)
+        self.assertEqual(posted[0][0], "POST")
+        self.assertEqual(posted[0][1], "/channels/1587000000000000001/messages")
+        self.assertIn("<@1404000000000000099>", posted[0][2]["content"])
+        self.assertIn("Fix Wi-Fi icon disappears after sleep", posted[0][2]["content"])
+
+    def test_voluntary_pr_sends_email_and_awards_points_after_form_and_merge(self):
+        ai_out = {"verdict": "done", "confidence": 0.94, "points": 6, "reason": "Clean bugfix matching diff"}
+        ev_open = {"kind": "github-pull", "checked": True, "fake": False, "match": False,
+                   "doubt": False, "pr_open": True, "author_match": True, "org_match": True,
+                   "note": "open PR by alex-gh"}
+        vol = voluntary_prs.VoluntaryPRs(
+            self.team, ai=lambda prompt: ai_out, fetch=lambda link, m: ev_open,
+        )
+        vol.init()
+
+        # 1. Register untasked open PR -> queues email
+        reg = vol.register_pr("alex-gh", "settings", 42, "Fix dark mode flicker", "open")
+        self.assertTrue(reg["registered"])
+        vid = reg["id"]
+        row = vol.get(vid)
+        raw_token = row["secret"]
+        self.assertTrue(raw_token)
+
+        with closing(self.team._connect()) as conn:
+            key = conn.execute("SELECT key FROM kit_mail WHERE discord = 'dev_alex' AND key LIKE 'voluntary:%'").fetchone()[0]
+        msg = member_mail.build(self.team, key, self.team.member("dev_alex"), "no-reply@rayelinux.com")
+        body = msg.get_body(("plain",)).get_content()
+        self.assertIn("settings#42", body)
+        self.assertIn("/api/team/voluntary?t=", body)
+
+        # 2. Submit voluntary proof form -> Lio verifies open PR -> status 'accepting'
+        sub = vol.submit(
+            raw_token,
+            "The settings panel flickered when toggling dark mode on Wayland.",
+            "Updated QML theme transition and verified on KDE Plasma 6 with zero flicker.",
+        )
+        self.assertEqual(sub["status"], "accepting")
+        self.assertEqual(sub["points"], 6)
+        self.assertEqual(self.team.member("dev_alex")["score"], 40)
+
+        # 3. Once merged on GitHub, VM 114 reports merged -> points awarded automatically!
+        done = vol.register_pr("alex-gh", "settings", 42, "Fix dark mode flicker", "merged")
+        self.assertEqual(done["status"], "approved")
+        self.assertEqual(self.team.member("dev_alex")["score"], 46)
+
+        # 4. A PR that already belongs to a task in task_proofs is NEVER emailed as voluntary
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute(
+                "INSERT INTO task_proofs (task_id, discord, link, text, at) VALUES (1, 'dev_alex',"
+                " 'https://github.com/Raye-Linux/store/pull/99', 'Done task work', ?)", (self.clock(),)
+            )
+        skip = vol.register_pr("alex-gh", "store", 99, "Task PR", "open")
+        self.assertFalse(skip["registered"])
+        self.assertEqual(skip["reason"], "has_task")
+

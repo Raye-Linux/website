@@ -56,6 +56,7 @@ def fetch_forum_threads(discord, guild_id, channel_id, *, max_threads=25):
             excerpt = _clean_line(msg.get("content") or "", 300)
         out.append({
             "id": str(t["id"]),
+            "owner_id": str(t.get("owner_id") or ""),
             "title": title,
             "excerpt": excerpt,
             "archived": bool((t.get("thread_metadata") or {}).get("archived")),
@@ -73,8 +74,9 @@ def format_section(heading, items, kind_label):
         "|---|---|---|---|",
     ]
     for it in items:
+        owner = f" author:{it['owner_id']}" if it.get("owner_id") else ""
         lines.append(
-            f"| {it['id']} | {it['title']} | {it.get('excerpt') or '(no details)'} | {kind_label} |"
+            f"| thread:{it['id']}{owner} | {it['title']} | {it.get('excerpt') or '(no details)'} | {kind_label} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -124,6 +126,24 @@ def sync_live_backlog(conf, discord, output_path, *,
     if output_path and (bugs or ideas or github_md or claude_md):
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         Path(output_path).write_text(text, encoding="utf-8")
+        # Save thread index next to backlog so completed tasks can message original #bugs/#ideas threads
+        idx_path = Path(output_path).parent / "thread-index.json"
+        try:
+            existing = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.is_file() else {}
+        except (OSError, ValueError):
+            existing = {}
+        for kind_name, rows in (("bug", bugs), ("idea", ideas)):
+            for it in rows:
+                existing[it["id"]] = {
+                    "id": it["id"],
+                    "owner_id": it.get("owner_id") or "",
+                    "title": it["title"],
+                    "kind": kind_name,
+                }
+        try:
+            idx_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+        except OSError:
+            pass
     return {"bugs": len(bugs), "ideas": len(ideas), "has_github": bool(github_md),
             "has_claude": bool(claude_md), "text": text}
 

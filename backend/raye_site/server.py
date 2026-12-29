@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import (ai_client, app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
                sanctions, staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail)
-from . import identity, kits, notify, proposals, reviews, store_requests, verify
+from . import identity, kits, notify, proposals, reviews, store_requests, verify, voluntary_prs
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -223,6 +223,16 @@ class App:
             ),
         )
         self.store_requests.init()
+        self.voluntary_prs = voluntary_prs.VoluntaryPRs(
+            self.team,
+            ai=lambda prompt: ai_client.chat_json(
+                config.support_ollama_url, config.support_model, prompt,
+                timeout=60, num_predict=360, temperature=0.1,
+                claude_key=claude_key, claude_model=claude_model,
+                label="voluntary PR review", prefer_claude=bool(claude_key),
+            ),
+        )
+        self.voluntary_prs.init()
         self.sanctions = sanctions.Sanctions(self.team)
         self.task_rules = task_rules.Rules(self.tasks)
         self.task_rules.init()
@@ -629,6 +639,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._verify_page(query.get("ref"), query.get("code"))
         if path == "/api/team/task":
             return self._task_page(query.get("t"))
+        if path == voluntary_prs.PATH:
+            return self._voluntary_page(query.get("t"))
         if path == "/api/team/link-account":
             return self._link_account_page(query.get("t"))
         if path == "/api/team/github":
@@ -701,6 +713,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._verify_page(fields.get("ref"), fields.get("code"), fields.get("url"), True)
             if path == "/api/team/task/proof":
                 return self._task_proof()
+            if path == voluntary_prs.PATH:
+                return self._voluntary_submit()
             if path == "/api/team/task":
                 kind, fields = self._read_body()
                 return self._task_answer(fields.get("t"), fields.get("answer"))
@@ -1250,9 +1264,44 @@ class Handler(BaseHTTPRequestHandler):
             data = part.get_payload(decode=True) or b""
             if name == "shot":
                 shot = (data, part.get_content_type()) if data else None
-            elif name in ("t", "task", "link", "text"):
+            elif name in ("t", "task", "link", "text", "why", "what_done"):
                 fields[name] = data.decode("utf-8", "replace")
         return fields, shot
+
+    def _voluntary_page(self, raw_token):
+        if self._limited():
+            return
+        row = self.app.voluntary_prs.by_token(raw_token)
+        lang = "en"
+        if row:
+            m = self.app.team.member(row["discord"])
+            lang = "fr" if (m and m.get("lang") == "fr") else "en"
+        body = voluntary_prs.render_page(row, raw_token, lang=lang)
+        self._send(200 if row else 404, body.encode(), "text/html; charset=utf-8",
+                   extra={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+    def _voluntary_submit(self):
+        if self._limited():
+            return
+        fields, shot = self._read_proof_form()
+        raw_token = fields.get("t") or ""
+        row = self.app.voluntary_prs.by_token(raw_token)
+        lang = "en"
+        if row:
+            m = self.app.team.member(row["discord"])
+            lang = "fr" if (m and m.get("lang") == "fr") else "en"
+        note = None
+        if not self.app.proof_limit.hit(self._ip()):
+            return self._text(429, "too many submissions\n")
+        try:
+            res = self.app.voluntary_prs.submit(raw_token, fields.get("why"), fields.get("what_done"), shot)
+            row = self.app.voluntary_prs.get(res["id"])
+            note = res["status"]
+        except ValueError as exc:
+            note = str(exc)
+        body = voluntary_prs.render_page(row, raw_token, lang=lang, note=note)
+        self._send(200, body.encode(), "text/html; charset=utf-8",
+                   extra={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
     def _task_answer(self, token, answer):
         if self._limited():

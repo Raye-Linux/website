@@ -220,6 +220,68 @@ def _points_text(conn, value):
     return member_dm.points(row["points"], source_kind(row["source"], row["by"])[0], row["at"])
 
 
+def _notify_thread_done(conn, db_path, value, discord):
+    """Post a completion update directly inside the original Discord #bugs/#ideas thread."""
+    try:
+        tid = int(value.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return False, "bad task id"
+    task = conn.execute(
+        "SELECT id, title, kind, assignee, source_thread_id, source_author_id FROM tasks WHERE id = ?",
+        (tid,),
+    ).fetchone()
+    if not task:
+        return False, "task not found"
+    thread_id = (task["source_thread_id"] or "").strip()
+    author_id = (task["source_author_id"] or "").strip()
+    # Fallback lookup in thread-index.json for tasks created before source_thread_id was recorded
+    if not thread_id:
+        import os
+        idx_path = os.path.join(os.path.dirname(os.path.abspath(db_path)), "thread-index.json")
+        if os.path.isfile(idx_path):
+            try:
+                from .proposals import match_backlog_thread
+                tmap = json.loads(open(idx_path, encoding="utf-8").read())
+                thread_id, author_id = match_backlog_thread(dict(task), tmap)
+            except Exception:
+                pass
+    if not thread_id:
+        return False, "no linked Discord thread"
+    # Look up merged/approved PR link if one exists for this task
+    pr_row = None
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'task_proofs'").fetchone():
+        pr_row = conn.execute(
+            "SELECT link FROM task_proofs WHERE task_id = ? AND outcome = 'approved' AND link <> ''"
+            " ORDER BY id DESC LIMIT 1", (tid,),
+        ).fetchone()
+    pr_link = pr_row["link"] if pr_row else ""
+    if not author_id:
+        st_th, th_info = discord.call("GET", "/channels/" + thread_id)
+        if st_th == 200 and isinstance(th_info, dict) and th_info.get("owner_id"):
+            author_id = str(th_info["owner_id"])
+    ping = f"<@{author_id}> " if author_id else ""
+    is_idea = (task["kind"] == "idea")
+    en_what = "Your idea has been completed!" if is_idea else "This bug / task has been fixed!"
+    fr_what = "Ton idée a été réalisée !" if is_idea else "Ce bug / cette tâche a été corrigé !"
+    pr_line = f"\n🔗 **PR / Link:** {pr_link}" if pr_link else ""
+    by_line = f" (by `{task['assignee']}`)" if task["assignee"] else ""
+    body = {
+        "content": (
+            f"{ping}✅ **{en_what}** / **{fr_what}**\n"
+            f"**Task:** {task['title']}{by_line}{pr_line}\n"
+            "🇬🇧 Thank you for reporting this — it will ship in the next Raye Linux update.\n"
+            "🇫🇷 Merci pour ton retour — ce sera inclus dans la prochaine mise à jour de Raye Linux."
+        )[:1900],
+        "allowed_mentions": {"users": [author_id]} if author_id else {"parse": []},
+    }
+    st, _ = discord.call("POST", f"/channels/{thread_id}/messages", body)
+    if st in (400, 403):
+        # Thread may be archived: try unarchiving and reposting once
+        discord.call("PATCH", f"/channels/{thread_id}", {"archived": False})
+        st, _ = discord.call("POST", f"/channels/{thread_id}/messages", body)
+    return (st in (200, 201)), (None if st in (200, 201) else f"Discord HTTP {st}")
+
+
 def _notice(conn, db_path, g, discord, clock):
     """The one Discord message telling a member about the new system. Someone
     not on the server, or with closed messages, is simply skipped."""
@@ -230,6 +292,10 @@ def _notice(conn, db_path, g, discord, clock):
     user = g["discord_id"] or discord.find(g["discord"])
     if member is None or user is None:
         _mark(conn, g["id"], "done", "not on the Discord server", clock)
+        return "done"
+    if g["value"].startswith("thread-done:"):
+        ok, err = _notify_thread_done(conn, db_path, g["value"], discord)
+        _mark(conn, g["id"], "done", None if ok else err, clock)
         return "done"
     if g["value"].startswith("inactive:"):
         text = inactivity.notice_text(g["value"], member)
