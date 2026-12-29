@@ -463,44 +463,42 @@ def search_flathub(app_name, opener=None):
 
 def build_embed(kind, status, app_name, version="", url="", note_en="", note_fr="",
                 existing_url="", missing_template=False):
-    """Build a crisp, clean Raye Linux Discord embed dict for a store/wine request."""
+    """Build a clean, English-only Raye Store Discord embed."""
     colors = {
-        "queued": 0x3B82F6,        # blue - In Progress
-        "in_progress": 0x3B82F6,
-        "added": 0x22C55E,         # green - Added to Store
-        "rejected": 0xEF4444,      # red - Rejected
-        "already_exists": 0xF59E0B,# amber - Already Available
+        "queued": 0x7B3CFF,
+        "in_progress": 0x7B3CFF,
+        "added": 0x22C55E,
+        "rejected": 0xEF4444,
+        "already_exists": 0xF59E0B,
         "needs_info": 0xF59E0B,
     }
     titles = {
-        "queued": "🔧 Accepted — In Progress / En cours",
-        "in_progress": "🔧 Building & Testing / Compilation et test en cours",
-        "added": "✅ Added to Raye Store / Ajouté au Raye Store",
-        "rejected": "❌ Request Rejected / Demande refusée",
-        "already_exists": "📦 Already Available / Déjà disponible",
-        "needs_info": "⚠️ Format Required / Format requis",
+        "queued": "In Progress",
+        "in_progress": "Building & Testing",
+        "added": "Added to Raye Store",
+        "rejected": "Request Rejected",
+        "already_exists": "Already Available",
+        "needs_info": "Missing Information",
     }
-    kind_label = "Wine App Request" if kind == "wine" else "Linux Store App Request"
+    kind_label = "Wine Requests" if kind == "wine" else "Store Requests"
     lines = []
     if app_name:
         ver_bit = f" `{version}`" if version else ""
         lines.append(f"**App:** {app_name}{ver_bit}")
     if url:
-        lines.append(f"**URL:** {url}")
+        lines.append(f"**Source:** {url}")
     if existing_url:
-        lines.append(f"**Existing repository / package:** {existing_url}")
+        lines.append(f"**Available here:** {existing_url}")
     if note_en:
-        lines.append(f"\n🇬🇧 {note_en}")
-    if note_fr:
-        lines.append(f"🇫🇷 {note_fr}")
+        lines.append(f"\n{note_en}")
     if missing_template:
         tpl = WINE_TEMPLATE if kind == "wine" else STORE_TEMPLATE
-        lines.append(f"\n```yaml\n{tpl}\n```")
+        lines.append(f"\n```\n{tpl}\n```")
     return {
         "title": titles.get(status, status),
         "description": "\n".join(lines).strip()[:3900],
         "color": colors.get(status, 0x7B3CFF),
-        "footer": f"Raye Store Automation · {kind_label}",
+        "footer": f"Raye Linux Store · {kind_label}",
     }
 
 
