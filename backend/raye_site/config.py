@@ -137,8 +137,8 @@ class Config:
         github_oauth_paths.append(env.get("RAYE_GITHUB_OAUTH_ENV", DEFAULT_GITHUB_OAUTH_ENV))
         ip_hmac_paths = [os.path.join(creds, "smtp_ip-hmac-key")] if creds else []
         ip_hmac_paths.append(env.get("RAYE_SITE_IP_HMAC_KEY", DEFAULT_IP_HMAC_KEY))
-        claude_key_paths = ([os.path.join(creds, "smtp_anthropic-api-key"),
-                             os.path.join(creds, "anthropic-api-key")] if creds else [])
+        claude_key_paths = ([os.path.join(creds, "anthropic-api-key"),
+                             os.path.join(creds, "smtp_anthropic-api-key")] if creds else [])
         claude_key_paths.append(env.get("RAYE_ANTHROPIC_KEY_FILE", "/etc/raye-site/anthropic-api-key"))
         oauth_base = (env.get("RAYE_OAUTH_BASE_URL") or "").strip().rstrip("/") or None
         if oauth_base and not oauth_base.startswith("https://"):

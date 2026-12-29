@@ -237,6 +237,23 @@ class AutoApplicationReviewTests(unittest.TestCase):
         self.assertEqual(self.app.join.store.get(ref)["status"], "approved")
         self.assertEqual(self.app.join.store.get(ref)["decided_by"], "ai")
 
+    def test_unchecked_moderation_rescan_triggers_auto_accept(self):
+        self.app.moderator.ai = lambda a: None
+        self.app.team.ai = lambda a: (5, "Solid PR history.", "accept")
+        self.clock.advance(60)
+        ref = self.submit(discord="navefox_test", email="nave@example.org", discord_id="554847371561926668")
+        # Initial moderation failed -> left unchecked and pending even though start_score was set
+        row = self.app.join.store.get(ref)
+        self.assertEqual(row["moderation"], "unchecked")
+        self.assertEqual(row["status"], "pending")
+        # Later moderation scan succeeds -> clears moderation AND auto-accepts without manual intervention
+        self.app.moderator.ai = lambda a: ("approve", "Genuine developer application.")
+        self.app.moderator.scan(apply=True)
+        row = self.app.join.store.get(ref)
+        self.assertEqual(row["moderation"], "clear")
+        self.assertEqual(row["status"], "approved")
+        self.assertEqual(row["decided_by"], "ai")
+
     def test_restored_application_is_not_auto_declined_by_ai(self):
         self.app.moderator.ai = lambda a: ("reject", "false positive")
         self.app.team.ai = lambda a: (-10, "Looks weak", "decline")

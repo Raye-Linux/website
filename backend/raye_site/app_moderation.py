@@ -168,6 +168,7 @@ class Moderator:
         self.clock = clock
         self.ai = ai                    # callable(app) -> (verdict, reason) | None
         self.on_cleared = None          # callable(ref): mail, score, staff channel
+        self.on_rechecked = None        # callable(ref): re-run AI review/auto-decide after unchecked->clear/flagged
 
     def precheck_now(self, ref):
         """The word list only, in the request: "blocked" or None."""
@@ -204,15 +205,19 @@ class Moderator:
             return None
         state, reason = self.judge(app)
         if apply:
+            was = app.get("moderation")
             if state == "blocked":
                 self.store.block(ref, reason)
-            elif app.get("moderation") == "checking":
+            elif was == "checking":
                 # compare-and-set: only the run that ends "checking" sends the mail and the post
                 if self.store.set_moderation(ref, state, reason, expect="checking") \
                         and self.on_cleared:
                     self.on_cleared(ref)
             else:
-                self.store.set_moderation(ref, state, reason)
+                changed = self.store.set_moderation(ref, state, reason)
+                if changed and was in (None, "", "unchecked") and state in ("clear", "flagged") \
+                        and self.on_rechecked:
+                    self.on_rechecked(ref)
         return {"ref": ref, "state": state, "reason": reason, "was": app.get("moderation")}
 
     def scan(self, apply=False, include_checking=True):

@@ -175,6 +175,9 @@ class App:
         self.global_cap = GLOBAL_SIGNUPS_HOUR
         claude_key = ai_client.load_claude_key(config.claude_key_paths)
         claude_model = config.claude_model
+        # Automated backend reviewers use Claude ONLY when configured (never Ollama,
+        # which is reserved for the owner's own AI).
+        review_ollama = None if claude_key else config.support_ollama_url
         self.support = support.Support(
             config.support_ollama_url, config.support_model, clock,
             claude_key=claude_key, claude_model=claude_model)
@@ -182,7 +185,7 @@ class App:
             bugs.load_webhook(config.bug_webhook_paths), clock,
             review_url=bugs.load_webhook(config.bug_review_paths),
             classifier=moderation.Classifier(
-                config.support_ollama_url, config.support_model,
+                review_ollama, config.support_model,
                 claude_key=claude_key, claude_model=claude_model))
         self.feed = bugs.Feed(config.bugs_api_url, config.bugs_guild, clock)
         join_store = applications.Store(config.db_path, clock)
@@ -191,7 +194,7 @@ class App:
             join_store, config.join_webhook_paths, clock,
             accounts=applications.Accounts(config.account_api_url))
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
-            config.support_ollama_url, config.support_model, a,
+            review_ollama, config.support_model, a,
             claude_key=claude_key, claude_model=claude_model,
             prefer_claude=bool(claude_key)),
             latest_raye_version=config.latest_raye_version)
@@ -199,10 +202,11 @@ class App:
         self.team.give_probation_roles()
         # every application is moderated before staff sees it (app_moderation.py)
         self.moderator = app_moderation.Moderator(join_store, clock, ai=lambda a: app_moderation.ai_verdict(
-            config.support_ollama_url, config.support_model, a,
+            review_ollama, config.support_model, a,
             claude_key=claude_key, claude_model=claude_model,
             prefer_claude=bool(claude_key)))
         self.moderator.on_cleared = self._cleared
+        self.moderator.on_rechecked = self._rechecked
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
         self.kits = kits.Kits(self.team)
@@ -216,7 +220,7 @@ class App:
         self.store_requests = store_requests.StoreRequests(
             config.db_path, clock,
             ai=lambda prompt: ai_client.chat_json(
-                config.support_ollama_url, config.support_model, prompt,
+                review_ollama, config.support_model, prompt,
                 timeout=45, num_predict=700, temperature=0.1,
                 claude_key=claude_key, claude_model=claude_model,
                 label="store request verifier", prefer_claude=bool(claude_key),
@@ -226,7 +230,7 @@ class App:
         self.voluntary_prs = voluntary_prs.VoluntaryPRs(
             self.team,
             ai=lambda prompt: ai_client.chat_json(
-                config.support_ollama_url, config.support_model, prompt,
+                review_ollama, config.support_model, prompt,
                 timeout=60, num_predict=360, temperature=0.1,
                 claude_key=claude_key, claude_model=claude_model,
                 label="voluntary PR review", prefer_claude=bool(claude_key),
@@ -262,7 +266,7 @@ class App:
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(
-            config.support_ollama_url, config.support_model, text,
+            review_ollama, config.support_model, text,
             claude_key=claude_key, claude_model=claude_model))
         self.reviews.init()
         self.site_auth = reviews.SiteAuth(
@@ -444,14 +448,29 @@ class App:
         self.join.notify_soon()
         self.team_mail.process_once()
 
+    def _rechecked(self, ref):
+        """Previously unchecked application just cleared moderation: run AI
+        review and auto-decide without duplicating the 'received' mail."""
+        decision, reason = None, ""
+        try:
+            _, decision, reason = self.team.review_application(ref)
+        except Exception:
+            log.exception("recheck start score failed")
+        if decision and self._auto_decide_application(ref, decision, reason):
+            self.team_mail.process_once()
+
     def retry_unreviewed_applications(self):
-        """Retry AI review for pending applications whose previous AI review timed out."""
+        """Retry AI review for pending applications whose previous AI review
+        timed out or ran before moderation cleared."""
         with closing(self.join.store._connect()) as conn:
             refs = [r[0] for r in conn.execute(
-                "SELECT id FROM applications WHERE status = 'pending'"
-                " AND COALESCE(moderation, '') IN ('clear', 'flagged')"
-                " AND (start_score IS NULL OR start_reasons LIKE '%AI review not reached%')"
-                " ORDER BY created_at LIMIT 20")]
+                "SELECT a.id FROM applications a WHERE a.status = 'pending'"
+                " AND COALESCE(a.moderation, '') IN ('clear', 'flagged')"
+                " AND (a.start_score IS NULL"
+                "  OR a.start_reasons LIKE '%AI review not reached%'"
+                "  OR (a.moderation = 'clear' AND NOT EXISTS ("
+                "      SELECT 1 FROM staff_notes n WHERE n.app_id = a.id AND n.staff = 'ai')))"
+                " ORDER BY a.created_at LIMIT 20")]
         done = 0
         for ref in refs:
             try:
@@ -466,13 +485,14 @@ class App:
 
 
 def _proof_ai(config, claude_key=None, claude_model=None):
-    """Claude AI first for GitHub PR diff & proof review (local Ollama fallback);
-    optionally cross-checked by Groq."""
+    """Claude AI ONLY when configured (never Ollama) for GitHub PR diff & proof
+    review; optionally cross-checked by Groq."""
+    review_ollama = None if claude_key else config.support_ollama_url
     def ask(task, text, ev):
         shown = {"task": {"title": task["title"], "details": task["details"]},
                  "checked_link_data": ev, "member_text": text}
         local = task_proof.ai_verdict(
-            config.support_ollama_url, config.support_model, shown,
+            review_ollama, config.support_model, shown,
             claude_key=claude_key, claude_model=claude_model,
             prefer_claude=bool(claude_key))
         if not config.groq_api_key:
@@ -1412,9 +1432,11 @@ def main() -> int:
     worker.start()
 
     def retry_staff_channel():
-        # applications the staff channel has not heard of yet, every ten minutes
+        # applications the AI or staff channel has not finished yet (initial pass after 15s, then every 3m)
+        delay = 15
         while True:
-            time.sleep(600)
+            time.sleep(delay)
+            delay = 180
             try:
                 httpd.app.moderator.scan(apply=True)   # what the AI could not read yet
                 httpd.app.retry_unreviewed_applications()

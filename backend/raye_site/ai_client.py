@@ -9,6 +9,8 @@ import json
 import logging
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -165,25 +167,39 @@ def chat_json(ollama_url, ollama_model, prompt, *, system=None, timeout=40, num_
     def try_claude():
         if not claude_key:
             return None
-        try:
-            raw = ask_claude_text(
-                claude_key,
-                [{"role": "user", "content": prompt}],
-                system=system or "Return ONLY a single valid, concise JSON object with no markdown fences and no surrounding prose.",
-                model=claude_model,
-                max_tokens=max(4096, num_predict * 8),
-                timeout=min(max(timeout, CLAUDE_TIMEOUT), 60),
-                opener=claude_opener or opener,
-                max_bytes=max(max_bytes, 524288),
-            )
-            parsed = extract_json(raw)
-            if parsed is not None:
-                log.info("%s answered by Claude %s", label, claude_model or default_claude_model())
-                return parsed
-            log.warning("%s Claude returned non-JSON", label)
-        except Exception as exc:
-            log.warning("%s Claude %s failed (%s)", label,
-                        "primary" if prefer_claude else "fallback", type(exc).__name__)
+        for attempt in range(2):
+            try:
+                raw = ask_claude_text(
+                    claude_key,
+                    [{"role": "user", "content": prompt}],
+                    system=system or "Return ONLY a single valid, concise JSON object with no markdown fences and no surrounding prose.",
+                    model=claude_model,
+                    max_tokens=max(4096, num_predict * 8),
+                    timeout=min(max(timeout, CLAUDE_TIMEOUT), 60),
+                    opener=claude_opener or opener,
+                    max_bytes=max(max_bytes, 524288),
+                )
+                parsed = extract_json(raw)
+                if parsed is not None:
+                    log.info("%s answered by Claude %s", label, claude_model or default_claude_model())
+                    return parsed
+                log.warning("%s Claude returned non-JSON", label)
+                return None
+            except urllib.error.HTTPError as exc:
+                code = getattr(exc, "code", None)
+                log.warning("%s Claude %s failed (HTTPError %s)", label,
+                            "primary" if prefer_claude else "fallback", code)
+                if attempt == 0 and code in (429, 500, 502, 503, 529):
+                    time.sleep(2)
+                    continue
+                return None
+            except Exception as exc:
+                log.warning("%s Claude %s failed (%s)", label,
+                            "primary" if prefer_claude else "fallback", type(exc).__name__)
+                if attempt == 0 and isinstance(exc, TimeoutError):
+                    time.sleep(1)
+                    continue
+                return None
         return None
 
     def try_ollama():
