@@ -122,16 +122,24 @@ class JoinOAuthTests(unittest.TestCase):
         self.assertEqual(cb_status, 302)
         self.assertEqual(cb_headers["Location"], "/en/join/developer/?oauth=discord#apply")
 
-        # 4. Also connect GitHub on the same session
+        # 4. Also connect GitHub on the same session (no prompt=select_account on initial connect)
         _, h3, _ = self.request("GET", "/api/oauth/github/start?return=/en/join/developer/",
                                 headers={"Cookie": cookie})
-        state3 = urllib.parse.parse_qs(urllib.parse.urlsplit(h3["Location"]).query)["state"][0]
+        gh_qs = urllib.parse.parse_qs(urllib.parse.urlsplit(h3["Location"]).query)
+        self.assertNotIn("prompt", gh_qs)
+        state3 = gh_qs["state"][0]
         cb_status, cb_headers, _ = self.request(
             "GET", f"/api/oauth/github/callback?code=gh-code&state={state3}",
             headers={"Cookie": cookie},
         )
         self.assertEqual(cb_status, 302)
         self.assertEqual(cb_headers["Location"], "/en/join/developer/?oauth=github#apply")
+
+        # 4b. Reconnecting ("Use another account") while already linked DOES pass prompt=select_account
+        _, h4, _ = self.request("GET", "/api/oauth/github/start?return=/en/join/developer/",
+                                headers={"Cookie": cookie})
+        gh_qs_switch = urllib.parse.parse_qs(urllib.parse.urlsplit(h4["Location"]).query)
+        self.assertEqual(gh_qs_switch.get("prompt"), ["select_account"])
 
         # 5. Status shows both connected
         st_code, _, st_body = self.request("GET", "/api/oauth/status", headers={"Cookie": cookie})

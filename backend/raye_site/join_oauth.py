@@ -192,7 +192,8 @@ class JoinOAuth:
         verifier = secrets.token_urlsafe(48) if provider == "discord" else None
         with self._lock:
             self._prune(now)
-            sid, _ = self._ensure_session(sid, now)
+            sid, sess = self._ensure_session(sid, now)
+            switching_github = provider == "github" and bool(sess.get("github"))
             if len(self._states) >= MAX_STATES:
                 oldest = min(self._states, key=lambda k: self._states[k]["exp"])
                 self._states.pop(oldest, None)
@@ -219,8 +220,11 @@ class JoinOAuth:
             "redirect_uri": self.callback_url("github"),
             "scope": "read:user",
             "state": state,
-            "prompt": "select_account",     # so "Use another account" really offers the choice
         }
+        # Only pass prompt=select_account when switching away from an already-connected account;
+        # sending it unconditionally causes GitHub to bounce signed-in mobile sessions to /dashboard.
+        if switching_github:
+            params["prompt"] = "select_account"
         return sid, GITHUB_AUTHORIZE + "?" + urllib.parse.urlencode(params)
 
     def finish(self, provider: str, sid: str | None, code: str | None,
