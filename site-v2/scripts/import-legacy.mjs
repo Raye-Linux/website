@@ -23,9 +23,13 @@ async function visit(relative = "") {
       await cp(path.join(source, name), target);
       const html = await readFile(target, "utf8");
       const other = route.startsWith("/en/") ? "fr" : "en";
+      const publicRoute = route.startsWith("/en/") ? route : `/fr${route}`;
       const alternate = html.match(new RegExp(`<link rel="alternate" hreflang="${other}" href="https://www\\.rayelinux\\.com([^\"]+)"`));
-      if (alternate) languages[route] = alternate[1];
-      pages.push({ source: route, destination: `/legacy/${name}` });
+      if (alternate) {
+        const altPath = other === "fr" && !alternate[1].startsWith("/fr/") ? `/fr${alternate[1]}` : alternate[1];
+        languages[publicRoute] = altPath;
+      }
+      pages.push({ source: publicRoute, destination: `/legacy/${name}` });
     }
   }
 }

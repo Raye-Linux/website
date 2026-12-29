@@ -43,7 +43,7 @@ PUBLIC_MAX = 200
 REPLY_MAX = 1000
 REPLY_MAILS_PER_HOUR = 3
 REVIEWS_LINK_EN = "https://rayelinux.com/en/#reviews"
-REVIEWS_LINK_FR = "https://rayelinux.com/#avis"
+REVIEWS_LINK_FR = "https://rayelinux.com/fr/#avis"
 FRENCH_HINTS = {"le", "la", "les", "des", "est", "et", "je", "un", "une", "très", "pas", "pour",
                 "mon", "ma", "sur", "avec", "que", "qui", "ça", "c'est", "j'ai", "il", "elle",
                 "dans", "mais", "bien", "bon", "système", "merci", "vraiment", "fonctionne"}

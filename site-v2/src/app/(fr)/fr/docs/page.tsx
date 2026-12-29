@@ -10,8 +10,8 @@ export function generateMetadata(): Metadata {
     title: doc ? `${doc.title} — Raye Linux` : "Documentation — Raye Linux",
     description: doc?.description ?? "Documentation complète de Raye Linux 1.0.",
     alternates: {
-      canonical: "https://www.rayelinux.com/docs/",
-      languages: { fr: "https://www.rayelinux.com/docs/", en: "https://www.rayelinux.com/en/docs/" },
+      canonical: "https://www.rayelinux.com/fr/docs/",
+      languages: { fr: "https://www.rayelinux.com/fr/docs/", en: "https://www.rayelinux.com/en/docs/" },
     },
   };
 }

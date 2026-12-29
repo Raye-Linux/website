@@ -17,7 +17,7 @@ test("the partners page is native in both languages", async () => {
   assert.ok(content.includes("Raye Shade"));
   assert.ok(!content.includes("Raye Linux Security"));
   assert.ok(!content.includes("raye-arch"), "Arch edition must not appear on the Partners page");
-  for (const page of ["src/app/(fr)/partenaires/page.tsx", "src/app/(en)/en/partners/page.tsx"]) {
+  for (const page of ["src/app/(fr)/fr/partenaires/page.tsx", "src/app/(en)/en/partners/page.tsx"]) {
     await access(new URL(page, root));
   }
   const importer = await read("scripts/import-legacy.mjs");

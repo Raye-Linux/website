@@ -27,9 +27,9 @@ const featureShots = ["explorer", "settings"];
 export function HomePage({ locale }: { locale: Locale }) {
   const t = messages[locale];
   const shotLocale = pageLocale(locale);
-  const notInRayeHref = shotLocale === "en" ? "/en/docs/not-in-raye/" : "/docs/pas-dans-raye/";
+  const notInRayeHref = shotLocale === "en" ? "/en/docs/not-in-raye/" : "/fr/docs/pas-dans-raye/";
   const holidays = isHolidaySeason();
-  const installDocHref = shotLocale === "en" ? "/en/docs/installing/" : "/docs/installer/";
+  const installDocHref = shotLocale === "en" ? "/en/docs/installing/" : "/fr/docs/installer/";
 
   return (
     <main id="main" className="home-page" tabIndex={-1}>

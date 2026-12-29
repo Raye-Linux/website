@@ -4,7 +4,16 @@
 <url>
 <loc>https://www.rayelinux.com/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/"/>
+<xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/"/>
+<xhtml:link rel="alternate" hreflang="ru" href="https://www.rayelinux.com/ru/"/>
+<xhtml:link rel="alternate" hreflang="uk" href="https://www.rayelinux.com/uk/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/"/>
+</url>
+<url>
+<loc>https://www.rayelinux.com/fr/</loc>
+<lastmod>2026-12-20</lastmod>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/"/>
 <xhtml:link rel="alternate" hreflang="ru" href="https://www.rayelinux.com/ru/"/>
 <xhtml:link rel="alternate" hreflang="uk" href="https://www.rayelinux.com/uk/"/>
@@ -13,478 +22,478 @@
 <url>
 <loc>https://www.rayelinux.com/en/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/"/>
 <xhtml:link rel="alternate" hreflang="ru" href="https://www.rayelinux.com/ru/"/>
 <xhtml:link rel="alternate" hreflang="uk" href="https://www.rayelinux.com/uk/"/>
 <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/bureau/</loc>
+<loc>https://www.rayelinux.com/fr/bureau/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/bureau/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/bureau/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/desktop/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/bureau/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/desktop/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/desktop/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/bureau/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/bureau/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/desktop/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/bureau/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/desktop/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/programmes-windows/</loc>
+<loc>https://www.rayelinux.com/fr/programmes-windows/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/programmes-windows/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/programmes-windows/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/windows-programs/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/programmes-windows/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/windows-programs/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/windows-programs/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/programmes-windows/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/programmes-windows/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/windows-programs/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/programmes-windows/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/windows-programs/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/mises-a-jour/</loc>
+<loc>https://www.rayelinux.com/fr/mises-a-jour/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/mises-a-jour/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/mises-a-jour/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/updates/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mises-a-jour/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/updates/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/updates/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/mises-a-jour/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/mises-a-jour/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/updates/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mises-a-jour/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/updates/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/securite/</loc>
+<loc>https://www.rayelinux.com/fr/securite/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/securite/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/securite/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/security/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/securite/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/security/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/security/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/securite/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/securite/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/security/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/securite/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/security/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/materiel/</loc>
+<loc>https://www.rayelinux.com/fr/materiel/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/materiel/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/materiel/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/hardware/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/materiel/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/hardware/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/hardware/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/materiel/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/materiel/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/hardware/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/materiel/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/hardware/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/installer/</loc>
+<loc>https://www.rayelinux.com/fr/installer/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/installer/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/installer/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/install/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/installer/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/install/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/install/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/installer/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/installer/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/install/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/installer/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/install/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/questions/</loc>
+<loc>https://www.rayelinux.com/fr/questions/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/questions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/questions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/questions/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/questions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/questions/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/questions/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/questions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/questions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/questions/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/questions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/questions/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/versions/</loc>
+<loc>https://www.rayelinux.com/fr/versions/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/versions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/versions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/releases/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/versions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/releases/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/releases/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/versions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/versions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/releases/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/versions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/releases/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/a-propos/</loc>
+<loc>https://www.rayelinux.com/fr/a-propos/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/a-propos/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/a-propos/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/about/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/a-propos/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/about/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/about/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/a-propos/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/a-propos/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/about/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/a-propos/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/about/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/confidentialite/</loc>
+<loc>https://www.rayelinux.com/fr/confidentialite/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/confidentialite/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/confidentialite/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/privacy/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/confidentialite/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/privacy/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/privacy/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/confidentialite/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/confidentialite/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/privacy/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/confidentialite/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/privacy/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/telecharger/</loc>
+<loc>https://www.rayelinux.com/fr/telecharger/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/telecharger/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/telecharger/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/download/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/telecharger/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/download/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/download/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/telecharger/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/telecharger/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/download/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/telecharger/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/download/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/jeux/</loc>
+<loc>https://www.rayelinux.com/fr/jeux/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/jeux/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/jeux/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/games/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/jeux/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/games/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/games/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/jeux/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/jeux/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/games/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/jeux/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/games/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/deux-bureaux/</loc>
+<loc>https://www.rayelinux.com/fr/deux-bureaux/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/deux-bureaux/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/deux-bureaux/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/two-desktops/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/deux-bureaux/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/two-desktops/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/two-desktops/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/deux-bureaux/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/deux-bureaux/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/two-desktops/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/deux-bureaux/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/two-desktops/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/vieux-pc/</loc>
+<loc>https://www.rayelinux.com/fr/vieux-pc/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/vieux-pc/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/vieux-pc/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/old-pcs/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/vieux-pc/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/old-pcs/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/old-pcs/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/vieux-pc/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/vieux-pc/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/old-pcs/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/vieux-pc/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/old-pcs/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/nouveautes/</loc>
+<loc>https://www.rayelinux.com/fr/nouveautes/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/nouveautes/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/nouveautes/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/whats-new/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/nouveautes/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/whats-new/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/whats-new/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/nouveautes/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/nouveautes/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/whats-new/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/nouveautes/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/whats-new/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/insider/</loc>
+<loc>https://www.rayelinux.com/fr/insider/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/insider/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/insider/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/insider/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/insider/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/insider/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/insider/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/insider/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/insider/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/insider/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/insider/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/insider/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/beta-privee/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/beta-privee/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-privee/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/beta-privee/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/beta/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-privee/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/beta/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/beta/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-privee/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/beta-privee/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/beta/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-privee/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/beta/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/beta-dev/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/beta-dev/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-dev/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/beta-dev/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/beta-dev/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-dev/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/beta-dev/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/beta-dev/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/beta-dev/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/beta-dev/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/beta-dev/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/beta-dev/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/beta-dev/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/moderation/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/moderation/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/moderation/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/moderation/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/moderator/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/moderation/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/moderator/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/moderator/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/moderation/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/moderation/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/moderator/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/moderation/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/moderator/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/traduction/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/traduction/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/traduction/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/traduction/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/translator/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/traduction/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/translator/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/translator/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/traduction/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/traduction/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/translator/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/traduction/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/translator/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/developpement/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/developpement/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/developpement/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/developpement/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/developer/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/developpement/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/developer/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/developer/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/developpement/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/developpement/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/developer/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/developpement/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/developer/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/rejoindre/design-et-autres/</loc>
+<loc>https://www.rayelinux.com/fr/rejoindre/design-et-autres/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/design-et-autres/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/design-et-autres/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/design-and-more/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/design-et-autres/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/design-and-more/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/join/design-and-more/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/rejoindre/design-et-autres/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/rejoindre/design-et-autres/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/join/design-and-more/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/rejoindre/design-et-autres/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/join/design-and-more/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/equipe/</loc>
+<loc>https://www.rayelinux.com/fr/equipe/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/equipe/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/team/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/team/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/team/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/equipe/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/team/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/equipe/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/team/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/communaute/</loc>
+<loc>https://www.rayelinux.com/fr/communaute/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/communaute/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/communaute/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/community/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/communaute/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/community/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/community/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/communaute/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/communaute/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/community/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/communaute/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/community/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/regles/</loc>
+<loc>https://www.rayelinux.com/fr/regles/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/regles/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/regles/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/rules/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/regles/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/rules/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/rules/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/regles/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/regles/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/rules/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/regles/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/rules/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/conditions-beta/</loc>
+<loc>https://www.rayelinux.com/fr/conditions-beta/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/conditions-beta/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/conditions-beta/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/beta-terms/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/conditions-beta/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/beta-terms/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/beta-terms/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/conditions-beta/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/conditions-beta/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/beta-terms/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/conditions-beta/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/beta-terms/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/temoins/</loc>
+<loc>https://www.rayelinux.com/fr/temoins/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/temoins/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/temoins/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/cookies/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/temoins/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/cookies/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/cookies/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/temoins/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/temoins/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/cookies/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/temoins/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/cookies/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/conditions/</loc>
+<loc>https://www.rayelinux.com/fr/conditions/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/conditions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/conditions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/terms/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/conditions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/terms/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/terms/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/conditions/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/conditions/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/terms/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/conditions/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/terms/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/mentions-legales/</loc>
+<loc>https://www.rayelinux.com/fr/mentions-legales/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/mentions-legales/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/mentions-legales/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/legal/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mentions-legales/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/legal/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/legal/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/mentions-legales/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/mentions-legales/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/legal/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/mentions-legales/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/legal/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/licences/</loc>
+<loc>https://www.rayelinux.com/fr/licences/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/licences/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/licences/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/licenses/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/licences/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/licenses/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/licenses/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/licences/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/licences/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/licenses/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/licences/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/licenses/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/code-source/</loc>
+<loc>https://www.rayelinux.com/fr/code-source/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/code-source/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/code-source/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/source/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/code-source/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/source/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/source/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/code-source/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/code-source/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/source/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/code-source/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/source/"/>
 </url>
 <url>
-<loc>https://www.rayelinux.com/partenaires/</loc>
+<loc>https://www.rayelinux.com/fr/partenaires/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/partenaires/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/partners/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/partners/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/en/partners/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/partenaires/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/partners/"/>
-<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/partenaires/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://www.rayelinux.com/en/partners/"/>
 </url>
 <url>
 <loc>https://www.rayelinux.com/ru/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/"/>
 <xhtml:link rel="alternate" hreflang="ru" href="https://www.rayelinux.com/ru/"/>
 <xhtml:link rel="alternate" hreflang="uk" href="https://www.rayelinux.com/uk/"/>
@@ -493,7 +502,7 @@
 <url>
 <loc>https://www.rayelinux.com/uk/</loc>
 <lastmod>2026-12-20</lastmod>
-<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/"/>
+<xhtml:link rel="alternate" hreflang="fr" href="https://www.rayelinux.com/fr/"/>
 <xhtml:link rel="alternate" hreflang="en" href="https://www.rayelinux.com/en/"/>
 <xhtml:link rel="alternate" hreflang="ru" href="https://www.rayelinux.com/ru/"/>
 <xhtml:link rel="alternate" hreflang="uk" href="https://www.rayelinux.com/uk/"/>

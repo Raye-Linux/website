@@ -37,7 +37,7 @@ USER_AGENT = "RayeLinuxSite/1.0 (+https://rayelinux.com)"
 # Only redirect back to one of the "Join the team" pages on this site
 # (the role pages, or the Team pages of the new site), or to the page where a
 # member connects GitHub.
-SAFE_RETURN = re.compile(r"^/(?:(?:(?:en/join|rejoindre)(?:/[a-z0-9-]+)?|equipe|en/team)/|api/team/github)$")
+SAFE_RETURN = re.compile(r"^/(?:(?:(?:en/join|(?:fr/)?rejoindre)(?:/[a-z0-9-]+)?|(?:fr/)?equipe|en/team)/|api/team/github)$")
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{24,96}$")
 
 DISCORD_AUTHORIZE = "https://discord.com/oauth2/authorize"

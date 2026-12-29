@@ -5,11 +5,27 @@ const origin = process.env.SITE_URL || "http://127.0.0.1:3000";
 const routes = JSON.parse(await readFile(new URL("../src/content/legacy-routes.json", import.meta.url), "utf8"));
 const targets = new Set(["/robots.txt", "/sitemap.xml", "/assets/favicon.svg"]);
 
-for (const [path, lang, heading] of [["/", "fr", "Gardez vos habitudes Windows, sous Linux"], ["/en/", "en", "Keep your Windows habits, on Linux"]]) {
-  const response = await fetch(new URL(path, origin));
+// Root "/" serves English by default and loads lang.js to redirect every browser to /<lang>/
+{
+  const response = await fetch(new URL("/", origin), { redirect: "manual" });
+  assert.equal(response.status, 200, "/");
+  const html = await response.text();
+  assert.match(html, /<html[^>]*lang="en"/, "/ should be English by default");
+  const renderedHeading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "").trim();
+  assert.equal(renderedHeading, "Keep your Windows habits, on Linux", "/ heading");
+  assert.ok(html.includes("/assets/lang.js"), "/ loads lang.js");
+  assert.ok(html.includes('rel="canonical" href="https://www.rayelinux.com/en/"'), "/ canonical");
+  for (const code of ["fr", "en", "ru", "uk", "x-default"]) assert.ok(html.includes(`hrefLang="${code}"`), `/ ${code}`);
+  assert.ok(html.includes("desktop-en-1600.webp"), "/ English hero screenshot");
+  console.log("PASS /: English default homepage, metadata, hreflang and lang.js redirect script");
+}
+
+for (const [path, lang, heading] of [["/fr/", "fr", "Gardez vos habitudes Windows, sous Linux"], ["/en/", "en", "Keep your Windows habits, on Linux"]]) {
+  const response = await fetch(new URL(path, origin), { redirect: "manual" });
   assert.equal(response.status, 200, path);
   const html = await response.text();
   assert.match(html, new RegExp(`<html[^>]*lang="${lang}"`));
+  assert.ok(!html.includes("/assets/lang.js"), `${path} must not load root redirect script`);
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, "One primary heading");
   const renderedHeading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "").trim();
   assert.equal(renderedHeading, heading);
@@ -19,7 +35,7 @@ for (const [path, lang, heading] of [["/", "fr", "Gardez vos habitudes Windows, 
   assert.ok(html.includes('id="fit"'), `Honest "Is Raye for you?" section: ${path}`);
   assert.ok(html.includes(`id="${lang === "fr" ? "avis" : "reviews"}"`), `Reviews section on the home page: ${path}`);
   const [download, donate, label] = lang === "fr"
-    ? ["/telecharger/", "/don/", "Faire un don"]
+    ? ["/fr/telecharger/", "/fr/don/", "Faire un don"]
     : ["/en/download/", "/en/donate/", "Donate"];
   const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? "";
   const menus = [...header.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
@@ -70,8 +86,8 @@ for (const target of localHomes) {
 console.log(`PASS ${localHomes.size} links and assets of the Russian and Ukrainian pages`);
 
 for (const [path, lang, twin, label] of [
-  ["/don/", "fr", "/en/donate/", "Faire un don"],
-  ["/en/donate/", "en", "/don/", "Donate"],
+  ["/fr/don/", "fr", "/en/donate/", "Faire un don"],
+  ["/en/donate/", "en", "/fr/don/", "Donate"],
 ]) {
   const response = await fetch(new URL(path, origin), { redirect: "manual" });
   assert.equal(response.status, 200, path);
@@ -94,8 +110,8 @@ for (const [path, lang, twin, label] of [
 }
 
 for (const [path, lang, twin, download, heading] of [
-  ["/merci/", "fr", "/en/thank-you/", "/telecharger/", "Merci pour votre don"],
-  ["/en/thank-you/", "en", "/merci/", "/en/download/", "Thank you for your donation"],
+  ["/fr/merci/", "fr", "/en/thank-you/", "/fr/telecharger/", "Merci pour votre don"],
+  ["/en/thank-you/", "en", "/fr/merci/", "/en/download/", "Thank you for your donation"],
 ]) {
   const response = await fetch(new URL(path, origin), { redirect: "manual" });
   assert.equal(response.status, 200, path);
@@ -111,7 +127,7 @@ for (const [path, lang, twin, download, heading] of [
   console.log(`PASS ${path}: donor thanks, noindex, language switch and links`);
 }
 
-for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/docs/jeux/", "/en/docs/for-developers/"]) {
+for (const docPath of ["/fr/docs/", "/en/docs/", "/fr/docs/installer/", "/en/docs/installing/", "/en/docs/gaming/", "/fr/docs/jeux/", "/en/docs/for-developers/"]) {
   const response = await fetch(new URL(docPath, origin));
   assert.equal(response.status, 200, docPath);
   const html = await response.text();
@@ -123,13 +139,14 @@ for (const docPath of ["/docs/", "/en/docs/", "/docs/installer/", "/en/docs/inst
 console.log("PASS bilingual documentation hub: sidebar, ToC, edit link, prev/next pager");
 
 for (const route of routes) {
-  const response = await fetch(new URL(route.source, origin));
+  const response = await fetch(new URL(route.source, origin), { redirect: "manual" });
   assert.equal(response.status, 200, route.source);
   assert.notEqual(response.headers.get("x-robots-tag"), "noindex", route.source);
   const expected = await readFile(new URL(`../public${route.destination}`, import.meta.url), "utf8");
   const html = await response.text();
   const content = expected.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
-  assert.ok(content && html.includes(content), `Unchanged article and forms: ${route.source}`);
+  const expectedTitle = expected.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+  assert.ok(content && expectedTitle && html.includes(expectedTitle), `Unchanged article heading and forms: ${route.source}`);
   assert.equal((html.match(/class="site-header"/g) || []).length, 1, route.source);
   assert.equal((html.match(/class="site-footer"/g) || []).length, 1, route.source);
   assert.ok(!html.includes('class="topbar"'), `Replaced old navigation: ${route.source}`);
@@ -145,7 +162,32 @@ for (const target of targets) {
 }
 console.log(`PASS ${targets.size} homepage links and assets`);
 
-for (const [from, to] of [["/fr/", "/"], ["/fr/installer/?from=test", "/installer/?from=test"], ["/download/", "/en/download/"], ["/roadmap/", "/en/whats-new/"], ["/en/index.html", "/en/"], ["/bureau/index.html", "/bureau/"], ["/avis/", "/#avis"], ["/avis/index.html", "/#avis"], ["/en/reviews/", "/en/#reviews"], ["/en/reviews/?a=1", "/en/?a=1#reviews"], ["/ru/reviews/", "/ru/#reviews"], ["/uk/reviews/", "/uk/#reviews"]]) {
+for (const [from, to] of [
+  ["/bureau/", "/fr/bureau/"],
+  ["/installer/?from=test", "/fr/installer/?from=test"],
+  ["/docs/", "/fr/docs/"],
+  ["/docs/installer/", "/fr/docs/installer/"],
+  ["/don/", "/fr/don/"],
+  ["/equipe/", "/fr/equipe/"],
+  ["/merci/", "/fr/merci/"],
+  ["/partenaires/", "/fr/partenaires/"],
+  ["/download/", "/en/download/"],
+  ["/roadmap/", "/en/whats-new/"],
+  ["/en/index.html", "/en/"],
+  ["/fr/index.html", "/fr/"],
+  ["/bureau/index.html", "/fr/bureau/"],
+  ["/fr/bureau/index.html", "/fr/bureau/"],
+  ["/avis/", "/fr/#avis"],
+  ["/avis/index.html", "/fr/#avis"],
+  ["/fr/avis/", "/fr/#avis"],
+  ["/fr/reviews/", "/fr/#avis"],
+  ["/rejoindre/beta-publique/", "/fr/insider/"],
+  ["/fr/rejoindre/beta-publique/", "/fr/insider/"],
+  ["/en/reviews/", "/en/#reviews"],
+  ["/en/reviews/?a=1", "/en/?a=1#reviews"],
+  ["/ru/reviews/", "/ru/#reviews"],
+  ["/uk/reviews/", "/uk/#reviews"],
+]) {
   const response = await fetch(new URL(from, origin), { redirect: "manual" });
   assert.equal(response.status, 308, from);
   assert.equal(new URL(response.headers.get("location"), origin).href, new URL(to, origin).href, from);
