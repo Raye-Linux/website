@@ -115,7 +115,7 @@ def handle(h, method, path):
                 app.config.support_ollama_url, app.config.support_model, prompt,
                 timeout=45, num_predict=500, temperature=0.1,
                 claude_key=claude_key, claude_model=claude_model,
-                label=f"GitHub PR review {repo}#{number}", prefer_claude=bool(claude_key),
+                label=f"GitHub PR review {repo}#{number}", prefer_claude=False,
             )
             if not isinstance(out, dict):
                 return h._json(503, {"ok": False, "error": "ai_unavailable"})
