@@ -110,8 +110,8 @@ def precheck(app):
 
 
 def ai_verdict(url, model, app, opener=None, timeout=AI_TIMEOUT,
-               claude_key=None, claude_model=None):
-    """("approve" | "flag" | "reject", reason) from local Ollama, with Claude Haiku fallback."""
+               claude_key=None, claude_model=None, prefer_claude=False):
+    """("approve" | "flag" | "reject", reason) from AI (Ollama/Claude with fallback)."""
     if not url and not claude_key:
         return None
     shown = {k: app.get(k) for k in ("discord", "github", "role") + TEXT_FIELDS}
@@ -120,6 +120,7 @@ def ai_verdict(url, model, app, opener=None, timeout=AI_TIMEOUT,
         timeout=timeout, num_predict=220, temperature=0.1,
         claude_key=claude_key, claude_model=claude_model,
         opener=opener, label="application moderation",
+        prefer_claude=prefer_claude,
     )
     if not isinstance(out, dict):
         return None

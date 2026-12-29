@@ -192,14 +192,16 @@ class App:
             accounts=applications.Accounts(config.account_api_url))
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
             config.support_ollama_url, config.support_model, a,
-            claude_key=claude_key, claude_model=claude_model),
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key)),
             latest_raye_version=config.latest_raye_version)
         self.team.init()
         self.team.give_probation_roles()
         # every application is moderated before staff sees it (app_moderation.py)
         self.moderator = app_moderation.Moderator(join_store, clock, ai=lambda a: app_moderation.ai_verdict(
             config.support_ollama_url, config.support_model, a,
-            claude_key=claude_key, claude_model=claude_model))
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key)))
         self.moderator.on_cleared = self._cleared
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()

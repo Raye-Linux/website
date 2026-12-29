@@ -300,3 +300,119 @@ def _role_floor(team, conn, name, role, score, idle, key, cycle, out):
             and team.clock() - warned_at >= ROLE_WARN_LEAD_DAYS * DAY
             and team.suspend_role(name, role, score, floor)):
         out["suspended"] += 1
+
+
+LEAVE_GRACE_HOURS = 72
+LEAVE_CHECK_EVERY = 1800
+ABSENCE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS server_absences (
+    discord    TEXT PRIMARY KEY,
+    discord_id TEXT NOT NULL,
+    left_at    REAL NOT NULL,
+    warned_at  REAL,
+    revoked_at REAL
+);
+CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+"""
+
+LEAVE_DM = {
+    "en": {
+        "warn": (
+            "Hi {name}! You left the Raye Linux Discord server. If you do not rejoin within "
+            "72 hours, your Raye Team roles will be removed automatically: https://discord.gg/rayelinux"
+        ),
+        "revoked": (
+            "Hi {name}, your Raye Team roles were removed because you left the Raye Linux Discord "
+            "server for more than 72 hours. You can rejoin and re-apply or contact staff if you wish to return."
+        ),
+    },
+    "fr": {
+        "warn": (
+            "Bonjour {name} ! Tu as quitté le serveur Discord Raye Linux. Si tu ne rejoins pas "
+            "dans les 72 heures, tes rôles Raye Team seront retirés automatiquement : https://discord.gg/rayelinux"
+        ),
+        "revoked": (
+            "Bonjour {name}, tes rôles Raye Team ont été retirés car tu as quitté le serveur Discord "
+            "Raye Linux depuis plus de 72 heures. Tu peux revenir et contacter le staff si tu souhaites réintégrer l'équipe."
+        ),
+    },
+}
+
+
+def _guild_member_ids(discord):
+    """Return set of all Discord user IDs currently in the guild, or None on API error."""
+    ids = set()
+    after = "0"
+    for _ in range(20):
+        status, page = discord.call("GET", "/guilds/%s/members?limit=1000&after=%s"
+                                    % (discord.guild, after))
+        if status != 200 or not isinstance(page, list):
+            return None
+        if not page:
+            break
+        for m in page:
+            uid = (m.get("user") or {}).get("id")
+            if uid:
+                ids.add(str(uid))
+        if len(page) < 1000:
+            break
+        after = str((page[-1].get("user") or {}).get("id") or "0")
+    return ids
+
+
+def check_server_presence(db_path, discord, clock=time.time, force=False, min_guild_size=5):
+    """Track members who leave the Discord server: DM warning immediately, cancel if they
+    rejoin within 72h, revoke roles automatically after 72h away."""
+    from .applications import Store
+    from .team import Team
+
+    now = clock()
+    team = Team(Store(db_path), clock)
+    with closing(team._connect()) as conn:
+        conn.executescript(ABSENCE_SCHEMA)
+        row = conn.execute("SELECT value FROM team_settings WHERE key = 'presence_check_at'").fetchone()
+        if not force and row and now - float(row[0]) < LEAVE_CHECK_EVERY:
+            return {"warned": 0, "rejoined": 0, "revoked": 0}
+    present = _guild_member_ids(discord)
+    if present is None or len(present) < min_guild_size:
+        return {"warned": 0, "rejoined": 0, "revoked": 0}
+    out = {"warned": 0, "rejoined": 0, "revoked": 0}
+    with closing(team._connect()) as conn, conn:
+        conn.execute("INSERT OR REPLACE INTO team_settings VALUES ('presence_check_at', ?)", (str(now),))
+        members = conn.execute(
+            "SELECT discord, discord_id, lang, roles FROM members"
+            " WHERE status = 'active' AND discord_id IS NOT NULL AND discord_id <> ''"
+        ).fetchall()
+        absences = {r["discord"]: dict(r) for r in conn.execute("SELECT * FROM server_absences")}
+    for m in members:
+        name, uid = m["discord"], str(m["discord_id"])
+        if name.lower() in ("techoraye", "owner"):
+            continue
+        lang = "fr" if m["lang"] == "fr" else "en"
+        if uid in present:
+            if name in absences:
+                with closing(team._connect()) as conn, conn:
+                    conn.execute("DELETE FROM server_absences WHERE discord = ?", (name,))
+                out["rejoined"] += 1
+            continue
+        # Member is currently NOT in the guild
+        rec = absences.get(name)
+        if rec is None:
+            with closing(team._connect()) as conn, conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO server_absences (discord, discord_id, left_at, warned_at, revoked_at)"
+                    " VALUES (?,?,?,?,NULL)", (name, uid, now, now),
+                )
+            discord.dm(uid, LEAVE_DM[lang]["warn"].format(name=name))
+            out["warned"] += 1
+        elif rec.get("revoked_at") is None and now - float(rec["left_at"]) >= LEAVE_GRACE_HOURS * 3600:
+            if team.revoke(name, "inactivity:left-72h",
+                           note="Left Discord server for more than 72 hours"):
+                with closing(team._connect()) as conn, conn:
+                    conn.execute("UPDATE server_absences SET revoked_at = ? WHERE discord = ?",
+                                 (now, name))
+                discord.dm(uid, LEAVE_DM[lang]["revoked"].format(name=name))
+                out["revoked"] += 1
+    if any(out.values()):
+        log.info("server presence (72h rule): %s", out)
+    return out

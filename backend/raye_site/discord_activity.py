@@ -19,7 +19,10 @@ log = logging.getLogger(__name__)
 DAY = 86400
 PER_POINT = 100
 DAY_MAX = 1
-WEEK_MAX = 2         # message volume gives 2 points a week at most (2026-12-11)
+WEEK_MAX = 2         # message volume gives 2 points a week at most for non-moderators (2026-12-11)
+MOD_PER_POINT = 40   # active moderators spend their day in chat & moderation, not GitHub PRs
+MOD_DAY_MAX = 3
+MOD_WEEK_MAX = 10
 DISCORD_EPOCH_MS = 1420070400000
 BOARD_EVERY = 3600
 BOARD_MIN_GAP = 300      # a changed score shows within minutes, the board is not edited more often
@@ -49,8 +52,24 @@ def _connect(db_path):
     return conn
 
 
+def points_for_messages(count, is_moderator=False):
+    """Daily message-volume Trust Score points (tiered for moderators, capped anti-spam)."""
+    if count <= 0:
+        return 0
+    if is_moderator:
+        if count >= 200:
+            return MOD_DAY_MAX
+        if count >= 100:
+            return 2
+        if count >= MOD_PER_POINT:
+            return 1
+        return 0
+    return min(DAY_MAX, count // PER_POINT)
+
+
 def score_yesterday(db_path, discord, clock=time.time):
     """Count the day before for each member not counted yet. Returns points given."""
+    from . import sanctions
     from .applications import Store
     from .team import Team
 
@@ -58,7 +77,7 @@ def score_yesterday(db_path, discord, clock=time.time):
     day = time.strftime("%Y-%m-%d", time.gmtime(end - DAY))
     with closing(_connect(db_path)) as conn:
         todo = conn.execute(
-            "SELECT discord, discord_id FROM members WHERE status = 'active'"
+            "SELECT discord, discord_id, roles FROM members WHERE status = 'active'"
             " AND discord_id IS NOT NULL AND discord_id NOT IN"
             " (SELECT discord_id FROM discord_activity WHERE day = ?)", (day,)).fetchall()
     team = Team(Store(db_path), clock)
@@ -75,16 +94,23 @@ def score_yesterday(db_path, discord, clock=time.time):
         with closing(_connect(db_path)) as conn, conn:
             conn.execute("INSERT OR IGNORE INTO discord_activity VALUES (?, ?, ?)",
                          (row["discord_id"], day, count))
-        points = min(DAY_MAX, count // PER_POINT)
+        is_mod = "site:moderator" in set(json.loads(row["roles"] or "[]"))
+        points = points_for_messages(count, is_moderator=is_mod)
         if points:
             with closing(_connect(db_path)) as conn:
-                week = conn.execute(
-                    "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
-                    " discord = ? AND by = 'discord' AND (points > 0 OR earned > 0) AND source LIKE 'discord:2%'"
-                    " AND at > ?", (row["discord"], clock() - WEEK)).fetchone()[0]
-            points = max(0, min(points, WEEK_MAX - week))
+                if sanctions.standing(conn, row["discord"], clock() - WEEK):
+                    points = 0
+                else:
+                    week = conn.execute(
+                        "SELECT COALESCE(SUM(COALESCE(earned, points)), 0) FROM member_events WHERE"
+                        " discord = ? AND by = 'discord' AND (points > 0 OR earned > 0) AND source LIKE 'discord:2%'"
+                        " AND at > ?", (row["discord"], clock() - WEEK)).fetchone()[0]
+                    cap = MOD_WEEK_MAX if is_mod else WEEK_MAX
+                    points = max(0, min(points, cap - week))
         if points and team.add_event(row["discord"], points,
-                                     "Discord: %d messages on %s" % (count, day), "discord",
+                                     "Discord%s: %d messages on %s" % (
+                                         " (moderator activity)" if is_mod else "", count, day),
+                                     "discord",
                                      source="discord:%s:%s" % (day, row["discord_id"])):
             given += points
         time.sleep(PAUSE)

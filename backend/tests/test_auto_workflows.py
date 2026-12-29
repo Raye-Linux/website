@@ -566,5 +566,137 @@ class PersonalizedRoleTasksTests(unittest.TestCase):
         self.assertEqual(open(inbox, encoding="utf-8").read().count("nvidia-dkms-620"), 2)
 
 
+class ModerationActivityAndPresenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.now = 1_800_000_000.0
+        self.db = os.path.join(self.tmp.name, "site.db")
+        self.store = Store(self.db)
+        self.store.init()
+        self.team = Team(self.store, clock=lambda: self.now)
+        self.team.init()
+
+    def _add_member(self, name, uid, role="developer", lang="fr"):
+        ref, _ = self.store.add({
+            "role": role, "lang": lang, "email": f"{name}@example.org", "discord": name,
+            "languages": "French, English", "skills": "Moderation and testing",
+            "why": "I want to help moderate and support Raye Linux users.",
+            "consent_version": "2026-12-16",
+        })
+        self.store.decide(ref, "approved", "staff:owner", None)
+        self.team.accept(self.store.get(ref), "staff:owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET discord_id = ?, score = 40 WHERE discord = ?", (uid, name))
+
+    def test_moderator_weighted_daily_discord_activity_scoring(self):
+        from raye_site import discord_activity as da
+        self._add_member("mod_one", "111", role="moderator")
+        self._add_member("dev_one", "222", role="developer")
+        da.PAUSE = 0
+
+        class FakeDiscord:
+            guild = "999"
+
+            def call(self, method, path, body=None):
+                if "author_id=111" in path:
+                    return 200, {"total_results": 210}
+                if "author_id=222" in path:
+                    return 200, {"total_results": 210}
+                return 404, None
+
+        given = da.score_yesterday(self.db, FakeDiscord(), clock=lambda: self.now)
+        # Moderator gets 3 pts (210 msgs), standard dev gets 1 pt (DAY_MAX=1)
+        self.assertEqual(given, 4)
+        self.assertEqual(self.team.member("mod_one")["score"], 43)
+        self.assertEqual(self.team.member("dev_one")["score"], 41)
+
+    def test_rivenbot_mod_action_ai_review_awards_and_flags(self):
+        from raye_site import sanctions
+        self._add_member("mod_one", "111", role="moderator")
+        sfile = os.path.join(self.tmp.name, "sanctions.json")
+        with open(sfile, "w", encoding="utf-8") as f:
+            json.dump({"sanctions": [
+                {"id": "act-1", "type": "ban", "user": "888", "moderator": "111",
+                 "reason": "Scam phishing links across 4 channels", "at": int(self.now - 100)},
+                {"id": "act-2", "type": "warn", "user": "889", "moderator": "111",
+                 "reason": "No reason provided", "at": int(self.now - 80)},
+                {"id": "act-3", "type": "timeout", "user": "890", "moderator": "111",
+                 "reason": "lol just testing mute on you", "at": int(self.now - 60)},
+            ]}, f)
+
+        posted = []
+
+        class FakeDiscord:
+            def call(self, method, path, body=None):
+                posted.append((method, path, body))
+                return 200, {"id": "1"}
+
+        def fake_ai(act):
+            if act["id"] == "act-1":
+                return "good", "Justified anti-scam ban"
+            if act["id"] == "act-2":
+                return "neutral", "No reason given"
+            return "flag", "Joke/abusive timeout"
+
+        res = sanctions.review_mod_actions(
+            self.db, path=sfile, ai=fake_ai, discord=FakeDiscord(),
+            team_channel="555", clock=lambda: self.now,
+        )
+        self.assertEqual(res, {"reviewed": 3, "points": 2, "flagged": 1})
+        self.assertEqual(self.team.member("mod_one")["score"], 42)
+        self.assertEqual(len(posted), 1)
+        self.assertIn("AI flagged moderation action", posted[0][2]["content"])
+        # Running again is idempotent
+        res2 = sanctions.review_mod_actions(
+            self.db, path=sfile, ai=fake_ai, discord=FakeDiscord(),
+            team_channel="555", clock=lambda: self.now,
+        )
+        self.assertEqual(res2, {"reviewed": 0, "points": 0, "flagged": 0})
+
+    def test_72h_discord_leave_warn_rejoin_and_revoke(self):
+        from raye_site import inactivity as ia
+        self._add_member("leaver", "301", role="beta", lang="fr")
+        self._add_member("returner", "302", role="beta", lang="en")
+        self._add_member("stayer", "303", role="beta", lang="en")
+
+        dms = []
+        guild_ids = ["303", "901", "902", "903", "904"]
+
+        class FakeDiscord:
+            guild = "999"
+
+            def call(self, method, path, body=None):
+                if "/members?" in path:
+                    return 200, [{"user": {"id": u}} for u in guild_ids]
+                return 404, None
+
+            def dm(self, uid, text):
+                dms.append((uid, text))
+                return True
+
+        # 1. Both leaver & returner are absent -> DM warning with 72h notice
+        r1 = ia.check_server_presence(self.db, FakeDiscord(), clock=lambda: self.now, force=True)
+        self.assertEqual(r1, {"warned": 2, "rejoined": 0, "revoked": 0})
+        self.assertEqual(len(dms), 2)
+        self.assertIn("72 heures", dms[0][1])
+
+        # 2. Returner rejoins after 24h; leaver still gone -> returner cleared, leaver not revoked yet
+        self.now += 24 * 3600
+        guild_ids.append("302")
+        r2 = ia.check_server_presence(self.db, FakeDiscord(), clock=lambda: self.now, force=True)
+        self.assertEqual(r2, {"warned": 0, "rejoined": 1, "revoked": 0})
+        self.assertEqual(self.team.member("returner")["status"], "active")
+        self.assertEqual(self.team.member("leaver")["status"], "active")
+
+        # 3. After 73h total away -> leaver automatically revoked + DM sent
+        self.now += 50 * 3600
+        r3 = ia.check_server_presence(self.db, FakeDiscord(), clock=lambda: self.now, force=True)
+        self.assertEqual(r3, {"warned": 0, "rejoined": 0, "revoked": 1})
+        self.assertEqual(self.team.member("leaver")["status"], "revoked")
+        self.assertEqual(self.team.member("returner")["status"], "active")
+        self.assertIn("retirés", dms[-1][1])
+
+
 if __name__ == "__main__":
     unittest.main()

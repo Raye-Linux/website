@@ -154,26 +154,15 @@ def ask_claude_text(claude_key, messages, *, system=None, model=None, max_tokens
 
 def chat_json(ollama_url, ollama_model, prompt, *, system=None, timeout=40, num_predict=300,
               temperature=0.1, claude_key=None, claude_model=None, opener=None,
-              claude_opener=None, label="AI", max_bytes=262144):
-    """Ask local Ollama for JSON first; fall back to Claude Haiku if local AI fails."""
+              claude_opener=None, label="AI", max_bytes=262144, prefer_claude=False):
+    """Ask local Ollama or Claude Haiku for JSON, falling back to the other on failure."""
     messages = ([{"role": "system", "content": system}] if system else []) + [
         {"role": "user", "content": prompt}
     ]
-    if ollama_url:
-        try:
-            raw = ask_ollama_raw(
-                ollama_url, ollama_model, messages, fmt="json", timeout=timeout,
-                num_predict=num_predict, temperature=temperature, opener=opener,
-                max_bytes=max_bytes,
-            )
-            parsed = extract_json(raw)
-            if parsed is not None:
-                return parsed
-            log.warning("%s local Ollama returned non-JSON", label)
-        except Exception as exc:
-            log.warning("%s local Ollama failed (%s)%s", label, type(exc).__name__,
-                        ", falling back to Claude Haiku" if claude_key else "")
-    if claude_key:
+
+    def try_claude():
+        if not claude_key:
+            return None
         try:
             raw = ask_claude_text(
                 claude_key,
@@ -191,5 +180,30 @@ def chat_json(ollama_url, ollama_model, prompt, *, system=None, timeout=40, num_
                 return parsed
             log.warning("%s Claude returned non-JSON", label)
         except Exception as exc:
-            log.warning("%s Claude fallback failed (%s)", label, type(exc).__name__)
-    return None
+            log.warning("%s Claude %s failed (%s)", label,
+                        "primary" if prefer_claude else "fallback", type(exc).__name__)
+        return None
+
+    def try_ollama():
+        if not ollama_url:
+            return None
+        try:
+            raw = ask_ollama_raw(
+                ollama_url, ollama_model, messages, fmt="json", timeout=timeout,
+                num_predict=num_predict, temperature=temperature, opener=opener,
+                max_bytes=max_bytes,
+            )
+            parsed = extract_json(raw)
+            if parsed is not None:
+                return parsed
+            log.warning("%s local Ollama returned non-JSON", label)
+        except Exception as exc:
+            log.warning("%s local Ollama failed (%s)%s", label, type(exc).__name__,
+                        ", falling back to Claude Haiku" if (claude_key and not prefer_claude) else "")
+        return None
+
+    if prefer_claude:
+        out = try_claude()
+        return out if out is not None else try_ollama()
+    out = try_ollama()
+    return out if out is not None else try_claude()

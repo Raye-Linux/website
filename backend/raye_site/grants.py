@@ -424,13 +424,33 @@ def after_grants(db_path, conf, make_discord):
         n.init()
         n.scan()
 
+    def mod_actions():
+        from . import ai_client
+        url = os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434")
+        model = os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest")
+        claude_key = ai_client.load_claude_key()
+        claude_model = ai_client.default_claude_model()
+        sanctions.review_mod_actions(
+            db_path,
+            ai=lambda act: sanctions.review_mod_action_ai(
+                url, model, act, claude_key=claude_key, claude_model=claude_model,
+            ),
+            discord=make_discord(),
+            team_channel=conf.get("team_channel"),
+        )
+
+    def presence():
+        inactivity.check_server_presence(db_path, make_discord())
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
 
     for name, job in (("the Discord roster", roster), ("the Discord activity", activity),
                       ("the sanctions", lambda: sanctions.apply(db_path)),
+                      ("the moderation actions AI review", mod_actions),
                       ("the good things on Discord", good),
+                      ("the 72h server presence check", presence),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
                       ("the onboarding kits", kits_job),
                       ("the ownership challenges", challenges),
