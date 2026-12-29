@@ -500,12 +500,13 @@ def match_backlog_thread(item, thread_map):
     # 1. Check explicitly cited snowflakes ONLY if they actually match the task's topic!
     for raw in (item.get("source_thread_id"), item.get("source"), item.get("details")):
         for sid in _SNOWFLAKE_RE.findall(str(raw or "")):
-            if sid in thread_map and _thread_overlap_score(task_text, thread_map[sid]) >= 0.15:
+            if sid in thread_map and _thread_overlap_score(task_text, thread_map[sid]) >= 0.20:
                 return sid, thread_map[sid].get("owner_id", "")
-    # 2. Fallback to best topical match in backlog threads
-    best_id, _ = _best_matching_thread(task_text, thread_map, min_score=0.22)
-    if best_id:
-        return best_id, thread_map[best_id].get("owner_id", "")
+    # 2. Fallback to strong topical match ONLY for bug/idea tasks (never generic translation/admin tasks)
+    if item.get("kind") in ("bug", "idea") and item.get("skill") not in ("translator", "admin", "moderator"):
+        best_id, _ = _best_matching_thread(task_text, thread_map, min_score=0.35)
+        if best_id:
+            return best_id, thread_map[best_id].get("owner_id", "")
     return "", ""
 
 
