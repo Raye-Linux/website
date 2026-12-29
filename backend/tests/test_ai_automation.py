@@ -244,6 +244,19 @@ class AutoApplicationReviewTests(unittest.TestCase):
         self.assertEqual(self.app.staff.act(ref, "restore", "owner"), "new")
         self.assertEqual(self.app.join.store.get(ref)["status"], "pending")
 
+    def test_moderator_application_always_waits_for_human_review(self):
+        for decision, reason in (("accept", "Very calm and experienced."), ("decline", "Short answer.")):
+            with self.subTest(decision=decision):
+                self.app.team.ai = lambda a, d=decision, r=reason: (5, r, d)
+                self.clock.advance(60)
+                ref = self.submit(role="moderator", discord=f"mod_{decision}",
+                                  email=f"mod_{decision}@example.org", discord_id="554847371561926667")
+                row = self.app.join.store.get(ref)
+                self.assertEqual(row["status"], "pending")
+                self.assertIn("received", self.mails(ref))
+                notes = self.app.staff.notes(ref)
+                self.assertTrue(any(reason in n["text"] for n in notes))
+
 
 class NotifyCooldownTests(Base):
     def setUp(self):

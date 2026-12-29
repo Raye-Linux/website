@@ -523,5 +523,87 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(d.calls[-1], ("900", "11", False))
         self.assertEqual(d.dms, ["900"])
 
+    def unrevoke_route(self, who, name, body):
+        out = []
+        self.staff.team = self.team
+        routes._member_action(self.staff, who, name, "unrevoke", body,
+                              lambda payload, status=200: out.append((status, None, payload)),
+                              lambda status, error, *a, **k: out.append((status, error, None)))
+        return out[0]
+
+    def test_unrevoke_without_role_lets_member_reapply(self):
+        self.team.add_member("rev.one", "rev@example.org", "moderator", "owner")
+        self.team.revoke("rev.one", "owner", note="took a break")
+        self.assertEqual(self.team.member("rev.one")["status"], "revoked")
+        self.assertEqual(self.team.member("rev.one")["previous_role"], "moderator")
+        status, err, payload = self.unrevoke_route("Ana Owner", "rev.one", {"note": "welcome back"})
+        self.assertEqual((status, err), (200, None))
+        m = payload["member"]
+        self.assertEqual((m["status"], m["roles"], m["revoked_at"]), ("active", [], None))
+        # Cannot unrevoke an already active member
+        self.assertEqual(self.unrevoke_route("Ana Owner", "rev.one", {})[:2], (409, "cannot"))
+        # Can re-apply and be accepted cleanly
+        ref = self.submit(role="moderator", discord="rev.one", email="rev@example.org")
+        self.assertEqual(self.staff.act(ref, "accepted", "owner"), "accepted")
+        self.assertIn("site:moderator", self.team.member("rev.one")["roles"])
+
+    def test_unrevoke_with_role_probation_penalty_and_permissions(self):
+        self.team.add_member("mod.back", "mod@example.org", "moderator", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 100 WHERE discord = 'mod.back'")
+        self.team.revoke("mod.back", "owner", note="quitting")
+        # Non-owner cannot assign moderator, skip probation, or clear return penalty
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "moderator"})[:2],
+                         (403, "owner_only"))
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "beta", "end_probation": True})[:2],
+                         (403, "owner_only"))
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "beta", "clear_penalty": True})[:2],
+                         (403, "owner_only"))
+        # Cannot unrevoke oneself
+        self.assertEqual(self.unrevoke_route("account:mod.back", "mod.back", {})[:2],
+                         (403, "own_record"))
+        # Bad role values are rejected
+        self.assertEqual(self.unrevoke_route("Ana Owner", "mod.back", {"role": 123})[:2],
+                         (400, "bad_request"))
+        self.assertEqual(self.unrevoke_route("Ana Owner", "mod.back", {"role": "bogus"})[:2],
+                         (400, "bad_request"))
+        # Owner unrevokes directly as moderator without probation and with cleared penalty
+        status, err, payload = self.unrevoke_route("Ana Owner", "mod.back", {
+            "role": "moderator", "note": "back on team", "end_probation": True, "clear_penalty": True,
+        })
+        self.assertEqual((status, err), (200, None))
+        m = payload["member"]
+        self.assertEqual((m["status"], m["probation"], m["score"], m["removals"]), ("active", 0, 100, 0))
+        self.assertIn("site:moderator", m["roles"])
+        self.assertIn("discord:moderator", m["roles"])
+        self.assertIn(("discord", "moderator", "add"), self.grants("mod.back"))
+
+    def test_unrevoke_with_role_keeps_return_penalty_by_default(self):
+        self.team.add_member("dev.back", "devb@example.org", "developer", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 80 WHERE discord = 'dev.back'")
+        self.team.revoke("dev.back", "owner", note="left")
+        self.assertTrue(self.team.unrevoke("dev.back", "owner", role="developer"))
+        m = self.team.member("dev.back")
+        self.assertEqual((m["status"], m["score"], m["removals"]), ("active", 40, 1))
+        self.assertGreater(m["slow_until"], self.clock())
+        self.assertIn("site:developer", m["roles"])
+        self.assertIn(("discord", "raye_developer", "add"), self.grants("dev.back"))
+
+    def test_revoked_member_reapplying_under_new_discord_name_keeps_record(self):
+        self.team.add_member("old.handle", "re@example.org", "beta", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET discord_id = '777777' WHERE discord = 'old.handle'")
+        self.team.revoke("old.handle", "owner", note="left")
+        app_data = dict(apps.validate(application(role="beta", discord="new.handle", email="re@example.org",
+                                                  links="", github="")), discord_id="777777")
+        ref, _ = self.store.add(app_data)
+        self.team.score_application(ref)
+        self.assertEqual(self.staff.act(ref, "accepted", "owner"), "accepted")
+        self.assertIsNone(self.team.member("old.handle"))
+        m = self.team.member("new.handle")
+        self.assertIsNotNone(m)
+        self.assertEqual((m["status"], m["discord_id"]), ("active", "777777"))
+
 if __name__ == "__main__":
     unittest.main()

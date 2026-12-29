@@ -556,6 +556,10 @@ class Team:
             m["github_state"] = github_state(m)
             m["github_conflict"] = self._github_holders(
                 conn, discord, m["github"] if m["status"] == "active" else None, m["github_id"])
+            prev = conn.execute(
+                "SELECT role FROM applications WHERE discord = ? AND status = 'approved'"
+                " ORDER BY created_at DESC LIMIT 1", (discord,)).fetchone()
+            m["previous_role"] = prev[0] if prev else None
         m["idle_days"] = int((self.clock() - m["last_active"]) // ia.DAY)
         m["inactivity_rules"] = ia.rules()
         m["suspended"] = json.loads(m["suspended"] or "[]")
@@ -581,11 +585,11 @@ class Team:
         return rows
 
     def page(self, query):
-        """members(), filtered, counted and cut in pages for the panel."""
+        """Active members, filtered, counted and cut in pages for the Team tab."""
         base = ("SELECT discord, discord_id, account_id, github, specialty, roles, status, probation,"
                 " score, joined_at, away_until, COALESCE(suspended, '[]') AS suspended,"
                 " member_level(status, level3, score, joined_at, frozen, roles) AS level,"
-                " has_discord(discord_id, discord) AS reached FROM members")
+                " has_discord(discord_id, discord) AS reached FROM members WHERE status = 'active'")
         now = self.clock()
         with closing(self._connect()) as conn:
             conn.create_function("member_level", 6, lambda status, level3, score, joined_at, frozen, roles:
@@ -595,7 +599,7 @@ class Team:
             conn.create_function("has_discord", 2, lambda discord_id, discord:
                                  identity.has_discord({"discord_id": discord_id, "discord": discord}))
             roles, crafts = set(), set()
-            for held, specialty in conn.execute("SELECT roles, specialty FROM members"):
+            for held, specialty in conn.execute("SELECT roles, specialty FROM members WHERE status = 'active'"):
                 held = [r[5:] for r in json.loads(held) if r.startswith("site:")]
                 roles.update(held)
                 if specialty and "other" in held:
@@ -606,10 +610,8 @@ class Team:
                         for c in sorted(crafts, key=str.casefold)]
             suspended, away = "suspended <> '[]'", "COALESCE(away_until, 0) > ?"
             filters = [
-                listing.equals("status", "Status", "status",
-                               [("active", "Active"), ("revoked", "Revoked")], "Any status"),
                 listing.Filter("role", "Role", choices, any_label="Any role"),
-                listing.equals("level", "Level", "level", [(-1, "Revoked")] + [
+                listing.equals("level", "Level", "level", [
                     (n, "Level %d" % n) for n in range(4)], "Any level"),
                 listing.Filter("probation", "Probation", [
                     ("yes", "In probation", "probation", ()), ("no", "Not in probation", "NOT probation", ())],
@@ -627,8 +629,8 @@ class Team:
                     ("linked", "Discord linked", "reached", ()), ("none", "No Discord", "NOT reached", ())],
                     any_label="Discord")]
             # the level filter compares a number with the text of the address
-            filters[2].choices = [(str(v), t, c, tuple(int(x) for x in p))
-                                  for v, t, c, p in filters[2].choices]
+            filters[1].choices = [(str(v), t, c, tuple(int(x) for x in p))
+                                  for v, t, c, p in filters[1].choices]
             sorts = [("waiting", "Waiting first", "(probation AND status = 'active') DESC, score DESC,"
                       " discord"),
                      ("score", "Highest score", "score DESC, discord"),
@@ -638,6 +640,67 @@ class Team:
                                     ("discord", "github", "specialty"))
         members = {m["discord"]: m for m in self.members()}
         return [members[r["discord"]] for r in rows], bar
+
+    def revoked_page(self, query):
+        """Revoked members, in their own panel section, filterable by person, previous role,
+        removal type and date, and sortable by revoked date, name, score or removals."""
+        base = (
+            "SELECT m.discord, m.discord_id, m.account_id, m.github, m.specialty, m.status,"
+            " m.score, m.removed_score, m.removals, m.joined_at, m.revoked_at,"
+            " COALESCE(NULLIF(m.last_removal, ''), 'unknown') AS removal_kind,"
+            " COALESCE((SELECT a.role FROM applications a WHERE a.discord = m.discord"
+            " AND a.status = 'approved' ORDER BY a.created_at DESC LIMIT 1), '') AS previous_role,"
+            " COALESCE((SELECT e.reason FROM member_events e WHERE e.discord = m.discord"
+            " AND e.reason LIKE '%revoked: every access removed%' ORDER BY e.id DESC LIMIT 1), '') AS revoke_note,"
+            " has_discord(m.discord_id, m.discord) AS reached"
+            " FROM members m WHERE m.status = 'revoked'"
+        )
+        now = self.clock()
+        with closing(self._connect()) as conn:
+            conn.create_function("has_discord", 2, lambda discord_id, discord:
+                                 identity.has_discord({"discord_id": discord_id, "discord": discord}))
+            filters = [
+                listing.equals("member", "Person", "discord",
+                               listing.values(conn, base, (), "discord"), "Any person"),
+                listing.equals("role", "Previous role", "previous_role",
+                               listing.values(conn, base, (), "previous_role"), "Any previous role"),
+                listing.equals("reason", "Removal type", "removal_kind", [
+                    ("staff", "By staff"),
+                    ("bug", "Bug removal"),
+                    ("inactivity", "Inactivity"),
+                    ("system", "System"),
+                    ("unknown", "Other"),
+                ], "Any reason"),
+                listing.periods("date", "Revoked", "COALESCE(revoked_at, joined_at)", now),
+                listing.Filter("account", "Raye account", [
+                    ("linked", "Raye account linked", "COALESCE(account_id, '') <> ''", ()),
+                    ("none", "No Raye account", "COALESCE(account_id, '') = ''", ())],
+                    any_label="Account"),
+                listing.Filter("discord", "Discord", [
+                    ("linked", "Discord linked", "reached", ()),
+                    ("none", "No Discord", "NOT reached", ())],
+                    any_label="Discord"),
+            ]
+            sorts = [
+                ("revoked", "Recently revoked", "COALESCE(revoked_at, 0) DESC, fold(discord)"),
+                ("oldest_revoked", "Oldest revoked", "COALESCE(revoked_at, 0) ASC, fold(discord)"),
+                ("name", "Name", "fold(discord)"),
+                ("score", "Highest score", "COALESCE(removed_score, score) DESC, fold(discord)"),
+                ("removals", "Most removals", "removals DESC, COALESCE(revoked_at, 0) DESC, fold(discord)"),
+                ("newest", "Newest joined", "joined_at DESC, fold(discord)"),
+            ]
+            rows, bar = listing.run(
+                conn, base, (), filters, sorts, query,
+                ("discord", "github", "specialty", "previous_role", "removal_kind", "revoke_note"),
+            )
+        members = {m["discord"]: m for m in self.members()}
+        out = []
+        for r in rows:
+            item = dict(members[r["discord"]])
+            item["previous_role"] = r["previous_role"] or None
+            item["revoke_note"] = r["revoke_note"] or None
+            out.append(item)
+        return out, bar
 
     def public_members(self):
         with closing(self._connect()) as conn:
@@ -707,6 +770,16 @@ class Team:
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
+            if row is None and app.get("discord_id"):
+                old_row = conn.execute("SELECT * FROM members WHERE discord_id = ?",
+                                       (app["discord_id"],)).fetchone()
+                if old_row is not None:
+                    old_name = old_row["discord"]
+                    for table in ("members", "member_events", "grants", "applications"):
+                        conn.execute("UPDATE %s SET discord = ? WHERE discord = ?" % table,
+                                     (name, old_name))
+                    self._event(conn, name, 0, "Discord name changed from " + old_name, "discord")
+                    row = conn.execute("SELECT * FROM members WHERE discord = ?", (name,)).fetchone()
             roles = json.loads(row["roles"]) if row else []
             github, github_id, source, note = self._github_for(row, app)
             if app.get("github") and (row is None or row["status"] != "active" or
@@ -1524,6 +1597,71 @@ class Team:
                              ("bug" if penalty else "system", discord))
             conn.execute("UPDATE members SET status = 'revoked', revoked_at = ?, roles = '[]',"
                          " suspended = '[]', level3 = 0 WHERE discord = ?", (self.clock(), discord))
+            self._event(conn, discord, 0, text, by)
+        return True
+
+    def unrevoke(self, discord, by, role=None, note=None, clear_penalty=False, end_probation=False):
+        """Restore a revoked member to active status.
+        - Without `role`: reactivates their record so they can re-apply cleanly on the site
+          (or receive a role later from the Team tab).
+        - With `role`: reactivates them and immediately grants that role (Discord role + badge),
+          respecting probation (unless `end_probation=True`) and closed role places.
+        - `clear_penalty=True`: lifts the return penalty (restores previous score, no slow-down)."""
+        if role is not None and role != "" and role not in LEVEL0_ROLES:
+            raise ValueError("role")
+        role = role or None
+        note = (note or "").strip()[:200]
+        now = self.clock()
+        with closing(self._connect()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM members WHERE discord = ? AND status = 'revoked'",
+                               (discord,)).fetchone()
+            if row is None:
+                return False
+            if role and role in CLOSED_ROLES and not conn.execute(
+                    "UPDATE places SET free = free - 1 WHERE role = ? AND free > 0",
+                    (role,)).rowcount:
+                return False
+            score = row["score"]
+            removals = row["removals"]
+            return_due = row["return_due"]
+            slow_until = row["slow_until"]
+            slow_carry = row["slow_carry"]
+            extra = []
+            if clear_penalty:
+                if return_due:
+                    removals = max(0, removals - 1)
+                return_due = 0
+                slow_until = None
+                slow_carry = 0
+                extra.append("return penalty cleared")
+            elif role and return_due:
+                base_score = row["removed_score"] if row["removed_score"] is not None else score
+                score = min(base_score, int(base_score * ia.RETURN_START_FACTOR))
+                return_due = 0
+                slow_until = now + ia.slow_days(removals) * ia.DAY
+                extra.append("score %d, automatic points count half for %d days" % (
+                    score, ia.slow_days(removals)))
+            roles = json.loads(row["roles"] or "[]")
+            probation = 0
+            if role:
+                probation = int(role in STAFF_ROLES and not end_probation)
+                self._role_grants(conn, discord, roles, role, "add", bool(probation))
+            conn.execute(
+                "UPDATE members SET status = 'active', revoked_at = NULL, returned_at = ?,"
+                " score = ?, removals = ?, return_due = ?, slow_until = ?, slow_carry = ?,"
+                " probation = ?, roles = ? WHERE discord = ?",
+                (now, score, removals, return_due, slow_until, slow_carry, probation,
+                 json.dumps(roles), discord))
+            if role:
+                summary = "unrevoked, %s role given" % role
+                if role in STAFF_ROLES and end_probation:
+                    summary += " without probation"
+            else:
+                summary = "unrevoked (may re-apply)"
+            if extra:
+                summary += "; " + ", ".join(extra)
+            text = (note + " (" + summary + ")") if note else summary
             self._event(conn, discord, 0, text, by)
         return True
 

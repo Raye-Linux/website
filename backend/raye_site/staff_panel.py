@@ -161,7 +161,7 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['sanctions', 'Sanctions'], ['reviews', 'Reviews'], ['log', 'Log']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['revoked', 'Revoked'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['sanctions', 'Sanctions'], ['reviews', 'Reviews'], ['log', 'Log']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
   var PROBATION_ROLES = ['moderator'];
@@ -452,6 +452,7 @@ JS = r"""
     $('tools').textContent = ''; $('list').textContent = ''; $('empty').hidden = true;
     if (section === 'applications') { loadApps(); blank('Pick an application.'); }
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
+    if (section === 'revoked') { loadRevoked(); blank('Pick a revoked member.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
     if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
     if (section === 'sanctions') { loadSanctions(); blank('Pick a sanction.'); }
@@ -579,7 +580,13 @@ JS = r"""
     }
     if (a.state === 'blocked') row.appendChild(button('Restore to New', 'plain', function () { move('restore'); }));
     if (a.state === 'accepted') {
-      row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openDetail(); openMember(a.discord); }));
+      row.appendChild(button('Open the member', 'plain', function () {
+        api('GET', 'members/' + encodeURIComponent(a.discord)).then(function (j) {
+          if (!j.ok) { go('team'); blank('Cannot open this member.'); return; }
+          go(j.member.status === 'revoked' ? 'revoked' : 'team');
+          current = j.member.discord; openDetail(); showMember(j.member);
+        });
+      }));
     }
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
@@ -631,6 +638,23 @@ JS = r"""
     });
   }
 
+  function loadRevoked() {
+    var tools = $('tools'); tools.textContent = '';
+    getList('revoked', function (j) {
+      showList(j, j.members, 'Cannot load the revoked members.', 'No revoked member.',
+        function (m) {
+          var bits = [];
+          if (m.revoked_at) bits.push('revoked ' + when(m.revoked_at));
+          bits.push('score ' + (m.removed_score != null ? m.removed_score : m.score));
+          if (m.previous_role) bits.push(m.previous_role);
+          if (m.last_removal) bits.push(m.last_removal);
+          if (m.removals) bits.push(m.removals + (m.removals === 1 ? ' removal' : ' removals'));
+          return [nameOf(m), bits.join(' \u00b7 ')];
+        },
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
+    });
+  }
+
   function addMember() {
     var picked = '';
     unselect(); openDetail();
@@ -676,9 +700,13 @@ JS = r"""
       ['Raye account', acctLabel], ['Discord', m.discord_linked ? 'linked' : 'not linked'],
       ['Raye Community', m.community ? 'account' + (m.community_url ? ': ' + m.community_url : '') : (m.community_known === false ? 'unknown' : 'no account')],
       ['Raye Linux', osLabel],
-      ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
+      ['Role', (m.catalog || []).join(', ')],
+      ['Previous role', m.status === 'revoked' && m.previous_role ? m.previous_role : ''],
+      ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
       ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', githubText(m)], ['Access', m.roles.join(', ')],
-      ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
+      ['Joined', when(m.joined_at)],
+      ['Revoked', m.revoked_at ? when(m.revoked_at) : ''],
+      ['Start score', (m.start_reasons || []).join('\n')],
       ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
       ['Away until', m.away_until ? when(m.away_until) + (m.away_reason ? ', ' + m.away_reason : '') : ''],
       ['Suspended for inactivity', (m.suspended || []).join(', ')],
@@ -699,7 +727,7 @@ JS = r"""
       }));
       note.appendChild(nr); box.appendChild(note);
     }
-    var saved = function (j) { loadTeam(); showMember(j.member, 'Saved.'); };
+    var saved = function (j) { (section === 'revoked' ? loadRevoked : loadTeam)(); showMember(j.member, 'Saved.'); };
     var row = el('div', null, 'row');
     function act(label, opts, cls) {
       opts.path = base + opts.path; opts.done = opts.done || saved;
@@ -755,12 +783,63 @@ JS = r"""
         body: function (v) { return { days: parseInt(v.days, 10) || 0, reason: v.reason }; } });
       if (m.away_until) act('End absence', { text: 'End the absence of ' + m.discord + '?', ok: 'End absence', path: 'away',
         body: function () { return { days: 0 }; } });
-      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? This cannot be undone from here. ' +
-        'Coming back later is slower, unless you tick the bug box. / Le retour sera plus lent, sauf si vous cochez la case bug.',
+      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? They move to the Revoked section and can be unrevoked later. ' +
+        'Coming back later is slower, unless you tick the bug box. / Ils passeront dans la section Revoked et pourront \u00eatre r\u00e9tablis plus tard. Le retour sera plus lent, sauf si vous cochez la case bug.',
         ok: 'Revoke all access', danger: true, path: 'revoke', fields: bugFields(),
         body: function (v) { return { note: v.note, bug: v.bug === true }; } });
     }
-    if (m.status !== 'active' && m.github) actGithub();
+    if (m.status === 'revoked') {
+      var revNote = el('div', null, 'notice');
+      revNote.appendChild(el('p', 'Revoked member. You can unrevoke them so they can re-apply on the site, or restore them directly with a role from here. / Membre r\u00e9voqu\u00e9 : vous pouvez le r\u00e9tablir pour qu\u2019il r\u00e9applique sur le site, ou lui r\u00e9attribuer un r\u00f4le directement ici.'));
+      box.appendChild(revNote);
+      var restoreRoles = rolesFor(ROLES);
+      var pickedRestore = '';
+      if (restoreRoles.length) {
+        var defaultRole = (m.previous_role && restoreRoles.indexOf(m.previous_role) >= 0) ? m.previous_role : restoreRoles[0];
+        var assignFields = [
+          { name: 'role', label: 'Role to assign / R\u00f4le \u00e0 attribuer', input: choice(restoreRoles, defaultRole) },
+          { name: 'note', label: 'Note (kept in the history) / Note (gard\u00e9e dans l\u2019historique)', input: input('text', '', { maxlength: '200' }) }
+        ];
+        if (owner) {
+          assignFields.push({ name: 'end_probation', label: 'Skip probation (gives moderator Discord role right away) / Sans p\u00e9riode d\u2019essai (donne le r\u00f4le mod\u00e9rateur directement)', input: input('checkbox', null, {}) });
+        }
+        if (anyPoints) {
+          assignFields.push({ name: 'clear_penalty', label: 'Clear return penalty and keep previous score / Effacer la p\u00e9nalit\u00e9 de retour et garder le score', input: input('checkbox', null, {}) });
+        }
+        act('Unrevoke & assign role', {
+          title: 'Unrevoke & assign role / R\u00e9tablir avec un r\u00f4le',
+          text: 'Restore ' + nameOf(m) + ' to the active team and give them this role now.',
+          ok: 'Unrevoke & assign', path: 'unrevoke', fields: assignFields,
+          body: function (v) {
+            pickedRestore = v.role;
+            return { role: v.role, note: v.note, end_probation: v.end_probation === true, clear_penalty: v.clear_penalty === true };
+          },
+          done: function (j) {
+            var doneMsg = j.member.probation && PROBATION_ROLES.indexOf(pickedRestore) >= 0
+              ? probationNote(j.member, pickedRestore)
+              : 'Unrevoked and role assigned. / R\u00e9tabli avec son r\u00f4le.';
+            go('team'); current = j.member.discord; openDetail(); showMember(j.member, doneMsg);
+          }
+        }, '');
+      }
+      var reapplyFields = [
+        { name: 'note', label: 'Note (kept in the history) / Note (gard\u00e9e dans l\u2019historique)', input: input('text', '', { maxlength: '200' }) }
+      ];
+      if (anyPoints) {
+        reapplyFields.push({ name: 'clear_penalty', label: 'Clear return penalty / Effacer la p\u00e9nalit\u00e9 de retour', input: input('checkbox', null, {}) });
+      }
+      act('Unrevoke (let them re-apply)', {
+        title: 'Unrevoke / R\u00e9tablir',
+        text: 'Remove the revoked status of ' + nameOf(m) + ' without giving a role yet, so they can re-apply on the site (or receive a role later from Team).',
+        ok: 'Unrevoke', path: 'unrevoke', fields: reapplyFields,
+        body: function (v) { return { note: v.note, clear_penalty: v.clear_penalty === true }; },
+        done: function (j) {
+          go('team'); current = j.member.discord; openDetail();
+          showMember(j.member, 'Unrevoked. They can re-apply on the site or you can give them a role here. / R\u00e9tabli : il peut r\u00e9appliquer sur le site ou recevoir un r\u00f4le ici.');
+        }
+      });
+      if (m.github) actGithub();
+    }
     if (m.inactivity_rules) {
       var rules = el('details', null, 'rules');
       rules.appendChild(el('summary', 'Inactivity and returns / Inactivité et retours'));
@@ -1143,7 +1222,7 @@ JS = r"""
   }
 
   // every section's list is cut in pages by the server
-  var LISTS = { applications: loadApps, team: loadTeam, tasks: loadTasks, proposals: loadProposals,
+  var LISTS = { applications: loadApps, team: loadTeam, revoked: loadRevoked, tasks: loadTasks, proposals: loadProposals,
     sanctions: loadSanctions, reviews: loadReviews, log: loadLog };
 
   // ---- start

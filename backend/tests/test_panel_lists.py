@@ -272,19 +272,63 @@ class TeamListTests(ListCase):
         self.member("draws", 20, ("other",), specialty="designer")
         self.member("asleep", 5, suspended='["developer"]')
         self.member("left", 90, status="revoked")
-        self.assertEqual(self.names(), ["new.mod", "left", "dev", "draws", "asleep"])
-        self.assertEqual(self.names(sort="score"), ["left", "dev", "draws", "new.mod", "asleep"])
+        # Team tab shows active members only; revoked members live in /api/staff/revoked
+        self.assertEqual(self.names(), ["new.mod", "dev", "draws", "asleep"])
+        self.assertEqual(self.names(sort="score"), ["dev", "draws", "new.mod", "asleep"])
         self.assertEqual(self.names(role="moderator"), ["new.mod"])
         self.assertEqual(self.names(role="other:designer"), ["draws"])
-        self.assertEqual(self.names(level="-1"), ["left"])
         self.assertEqual(self.names(level="1"), ["dev", "asleep"])
         self.assertEqual(self.names(probation="yes"), ["new.mod"])
         self.assertEqual(self.names(activity="suspended"), ["asleep"])
-        self.assertEqual(self.names(status="revoked"), ["left"])
         data = self.get("members")
         self.assertEqual(self.counts(data, "level")["1"], 2)
+        self.assertNotIn("left", json.dumps(data))
         self.assertNotIn("@example.org", json.dumps(data))
         self.assertEqual(self.names(q="dev@example"), [])
+
+
+class RevokedListTests(ListCase):
+    def add_revoked(self, name, role, score, age_days=0, note="", bug=False, removals=1,
+                    account_id=None, discord_id=None):
+        self.app.team.add_member(name, name + "@hidden.example.org", role, "owner")
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET score = ?, account_id = ?, discord_id = ? WHERE discord = ?",
+                         (score, account_id, discord_id, name))
+        self.app.team.revoke(name, "owner", note=note, bug=bug)
+        with closing(self.app.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET revoked_at = ?, removals = ? WHERE discord = ?",
+                         (self.clock() - age_days * DAY, removals, name))
+
+    def names(self, **params):
+        return [m["discord"] for m in self.get("revoked", **params)["members"]]
+
+    def test_revoked_list_is_separate_filterable_sortable_and_private(self):
+        self.app.team.add_member("active.dev", "active@hidden.example.org", "developer", "owner")
+        self.add_revoked("atomic", "moderator", 102, age_days=2, note="Fully quitting", removals=1,
+                         account_id="11111111-1111-1111-1111-111111111111", discord_id="1001")
+        self.add_revoked("buggy", "developer", 45, age_days=10, note="sync error", bug=True, removals=0,
+                         discord_id="1002")
+        self.add_revoked("repeat.mod", "moderator", 60, age_days=40, note="left twice", removals=3)
+        # Active members never appear in revoked
+        self.assertEqual(self.names(), ["atomic", "buggy", "repeat.mod"])
+        self.assertEqual(self.names(sort="oldest_revoked"), ["repeat.mod", "buggy", "atomic"])
+        self.assertEqual(self.names(sort="name"), ["atomic", "buggy", "repeat.mod"])
+        self.assertEqual(self.names(sort="score"), ["atomic", "repeat.mod", "buggy"])
+        self.assertEqual(self.names(sort="removals"), ["repeat.mod", "atomic", "buggy"])
+        # Filter by person, previous role, removal type, date, account, search
+        self.assertEqual(self.names(member="atomic"), ["atomic"])
+        self.assertEqual(self.names(role="moderator"), ["atomic", "repeat.mod"])
+        self.assertEqual(self.names(reason="bug"), ["buggy"])
+        self.assertEqual(self.names(reason="staff"), ["atomic", "repeat.mod"])
+        self.assertEqual(self.names(date="7d"), ["atomic"])
+        self.assertEqual(self.names(date="older"), ["repeat.mod"])
+        self.assertEqual(self.names(account="linked"), ["atomic"])
+        self.assertEqual(self.names(q="quitting"), ["atomic"])
+        data = self.get("revoked")
+        self.assertNotIn("active.dev", json.dumps(data))
+        self.assertNotIn("hidden.example", json.dumps(data))
+        self.assertEqual(self.names(q="hidden.example"), [])
+        self.assertEqual(data["members"][0]["previous_role"], "moderator")
 
 
 class ReviewListTests(ListCase):
@@ -321,7 +365,7 @@ class StaffRoleTests(ListCase):
     def test_no_filter_gives_a_moderator_or_an_admin_more_than_the_owner(self):
         self.app.team.add_member("dev.one", "dev.one@hidden.example.org", "beta", "owner")
         paths = ("applications", "applications?state=any&sort=name", "members", "members?q=dev",
-                 "reviews?state=any", "log?sort=oldest")
+                 "revoked", "revoked?sort=name", "reviews?state=any", "log?sort=oldest")
         for who in ("account:mod.one", "admin:boss"):
             for path in paths:
                 self.as_staff("staff:chief")

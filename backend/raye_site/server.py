@@ -377,11 +377,16 @@ class App:
 
     def _auto_decide_application(self, ref, decision, reason):
         """Apply an AI application decision ('accept' or 'decline') automatically.
-        Returns True when the application was decided automatically (no human needed)."""
+        Returns True when the application was decided automatically (no human needed).
+        Owner-managed roles (such as moderator) always wait for human review."""
         row = self.join.store.get(ref)
         if not row or row["status"] != "pending" or row.get("moderation") == "restored":
             return False
         note = ("AI review: " + reason) if reason else "AI review"
+        if row["role"] in team.OWNER_ROLES:
+            if reason:
+                self.staff.add_note(ref, "ai", "AI review (%s): %s" % (decision, reason))
+            return False
         if decision == "accept" and row.get("moderation") == "clear":
             try:
                 if self.staff.act(ref, "accepted", "ai", note) == "accepted":

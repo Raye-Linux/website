@@ -8,12 +8,14 @@
     POST /api/staff/applications/<ref>/state        {"action": in_review|new|accepted|declined|role_given, "note"}
     POST /api/staff/applications/<ref>/note         {"text"}
     GET  /api/staff/log                             what staff did
-    GET  /api/staff/members                         the team, with level and score
+    GET  /api/staff/members                         the active team, with level and score
+    GET  /api/staff/revoked                         revoked members, filterable and sortable
     GET  /api/staff/members/<discord>               one member: score history, access
     POST /api/staff/members/<discord>/event         {"points", "reason", "red"}
     POST /api/staff/members/<discord>/flag          {"field": probation|frozen|level3, "value"}
     POST /api/staff/members/<discord>/revoke        {"note", "bug"}: every access removed at once
                                                     (bug: the note starts with BUG:, no return penalty)
+    POST /api/staff/members/<discord>/unrevoke      {"role", "note", "clear_penalty", "end_probation"}
     POST /api/staff/members/<discord>/away          {"days" 0-90, "reason"}: absence, no inactivity loss
     POST /api/staff/members/<discord>/github        {"login"}
     POST /api/staff/members/<discord>/role          {"role", "add": true|false, "note", "bug"}
@@ -119,6 +121,10 @@ def handle(h, method, path, query):
             return ok({"key": app.notifier.public_key()})
         if tail == "members" and sf.team:
             rows, bar = sf.team.page(query)
+            return ok({"members": rows, "list": bar,
+                       "admin_places": sf.team.free_places("admin")})
+        if tail == "revoked" and sf.team:
+            rows, bar = sf.team.revoked_page(query)
             return ok({"members": rows, "list": bar,
                        "admin_places": sf.team.free_places("admin")})
         if tail == "proposals" and getattr(app, "proposals", None):
@@ -400,8 +406,8 @@ def _bug_note(note):
     return note if is_bug_note(note) else BUG_PREFIX + " " + (note or "removed because of a bug")
 
 
-# points, probation, roles, and whose pull requests count: not on oneself
-OWN_RECORD = ("event", "flag", "role", "github")
+# points, probation, roles, unrevoke, and whose pull requests count: not on oneself
+OWN_RECORD = ("event", "flag", "role", "github", "unrevoke")
 
 
 def _member_action(sf, who, name, action, fields, ok, fail):
@@ -422,6 +428,27 @@ def _member_action(sf, who, name, action, fields, ok, fail):
             if not _owner(who) and target.get("level3"):
                 return fail(403, "owner_only")
             done = team.revoke(name, who, note=_note(fields), bug=fields.get("bug") is True)
+        elif action == "unrevoke":
+            raw_role = fields.get("role")
+            if raw_role is not None and not isinstance(raw_role, str):
+                return fail(400, "bad_request")
+            role = (raw_role or "").strip()
+            clear_penalty = fields.get("clear_penalty") is True
+            end_probation = fields.get("end_probation") is True
+            if role and role in st_staff_roles() and not _owner(who):
+                return fail(403, "owner_only")
+            if role and role in team_mod.CLOSED_ROLES:
+                refused = _closed_refusal(sf, who, name, role)
+                if refused:
+                    return fail(*refused)
+            if clear_penalty and not _the_owner(who, team):
+                return fail(403, "owner_only")
+            if end_probation and not _owner(who):
+                return fail(403, "owner_only")
+            done = team.unrevoke(
+                name, who, role=role or None, note=_note(fields),
+                clear_penalty=clear_penalty, end_probation=end_probation,
+            )
         elif action == "role":
             role = fields.get("role")
             if role in st_staff_roles() and not _owner(who):
