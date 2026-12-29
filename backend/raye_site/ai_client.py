@@ -143,6 +143,8 @@ def ask_claude_text(claude_key, messages, *, system=None, model=None, max_tokens
         raise ValueError("invalid Claude response")
     if data.get("stop_reason") == "refusal":
         raise ValueError("Claude refusal")
+    if data.get("stop_reason") == "max_tokens":
+        log.warning("Claude response truncated at max_tokens=%d", max_tokens)
     text = "".join(
         b.get("text", "") for b in (data.get("content") or [])
         if isinstance(b, dict) and b.get("type") == "text"
@@ -167,9 +169,9 @@ def chat_json(ollama_url, ollama_model, prompt, *, system=None, timeout=40, num_
             raw = ask_claude_text(
                 claude_key,
                 [{"role": "user", "content": prompt}],
-                system=system,
+                system=system or "Return ONLY a single valid, concise JSON object with no markdown fences and no surrounding prose.",
                 model=claude_model,
-                max_tokens=max(1024, num_predict * 4),
+                max_tokens=max(4096, num_predict * 8),
                 timeout=min(max(timeout, CLAUDE_TIMEOUT), 60),
                 opener=claude_opener or opener,
                 max_bytes=max(max_bytes, 524288),
