@@ -121,9 +121,13 @@ class TeamTests(unittest.TestCase):
 
     def test_moderators_start_in_probation_without_the_role(self):
         self.staff.act(self.submit(role="moderator", discord="mod.one"), "accepted", "owner")
-        self.assertEqual(self.grants(), [])
+        self.assertEqual(self.grants(), [("discord", "moderator_probation", "add")])
         self.team.set_flag("mod.one", "probation", False, "owner")
-        self.assertEqual(self.grants(), [("discord", "moderator", "add")])
+        self.assertEqual(self.grants(), [
+            ("discord", "moderator_probation", "add"),
+            ("discord", "moderator", "add"),
+            ("discord", "moderator_probation", "remove"),
+        ])
 
     def test_level_2_needs_70_and_three_days_and_no_red_flag(self):
         self.staff.act(self.submit(), "accepted", "owner")

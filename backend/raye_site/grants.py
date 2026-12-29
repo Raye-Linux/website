@@ -442,6 +442,12 @@ def after_grants(db_path, conf, make_discord):
     def presence():
         inactivity.check_server_presence(db_path, make_discord())
 
+    def probation_job():
+        from . import probation
+        res = probation.process(db_path, make_discord(), conf)
+        if res["roles_fixed"] or res["tasks_created"] or res["graduated"]:
+            log.info("probation: %s", res)
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
@@ -449,6 +455,7 @@ def after_grants(db_path, conf, make_discord):
     for name, job in (("the Discord roster", roster), ("the Discord activity", activity),
                       ("the sanctions", lambda: sanctions.apply(db_path)),
                       ("the moderation actions AI review", mod_actions),
+                      ("the moderator probation checks", probation_job),
                       ("the good things on Discord", good),
                       ("the 72h server presence check", presence),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),

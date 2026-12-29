@@ -822,6 +822,11 @@ class Team:
                 if "discord:" + key not in roles:
                     roles.append("discord:" + key)
                     self._queue(conn, name, "discord", key, "add")
+            if staff_role and not any("discord:" + k in roles for k in PROMOTED_ROLES.get(role, [])):
+                for key in PROBATION_ROLES.get(role, []):
+                    if "discord:" + key not in roles:
+                        roles.append("discord:" + key)
+                        self._queue(conn, name, "discord", key, "add")
             badge = BADGES.get(role)
             if badge and "badge:" + badge not in roles:
                 roles.append("badge:" + badge)

@@ -718,7 +718,7 @@ JS = r"""
     var base = 'members/' + encodeURIComponent(m.discord) + '/';
     if (m.status === 'active' && m.probation) {
       var note = el('div', null, 'notice');
-      note.appendChild(el('p', 'In probation. Their Discord staff role (moderator) is given only when you end the probation.'));
+      note.appendChild(el('p', 'In probation (Moderator Probation role active). Graduates automatically to full Moderator after answering 3+ member questions and handling at least 1 ticket — or end probation manually below.'));
       var nr = el('div', null, 'row');
       nr.appendChild(button('End probation (gives the Discord role)', null, function () {
         ask(area, { text: 'End the probation of ' + m.discord + '? Their Discord role is queued now.', ok: 'End probation',
