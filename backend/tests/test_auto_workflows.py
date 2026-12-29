@@ -453,6 +453,82 @@ class PersonalizedRoleTasksTests(unittest.TestCase):
         self.assertEqual(by_src["admin-audit"]["assignee"], "lead_team")
         self.assertEqual(by_src["es-l10n"]["assignee"], "maria_es")
 
+    def test_hourly_bugs_mode_translator_plan_due_days_and_fill_all(self):
+        self._add_applicant_member(
+            "fr_one", "translator", "French, English",
+            "French localization", "Translating Raye Linux to French.", github="frone",
+        )
+        self._add_applicant_member(
+            "fr_two", "translator", "Français, English",
+            "French proofreading", "Helping translate Raye apps into French.", github="frtwo",
+        )
+        self._add_applicant_member(
+            "id_solo", "translator", "Indonesian",
+            "Indonesian PO files", "Translating Raye Linux to Indonesian.", github="idsolo",
+        )
+        self._add_applicant_member(
+            "dev_a", "developer", "English",
+            "Python backend", "Fixing Raye Linux bugs.", github="deva",
+        )
+
+        profiles = self.props.member_profiles()
+        _, w1, w2, plan = proposals.translator_plan(profiles, self.now)
+        self.assertIn("French (2 available translators", plan)
+        self.assertIn("SPLIT", plan)
+        self.assertIn("Indonesian (SOLO translator: id_solo)", plan)
+        self.assertIn(w1, plan)
+        self.assertIn(w2, plan)
+
+        calls = []
+
+        def two_pass_ai(prompt):
+            calls.append(prompt)
+            if len(calls) == 1:
+                # Pass 1 returns a stray idea (must be filtered in bugs mode) + 2 tasks
+                return json.dumps({"tasks": [
+                    {"title": "Monthly splash screen redesign", "details": "Idea only",
+                     "skill": "developer", "points": 5, "size": "M", "access": "repo",
+                     "kind": "idea", "source": "idea-1", "target": "dev_a", "confidence": 0.9},
+                    {"title": "Fix settings crash on launch", "details": "Fix in Raye-Linux/settings dev.",
+                     "skill": "developer", "points": 5, "size": "S", "access": "repo",
+                     "kind": "bug", "source": "bug-1", "target": "dev_a", "due_days": 7, "confidence": 0.9},
+                    {"title": "Translate Raye 4.0 to Indonesian before 5.0",
+                     "details": f"Milestone 1 ({w1}): settings/installer. Milestone 2 ({w2}): apps/desktop.",
+                     "skill": "translator", "points": 8, "size": "L", "access": "repo",
+                     "kind": "other", "source": "id-50", "target": "id_solo", "due_days": 14, "confidence": 0.9},
+                ]})
+            # Pass 2 covers the 2 remaining French translators with split tasks
+            return json.dumps({"tasks": [
+                {"title": "French translation Part 1: installer and settings",
+                 "details": "Translate Raye-Linux/installer and settings po/fr.",
+                 "skill": "translator", "points": 5, "size": "M", "access": "repo",
+                 "kind": "other", "source": "fr-p1", "target": "fr_one", "due_days": 10, "confidence": 0.9},
+                {"title": "French translation Part 2: apps and desktop",
+                 "details": "Translate Raye-Linux/apps and desktop po/fr.",
+                 "skill": "translator", "points": 5, "size": "M", "access": "repo",
+                 "kind": "other", "source": "fr-p2", "target": "fr_two", "due_days": 10, "confidence": 0.9},
+            ]})
+
+        ids = self.props.generate("# Bugs\n- Settings crash", two_pass_ai, mode="bugs", fill_all=True)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(ids), 4)
+        # Idea was filtered out in hourly bugs mode, and every idle member is now covered!
+        self.assertEqual(self.props.member_profiles(), [])
+        by_src = {self.props.get(pid)["source"]: self.props.get(pid) for pid in ids}
+        self.assertNotIn("idea-1", by_src)
+        id_task = self.tasks.get(by_src["id-50"]["task_id"])
+        self.assertEqual(id_task["due_days"], 14)
+        # Verify Rules.sweep honors due_days=14 (not late at 10 days, late at 15 days)
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE tasks SET state='taken', assignee='id_solo', taken_at=? WHERE id=?",
+                         (self.now, id_task["id"]))
+        rules = tr.Rules(self.tasks)
+        rules.init()
+        self.now += 10 * DAY
+        self.assertEqual(rules.sweep(), [])
+        self.now += 5 * DAY
+        self.assertEqual(rules.sweep(), [id_task["id"]])
+
 
 if __name__ == "__main__":
     unittest.main()

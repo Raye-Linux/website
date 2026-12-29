@@ -99,13 +99,15 @@ def build_backlog(bugs=(), ideas=(), github_scan_md="", claude_notes_md=""):
 
 def sync_live_backlog(conf, discord, output_path, *,
                       github_scan_path="/var/lib/raye-site/github-scan.md",
-                      claude_notes_path="/var/lib/raye-site/claude-notes.md"):
-    """Fetch live Discord #bugs + #ideas and merge with VM 114 GitHub/Claude scans."""
+                      claude_notes_path="/var/lib/raye-site/claude-notes.md",
+                      include_ideas=True, include_claude=True):
+    """Fetch live Discord #bugs (+ optionally #ideas) and merge with VM 114 scans."""
     guild_id = conf.get("guild")
     bugs_ch = conf.get("bugs_channel") or DEFAULT_BUGS_CHANNEL
     ideas_ch = conf.get("ideas_channel") or DEFAULT_IDEAS_CHANNEL
     bugs = fetch_forum_threads(discord, guild_id, bugs_ch) if guild_id and discord else []
-    ideas = fetch_forum_threads(discord, guild_id, ideas_ch) if guild_id and discord else []
+    ideas = (fetch_forum_threads(discord, guild_id, ideas_ch)
+             if include_ideas and guild_id and discord else [])
     github_md = ""
     if github_scan_path and os.path.isfile(github_scan_path):
         try:
@@ -113,7 +115,7 @@ def sync_live_backlog(conf, discord, output_path, *,
         except OSError:
             pass
     claude_md = ""
-    if claude_notes_path and os.path.isfile(claude_notes_path):
+    if include_claude and claude_notes_path and os.path.isfile(claude_notes_path):
         try:
             claude_md = Path(claude_notes_path).read_text(encoding="utf-8")
         except OSError:

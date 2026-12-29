@@ -24,6 +24,7 @@ task, done, or in an open pull request; and the ideas the owner gave to
 developers until RESERVED_UNTIL."""
 
 import calendar
+import datetime
 import json
 import logging
 import os
@@ -61,10 +62,28 @@ CREATE TABLE IF NOT EXISTS proposals (
     kind TEXT NOT NULL DEFAULT 'other', source TEXT NOT NULL, confidence REAL NOT NULL,
     assignee TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'proposed'
         CHECK (state IN ('proposed', 'accepted', 'rejected')),
-    task_id INTEGER, decided_by TEXT, decided_at REAL, created_at REAL NOT NULL
+    task_id INTEGER, decided_by TEXT, decided_at REAL, created_at REAL NOT NULL,
+    due_days INTEGER
 );
 CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
+
+MODE_NOTES = {
+    "bugs": (
+        "RUN MODE: HOURLY BUGS & FULL-TEAM COVERAGE SCAN. "
+        "Focus strictly on BUG FIXES (kind='bug') and concrete role tasks (translator, beta/beta-dev, "
+        "moderator, team, admin, other) so EVERY available member gets a clear task. "
+        "Do NOT generate monthly feature ideas (kind='idea') in this hourly scan — ideas are scanned daily."
+    ),
+    "ideas": (
+        "RUN MODE: DAILY IDEAS & RELEASE SCAN. "
+        "Include urgent BUG FIXES (kind='bug') first, then high-impact monthly IDEAS (kind='idea', "
+        "due_days=30) and full-team coverage for every available member."
+    ),
+    "full": (
+        "RUN MODE: FULL DAILY SCAN (bugs first, high-impact monthly ideas second, full-team coverage)."
+    ),
+}
 
 PROMPT = (
     "You help the Raye Linux team turn its Discord #bugs, Discord #ideas, GitHub repository "
@@ -72,44 +91,130 @@ PROMPT = (
     "tasks so nobody gets lost and everyone knows exactly where to go and what to do. "
     "Reply with JSON only: {\"tasks\": [ ... ]}. Each task has: "
     "title (4 to 120 characters), details (clear step-by-step instructions naming the exact "
-    "repository, path, channel, or page to go to and how to verify it), skill (one of %s), "
-    "points (1 to %d: 3 small, 5 medium, 8 or more big), size (S under a day, M one session, "
-    "L several), access (none for testing/moderation/team/admin/non-code, repo when a GitHub PR "
-    "is needed, lab only when the lab server is needed), kind (bug, idea, maintenance, website, "
-    "server or other), source (the backlog title/id or member role track it comes from), "
-    "target (optional exact Discord username from AVAILABLE MEMBERS when tailored to that "
-    "person's application), and confidence (0 to 1: how sure you are the task is clear and doable).\n"
-    "ROLE-SPECIFIC & PERSONALIZATION RULES:\n"
-    "1) Always read AVAILABLE MEMBERS and match tasks to their exact roles and application details "
-    "(languages, skills, hardware, specialty, why they joined) so every active role gets clear, "
-    "actionable work:\n"
-    "   - developer: prioritize BUG FIXES (kind='bug', weekly cadence) first, then high-impact "
-    "monthly ideas (kind='idea'), matching their stack and naming the exact Raye-Linux/<repo> "
-    "and dev branch (access='repo').\n"
-    "   - translator: match the EXACT language(s) in their application, naming the exact repo "
-    "and translation files (po/, locales/, or website pages) to translate or proofread "
-    "(access='repo' if GitHub linked, else 'none').\n"
-    "   - beta / public-beta / beta-dev: concrete testing checklists tailored to the hardware "
-    "or setup in their application (beta-dev tests Raye 4.0 Dev builds and new fixes; beta and "
-    "public-beta test release/beta updates and bug reproductions), stating exact steps and where "
-    "to report logs/screenshots (access='none').\n"
-    "   - moderator: Discord community & #bugs/#ideas triage, checking reports, helping newcomers "
-    "or keeping threads clean (access='none').\n"
-    "   - team (Raye Team): cross-team coordination, reviewing open proofs/PRs, triaging bugs, "
-    "unblocking contributors, or release checks (access='none').\n"
-    "   - admin: team administration, reviewing pending applications/roles, checking permissions "
-    "or release readiness, handling escalations (access='none').\n"
-    "   - other: match their specialty (designer/animator/writer/events/support) and application "
-    "skills (access='none').\n"
-    "2) Put real BUG FIXES (kind='bug') FIRST — bug fixes are always top priority (weekly cadence).\n"
-    "3) Only include genuinely high-impact, useful IDEAS (kind='idea') for the monthly release "
-    "cycle; skip trivial, vague, low-value, or noisy suggestions.\n"
-    "4) Spread tasks across different available roles and members (at most one targeted task per "
-    "available member). Never invent a bug that is not supported by the text. Skip anything "
-    "already listed under ALREADY. At most %d tasks.\n\n"
+    "repository, path, channel, or page to go to, verification steps, and milestone dates when "
+    "relevant), skill (one of %s), points (1 to %d: 3 small, 5 medium, 8 or more big), "
+    "size (S under a day, M one session, L several), access (none for testing/moderation/team/"
+    "admin/non-code, repo when a GitHub PR is needed, lab only when the lab server is needed), "
+    "kind (bug, idea, maintenance, website, server or other), source (a unique short id/title "
+    "including part/member suffix when split), target (exact Discord username from AVAILABLE "
+    "MEMBERS when tailored to that person), due_days (optional integer 3..60: 7 for bugs, "
+    "14 for solo full-language translation tasks, 10 for split translation tasks, 30 for monthly "
+    "ideas), and confidence (0 to 1: how sure you are the task is clear and doable).\n"
+    "%s\n"
+    "ROLE-SPECIFIC, SPLITTING & FULL-COVERAGE RULES:\n"
+    "1) FULL COVERAGE: Try to give EVERY member listed in AVAILABLE MEMBERS one concrete, useful "
+    "task tailored to their role and application profile (at most 1 task per member) so nobody "
+    "stays idle.\n"
+    "2) SPLIT BIG DEVELOPER TASKS: When a bug fix or feature is large (size='L' or touches "
+    "multiple components/repos), SPLIT it into 2 or 3 non-overlapping sub-tasks (e.g. Part 1: "
+    "backend/service, Part 2: UI/settings, Part 3: tests/packaging) and assign each sub-task to "
+    "a DIFFERENT available developer via target.\n"
+    "3) TRANSLATORS & RELEASE SCHEDULE (Raye 4.0 is not released yet; goal is full translation "
+    "before Raye 5.0, giving translators 1 to 2 weeks with smart milestone dates): follow the "
+    "TRANSLATOR LANGUAGE PLAN below strictly — split across translators when 2+ share a language; "
+    "give the full language scope with 2 smart milestone dates (Week 1 and Week 2) and due_days=14 "
+    "when only 1 translator covers that language.\n"
+    "4) OTHER ROLES (read each person's application):\n"
+    "   - developer: BUG FIXES first (kind='bug', due_days=7), naming exact Raye-Linux/<repo> and dev branch (access='repo').\n"
+    "   - beta / public-beta / beta-dev: concrete testing checklists matched to their hardware/setup "
+    "(beta-dev tests Raye 4.0 Dev builds & fixes; beta/public-beta test beta updates & bug repros), "
+    "stating exact steps and where to post logs/screenshots (access='none').\n"
+    "   - moderator: Discord community & #bugs/#ideas triage, reviewing reports or helping newcomers (access='none').\n"
+    "   - team (Raye Team): cross-team coordination, reviewing open proofs/PRs, triaging #bugs, unblocking members (access='none').\n"
+    "   - admin: team administration, auditing pending applications/roles/permissions, release readiness (access='none').\n"
+    "   - other: match their specialty (designer/animator/writer/events/support) and application skills (access='none').\n"
+    "5) Put real BUG FIXES (kind='bug') FIRST. Never invent a bug that is not supported by the text. "
+    "Skip anything already listed under ALREADY. Generate up to %d tasks.\n\n"
+    "TRANSLATOR LANGUAGE PLAN (Today: %s | Week 1 milestone: %s | Week 2 milestone: %s):\n%s\n\n"
     "AVAILABLE MEMBERS (from applications & team profiles):\n%s\n\n"
     "ALREADY:\n%s\n\nBACKLOG:\n%s")
 MAX_TASKS = 12
+MAX_RUN_TASKS = 24
+
+_LANG_ALIASES = {
+    "français": "French", "francais": "French", "french": "French", "fr": "French",
+    "english": "English", "anglais": "English", "en": "English",
+    "deutsch": "German", "german": "German", "allemand": "German", "de": "German",
+    "español": "Spanish", "espanol": "Spanish", "spanish": "Spanish", "espagnol": "Spanish", "es": "Spanish",
+    "indonesian": "Indonesian", "bahasa indonesia": "Indonesian", "id": "Indonesian",
+    "ukrainian": "Ukrainian", "ukrainien": "Ukrainian", "uk": "Ukrainian",
+    "russian": "Russian", "russe": "Russian", "ru": "Russian",
+    "arabic": "Arabic", "arabe": "Arabic", "ar": "Arabic",
+    "portuguese": "Portuguese", "portugais": "Portuguese", "pt": "Portuguese",
+    "italian": "Italian", "italien": "Italian", "it": "Italian",
+    "polish": "Polish", "polonais": "Polish", "pl": "Polish",
+    "turkish": "Turkish", "turc": "Turkish", "tr": "Turkish",
+    "dutch": "Dutch", "néerlandais": "Dutch", "nl": "Dutch",
+    "romanian": "Romanian", "roumain": "Romanian", "ro": "Romanian",
+    "hungarian": "Hungarian", "hongrois": "Hungarian", "hu": "Hungarian",
+    "japanese": "Japanese", "japonais": "Japanese", "ja": "Japanese",
+    "korean": "Korean", "coréen": "Korean", "ko": "Korean",
+    "chinese": "Chinese", "chinois": "Chinese", "zh": "Chinese",
+    "thai": "Thai", "th": "Thai",
+    "vietnamese": "Vietnamese", "vi": "Vietnamese",
+    "czech": "Czech", "cs": "Czech",
+    "swedish": "Swedish", "sv": "Swedish",
+}
+
+
+def parse_target_languages(raw):
+    """Extract normalized non-English target languages from an application's languages field."""
+    if not raw:
+        return []
+    found = []
+    low = raw.lower()
+    for alias, canon in _LANG_ALIASES.items():
+        if re.search(r"(?<![a-z])" + re.escape(alias) + r"(?![a-z])", low):
+            if canon not in found:
+                found.append(canon)
+    if not found:
+        for part in re.split(r"[,;/&\n]+", raw):
+            tok = part.strip().title()
+            if 2 <= len(tok) <= 24 and tok not in found:
+                found.append(tok)
+    non_en = [lang for lang in found if lang != "English"]
+    return non_en or found
+
+
+def translator_plan(profiles, now):
+    """Build a release-aware split/solo plan for available translators before Raye 5.0."""
+    today = datetime.datetime.fromtimestamp(now, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+    week1 = datetime.datetime.fromtimestamp(now + 7 * 86400, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+    week2 = datetime.datetime.fromtimestamp(now + 14 * 86400, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+    groups = {}
+    unspecified = []
+    for p in profiles:
+        if "translator" not in p.get("roles", ()):
+            continue
+        langs = parse_target_languages(p.get("languages", ""))
+        if not langs:
+            unspecified.append(p["discord"])
+            continue
+        primary = langs[0]
+        groups.setdefault(primary, []).append(p["discord"])
+    lines = []
+    for lang, members in sorted(groups.items()):
+        if len(members) >= 2:
+            lines.append(
+                f"- {lang} ({len(members)} available translators: {', '.join(members)}): "
+                f"SPLIT the Raye 4.0->5.0 {lang} translation across all {len(members)} translators "
+                f"into non-overlapping parts (e.g. installer/settings/store vs apps/desktop/handbook), "
+                f"due_days=10, milestone {week1} and final PR by {week2}."
+            )
+        else:
+            lines.append(
+                f"- {lang} (SOLO translator: {members[0]}): give {members[0]} ONE complete "
+                f"Raye 4.0->5.0 {lang} translation task before Raye 5.0 release (4.0 is not out yet), "
+                f"due_days=14, with 2 milestone dates in details: Milestone 1 by {week1} "
+                f"(settings, installer, store) and Milestone 2 by {week2} (apps, desktop, remaining strings)."
+            )
+    if unspecified:
+        lines.append(
+            f"- Unspecified language translators ({', '.join(unspecified)}): assign a translation "
+            f"QA/proofreading task in their native language (due_days=14, milestones {week1} / {week2})."
+        )
+    text = "\n".join(lines) if lines else "(no available translators right now)"
+    return today, week1, week2, text
 
 
 def parse_backlog(text):
@@ -139,7 +244,7 @@ def reserved(title):
     return any(set(keys) <= got for keys in RESERVED)
 
 
-def ollama_ai(url, model, timeout=120, opener=None, claude_key=None, claude_model=None):
+def ollama_ai(url, model, timeout=180, opener=None, claude_key=None, claude_model=None):
     """A callable(prompt) -> text for generate(): local Ollama first, Claude Haiku fallback."""
     if not url and not claude_key:
         return None
@@ -149,7 +254,7 @@ def ollama_ai(url, model, timeout=120, opener=None, claude_key=None, claude_mode
             try:
                 return ai_client.ask_ollama_raw(
                     url, model, [{"role": "user", "content": prompt}],
-                    fmt="json", timeout=timeout, num_predict=1800, temperature=0.2,
+                    fmt="json", timeout=timeout, num_predict=3200, temperature=0.2,
                     opener=opener, max_bytes=1 << 20,
                 )
             except Exception as exc:
@@ -159,7 +264,7 @@ def ollama_ai(url, model, timeout=120, opener=None, claude_key=None, claude_mode
                             type(exc).__name__)
         return ai_client.ask_claude_text(
             claude_key, [{"role": "user", "content": prompt}],
-            model=claude_model, max_tokens=4096, timeout=min(timeout, 60),
+            model=claude_model, max_tokens=4096, timeout=min(timeout, 90),
             opener=opener, max_bytes=1 << 20,
         )
     return ask
@@ -194,10 +299,18 @@ def _clean(d):
         conf = max(0.0, min(1.0, float(d.get("confidence", 0.5))))
     except (KeyError, TypeError, ValueError):
         return None
+    due_days = d.get("due_days")
+    if due_days is not None and due_days != "":
+        try:
+            due_days = max(tk.DUE_DAYS_MIN, min(tk.DUE_DAYS_MAX, int(due_days)))
+        except (TypeError, ValueError):
+            due_days = None
+    else:
+        due_days = None
     target = str(d.get("target") or "").strip().lower()[:60]
     return {"title": title, "details": details, "skill": skill, "points": points, "size": size,
             "access": access, "kind": kind, "confidence": conf, "target": target,
-            "source": str(d.get("source") or title)[:80]}
+            "due_days": due_days, "source": str(d.get("source") or title)[:80]}
 
 
 class Proposals:
@@ -211,6 +324,10 @@ class Proposals:
     def init(self):
         with closing(self._connect()) as conn:
             conn.executescript(SCHEMA)
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(proposals)")}
+            if "due_days" not in cols:
+                conn.execute("ALTER TABLE proposals ADD COLUMN due_days INTEGER")
+            conn.commit()
 
     # settings
 
@@ -363,13 +480,16 @@ class Proposals:
             lines.append(" | ".join(bits))
         return "\n".join(lines)[:8000]
 
-    def generate(self, backlog, ai, open_prs=()):
-        """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
-        self.last_error = None
+    def _generate_pass(self, backlog, ai, open_prs, profiles, mode, budget):
         known = self._known_titles()
         already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
-        roster = self.format_profiles(self.member_profiles())
-        prompt = PROMPT % (", ".join(tk.SKILLS), tm.EVENT_MAX, MAX_TASKS, roster, already, backlog[:26000])
+        roster = self.format_profiles(profiles)
+        today, week1, week2, tplan = translator_plan(profiles, self.clock())
+        mode_note = MODE_NOTES.get(mode, MODE_NOTES["full"])
+        prompt = PROMPT % (
+            ", ".join(tk.SKILLS), tm.EVENT_MAX, mode_note, budget,
+            today, week1, week2, tplan, roster, already, backlog[:24000],
+        )
         try:
             raw = ai(prompt)
         except Exception as exc:
@@ -377,10 +497,13 @@ class Proposals:
             log.info("task AI not reached (%s)", self.last_error)
             return []
         cleaned = []
-        for d in _items(raw)[:MAX_TASKS]:
+        for d in _items(raw)[:budget]:
             item = _clean(d)
-            if item is not None:
-                cleaned.append(item)
+            if item is None:
+                continue
+            if mode == "bugs" and item["kind"] == "idea":
+                continue
+            cleaned.append(item)
         # Always prioritize bug fixes first before feature ideas or other tasks
         cleaned.sort(key=lambda it: (0 if it["kind"] == "bug" else 1, -it["confidence"]))
         ids = []
@@ -394,15 +517,28 @@ class Proposals:
             ids.append(self._insert(item))
         return ids
 
+    def generate(self, backlog, ai, open_prs=(), *, mode="full", fill_all=False):
+        """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
+        self.last_error = None
+        profiles = self.member_profiles()
+        budget = min(MAX_RUN_TASKS, max(MAX_TASKS, len(profiles)))
+        ids = self._generate_pass(backlog, ai, open_prs, profiles, mode, budget)
+        if fill_all and not self.last_error:
+            remaining = self.member_profiles()
+            if remaining:
+                extra_budget = min(MAX_RUN_TASKS, max(4, len(remaining)))
+                ids += self._generate_pass(backlog, ai, open_prs, remaining, mode, extra_budget)
+        return ids
+
     def _insert(self, item):
         assignee = self.assign(item)
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO proposals (title, details, skill, points, size, access, kind, source,"
-                " confidence, assignee, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                " confidence, assignee, created_at, due_days) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (item["title"], item["details"], item["skill"], item["points"], item["size"],
                  item["access"], item["kind"], item["source"], item["confidence"], assignee,
-                 self.clock()))
+                 self.clock(), item.get("due_days")))
         pid = cur.lastrowid
         if self._auto_ok(item, assignee):
             self.accept(pid, "auto")
@@ -498,7 +634,7 @@ class Proposals:
         if not p or p["state"] != "proposed":
             return None
         tid = self.tasks.create(p["title"], p["details"], p["skill"], p["points"], by,
-                                kind=p.get("kind") or "other")
+                                kind=p.get("kind") or "other", due_days=p.get("due_days"))
         with closing(self._connect()) as conn, conn:
             n = conn.execute("UPDATE proposals SET state = 'accepted', task_id = ?, decided_by = ?,"
                              " decided_at = ? WHERE id = ? AND state = 'proposed'",
@@ -575,6 +711,9 @@ def main(argv=None):
     p.add_argument("--prs", default=os.environ.get("RAYE_PROPOSALS_PRS", "/var/lib/raye-site/open-prs.txt"),
                    help="a text file, one open pull request title per line")
     p.add_argument("--conf", default="/etc/raye-site/team-discord.json")
+    p.add_argument("--mode", choices=("bugs", "ideas", "full"),
+                   default=os.environ.get("RAYE_PROPOSALS_MODE", "full"),
+                   help="bugs (hourly #bugs + idle coverage), ideas or full (daily with #ideas)")
     p.add_argument("--sync", action="store_true",
                    default=os.environ.get("RAYE_PROPOSALS_SYNC", "1") not in ("0", "false", "no"),
                    help="refresh backlog from live Discord #bugs/#ideas + VM 114 GitHub/Claude notes")
@@ -586,6 +725,7 @@ def main(argv=None):
     prop = Proposals(team, tasks)
     prop.init()
     discord_client, conf = None, {}
+    include_ideas = args.mode != "bugs"
     if args.sync and os.path.isfile(args.conf) and os.path.isfile(grants.TOKEN_FILE):
         try:
             with open(args.conf, encoding="utf-8") as f:
@@ -594,9 +734,12 @@ def main(argv=None):
                 tok = f.read().strip()
             if tok and conf.get("guild"):
                 discord_client = grants.Discord(tok, conf["guild"])
-                info = backlog_sync.sync_live_backlog(conf, discord_client, args.backlog)
-                log.info("backlog synced: %d bugs, %d ideas, github=%s, claude=%s",
-                         info["bugs"], info["ideas"], info["has_github"], info["has_claude"])
+                info = backlog_sync.sync_live_backlog(
+                    conf, discord_client, args.backlog,
+                    include_ideas=include_ideas, include_claude=include_ideas,
+                )
+                log.info("backlog synced (%s): %d bugs, %d ideas, github=%s, claude=%s",
+                         args.mode, info["bugs"], info["ideas"], info["has_github"], info["has_claude"])
         except Exception as exc:
             log.warning("live backlog sync failed (%s), using existing backlog file", type(exc).__name__)
     claude_key = ai_client.load_claude_key()
@@ -606,7 +749,7 @@ def main(argv=None):
         raise SystemExit("no AI server configured")
     prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs and os.path.isfile(args.prs) else []
     with open(args.backlog, encoding="utf-8") as f:
-        ids = prop.generate(f.read(), ai, prs)
+        ids = prop.generate(f.read(), ai, prs, mode=args.mode, fill_all=True)
     if ids and discord_client and conf.get("team_channel"):
         created = [prop.get(pid) for pid in ids]
         backlog_sync.post_digest(discord_client, conf["team_channel"], [c for c in created if c])
