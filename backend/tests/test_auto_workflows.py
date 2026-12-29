@@ -2,6 +2,8 @@
 weekly bug-fix vs monthly idea cadence, auto-accept 'all', and live backlog sync."""
 
 import json
+import os
+import tempfile
 import unittest
 from contextlib import closing
 
@@ -15,7 +17,13 @@ from raye_site import (
     tasks as tk,
     team as tm,
 )
+from raye_site.applications import Store
+from raye_site.proposals import Proposals
+from raye_site.tasks import Tasks
+from raye_site.team import Team
 from test_ai_automation import DualOpener
+
+tasks_mod = tk
 
 DAY = 86400
 HEAD = "b" * 40
@@ -251,6 +259,199 @@ class BacklogSyncTests(unittest.TestCase):
         ]))
         self.assertIn("Priority bug fixes", d.posted[0][1])
         self.assertIn("High-impact ideas", d.posted[0][1])
+
+
+class RoleAndPromotionEmailTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.now = 1_800_000_000.0
+        self.store = Store(os.path.join(self.tmp.name, "site.db"))
+        self.store.init()
+        self.team = Team(self.store, clock=lambda: self.now)
+        self.team.init()
+
+    def _make_member(self, name, role="beta", lang="fr", email=None, score=40):
+        email = email if email is not None else f"{name}@example.org"
+        ref, _ = self.store.add({
+            "role": role, "lang": lang, "email": email, "discord": name,
+            "languages": "French, English", "skills": "Testing",
+            "why": "I want to help test Raye Linux releases thoroughly.",
+            "consent_version": "2026-12-16",
+        })
+        self.store.decide(ref, "approved", "staff:owner", None)
+        self.team.accept(self.store.get(ref), "staff:owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET score = ?, joined_at = ? WHERE discord = ?",
+                         (score, self.now - 10 * 86400, name))
+            conn.execute("DELETE FROM kit_mail")
+
+    def _queued_keys(self, discord):
+        with closing(self.team._connect()) as conn:
+            return [r[0] for r in conn.execute(
+                "SELECT key FROM kit_mail WHERE discord = ? ORDER BY id", (discord,))]
+
+    def test_change_role_queues_role_and_promotion_emails(self):
+        from raye_site import kits as kits_mod, member_mail
+        k = kits_mod.Kits(self.team)
+        k.init()
+        self._make_member("alice", role="beta", lang="fr")
+        k.baseline()
+        # Adding translator to a beta tester -> kits.sync sends the full translator kit email
+        self.assertTrue(self.team.change_role("alice", "translator", True, "staff:owner"))
+        self.assertEqual(k.sync("promotion"), 1)
+        keys = self._queued_keys("alice")
+        self.assertEqual(keys, ["translator:member"])
+
+        # Upgrading beta -> beta-dev (same tester catalog) -> dedicated promotion email
+        self.assertTrue(self.team.change_role("alice", "beta-dev", True, "staff:owner"))
+        keys = self._queued_keys("alice")
+        self.assertTrue(keys[-1].startswith("promoted:beta-dev:"))
+        msg2 = member_mail.build(self.team, keys[-1], self.team.member("alice"), "Team <no-reply@rayelinux.com>")
+        self.assertIn("promu", msg2["Subject"])
+        self.assertIn("Testeur bêta Dev", msg2.get_body(("plain",)).get_content())
+
+        # Promoting to Raye Team (not in kits catalog) -> dedicated promotion email
+        self.assertTrue(self.team.change_role("alice", "team", True, "staff:owner"))
+        keys = self._queued_keys("alice")
+        self.assertTrue(keys[-1].startswith("promoted:team:"))
+        msg3 = member_mail.build(self.team, keys[-1], self.team.member("alice"), "Team <no-reply@rayelinux.com>")
+        self.assertIn("Raye Team", msg3["Subject"])
+
+        # Promoting to Admin -> kits.sync sends admin-level kit email (no duplicate!)
+        self.assertTrue(self.team.change_role("alice", "admin", True, "staff:owner"))
+        self.assertEqual(k.sync("promotion"), 1)
+        self.assertTrue(self._queued_keys("alice")[-1].endswith(":admin"))
+
+        # Removing a role queues NO email
+        before = len(self._queued_keys("alice"))
+        self.assertTrue(self.team.change_role("alice", "translator", False, "staff:owner"))
+        self.assertEqual(len(self._queued_keys("alice")), before)
+
+    def test_probation_end_level3_unrevoke_and_auto_senior_promotion_emails(self):
+        from raye_site import kits as kits_mod, member_mail
+        k = kits_mod.Kits(self.team)
+        k.init()
+        self._make_member("bob", role="moderator", lang="en", score=80)
+        k.baseline()
+        # Ending probation promotes to full moderator via kits.sync (and auto-senior at score 80!)
+        self.assertTrue(self.team.set_flag("bob", "probation", False, "staff:owner"))
+        self.assertEqual(k.sync("promotion"), 1)
+        keys = self._queued_keys("bob")
+        self.assertEqual(keys[-1], "moderator:senior")
+
+        # Level 3 promotion -> dedicated promotion email
+        self.assertTrue(self.team.set_flag("bob", "level3", True, "staff:owner"))
+        keys = self._queued_keys("bob")
+        self.assertTrue(any(key.startswith("promoted:level3:") for key in keys))
+        msg_l3 = member_mail.build(self.team, keys[-1], self.team.member("bob"), "Team <no-reply@rayelinux.com>")
+        self.assertIn("Level 3", msg_l3["Subject"])
+
+        # Unrevoke with role queues role email even if member previously received kits
+        self.assertTrue(self.team.revoke("bob", "staff:owner", note="break"))
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("DELETE FROM kit_mail")
+        self.assertTrue(self.team.unrevoke("bob", "staff:owner", role="developer"))
+        keys = self._queued_keys("bob")
+        self.assertEqual(len(keys), 1)
+        self.assertTrue(keys[0].startswith("role:developer:"))
+        msg_u = member_mail.build(self.team, keys[0], self.team.member("bob"), "Team <no-reply@rayelinux.com>")
+        self.assertIn("Developer", msg_u["Subject"])
+
+
+class PersonalizedRoleTasksTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.now = 1_800_000_000.0
+        self.store = Store(os.path.join(self.tmp.name, "site.db"))
+        self.store.init()
+        self.team = Team(self.store, clock=lambda: self.now)
+        self.team.init()
+        self.tasks = Tasks(self.team)
+        self.tasks.init()
+        self.props = Proposals(self.team, self.tasks)
+        self.props.init()
+        self.props.set_auto("all", "owner")
+
+    def _add_applicant_member(self, name, role, languages, skills, why, github=None, extra_roles=()):
+        ref, _ = self.store.add({
+            "role": role, "lang": "en", "email": f"{name}@example.org", "discord": name,
+            "languages": languages, "skills": skills, "why": why,
+            "consent_version": "2026-12-16",
+        })
+        self.store.decide(ref, "approved", "staff:owner", None)
+        self.team.accept(self.store.get(ref), "staff:owner")
+        for er in extra_roles:
+            self.team.change_role(name, er, True, "staff:owner")
+        if github:
+            with closing(self.team._connect()) as conn, conn:
+                conn.execute("UPDATE members SET github = ? WHERE discord = ?", (github, name))
+
+    def test_team_and_admin_skills_and_personalized_application_assignment(self):
+        for role in ("developer", "translator", "beta", "public-beta", "beta-dev", "moderator", "team", "admin", "other"):
+            self.assertIn(role, tasks_mod.SKILLS)
+
+        self._add_applicant_member(
+            "hans_de", "translator", "German, English",
+            "KDE and Qt PO localization", "I want to translate Raye Linux apps into German.",
+            github="hansde",
+        )
+        self._add_applicant_member(
+            "maria_es", "translator", "Spanish, English",
+            "Spanish website and docs translation", "I want to translate Raye Linux into Spanish.",
+            github="mariaes",
+        )
+        self._add_applicant_member(
+            "gpu_tester", "beta-dev", "English",
+            "NVIDIA RTX 4070 laptop, Steam Deck OLED, journalctl",
+            "I want to test Raye 4.0 Dev builds on NVIDIA and Steam Deck.",
+        )
+        self._add_applicant_member(
+            "lead_team", "developer", "French, English",
+            "Project coordination and PR reviews", "Helping organize Raye Team releases.",
+            github="leadteam", extra_roles=("team", "admin"),
+        )
+
+        # Prompt receives full application profiles
+        seen_prompt = {}
+
+        def fake_ai(prompt):
+            seen_prompt["text"] = prompt
+            return json.dumps({"tasks": [
+                # Targeted explicitly to gpu_tester
+                {"title": "Test Raye 4.0 Dev NVIDIA suspend/resume",
+                 "details": "Boot Raye 4.0 Dev on your RTX 4070 laptop and post journalctl logs in #bugs.",
+                 "skill": "beta-dev", "points": 5, "size": "S", "access": "none",
+                 "kind": "bug", "source": "nvidia-test", "target": "gpu_tester", "confidence": 0.9},
+                # No target -> must match German translator from application languages!
+                {"title": "Proofread German translations in settings",
+                 "details": "Open Raye-Linux/settings po/de/raye-settings.po on branch dev and fix typos.",
+                 "skill": "translator", "points": 5, "size": "S", "access": "repo",
+                 "kind": "other", "source": "de-l10n", "confidence": 0.9},
+                # Admin-specific task
+                {"title": "Audit pending team applications and role permissions",
+                 "details": "Open /api/staff/panel -> Applications and Team tabs to review pending items.",
+                 "skill": "admin", "points": 5, "size": "S", "access": "none",
+                 "kind": "other", "source": "admin-audit", "target": "lead_team", "confidence": 0.9},
+                # Invalid target (wrong role) -> falls back to eligible Spanish translator
+                {"title": "Translate Spanish handbook intro page",
+                 "details": "Translate Raye-Linux/handbook es/intro.md on dev branch.",
+                 "skill": "translator", "points": 5, "size": "S", "access": "repo",
+                 "kind": "other", "source": "es-l10n", "target": "gpu_tester", "confidence": 0.9},
+            ]})
+
+        ids = self.props.generate("# Backlog\n- NVIDIA bug\n- L10n updates", fake_ai)
+        self.assertEqual(len(ids), 4)
+        self.assertIn("AVAILABLE MEMBERS", seen_prompt["text"])
+        self.assertIn("German", seen_prompt["text"])
+        self.assertIn("RTX 4070", seen_prompt["text"])
+
+        by_src = {self.props.get(pid)["source"]: self.props.get(pid) for pid in ids}
+        self.assertEqual(by_src["nvidia-test"]["assignee"], "gpu_tester")
+        self.assertEqual(by_src["de-l10n"]["assignee"], "hans_de")
+        self.assertEqual(by_src["admin-audit"]["assignee"], "lead_team")
+        self.assertEqual(by_src["es-l10n"]["assignee"], "maria_es")
 
 
 if __name__ == "__main__":

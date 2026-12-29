@@ -482,6 +482,11 @@ def _member_action(sf, who, name, action, fields, ok, fail):
         return fail(400, "bad_request")
     if not done:
         return fail(409, "cannot")
+    if action in ("role", "flag", "unrevoke"):
+        try:
+            _kits.Kits(team).sync("promotion")
+        except Exception:
+            pass
     sf.record(who, "member " + action, None, name)
     sf.on_change()
     return ok({"member": _view(team.member(name), sf)})

@@ -68,20 +68,48 @@ CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT N
 
 PROMPT = (
     "You help the Raye Linux team turn its Discord #bugs, Discord #ideas, GitHub repository "
-    "findings, and Claude notes into concrete tasks for volunteers. Reply with JSON only: "
-    "{\"tasks\": [ ... ]}. Each task has: title (4 to 120 characters), details (what to do and "
-    "how to check it, plain words), skill (one of %s), points (1 to %d: 3 small, 5 medium, 8 or "
-    "more big), size (S under a day, M one session, L several), access (none, repo when it needs "
-    "a code repository, lab when it needs the lab server), kind (bug, idea, maintenance, website, "
-    "server or other), source (the backlog title/id it comes from) and confidence (0 to 1: how "
-    "sure you are the task is clear and doable). "
-    "PRIORITIZATION RULES: "
-    "1) Put real BUG FIXES (kind='bug') FIRST — bug fixes are always top priority (weekly cadence). "
-    "2) Only include genuinely high-impact, useful IDEAS (kind='idea') for the monthly release "
-    "cycle; skip trivial, vague, low-value, or noisy suggestions. "
-    "3) Never invent a bug that is not supported by the text. Skip anything already listed under "
-    "ALREADY. At most %d tasks.\n\nALREADY:\n%s\n\nBACKLOG:\n%s")
-MAX_TASKS = 8
+    "findings, Claude notes, and each member's application profile into concrete, personalized "
+    "tasks so nobody gets lost and everyone knows exactly where to go and what to do. "
+    "Reply with JSON only: {\"tasks\": [ ... ]}. Each task has: "
+    "title (4 to 120 characters), details (clear step-by-step instructions naming the exact "
+    "repository, path, channel, or page to go to and how to verify it), skill (one of %s), "
+    "points (1 to %d: 3 small, 5 medium, 8 or more big), size (S under a day, M one session, "
+    "L several), access (none for testing/moderation/team/admin/non-code, repo when a GitHub PR "
+    "is needed, lab only when the lab server is needed), kind (bug, idea, maintenance, website, "
+    "server or other), source (the backlog title/id or member role track it comes from), "
+    "target (optional exact Discord username from AVAILABLE MEMBERS when tailored to that "
+    "person's application), and confidence (0 to 1: how sure you are the task is clear and doable).\n"
+    "ROLE-SPECIFIC & PERSONALIZATION RULES:\n"
+    "1) Always read AVAILABLE MEMBERS and match tasks to their exact roles and application details "
+    "(languages, skills, hardware, specialty, why they joined) so every active role gets clear, "
+    "actionable work:\n"
+    "   - developer: prioritize BUG FIXES (kind='bug', weekly cadence) first, then high-impact "
+    "monthly ideas (kind='idea'), matching their stack and naming the exact Raye-Linux/<repo> "
+    "and dev branch (access='repo').\n"
+    "   - translator: match the EXACT language(s) in their application, naming the exact repo "
+    "and translation files (po/, locales/, or website pages) to translate or proofread "
+    "(access='repo' if GitHub linked, else 'none').\n"
+    "   - beta / public-beta / beta-dev: concrete testing checklists tailored to the hardware "
+    "or setup in their application (beta-dev tests Raye 4.0 Dev builds and new fixes; beta and "
+    "public-beta test release/beta updates and bug reproductions), stating exact steps and where "
+    "to report logs/screenshots (access='none').\n"
+    "   - moderator: Discord community & #bugs/#ideas triage, checking reports, helping newcomers "
+    "or keeping threads clean (access='none').\n"
+    "   - team (Raye Team): cross-team coordination, reviewing open proofs/PRs, triaging bugs, "
+    "unblocking contributors, or release checks (access='none').\n"
+    "   - admin: team administration, reviewing pending applications/roles, checking permissions "
+    "or release readiness, handling escalations (access='none').\n"
+    "   - other: match their specialty (designer/animator/writer/events/support) and application "
+    "skills (access='none').\n"
+    "2) Put real BUG FIXES (kind='bug') FIRST — bug fixes are always top priority (weekly cadence).\n"
+    "3) Only include genuinely high-impact, useful IDEAS (kind='idea') for the monthly release "
+    "cycle; skip trivial, vague, low-value, or noisy suggestions.\n"
+    "4) Spread tasks across different available roles and members (at most one targeted task per "
+    "available member). Never invent a bug that is not supported by the text. Skip anything "
+    "already listed under ALREADY. At most %d tasks.\n\n"
+    "AVAILABLE MEMBERS (from applications & team profiles):\n%s\n\n"
+    "ALREADY:\n%s\n\nBACKLOG:\n%s")
+MAX_TASKS = 12
 
 
 def parse_backlog(text):
@@ -166,8 +194,9 @@ def _clean(d):
         conf = max(0.0, min(1.0, float(d.get("confidence", 0.5))))
     except (KeyError, TypeError, ValueError):
         return None
+    target = str(d.get("target") or "").strip().lower()[:60]
     return {"title": title, "details": details, "skill": skill, "points": points, "size": size,
-            "access": access, "kind": kind, "confidence": conf,
+            "access": access, "kind": kind, "confidence": conf, "target": target,
             "source": str(d.get("source") or title)[:80]}
 
 
@@ -242,12 +271,105 @@ class Proposals:
         with closing(self._connect()) as conn:
             return {r[0] for r in conn.execute("SELECT source FROM proposals")}
 
+    def _member_app_profile(self, conn, discord):
+        """Merged summary of a member's latest applications (languages, skills, why)."""
+        rows = conn.execute(
+            "SELECT role, languages, skills, why, lang FROM applications"
+            " WHERE lower(discord) = lower(?) ORDER BY created_at DESC LIMIT 5",
+            (discord,),
+        ).fetchall()
+        langs, skills, why = [], [], []
+        for r in rows:
+            if r["languages"] and r["languages"].strip() not in langs:
+                langs.append(r["languages"].strip())
+            if r["skills"] and r["skills"].strip() not in skills:
+                skills.append(r["skills"].strip())
+            if r["why"] and r["why"].strip() not in why:
+                why.append(r["why"].strip())
+        return {
+            "languages": ", ".join(langs)[:140],
+            "skills": " / ".join(skills)[:260],
+            "why": " / ".join(why)[:260],
+        }
+
+    def member_profiles(self):
+        """Available active members enriched with their roles and application profile."""
+        with closing(self._connect()) as conn:
+            busy, now = self._busy(conn), self.clock()
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(members)")}
+            extra = ""
+            if "specialty" in cols:
+                extra += ", specialty"
+            if "about" in cols:
+                extra += ", about"
+            rows = conn.execute(
+                "SELECT discord, roles, github, level3, away_until, score" + extra
+                + " FROM members WHERE status = 'active' ORDER BY score DESC, joined_at"
+            ).fetchall()
+            done_bug_week = {
+                r[0] for r in conn.execute(
+                    "SELECT DISTINCT assignee FROM tasks WHERE state = 'done'"
+                    " AND COALESCE(kind, 'other') = 'bug' AND done_at > ? AND assignee IS NOT NULL",
+                    (now - 7 * 86400,),
+                )
+            }
+            out = []
+            for r in rows:
+                if r["discord"] in busy:
+                    continue
+                if r["away_until"] and r["away_until"] > now:
+                    continue
+                site_roles = [x[5:] for x in json.loads(r["roles"] or "[]")
+                              if x.startswith("site:") and x[5:] in tk.SKILLS]
+                if not site_roles:
+                    continue
+                app = self._member_app_profile(conn, r["discord"])
+                out.append({
+                    "discord": r["discord"],
+                    "roles": site_roles,
+                    "github": bool(r["github"]),
+                    "level3": bool(r["level3"]),
+                    "score": r["score"],
+                    "specialty": (r["specialty"] if "specialty" in cols else None) or "",
+                    "about": (r["about"] if "about" in cols else None) or "",
+                    "languages": app["languages"],
+                    "skills": app["skills"],
+                    "why": app["why"],
+                    "bug_done_week": r["discord"] in done_bug_week,
+                })
+        return out
+
+    @staticmethod
+    def format_profiles(profiles):
+        if not profiles:
+            return "(none available)"
+        lines = []
+        for p in profiles[:30]:
+            bits = [
+                f"- {p['discord']} | roles: {', '.join(p['roles'])}",
+                f"github: {'yes' if p['github'] else 'no'}",
+                f"bug_this_week: {'yes' if p['bug_done_week'] else 'no'}",
+            ]
+            if p["specialty"]:
+                bits.append("specialty: " + p["specialty"])
+            if p["about"]:
+                bits.append("about: " + " ".join(p["about"].split())[:120])
+            if p["languages"]:
+                bits.append("languages: " + " ".join(p["languages"].split())[:100])
+            if p["skills"]:
+                bits.append("app_skills: " + " ".join(p["skills"].split())[:180])
+            if p["why"]:
+                bits.append("app_goal: " + " ".join(p["why"].split())[:160])
+            lines.append(" | ".join(bits))
+        return "\n".join(lines)[:8000]
+
     def generate(self, backlog, ai, open_prs=()):
         """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
         self.last_error = None
         known = self._known_titles()
         already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
-        prompt = PROMPT % (", ".join(tk.SKILLS), tm.EVENT_MAX, MAX_TASKS, already, backlog[:30000])
+        roster = self.format_profiles(self.member_profiles())
+        prompt = PROMPT % (", ".join(tk.SKILLS), tm.EVENT_MAX, MAX_TASKS, roster, already, backlog[:26000])
         try:
             raw = ai(prompt)
         except Exception as exc:
@@ -317,9 +439,12 @@ class Proposals:
             if item["kind"] in OWNER_KINDS and self._owner_load(conn) < OWNER_WEEKLY_MIN:
                 return OWNER
             busy, now = self._busy(conn), self.clock()
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(members)")}
+            extra = (", specialty" if "specialty" in cols else "") + (", about" if "about" in cols else "")
             rows = conn.execute(
-                "SELECT discord, roles, github, level3, away_until FROM members"
-                " WHERE status = 'active' ORDER BY score DESC, joined_at").fetchall()
+                "SELECT discord, roles, github, level3, away_until" + extra
+                + " FROM members WHERE status = 'active' ORDER BY score DESC, joined_at"
+            ).fetchall()
             done_bug_week = set()
             if item["kind"] == "bug":
                 done_bug_week = {
@@ -329,20 +454,40 @@ class Proposals:
                         (now - 7 * 86400,),
                     )
                 }
-        # For bug fixes, prioritize eligible members who have not completed a bug fix this week yet
-        ordered = (sorted(rows, key=lambda m: (1 if m["discord"] in done_bug_week else 0))
-                   if item["kind"] == "bug" else rows)
-        for m in ordered:
-            if m["discord"] in busy or "site:" + item["skill"] not in json.loads(m["roles"]):
-                continue
-            if m["away_until"] and m["away_until"] > now:
-                continue
-            if item["access"] == "lab" and not m["level3"]:
-                continue        # lab work never goes to someone without server access
-            if item["access"] in ("repo", "lab") and not m["github"]:
-                continue
-            return m["discord"]
-        return OWNER
+            eligible = []
+            for m in rows:
+                if m["discord"] in busy or "site:" + item["skill"] not in json.loads(m["roles"]):
+                    continue
+                if m["away_until"] and m["away_until"] > now:
+                    continue
+                if item["access"] == "lab" and not m["level3"]:
+                    continue        # lab work never goes to someone without server access
+                if item["access"] in ("repo", "lab") and not m["github"]:
+                    continue
+                eligible.append(m)
+            if not eligible:
+                return OWNER
+            # 1) Honor AI's personalized target if it is an eligible member for this skill/access
+            target = (item.get("target") or "").strip().lower()
+            if target:
+                for m in eligible:
+                    if m["discord"].lower() == target:
+                        return m["discord"]
+            # 2) Otherwise rank eligible members: bug-fix weekly priority, then application profile match
+            task_words = words(item.get("title", "") + " " + item.get("details", ""))
+            scored = []
+            for idx, m in enumerate(eligible):
+                app = self._member_app_profile(conn, m["discord"])
+                profile_text = " ".join(filter(None, (
+                    app["languages"], app["skills"], app["why"],
+                    m["specialty"] if "specialty" in cols else "",
+                    m["about"] if "about" in cols else "",
+                )))
+                overlap = len(task_words & words(profile_text)) if profile_text else 0
+                bug_rank = 1 if (item["kind"] == "bug" and m["discord"] in done_bug_week) else 0
+                scored.append((bug_rank, -overlap, idx, m["discord"]))
+        scored.sort()
+        return scored[0][3]
 
     # staff decisions
 

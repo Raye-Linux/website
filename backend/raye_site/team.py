@@ -1109,8 +1109,8 @@ class Team:
         if field not in ("frozen", "probation", "level3"):
             raise ValueError("field")
         with closing(self._connect()) as conn, conn:
-            row = conn.execute("SELECT roles FROM members WHERE discord = ? AND status = 'active'",
-                               (discord,)).fetchone()
+            row = conn.execute("SELECT roles, probation, level3 FROM members WHERE discord = ?"
+                               " AND status = 'active'", (discord,)).fetchone()
             if row is None:
                 return False
             conn.execute("UPDATE members SET %s = ? WHERE discord = ?" % field,
@@ -1143,7 +1143,9 @@ class Team:
                             self._queue(conn, discord, "discord", key, "remove")
                 conn.execute("UPDATE members SET roles = ? WHERE discord = ?",
                              (json.dumps(roles), discord))
-            self._event(conn, discord, 0, "%s set to %d" % (field, bool(value)), by)
+            ev_id = self._event(conn, discord, 0, "%s set to %d" % (field, bool(value)), by)
+            if field == "level3" and value and not row["level3"]:
+                self._queue_page_mail(conn, discord, "promoted:level3:%d" % ev_id)
         return True
 
     # added by hand from the panel (no application on the website)
@@ -1229,14 +1231,17 @@ class Team:
             if row is None:
                 return False
             roles = json.loads(row["roles"])
-            held = "site:" + role in roles or role in json.loads(row["suspended"] or "[]")
+            had_site_role = "site:" + role in roles
+            had_other_role = any(r.startswith("site:") and r != "site:" + role for r in roles)
+            had_beta = any(r in ("site:beta", "site:public-beta") for r in roles)
+            held = had_site_role or role in json.loads(row["suspended"] or "[]")
             if add and role in CLOSED_ROLES and not held and not conn.execute(
                     "UPDATE places SET free = free - 1 WHERE role = ? AND free > 0",
                     (role,)).rowcount:
                 return False
             suspended = [r for r in json.loads(row["suspended"] or "[]") if r != role]
             # a new moderator starts in probation, like an accepted one
-            new_staff = add and role in STAFF_ROLES and "site:" + role not in roles
+            new_staff = add and role in STAFF_ROLES and not had_site_role
             if new_staff:
                 conn.execute("UPDATE members SET probation = 1 WHERE discord = ?", (discord,))
             self._role_grants(conn, discord, roles, role, "add" if add else "remove",
@@ -1251,7 +1256,21 @@ class Team:
             last = not any(r.startswith("site:") for r in roles) and not suspended
             if not add and held and last and not ia.is_bug_note(note):
                 self._removed(conn, discord, "staff")
-            self._event(conn, discord, 0, (note + " (" + text + ")") if note else text, by)
+            ev_id = self._event(conn, discord, 0, (note + " (" + text + ")") if note else text, by)
+            if add and not had_site_role:
+                # Catalog roles (developer, translator, moderator, beta, other, and admin with a catalog role)
+                # are mailed by kits.sync("promotion") with their full onboarding/promotion kit.
+                # Here we cover the roles/upgrades kits.sync() does not track so no role grant is ever silent.
+                catalog_site_roles = {"developer", "translator", "moderator", "beta", "public-beta", "beta-dev", "other"}
+                has_catalog = any(r[5:] in catalog_site_roles for r in roles if r.startswith("site:"))
+                if role == "team":
+                    kind = "promoted" if had_other_role else "role"
+                    self._queue_page_mail(conn, discord, "%s:team:%d" % (kind, ev_id))
+                elif role == "beta-dev" and had_beta:
+                    self._queue_page_mail(conn, discord, "promoted:beta-dev:%d" % ev_id)
+                elif role == "admin" and not has_catalog:
+                    kind = "promoted" if had_other_role else "role"
+                    self._queue_page_mail(conn, discord, "%s:admin:%d" % (kind, ev_id))
         return True
 
     def set_email(self, discord, email, by):
@@ -1662,7 +1681,9 @@ class Team:
             if extra:
                 summary += "; " + ", ".join(extra)
             text = (note + " (" + summary + ")") if note else summary
-            self._event(conn, discord, 0, text, by)
+            ev_id = self._event(conn, discord, 0, text, by)
+            if role:
+                self._queue_page_mail(conn, discord, "role:%s:%d" % (role, ev_id))
         return True
 
     def by_account(self, account_id):

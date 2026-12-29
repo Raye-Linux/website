@@ -43,8 +43,9 @@ CREATE TABLE IF NOT EXISTS task_offers (
 );
 """
 
-# the skills a task can ask for: the roles of the join form
-SKILLS = ("developer", "translator", "other", "moderator", "beta", "public-beta", "beta-dev")
+# the skills a task can ask for: the roles of the join form + Raye Team / Admin
+SKILLS = ("developer", "translator", "other", "moderator", "beta", "public-beta", "beta-dev",
+          "team", "admin")
 KINDS = ("bug", "idea", "maintenance", "website", "server", "other")
 TITLE_MIN, TITLE_MAX, DETAILS_MAX = 4, 120, 4000
 HELD_DAYS = 7          # how long a member holds a bug/regular task (task_rules.py takes it back after)
