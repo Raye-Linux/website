@@ -132,6 +132,9 @@ def post_digest(discord, channel_id, proposals):
     """Post a concise summary of newly generated bug tasks and high-impact ideas to staff."""
     if not discord or not channel_id or not proposals:
         return False
+    proposals = [p for p in proposals if str(p.get("assignee") or "").lower() not in ("owner", "techoraye")]
+    if not proposals:
+        return False
     bugs = [p for p in proposals if p.get("kind") == "bug"]
     ideas = [p for p in proposals if p.get("kind") == "idea"]
     other = [p for p in proposals if p.get("kind") not in ("bug", "idea")]

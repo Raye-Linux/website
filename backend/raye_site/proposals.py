@@ -40,6 +40,9 @@ from . import tasks as tk
 log = logging.getLogger(__name__)
 
 OWNER = "owner"
+OWNER_DISCORDS = frozenset(
+    {"owner", "techoraye"} | {x.strip().lower() for x in os.environ.get("RAYE_OWNER_DISCORD", "").split(",") if x.strip()}
+)
 OWNER_WEEKLY_MIN = 3
 OWNER_KINDS = ("maintenance", "website", "server")
 ALL_KINDS = ("bug", "idea", "maintenance", "website", "server", "other")
@@ -368,6 +371,36 @@ def _clean(d):
             "due_days": due_days, "source": str(d.get("source") or title)[:80]}
 
 
+def route_to_claude(item, inbox_path, now):
+    """Append an owner/overflow task to Claude's inbox file (deduplicated by source/title)."""
+    if not inbox_path:
+        return False
+    os.makedirs(os.path.dirname(inbox_path) or ".", exist_ok=True)
+    existing = ""
+    if os.path.isfile(inbox_path):
+        try:
+            existing = open(inbox_path, encoding="utf-8").read()
+        except OSError:
+            existing = ""
+    marker = f"<!-- source:{item['source']} -->"
+    if marker in existing or f"### [{item['skill']}/{item['kind']}] {item['title']}" in existing:
+        return False
+    ts = datetime.datetime.fromtimestamp(now, tz=datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    header = (
+        "# Tasks routed to Claude Code (owner/server/overflow)\n\n"
+        "Tasks excluded from the owner's personal queue or requiring server/kernel/owner-level work.\n\n"
+    ) if not existing.strip() else ""
+    entry = (
+        f"{header}### [{item['skill']}/{item['kind']}] {item['title']}\n"
+        f"{marker}\n"
+        f"- **Date**: {ts} | **Size**: {item['size']} | **Access**: {item['access']} | **Source**: `{item['source']}`\n"
+        f"- **Details**: {item['details'] or '(no extra details)'}\n\n"
+    )
+    with open(inbox_path, "a", encoding="utf-8") as f:
+        f.write(entry)
+    return True
+
+
 class Proposals:
     def __init__(self, team, tasks):
         self.team, self.tasks = team, tasks
@@ -487,6 +520,8 @@ class Proposals:
             }
             out = []
             for r in rows:
+                if r["discord"].lower() in OWNER_DISCORDS:
+                    continue
                 if r["discord"] in busy:
                     continue
                 if r["away_until"] and r["away_until"] > now:
@@ -535,7 +570,8 @@ class Proposals:
             lines.append(" | ".join(bits))
         return "\n".join(lines)[:8000]
 
-    def _generate_pass(self, backlog, ai, open_prs, profiles, mode, budget, *, coverage=False):
+    def _generate_pass(self, backlog, ai, open_prs, profiles, mode, budget, *,
+                       coverage=False, skip_owner=False, claude_inbox_path=None):
         known = self._known_titles()
         already = "\n".join("- " + t for t in (known + list(open_prs))[-80:]) or "(nothing)"
         roster = self.format_profiles(profiles)
@@ -575,15 +611,25 @@ class Proposals:
             if item["source"] in self._known_sources() \
                     or any(similar(item["title"], t) for t in titles):
                 continue
-            ids.append(self._insert(item))
+            assignee = self.assign(item)
+            if skip_owner and assignee.lower() in OWNER_DISCORDS:
+                if route_to_claude(item, claude_inbox_path, self.clock()):
+                    self.routed_to_claude += 1
+                continue
+            ids.append(self._insert(item, assignee=assignee))
         return ids
 
-    def generate(self, backlog, ai, open_prs=(), *, mode="full", fill_all=False):
+    def generate(self, backlog, ai, open_prs=(), *, mode="full", fill_all=False,
+                 skip_owner=False, claude_inbox_path=None):
         """Ask the AI, keep what is new and valid, assign it. Returns the ids."""
         self.last_error = None
+        self.routed_to_claude = 0
         profiles = self.member_profiles()
         budget = min(MAX_RUN_TASKS, max(MAX_TASKS, len(profiles)))
-        ids = self._generate_pass(backlog, ai, open_prs, profiles, mode, budget)
+        ids = self._generate_pass(
+            backlog, ai, open_prs, profiles, mode, budget,
+            skip_owner=skip_owner, claude_inbox_path=claude_inbox_path,
+        )
         if fill_all and not self.last_error:
             for _ in range(3):
                 remaining = self.member_profiles()
@@ -591,15 +637,16 @@ class Proposals:
                     break
                 extra_budget = min(MAX_RUN_TASKS, max(4, len(remaining)))
                 more = self._generate_pass(
-                    backlog, ai, open_prs, remaining, mode, extra_budget, coverage=True,
+                    backlog, ai, open_prs, remaining, mode, extra_budget,
+                    coverage=True, skip_owner=skip_owner, claude_inbox_path=claude_inbox_path,
                 )
                 if not more:
                     break
                 ids += more
         return ids
 
-    def _insert(self, item):
-        assignee = self.assign(item)
+    def _insert(self, item, assignee=None):
+        assignee = assignee or self.assign(item)
         with closing(self._connect()) as conn, conn:
             cur = conn.execute(
                 "INSERT INTO proposals (title, details, skill, points, size, access, kind, source,"
@@ -660,6 +707,8 @@ class Proposals:
                 }
             eligible = []
             for m in rows:
+                if m["discord"].lower() in OWNER_DISCORDS:
+                    continue
                 if m["discord"] in busy or "site:" + item["skill"] not in json.loads(m["roles"]):
                     continue
                 if m["away_until"] and m["away_until"] > now:
@@ -782,6 +831,11 @@ def main(argv=None):
     p.add_argument("--mode", choices=("bugs", "ideas", "full"),
                    default=os.environ.get("RAYE_PROPOSALS_MODE", "full"),
                    help="bugs (hourly #bugs + idle coverage), ideas or full (daily with #ideas)")
+    p.add_argument("--claude-inbox", default=os.environ.get("RAYE_CLAUDE_INBOX",
+                                                            "/var/lib/raye-site/claude-inbox.md"),
+                   help="file where owner/overflow tasks are routed for Claude Code")
+    p.add_argument("--include-owner", action="store_true", default=False,
+                   help="allow assigning proposals to owner instead of routing to Claude inbox")
     p.add_argument("--sync", action="store_true",
                    default=os.environ.get("RAYE_PROPOSALS_SYNC", "1") not in ("0", "false", "no"),
                    help="refresh backlog from live Discord #bugs/#ideas + VM 114 GitHub/Claude notes")
@@ -818,14 +872,17 @@ def main(argv=None):
         raise SystemExit("no AI server configured")
     prs = open(args.prs, encoding="utf-8").read().splitlines() if args.prs and os.path.isfile(args.prs) else []
     with open(args.backlog, encoding="utf-8") as f:
-        ids = prop.generate(f.read(), ai, prs, mode=args.mode, fill_all=True)
+        ids = prop.generate(
+            f.read(), ai, prs, mode=args.mode, fill_all=True,
+            skip_owner=not args.include_owner, claude_inbox_path=args.claude_inbox,
+        )
     if ids and discord_client and conf.get("team_channel"):
         created = [prop.get(pid) for pid in ids]
         backlog_sync.post_digest(discord_client, conf["team_channel"], [c for c in created if c])
     elif getattr(prop, "last_error", None) and discord_client and conf.get("team_channel"):
         role_id = (conf.get("roles") or {}).get("team")
         backlog_sync.post_failure_alert(discord_client, conf["team_channel"], role_id, prop.last_error)
-    print("%d tasks proposed" % len(ids))
+    print("%d tasks proposed (%d routed to Claude)" % (len(ids), getattr(prop, "routed_to_claude", 0)))
     return 0
 
 

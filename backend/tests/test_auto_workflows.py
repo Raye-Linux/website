@@ -534,6 +534,37 @@ class PersonalizedRoleTasksTests(unittest.TestCase):
         self.now += 5 * DAY
         self.assertEqual(rules.sweep(), [id_task["id"]])
 
+    def test_owner_excluded_and_overflow_routed_to_claude_inbox(self):
+        self._add_applicant_member(
+            "techoraye", "developer", "French, English",
+            "Owner and maintainer", "Project owner.", github="techoraye",
+        )
+        # techoraye must never appear in available member_profiles
+        self.assertEqual([p["discord"] for p in self.props.member_profiles()], [])
+        inbox = os.path.join(self.tmp.name, "claude-inbox.md")
+        ai_json = json.dumps({"tasks": [
+            {"title": "Fix NVIDIA dkms build failure on 620.73.04",
+             "details": "Check kernel headers and DKMS hook.",
+             "skill": "developer", "points": 8, "size": "M", "access": "repo",
+             "kind": "bug", "source": "nvidia-dkms-620", "confidence": 0.9},
+        ]})
+        ids = self.props.generate(
+            "# Bugs\n- NVIDIA dkms", lambda _: ai_json,
+            mode="bugs", skip_owner=True, claude_inbox_path=inbox,
+        )
+        self.assertEqual(ids, [])
+        self.assertEqual(self.props.routed_to_claude, 1)
+        self.assertEqual(self.props.list(), [])
+        text = open(inbox, encoding="utf-8").read()
+        self.assertIn("Fix NVIDIA dkms build failure on 620.73.04", text)
+        # Running again does not duplicate the entry in Claude's inbox
+        self.props.generate(
+            "# Bugs\n- NVIDIA dkms", lambda _: ai_json,
+            mode="bugs", skip_owner=True, claude_inbox_path=inbox,
+        )
+        self.assertEqual(self.props.routed_to_claude, 0)
+        self.assertEqual(open(inbox, encoding="utf-8").read().count("nvidia-dkms-620"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
