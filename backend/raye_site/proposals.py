@@ -88,25 +88,100 @@ MODE_NOTES = {
     ),
 }
 
+RAYE_GUILD_ID = "1570836408745074770"
+
+RAYE_DISCORD_CHANNELS = {
+    "bugs": "1570839289099452498",
+    "ideas": "1570839290106089632",
+    "help": "1570839286687727711",
+    "support": "1570841908136120407",
+    "development": "1570839295273730198",
+    "translators": "1587318150268190871",
+    "public-beta": "1573126548263936011",
+    "beta-testers": "1573126549408845824",
+    "beta-dev": "1573126551371780168",
+    "team": "1570839269507866664",
+    "wine-app-requests": "1587569693563031704",
+    "store-app-requests": "1587569694356013180",
+}
+
+REAL_RAYE_REPOS = frozenset({
+    "settings", "files", "store", "update", "apps", "archive", "account", "community",
+    "theme", "desktop", "raye-desktop", "wine", "raye-proton", "kernel", "installer",
+    "iso", "handbook", "website", "bot", "raye-shade", "raye-arch",
+})
+
+# (keywords, repo, paths) — ordered most-specific first
+REPO_TOPIC_RULES = (
+    (("nvidia", "dkms", "driver", "kernel", "gpu", "radeon", "amdgpu", "wifi", "wi-fi", "bluetooth", "suspend", "sleep", "shutdown", "restart", "acpi"),
+     "kernel", "patches/, config/ (and Raye-Linux/iso packages/ for driver/meta packaging)"),
+    (("microphone", "mic", "audio", "sound", "pipewire", "alsa", "printer", "cups", "usb"),
+     "iso", "packages/ (and Raye-Linux/kernel config/ or patches/ if hardware quirk)"),
+    (("bootloader", "grub", "vmd", "calamares", "installer", "first-run", "first start", "partition", "efi"),
+     "installer", "etc/calamares/, usr/, qml/"),
+    (("kek", "secure boot", "fwupd", "apt upgrade", "raye update", "updates need attention", "wont update", "won't update"),
+     "update", "src/ (and Raye-Linux/iso packages/ for keyring/signing)"),
+    (("start menu", "kickoff", "taskbar", "panel", "tray", "notification", "clipping", "icon", "breeze", "theme", "wallpaper", "sddm", "lockscreen", "plymouth", "bootscreen", "volume bar"),
+     "theme", "shell/, style/, icons/, lookandfeel/"),
+    (("alt+tab", "alt + tab", "kwin", "task switcher", "plasma", "wayland", "flicker", "flickering"),
+     "desktop", "patches/ (and Raye-Linux/theme shell/ for shell UI)"),
+    (("file explorer", "explorer", "dolphin", "recycle bin", "tab", "search bar", "folder"),
+     "files", "src/raye/, po/"),
+    (("settings", "keyboard layout", "display", "night light", "system settings"),
+     "settings", "src/qml/, src/, po/"),
+    (("store", "flatpak", "appimage", "extras.json", "windows-programs.json"),
+     "store", "src/, data/"),
+    (("wine", "winlayer", "dxvk", "asio", "windows program"),
+     "wine", "patches/, audio/, capture/"),
+    (("proton", "steam"),
+     "raye-proton", "build-ge.sh, patches/"),
+    (("website", "trust score", "staff panel", "application", "oauth", "discord bot", "rayelinux.com"),
+     "website", "backend/raye_site/, site/"),
+    (("task manager", "calendar", "clock", "control panel", "regedit", "scan", "portal"),
+     "apps", "<app>/src/, <app>/po/"),
+    (("archive", "zip", "rar", "7z", "tar"),
+     "archive", "src/"),
+    (("raye community", "matrix", "chat"),
+     "community", "src/, app/, bots/"),
+    (("raye account", "account server"),
+     "account", "server/, client/"),
+    (("raye-arch", "arch linux", "pkgbuild"),
+     "raye-arch", "docs/"),
+    (("raye-shade", "cybersecurity"),
+     "raye-shade", "packages/, config/"),
+    (("handbook", "documentation", "guide"),
+     "handbook", "en/, fr/"),
+)
+
 RAYE_REPOS_FACT_SHEET = (
-    "REAL RAYE-LINUX GITHUB REPOSITORIES (NEVER invent a repo or path that is not listed here!):\n"
+    "REAL RAYE-LINUX GITHUB REPOSITORIES & PATHS (NEVER invent a repo or write 'find the repo' — ALWAYS give the exact URL + folder!):\n"
     "All pull requests MUST target the `dev` branch (never `main`).\n"
-    "There is NO single 'translation repository' and NO `translations/<lang>/` folder!\n"
-    "Each repository has its OWN `po/<lang>/` folder:\n"
-    "  1. https://github.com/Raye-Linux/installer -> po/<lang>/ (Calamares installer & first-run)\n"
-    "  2. https://github.com/Raye-Linux/settings  -> po/<lang>/raye-settings.po (Raye Settings)\n"
-    "  3. https://github.com/Raye-Linux/store     -> po/<lang>/ (Raye Store)\n"
-    "  4. https://github.com/Raye-Linux/files     -> po/<lang>/ (template: po/raye-files.pot)\n"
-    "  5. https://github.com/Raye-Linux/apps      -> <app>/po/<lang>/ (calendar, clock, controlpanel, graphics, portal, regedit, scan, taskmanager)\n"
-    "  6. https://github.com/Raye-Linux/theme     -> shell/po/<lang>/ and style/po/<lang>/\n"
-    "NEW LANGUAGE RULE (tell translators this explicitly!): If `po/<lang>/` (e.g. `po/nl/`, `po/pl/`, `po/id/`) "
-    "does NOT exist yet in a repository, YES — create the `po/<lang>/` folder yourself! Copy the `.pot` template "
-    "if present (e.g. `files/po/raye-files.pot`) or copy an existing `.po` file (e.g. `po/fr/*.po` or `po/de/*.po`), "
-    "set `Language: <lang>\\n` in the header, keep every `msgid` unchanged, and replace each `msgstr` with your "
-    "translation. CMake builds and installs every `po/<lang>/` catalogue automatically (no CMakeLists.txt change needed).\n"
-    "Other real repos: Raye-Linux/desktop, Raye-Linux/website, Raye-Linux/account, Raye-Linux/community, "
-    "Raye-Linux/handbook, Raye-Linux/update, Raye-Linux/wine, Raye-Linux/kernel, Raye-Linux/iso, "
-    "Raye-Linux/raye-proton, Raye-Linux/raye-shade, Raye-Linux/raye-arch.\n"
+    "- Raye-Linux/theme       -> shell/, style/, icons/, lookandfeel/ (Start menu, taskbar, tray, notifications, theme, icons, bootscreen)\n"
+    "- Raye-Linux/desktop     -> patches/ (KDE Plasma/KWin patches, Alt+Tab switcher, Wayland/compositor)\n"
+    "- Raye-Linux/files       -> src/raye/, po/ (Raye Explorer / Dolphin fork, tabs, search, Recycle Bin)\n"
+    "- Raye-Linux/settings    -> src/qml/, src/, po/ (Raye Settings app, keyboard/display/audio UI)\n"
+    "- Raye-Linux/store       -> src/, data/ (Raye Store, extras.json, windows-programs.json)\n"
+    "- Raye-Linux/update      -> src/ (Raye Update, apt upgrade, Secure Boot KEK / fwupd notifications)\n"
+    "- Raye-Linux/installer   -> etc/calamares/, usr/, qml/, po/ (Calamares installer, GRUB/bootloader, VMD, first-run)\n"
+    "- Raye-Linux/kernel      -> patches/, config/ (Raye kernel, NVIDIA/GPU DKMS, Wi-Fi/audio/hardware drivers)\n"
+    "- Raye-Linux/iso         -> packages/, boot/, config/ (Base packages, CUPS/printing, PipeWire/audio, driver metapackages)\n"
+    "- Raye-Linux/wine        -> patches/, audio/, capture/ (Raye WinLayer / Wine)\n"
+    "- Raye-Linux/raye-proton -> build-ge.sh (Raye Proton for Steam)\n"
+    "- Raye-Linux/apps        -> <app>/ (taskmanager, calendar, clock, controlpanel, graphics, portal, regedit, scan)\n"
+    "- Raye-Linux/archive     -> src/ (ZIP/RAR/7z archive engine)\n"
+    "- Raye-Linux/account     -> server/, client/ (Raye Account)\n"
+    "- Raye-Linux/community   -> src/, app/, bots/ (Raye Community chat)\n"
+    "- Raye-Linux/website     -> backend/raye_site/, site/ (rayelinux.com, staff panel, Trust Score, Discord bot)\n"
+    "- Raye-Linux/handbook    -> en/, fr/ (User & team guides)\n"
+    "- Raye-Linux/raye-desktop, Raye-Linux/raye-shade, Raye-Linux/raye-arch, Raye-Linux/bot\n"
+    "REAL DISCORD CHANNELS (NEVER invent or mix up thread IDs! Copy ONLY the exact Thread ID from the EXACT matching row in BACKLOG):\n"
+    "  #bugs (1570839289099452498), #ideas (1570839290106089632), #help (1570839286687727711), "
+    "#beta-testers (1573126549408845824), #beta-dev (1573126551371780168), #public-beta (1573126548263936011), "
+    "#development (1570839295273730198), #translators (1587318150268190871), #team (1570839269507866664).\n"
+    "TRANSLATIONS: There is NO single 'translation repository' and NO `translations/<lang>/` folder! "
+    "Each repo has its OWN `po/<lang>/` folder on `dev`: installer, settings (`po/<lang>/raye-settings.po`), "
+    "store, files (template `po/raye-files.pot`), apps (`<app>/po/<lang>/`), theme (`shell/po/<lang>/`, `style/po/<lang>/`). "
+    "NEW LANGUAGE RULE: If `po/<lang>/` (e.g. `po/nl/`) does NOT exist yet, YES — create `po/<lang>/` yourself from `.pot` or an existing `.po` file (no CMakeLists.txt change needed).\n"
 )
 
 PROMPT = (
@@ -371,8 +446,168 @@ def _items(raw):
 
 
 _FAKE_TRANS_REPO = re.compile(
-    r"(?:raye\s+linux\s+translation\s+repository|translations/[a-zA-Z_-]+/?)", re.I
+    r"(?:(?:the\s+)?raye\s+linux\s+translation\s+repository|translations/[a-zA-Z_-]+/?)", re.I
 )
+_GH_REPO_URL_RE = re.compile(r"https?://github\.com/Raye-Linux/([A-Za-z0-9._-]+)", re.I)
+_THREAD_REF_RE = re.compile(
+    r"(?:https?://discord\.com/channels/\d+/)?(?:<#)?#?(\d{17,20})>?"
+)
+
+_THREAD_ROW_RE = re.compile(
+    r"^\|\s*(?:thread:)?(\d{17,20})(?:\s+author:(\d+))?\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|", re.M
+)
+
+
+def extract_backlog_threads(backlog):
+    """Parse Discord #bugs/#ideas thread IDs, author IDs, titles, and details from backlog Markdown."""
+    out = {}
+    for m in _THREAD_ROW_RE.finditer(backlog or ""):
+        tid, author, title, details = m.group(1), m.group(2) or "", m.group(3).strip(), m.group(4).strip()
+        out[tid] = {"id": tid, "owner_id": author, "title": title, "details": details}
+    return out
+
+
+def _thread_overlap_score(text, info):
+    """Topical overlap between a task text and a Discord thread (title weighted 2x)."""
+    tw = words(text)
+    if not tw:
+        return 0.0
+    title_w = words(info.get("title", ""))
+    detail_w = words(info.get("details", ""))
+    all_w = title_w | detail_w
+    if not all_w:
+        return 0.0
+    hits = len(tw & title_w) * 2 + len(tw & (detail_w - title_w))
+    denom = max(1, min(len(tw), len(all_w)) + len(title_w))
+    return hits / denom
+
+
+def _best_matching_thread(text, thread_map, min_score=0.18):
+    best_id, best_score = "", 0.0
+    for tid, info in (thread_map or {}).items():
+        sc = _thread_overlap_score(text, info)
+        if sc >= min_score and sc > best_score:
+            best_id, best_score = tid, sc
+    return best_id, best_score
+
+
+def match_backlog_thread(item, thread_map):
+    """Return (thread_id, owner_id) for a proposal item, verifying topical relevance so
+    adjacent-row LLM ID hallucinations (e.g. File Explorer Tab Bug on an NVIDIA task) are caught."""
+    if not thread_map:
+        return "", ""
+    task_text = (item.get("title") or "") + " " + (item.get("details") or "")
+    # 1. Check explicitly cited snowflakes ONLY if they actually match the task's topic!
+    for raw in (item.get("source_thread_id"), item.get("source"), item.get("details")):
+        for sid in _SNOWFLAKE_RE.findall(str(raw or "")):
+            if sid in thread_map and _thread_overlap_score(task_text, thread_map[sid]) >= 0.15:
+                return sid, thread_map[sid].get("owner_id", "")
+    # 2. Fallback to best topical match in backlog threads
+    best_id, _ = _best_matching_thread(task_text, thread_map, min_score=0.22)
+    if best_id:
+        return best_id, thread_map[best_id].get("owner_id", "")
+    return "", ""
+
+
+def infer_github_repo(title, details, skill=""):
+    """Deterministically infer the real (repo, paths) on GitHub for a task."""
+    blob = ((title or "") + " " + (details or "")).lower()
+    if skill == "translator":
+        return "installer", "po/<lang>/ (also settings, store, files, apps, theme)"
+    for keywords, repo, paths in REPO_TOPIC_RULES:
+        if any(k in blob for k in keywords):
+            return repo, paths
+    return "", ""
+
+
+def verify_and_enrich_task(item, thread_map=None):
+    """Deterministically fix bad/mismatched Discord thread IDs, non-clickable snowflakes,
+    fake repo references, and missing GitHub repo/path links on any task."""
+    title = item.get("title") or ""
+    details = item.get("details") or ""
+    skill = item.get("skill") or ""
+    tmap = thread_map or {}
+    known_channels = set(RAYE_DISCORD_CHANNELS.values())
+
+    # Fix accidental "the the" or fake "shell repo" wording
+    details = re.sub(r"\bthe\s+the\s+Raye-Linux", "the Raye-Linux", details, flags=re.I)
+    details = re.sub(r"\bin\s+the\s+shell\s+repo\b", "in https://github.com/Raye-Linux/theme (`shell/`)", details, flags=re.I)
+    details = re.sub(r"\bin\s+the\s+installer\s+repo\b", "in https://github.com/Raye-Linux/installer (`usr/`, `etc/calamares/`)", details, flags=re.I)
+
+    # Validate EVERY 17-20 digit Discord snowflake in details!
+    task_text = title + " " + details
+    verified_tid = ""
+    verified_author = ""
+
+    def _fix_snowflake(match):
+        nonlocal verified_tid, verified_author
+        sid = match.group(1)
+        if sid in known_channels:
+            return f"https://discord.com/channels/{RAYE_GUILD_ID}/{sid}"
+        if sid in tmap and _thread_overlap_score(task_text, tmap[sid]) >= 0.15:
+            if not verified_tid:
+                verified_tid = sid
+                verified_author = tmap[sid].get("owner_id", "")
+            th_title = tmap[sid].get("title") or ""
+            return f"https://discord.com/channels/{RAYE_GUILD_ID}/{sid} ({th_title})" if th_title else f"https://discord.com/channels/{RAYE_GUILD_ID}/{sid}"
+        # Wrong or hallucinated thread ID! Replace with the REAL topically matching thread if one exists.
+        real_id, _ = _best_matching_thread(task_text, tmap, min_score=0.20)
+        if real_id:
+            if not verified_tid:
+                verified_tid = real_id
+                verified_author = tmap[real_id].get("owner_id", "")
+            th_title = tmap[real_id].get("title") or ""
+            return f"https://discord.com/channels/{RAYE_GUILD_ID}/{real_id} ({th_title})"
+        # No matching thread exists at all: link #bugs instead of a broken/wrong thread
+        return f"https://discord.com/channels/{RAYE_GUILD_ID}/{RAYE_DISCORD_CHANNELS['bugs']} (#bugs)"
+
+    if tmap:
+        details = _THREAD_REF_RE.sub(_fix_snowflake, details)
+
+    # Check source_thread_id consistency
+    if verified_tid:
+        item["source_thread_id"] = verified_tid
+        if verified_author:
+            item["source_author_id"] = verified_author
+    else:
+        tid_m, auth_m = match_backlog_thread(dict(item, details=details), tmap)
+        if tid_m:
+            item["source_thread_id"] = tid_m
+            if auth_m:
+                item["source_author_id"] = auth_m
+        elif item.get("source_thread_id") and item["source_thread_id"] not in tmap:
+            item["source_thread_id"] = ""
+
+    # Validate any github.com/Raye-Linux/<repo> URL and ensure code/bug/beta tasks have exact repo & path!
+    existing_repos = [m.group(1) for m in _GH_REPO_URL_RE.finditer(details)]
+    valid_repos = [r for r in existing_repos if r.lower() in REAL_RAYE_REPOS]
+    inferred_repo, inferred_paths = infer_github_repo(title, details, skill)
+    for bad in existing_repos:
+        if bad.lower() not in REAL_RAYE_REPOS:
+            repl_repo = inferred_repo or "iso"
+            details = details.replace(f"github.com/Raye-Linux/{bad}", f"github.com/Raye-Linux/{repl_repo}")
+            valid_repos.append(repl_repo)
+
+    if not valid_repos and inferred_repo and skill in ("developer", "beta", "beta-dev", "public-beta"):
+        if skill == "developer":
+            details = (
+                details.rstrip()
+                + f"\n\nGitHub repository: https://github.com/Raye-Linux/{inferred_repo} "
+                  f"(target branch: `dev`, start in: {inferred_paths})"
+            )
+        else:
+            ch_key = "beta-dev" if skill == "beta-dev" else ("public-beta" if skill == "public-beta" else "beta-testers")
+            ch_id = RAYE_DISCORD_CHANNELS[ch_key]
+            if ch_id not in details:
+                details = (
+                    details.rstrip()
+                    + f"\n\nWhere to report: https://discord.com/channels/{RAYE_GUILD_ID}/{ch_id} (#{ch_key}) "
+                      f"or https://discord.com/channels/{RAYE_GUILD_ID}/{RAYE_DISCORD_CHANNELS['bugs']} (#bugs) "
+                      f"(related repo: https://github.com/Raye-Linux/{inferred_repo})"
+                )
+
+    item["details"] = details.strip()[:tk.DETAILS_MAX]
+    return item
 
 TRANSLATOR_REPOS_GUIDE = (
     "Where to translate (each Raye-Linux repo has its own `po/<lang>/` folder, always target the `dev` branch):\n"
@@ -405,44 +640,6 @@ def _sanitize_details(skill, details):
 
 
 _SNOWFLAKE_RE = re.compile(r"\b(\d{17,20})\b")
-_THREAD_ROW_RE = re.compile(
-    r"^\|\s*(?:thread:)?(\d{17,20})(?:\s+author:(\d{17,20}))?\s*\|\s*([^|]+?)\s*\|", re.M
-)
-
-
-def extract_backlog_threads(backlog):
-    """Parse Discord #bugs/#ideas thread IDs, author IDs, and titles from backlog Markdown."""
-    out = {}
-    for m in _THREAD_ROW_RE.finditer(backlog or ""):
-        tid, author, title = m.group(1), m.group(2) or "", m.group(3).strip()
-        out[tid] = {"id": tid, "owner_id": author, "title": title}
-    return out
-
-
-def match_backlog_thread(item, thread_map):
-    """Return (thread_id, owner_id) for a proposal item matched against backlog threads."""
-    if not thread_map:
-        return "", ""
-    # 1. Explicit source_thread_id or snowflake inside source/details
-    for raw in (item.get("source_thread_id"), item.get("source"), item.get("details")):
-        for sid in _SNOWFLAKE_RE.findall(str(raw or "")):
-            if sid in thread_map:
-                return sid, thread_map[sid].get("owner_id", "")
-    # 2. High-overlap title match for bug/idea items
-    if item.get("kind") in ("bug", "idea"):
-        best_id, best_score = "", 0.0
-        iw = words(item.get("title", ""))
-        if iw:
-            for tid, info in thread_map.items():
-                tw = words(info.get("title", ""))
-                if not tw:
-                    continue
-                ratio = len(iw & tw) / len(iw | tw)
-                if ratio >= 0.45 and ratio > best_score:
-                    best_id, best_score = tid, ratio
-            if best_id:
-                return best_id, thread_map[best_id].get("owner_id", "")
-    return "", ""
 
 
 def _clean(d):
@@ -713,11 +910,7 @@ class Proposals:
                 continue
             if (mode == "bugs" or coverage) and item["kind"] == "idea":
                 continue
-            tid_match, auth_match = match_backlog_thread(item, thread_map)
-            if tid_match:
-                item["source_thread_id"] = tid_match
-                if auth_match:
-                    item["source_author_id"] = auth_match
+            verify_and_enrich_task(item, thread_map)
             cleaned.append(item)
         # Always prioritize bug fixes first before feature ideas or other tasks
         cleaned.sort(key=lambda it: (0 if it["kind"] == "bug" else 1, -it["confidence"]))

@@ -351,3 +351,41 @@ class ThreadCompletionAndVoluntaryPRTests(unittest.TestCase):
         self.assertFalse(skip["registered"])
         self.assertEqual(skip["reason"], "has_task")
 
+    def test_verify_and_enrich_fixes_wrong_discord_thread_and_adds_exact_github_repo(self):
+        backlog = backlog_sync.build_backlog(
+            bugs=[
+                {"id": "1583573467452674099", "owner_id": "111", "title": "NVIDIA DRIVERS BUG",
+                 "excerpt": "620.73.04 drivers for RTX mobile error"},
+                {"id": "1583397658389774367", "owner_id": "222", "title": "File Explorer Tab Bug",
+                 "excerpt": "closing a new tab on explorer won't disappear"},
+            ]
+        )
+        tmap = proposals.extract_backlog_threads(backlog)
+        # Reproduce exact Speedypatt bug: NVIDIA RTX 3050 task mistakenly citing File Explorer Tab Bug thread!
+        item = {
+            "title": "Test GPU/Driver Stability (RTX 3050)",
+            "details": "On your RTX 3050 setup, test for NVIDIA driver crashes similar to thread #1583397658389774367.",
+            "skill": "beta",
+            "kind": "bug",
+            "source_thread_id": "1583397658389774367",
+        }
+        proposals.verify_and_enrich_task(item, tmap)
+        self.assertNotIn("1583397658389774367", item["details"])
+        self.assertIn("1583573467452674099", item["details"])
+        self.assertIn("NVIDIA DRIVERS BUG", item["details"])
+        self.assertEqual(item["source_thread_id"], "1583573467452674099")
+        self.assertIn("https://github.com/Raye-Linux/kernel", item["details"])
+        self.assertIn("1573126549408845824", item["details"])  # #beta-testers
+
+        # Developer task mentioning vague "shell repo" gets exact Raye-Linux/theme URL
+        dev_item = {
+            "title": "Fix notification menu clipping in the tray",
+            "details": "Locate the notification panel code in the shell repo and fix clipping.",
+            "skill": "developer",
+            "kind": "bug",
+            "source_thread_id": "",
+        }
+        proposals.verify_and_enrich_task(dev_item, tmap)
+        self.assertIn("https://github.com/Raye-Linux/theme", dev_item["details"])
+        self.assertNotIn("in the shell repo", dev_item["details"])
+
