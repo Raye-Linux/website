@@ -21,7 +21,7 @@ ANSWER_PATH = PATH + "/answer"
 PROOF_PATH = PATH + "/proof"
 SIGNIN = "/api/site/auth/start?return=" + PATH
 HISTORY_PAGE = 10
-CODES = ("accepted", "declined", "taken", "busy", "already", "gone", "approved", "review", "penalized")
+CODES = ("accepted", "declined", "taken", "busy", "already", "gone", "approved", "review", "rejected", "penalized")
 PROOF_ERRORS = ("no_proof", "text", "link", "shot", "offer", "state", "wait", "attempts")
 NOCACHE = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 
@@ -40,6 +40,7 @@ TEXT = {
         "already": "You already took this task.", "gone": "This offer is no longer available.",
         "approved": "Proof accepted, the points are added. Thank you!",
         "review": "Thanks! The staff will check your proof soon.",
+        "rejected": "Lio (AI) found that this proof does not complete the task yet. Fix what is missing and submit again (no points removed).",
         "penalized": "This proof was not accepted. Points were taken off; the staff can reverse it.",
         "no_proof": "Add a link or a screenshot of your work.", "text": "Tell us in 10 to 1000 characters what you did.",
         "link": "That link is not valid. Use a full https:// address.", "shot": "That image cannot be used.",
@@ -60,6 +61,7 @@ TEXT = {
         "already": "Tu as déjà pris cette tâche.", "gone": "Cette proposition n'est plus disponible.",
         "approved": "Preuve acceptée, les points sont ajoutés. Merci !",
         "review": "Merci ! L'équipe va vérifier ta preuve bientôt.",
+        "rejected": "Lio (l'IA) a détecté que cette preuve ne termine pas encore la tâche. Corrige ce qui manque et renvoie ta preuve (aucun point retiré).",
         "penalized": "Cette preuve n'a pas été acceptée. Des points ont été retirés ; l'équipe peut annuler.",
         "no_proof": "Ajoute un lien ou une capture de ton travail.", "text": "Explique en 10 à 1000 caractères ce que tu as fait.",
         "link": "Ce lien n'est pas valide. Utilise une adresse https:// complète.", "shot": "Cette image ne peut pas être utilisée.",
@@ -215,7 +217,7 @@ def _page(h, member, name, query, note=None, bad=False, status=200):
     except ValueError:
         page = 0
     note = note or (query.get("n") if query.get("n") in CODES + PROOF_ERRORS else None)
-    bad = bad or note in PROOF_ERRORS or note in ("taken", "busy", "gone", "penalized")
+    bad = bad or note in PROOF_ERRORS or note in ("taken", "busy", "gone", "rejected", "penalized")
     items = md.items(app.team, name, app.team.clock())
     for i in items:
         if i["section"] != "done":

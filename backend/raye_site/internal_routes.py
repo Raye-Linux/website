@@ -18,8 +18,8 @@ import hmac
 import re
 
 ID = re.compile(r"^[0-9]{1,12}$")
-GITHUB_ROUTES = ("developers", "event")   # the GitHub tool on VM 114
-DISCORD_ROUTES = ("discord",)             # the Raye Linux bot on this server
+GITHUB_ROUTES = ("developers", "event", "store-requests")   # the GitHub & Store worker on VM 114
+DISCORD_ROUTES = ("discord", "store-request", "store-requests-notify", "store-requests-ack")  # local bot on prod-01
 
 
 def load_token(paths):
@@ -40,8 +40,9 @@ def handle(h, method, path):
     bearer = h.headers.get("Authorization", "")
     bearer = bearer[7:].strip() if bearer[:7].lower() == "bearer " else ""
     tail = path[len("/api/team/internal/"):]
-    ips = (app.config.team_github_ips if tail in GITHUB_ROUTES else
-           app.config.team_discord_ips if tail in DISCORD_ROUTES else app.config.team_internal_ips)
+    head = tail.split("/", 1)[0]
+    ips = (app.config.team_github_ips if head in GITHUB_ROUTES else
+           app.config.team_discord_ips if head in DISCORD_ROUTES else app.config.team_internal_ips)
     if (not token or h._ip() not in ips
             or not hmac.compare_digest(bearer.encode(), token.encode())):
         h.close_connection = True
@@ -57,6 +58,26 @@ def handle(h, method, path):
         if view is None:
             return h._json(400, {"ok": False, "error": "bad_request"})
         return h._json(200, {"ok": True, "view": view})
+    if method == "POST" and tail == "store-request":
+        try:
+            _, fields = h._read_body(16384)
+            res = app.store_requests.evaluate(fields)
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, res)
+    if method == "GET" and tail == "store-requests-notify":
+        from . import store_requests as sr
+        items = [sr.notification_embed(r) for r in app.store_requests.pending_notifications()]
+        return h._json(200, {"ok": True, "items": items})
+    if method == "POST" and tail == "store-requests-ack":
+        try:
+            _, fields = h._read_body(1024)
+            app.store_requests.ack_notification(int(fields.get("id")))
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200, {"ok": True})
+    if method == "GET" and tail == "store-requests":
+        return h._json(200, {"ok": True, "requests": app.store_requests.pending_for_worker()})
     if method == "POST" and tail == "event":
         try:
             _, fields = h._read_body(4096)
@@ -113,6 +134,21 @@ def handle(h, method, path):
             return h._json(400, {"ok": False, "error": "bad_request"})
         return h._json(200, {"ok": True, "updated": updated})
     parts = tail.split("/")
+    if method == "POST" and len(parts) == 2 and parts[0] == "store-requests" and ID.match(parts[1]):
+        try:
+            _, fields = h._read_body(16384)
+            updated = app.store_requests.worker_update(
+                int(parts[1]),
+                str(fields.get("status") or ""),
+                note_en=str(fields.get("note_en") or ""),
+                note_fr=str(fields.get("note_fr") or ""),
+                build_log=str(fields.get("build_log") or ""),
+                version=str(fields.get("version") or ""),
+                existing_url=str(fields.get("existing_url") or ""),
+            )
+        except Exception:
+            return h._json(400, {"ok": False, "error": "bad_request"})
+        return h._json(200 if updated else 404, {"ok": bool(updated)})
     if method == "POST" and len(parts) == 2 and parts[0] == "badges" and ID.match(parts[1]):
         try:
             _, fields = h._read_body(2048)

@@ -196,6 +196,7 @@ TASK = {
     "done": {"fr": "Tâche terminée", "en": "Task done"},
     "proof_approved": {"fr": "Preuve validée", "en": "Proof accepted"},
     "proof_review": {"fr": "Preuve reçue, l'équipe la regarde", "en": "Proof received, staff will look"},
+    "proof_rejected": {"fr": "Preuve à corriger", "en": "Proof needs fixes"},
     "proof_penalized": {"fr": "Preuve refusée", "en": "Proof refused"},
     "proof_error": {"fr": "Preuve incomplète", "en": "Proof not accepted"},
 }
@@ -223,6 +224,8 @@ PROOF_RESULT = {
                  "en": "The AI checked your proof: the task is done and its points are added."},
     "review": {"fr": "L'IA n'est pas sûre (ou n'a pas pu vérifier) : l'équipe regarde votre preuve. Aucun point n'est retiré.",
                "en": "The AI is not sure (or could not check): staff will look at your proof. No point is removed."},
+    "rejected": {"fr": "Lio (l'IA) a vérifié votre preuve et la tâche n'est pas encore complète ou ne correspond pas. Corrigez ce qui manque et renvoyez votre preuve (aucun point n'est retiré).",
+                 "en": "Lio (AI) checked your proof and the task is not complete yet or does not match. Fix what is missing and submit again (no points removed)."},
     "penalized": {"fr": "La preuve a été vérifiée et ne correspond pas à votre travail : des points ont été retirés. Si c'est une erreur, écrivez à l'équipe : elle peut annuler.",
                   "en": "The proof was checked and is not your work: points were removed. If this is a mistake, write to the team: they can undo it."},
     "no_proof": {"fr": "Il faut un lien ou une capture d'écran.", "en": "A link or a screenshot is needed."},
@@ -253,7 +256,7 @@ TASK_TEXT = {
                 "en": "This link does not match any task."},
     "done": {"fr": "Cette tâche est terminée. Merci !", "en": "This task is done. Thank you!"},
     "proof_approved": {"fr": "", "en": ""}, "proof_review": {"fr": "", "en": ""},
-    "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
+    "proof_rejected": {"fr": "", "en": ""}, "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
 }
 TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
                 "decline": {"fr": "Refuser", "en": "Decline"}}

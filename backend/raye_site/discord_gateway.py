@@ -30,6 +30,11 @@ CLAUDE_MODEL = os.environ.get("RAYE_AI_CLAUDE_MODEL", "claude-haiku-5-5")
 RAYE_GUILD = 1570836408745074770
 
 MEMBER_URL = "http://127.0.0.1:8081/api/team/internal/discord"
+STORE_REQ_URL = "http://127.0.0.1:8081/api/team/internal/store-request"
+STORE_NOTIFY_URL = "http://127.0.0.1:8081/api/team/internal/store-requests-notify"
+STORE_ACK_URL = "http://127.0.0.1:8081/api/team/internal/store-requests-ack"
+WINE_REQUESTS_CHANNEL = int(os.environ.get("RAYE_WINE_REQUESTS_CHANNEL", "1587569693563031704") or "0")
+STORE_REQUESTS_CHANNEL = int(os.environ.get("RAYE_STORE_REQUESTS_CHANNEL", "1587569694356013180") or "0")
 MEMBER_COLOR = 0x7B3CFF
 MEMBER_DOWN = "Your tasks and Trust Score are not available right now. Please try again in a minute."
 
@@ -266,10 +271,147 @@ async def run():
             link_jobs.add(job)
             job.add_done_callback(link_jobs.discard)
 
+        store_req_seen = OrderedDict()
+        store_req_needs_info = set()
+        store_notify_task = None
+
+        def store_req_kind(channel):
+            if not isinstance(channel, discord.Thread):
+                return None
+            pid = channel.parent_id
+            if pid and pid == WINE_REQUESTS_CHANNEL:
+                return "wine"
+            if pid and pid == STORE_REQUESTS_CHANNEL:
+                return "store"
+            return None
+
+        async def apply_forum_tag(thread, tag_name):
+            parent = getattr(thread, "parent", None)
+            if parent is None:
+                try:
+                    parent = await client.fetch_channel(thread.parent_id)
+                except discord.HTTPException:
+                    return
+            tags = getattr(parent, "available_tags", None) or []
+            chosen = [t for t in tags if t.name.lower() == str(tag_name).lower()]
+            if not chosen:
+                return
+            try:
+                await thread.edit(applied_tags=chosen[:1])
+            except discord.HTTPException:
+                LOG.warning("Could not update forum tag on thread %s", thread.id)
+
+        def make_store_embed(data):
+            em = discord.Embed(
+                title=data.get("title") or "Raye Store",
+                description=(data.get("description") or "")[:4000],
+                colour=int(data.get("color") or MEMBER_COLOR),
+            )
+            if data.get("footer"):
+                em.set_footer(text=data["footer"])
+            return em
+
+        async def handle_store_request(message, kind):
+            if not member_token:
+                return
+            tid = str(message.channel.id)
+            mid = str(message.id)
+            if mid in store_req_seen:
+                return
+            # First post in thread OR follow-up from thread OP when awaiting missing fields
+            is_first = (message.id == message.channel.id)
+            owner_id = getattr(message.channel, "owner_id", None)
+            if not is_first and (tid not in store_req_needs_info or (owner_id and message.author.id != owner_id)):
+                return
+            store_req_seen[mid] = True
+            while len(store_req_seen) > 512:
+                store_req_seen.popitem(last=False)
+            await apply_forum_tag(message.channel, "Checking")
+            payload = {
+                "kind": kind,
+                "channel_id": str(message.channel.parent_id),
+                "thread_id": tid,
+                "message_id": mid,
+                "author_id": str(message.author.id),
+                "author_name": getattr(message.author, "name", "") or str(message.author.id),
+                "title": str(getattr(message.channel, "name", "") or ""),
+                "content": message.content or "",
+            }
+            try:
+                async with message.channel.typing():
+                    async with session.post(
+                        STORE_REQ_URL, json=payload, allow_redirects=False,
+                        headers={"Authorization": "Bearer " + member_token},
+                        timeout=aiohttp.ClientTimeout(total=60),
+                    ) as resp:
+                        if resp.status != 200:
+                            LOG.warning("Store request check HTTP %s", resp.status)
+                            return
+                        res = await resp.json()
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+                LOG.warning("Store request check failed for thread %s", tid)
+                return
+            if not isinstance(res, dict) or not res.get("ok"):
+                return
+            if res.get("status") == "needs_info":
+                store_req_needs_info.add(tid)
+            else:
+                store_req_needs_info.discard(tid)
+            if res.get("tag"):
+                await apply_forum_tag(message.channel, res["tag"])
+            if res.get("embed"):
+                try:
+                    await message.reply(embed=make_store_embed(res["embed"]),
+                                        allowed_mentions=no_mentions, mention_author=False)
+                except discord.HTTPException:
+                    LOG.warning("Could not post store request reply in thread %s", tid)
+
+        async def poll_store_notifications():
+            while True:
+                await asyncio.sleep(20)
+                if not member_token or client.is_closed():
+                    continue
+                try:
+                    async with session.get(
+                        STORE_NOTIFY_URL, allow_redirects=False,
+                        headers={"Authorization": "Bearer " + member_token},
+                        timeout=aiohttp.ClientTimeout(total=10),
+                    ) as resp:
+                        if resp.status != 200:
+                            continue
+                        data = await resp.json()
+                    for item in (data.get("items") or []):
+                        tid = int(item["thread_id"])
+                        thread = client.get_channel(tid)
+                        if thread is None:
+                            try:
+                                thread = await client.fetch_channel(tid)
+                            except discord.HTTPException:
+                                thread = None
+                        if thread is not None:
+                            if item.get("tag"):
+                                await apply_forum_tag(thread, item["tag"])
+                            if item.get("embed"):
+                                try:
+                                    await thread.send(embed=make_store_embed(item["embed"]),
+                                                      allowed_mentions=no_mentions)
+                                except discord.HTTPException:
+                                    LOG.warning("Could not send worker update to thread %s", tid)
+                        async with session.post(
+                            STORE_ACK_URL, json={"id": item["id"]}, allow_redirects=False,
+                            headers={"Authorization": "Bearer " + member_token},
+                            timeout=aiohttp.ClientTimeout(total=10),
+                        ):
+                            pass
+                except Exception:
+                    LOG.warning("Store request notification poll failed")
+
         @client.event
         async def on_ready():
-            nonlocal synced
+            nonlocal synced, store_notify_task
             LOG.info("Raye Linux Discord assistant ready")
+            if store_notify_task is None or store_notify_task.done():
+                store_notify_task = asyncio.create_task(poll_store_notifications())
             if member_token and not synced:
                 synced = True
                 try:
@@ -321,6 +463,10 @@ async def run():
             watch_links(message)
             if (message.guild is None or message.author.bot or message.webhook_id is not None
                     or message.mention_everyone):
+                return
+            req_kind = store_req_kind(message.channel)
+            if req_kind:
+                await handle_store_request(message, req_kind)
                 return
             if message.content.strip().casefold().startswith("!skibidi"):
                 await skibidi(message)

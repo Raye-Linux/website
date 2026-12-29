@@ -88,14 +88,37 @@ MODE_NOTES = {
     ),
 }
 
+RAYE_REPOS_FACT_SHEET = (
+    "REAL RAYE-LINUX GITHUB REPOSITORIES (NEVER invent a repo or path that is not listed here!):\n"
+    "All pull requests MUST target the `dev` branch (never `main`).\n"
+    "There is NO single 'translation repository' and NO `translations/<lang>/` folder!\n"
+    "Each repository has its OWN `po/<lang>/` folder:\n"
+    "  1. https://github.com/Raye-Linux/installer -> po/<lang>/ (Calamares installer & first-run)\n"
+    "  2. https://github.com/Raye-Linux/settings  -> po/<lang>/raye-settings.po (Raye Settings)\n"
+    "  3. https://github.com/Raye-Linux/store     -> po/<lang>/ (Raye Store)\n"
+    "  4. https://github.com/Raye-Linux/files     -> po/<lang>/ (template: po/raye-files.pot)\n"
+    "  5. https://github.com/Raye-Linux/apps      -> <app>/po/<lang>/ (calendar, clock, controlpanel, graphics, portal, regedit, scan, taskmanager)\n"
+    "  6. https://github.com/Raye-Linux/theme     -> shell/po/<lang>/ and style/po/<lang>/\n"
+    "NEW LANGUAGE RULE (tell translators this explicitly!): If `po/<lang>/` (e.g. `po/nl/`, `po/pl/`, `po/id/`) "
+    "does NOT exist yet in a repository, YES — create the `po/<lang>/` folder yourself! Copy the `.pot` template "
+    "if present (e.g. `files/po/raye-files.pot`) or copy an existing `.po` file (e.g. `po/fr/*.po` or `po/de/*.po`), "
+    "set `Language: <lang>\\n` in the header, keep every `msgid` unchanged, and replace each `msgstr` with your "
+    "translation. CMake builds and installs every `po/<lang>/` catalogue automatically (no CMakeLists.txt change needed).\n"
+    "Other real repos: Raye-Linux/desktop, Raye-Linux/website, Raye-Linux/account, Raye-Linux/community, "
+    "Raye-Linux/handbook, Raye-Linux/update, Raye-Linux/wine, Raye-Linux/kernel, Raye-Linux/iso, "
+    "Raye-Linux/raye-proton, Raye-Linux/raye-shade, Raye-Linux/raye-arch.\n"
+)
+
 PROMPT = (
     "You help the Raye Linux team turn its Discord #bugs, Discord #ideas, GitHub repository "
     "findings, Claude notes, and each member's application profile into concrete, personalized "
     "tasks so nobody gets lost and everyone knows exactly where to go and what to do. "
     "Reply with JSON only: {\"tasks\": [ ... ]}. Each task has: "
-    "title (4 to 120 characters), details (clear step-by-step instructions naming the exact "
-    "repository, path, channel, or page to go to, verification steps, and milestone dates when "
-    "relevant), skill (one of %s), points (1 to %d: 3 small, 5 medium, 8 or more big), "
+    "title (4 to 120 characters), details (crystal-clear step-by-step instructions naming the EXACT "
+    "GitHub repository URL(s) from REAL RAYE-LINUX GITHUB REPOSITORIES, exact folder/file paths, "
+    "target branch `dev`, channel or page to go to, how to verify, milestone dates when relevant, "
+    "and exactly what proof to submit on /api/team/me or /tasks), skill (one of %s), points (1 to %d: "
+    "3 small, 5 medium, 8 or more big), "
     "size (S under a day, M one session, L several), access (none for testing/moderation/team/"
     "admin/non-code, repo when a GitHub PR is needed, lab only when the lab server is needed), "
     "kind (bug, idea, maintenance, website, server or other), source (a unique short id/title "
@@ -104,6 +127,7 @@ PROMPT = (
     "14 for solo full-language translation tasks, 10 for split translation tasks, 30 for monthly "
     "ideas), and confidence (0 to 1: how sure you are the task is clear and doable).\n"
     "%s\n"
+    + RAYE_REPOS_FACT_SHEET + "\n"
     "ROLE-SPECIFIC, SPLITTING & FULL-COVERAGE RULES:\n"
     "1) FULL COVERAGE: Try to give EVERY member listed in AVAILABLE MEMBERS one concrete, useful "
     "task tailored to their role and application profile (at most 1 task per member) so nobody "
@@ -135,6 +159,7 @@ COVERAGE_PROMPT = (
     "You are assigning ONE clear, concrete, personalized task to EACH idle Raye Linux team member "
     "listed in IDLE MEMBERS below so nobody stays without a task and everyone knows exactly where "
     "to go and what to do. Reply with JSON only: {\"tasks\": [ ... ]}.\n"
+    + RAYE_REPOS_FACT_SHEET + "\n"
     "STRICT RULES:\n"
     "1) Generate EXACTLY ONE task per member listed in IDLE MEMBERS (and NO tasks for roles or "
     "people NOT listed in IDLE MEMBERS).\n"
@@ -343,11 +368,46 @@ def _items(raw):
     return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
 
 
+_FAKE_TRANS_REPO = re.compile(
+    r"(?:raye\s+linux\s+translation\s+repository|translations/[a-zA-Z_-]+/?)", re.I
+)
+
+TRANSLATOR_REPOS_GUIDE = (
+    "Where to translate (each Raye-Linux repo has its own `po/<lang>/` folder, always target the `dev` branch):\n"
+    "- Milestone 1 (Core UI): https://github.com/Raye-Linux/installer (`po/<lang>/`), "
+    "https://github.com/Raye-Linux/settings (`po/<lang>/raye-settings.po`), "
+    "https://github.com/Raye-Linux/store (`po/<lang>/`)\n"
+    "- Milestone 2 (Desktop & Apps): https://github.com/Raye-Linux/files (`po/<lang>/`, template `po/raye-files.pot`), "
+    "https://github.com/Raye-Linux/apps (`<app>/po/<lang>/`), "
+    "https://github.com/Raye-Linux/theme (`shell/po/<lang>/` and `style/po/<lang>/`)\n"
+    "Missing language folder? YES, you can create `po/<lang>/` yourself! Copy `po/raye-files.pot` (if present) "
+    "or an existing `.po` file (e.g. `po/fr/*.po`), set `Language: <lang>\\n` in the header, keep every `msgid` "
+    "unchanged, and translate each `msgstr`. No `CMakeLists.txt` edit is needed.\n"
+    "Proof: open pull request(s) against the `dev` branch and submit the PR link(s) on https://www.rayelinux.com/api/team/me or via `/tasks`."
+)
+
+
+def _sanitize_details(skill, details):
+    """Ensure translator tasks never point to a nonexistent single translation repo."""
+    if skill != "translator":
+        return details
+    if _FAKE_TRANS_REPO.search(details or ""):
+        # Strip hallucinated repo/folder references and append the verified repo map
+        cleaned = _FAKE_TRANS_REPO.sub("the Raye-Linux repositories (`po/<lang>/`)", details)
+        if "github.com/Raye-Linux/" not in cleaned:
+            cleaned = (cleaned.rstrip() + "\n\n" + TRANSLATOR_REPOS_GUIDE).strip()
+        return cleaned[:tk.DETAILS_MAX]
+    if "po/" in (details or "") and "create" not in (details or "").lower() and "github.com/Raye-Linux/" not in (details or ""):
+        return (details.rstrip() + "\n\n" + TRANSLATOR_REPOS_GUIDE)[:tk.DETAILS_MAX]
+    return details
+
+
 def _clean(d):
     """A proposal from the AI's item, or None when it is not valid."""
     try:
         title, details = str(d["title"]).strip(), str(d.get("details") or "").strip()
         points, skill = int(d["points"]), d["skill"]
+        details = _sanitize_details(skill, details)
         if not (tk.TITLE_MIN <= len(title) <= tk.TITLE_MAX) or skill not in tk.SKILLS \
                 or not 1 <= points <= tm.EVENT_MAX or len(details) > tk.DETAILS_MAX:
             return None

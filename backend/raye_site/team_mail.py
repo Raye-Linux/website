@@ -72,15 +72,27 @@ T = {
             "A pull request that hides a secret, a backdoor, a download-and-run script or a "
             "mass deletion freezes the score and alerts the team.",
         ],
-        "moderator": "You start in probation: you can read the staff channels and your "
-                     "moderation actions are seen by a confirmed moderator. When your score "
-                     "is high enough, you get the full Moderator role and the staff panel, "
-                     "where you sign in with your Raye account.",
-        "next_title": "What to do now",
+        "moderator": "You start in probation with the Moderator (Probation) role on Discord: "
+                     "you can read the staff channels and learn with confirmed moderators. Answer "
+                     "at least 3 member questions in #help/support and handle at least 1 support "
+                     "ticket (with a clean record), and you will automatically graduate to the "
+                     "full Moderator role and staff panel.",
+        "translator": "Important for translators: there is NO single 'translation repository'. "
+                      "Each Raye Linux repository has its own `po/<lang>/` folder (for example "
+                      "Raye-Linux/installer, settings, store, files, apps, and theme). Always "
+                      "work on the `dev` branch and open your pull request against `dev`. If your "
+                      "language folder (e.g. `po/nl/`) does not exist yet in a repo, YES — create "
+                      "it yourself by copying an existing `.po` or `.pot` file and updating the "
+                      "`Language:` header.",
+        "developer": "Important for developers: always fork or branch from the `dev` branch of "
+                     "the exact repository listed in your task (https://github.com/Raye-Linux), "
+                     "run tests locally, and open your pull request against `dev` (never `main`).",
+        "next_title": "What to do now (step by step)",
         "next": [
-            "Join the Discord server if you're not there yet: {discord}",
-            "Read the code and open your first pull request: {github}",
-            "Questions? Write to contact@rayelinux.com or ask in the team channels.",
+            "1. Join the Discord server if you're not there yet: {discord}",
+            "2. Open your private Raye Team page (https://www.rayelinux.com/api/team/me) or run /tasks on Discord to view and accept your tasks, track your Trust Score, and submit your proofs.",
+            "3. Developers & translators: connect your GitHub account (https://rayelinux.com/api/team/github) and check our repositories at {github}.",
+            "4. Questions? Ask anytime in the team channels on Discord or write to contact@rayelinux.com.",
         ],
         "system_subject": "The Raye Team has a new way to grow access",
         "system": [
@@ -137,15 +149,27 @@ T = {
             "Une pull request qui cache un secret, une porte dérobée, un script qui télécharge "
             "et exécute ou une suppression massive gèle le score et alerte l'équipe.",
         ],
-        "moderator": "Vous commencez en probation : vous lisez les salons du staff et vos "
-                     "actions de modération sont vues par un modérateur confirmé. Quand votre "
-                     "score est assez haut, vous recevez le rôle Moderator complet et le panneau du "
-                     "staff, où vous entrez avec votre compte Raye.",
-        "next_title": "Et maintenant",
+        "moderator": "Vous commencez en probation avec le rôle Modérateur (Probation) sur Discord : "
+                     "vous pouvez lire les salons du staff et apprendre avec les modérateurs confirmés. "
+                     "Répondez à au moins 3 questions de membres dans #help/support et traitez au moins "
+                     "1 ticket (sans sanction), et vous passerez automatiquement Modérateur complet avec "
+                     "accès au panneau staff.",
+        "translator": "Important pour les traducteurs : il n'existe PAS de « dépôt de traduction » unique. "
+                      "Chaque dépôt Raye Linux a son propre dossier `po/<lang>/` (par exemple "
+                      "Raye-Linux/installer, settings, store, files, apps et theme). Travaillez toujours "
+                      "sur la branche `dev` et ouvrez votre pull request vers `dev`. Si le dossier de "
+                      "votre langue (ex. `po/nl/`) n'existe pas encore dans un dépôt, OUI — créez-le "
+                      "vous-même en copiant un fichier `.po` ou `.pot` existant et en mettant à jour "
+                      "l'en-tête `Language:`.",
+        "developer": "Important pour les développeurs : créez toujours votre branche à partir de `dev` "
+                     "dans le dépôt exact indiqué dans votre tâche (https://github.com/Raye-Linux), "
+                     "lancez les tests en local et ouvrez votre pull request vers `dev` (jamais `main`).",
+        "next_title": "Et maintenant (étape par étape)",
         "next": [
-            "Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
-            "Lisez le code et ouvrez votre première pull request : {github}",
-            "Une question ? Écrivez à contact@rayelinux.com ou demandez dans les salons de l'équipe.",
+            "1. Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
+            "2. Ouvrez votre page membre (https://www.rayelinux.com/api/team/me) ou faites /tasks sur Discord pour voir et accepter vos tâches, suivre votre Trust Score et envoyer vos preuves.",
+            "3. Développeurs et traducteurs : liez votre compte GitHub (https://rayelinux.com/api/team/github) et parcourez les dépôts sur {github}.",
+            "4. Une question ? Demandez dans les salons de l'équipe sur Discord ou écrivez à contact@rayelinux.com.",
         ],
         "system_subject": "La Raye Team a une nouvelle façon d'ouvrir les accès",
         "system": [
@@ -165,8 +189,8 @@ def _blocks(t, kind, values):
         how = t["how"] if kind == "accepted" else t["how"][1:]
         out.append(("h", t["how_title"]))
         out.append(("li", [s.format(**values) for s in how]))
-        if values["role_id"] == "moderator" and kind == "accepted":
-            out.append(("p", t["moderator"]))
+        if values["role_id"] in ("moderator", "translator", "developer") and kind == "accepted":
+            out.append(("p", t[values["role_id"]]))
         out.append(("h", t["next_title"]))
         out.append(("li", [s.format(**values) for s in t["next"]]))
     return out

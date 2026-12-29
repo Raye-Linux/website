@@ -66,25 +66,32 @@ CATALOG = {
         "en": {"name": "Moderator", "definition": (
             "Moderators keep the Discord server safe and friendly. You answer reports, warn, "
             "time out, kick or ban with the RivenBot commands, and always give a reason. You "
-            "start in probation: you can see and learn, and the owner ends it when you are "
-            "ready. A sanction you hand out is kept in a log that staff can read.")},
+            "start in probation with the Moderator (Probation) role: answer at least 3 member "
+            "questions in #help/support and handle at least 1 support ticket, and you are promoted "
+            "automatically to full Moderator. Every sanction is logged for staff review.")},
         "fr": {"name": "Modérateur", "definition": (
             "Les modérateurs gardent le serveur Discord sûr et agréable. Vous traitez les "
             "signalements, avertissez, mettez en sourdine, expulsez ou bannissez avec les "
-            "commandes de RivenBot, toujours avec une raison. Vous commencez en probation : "
-            "vous observez et apprenez, et le propriétaire y met fin quand vous êtes prêt. "
-            "Chaque sanction est gardée dans un journal que le staff peut lire.")}},
+            "commandes de RivenBot, toujours avec une raison. Vous commencez en probation avec "
+            "le rôle Modérateur (Probation) : répondez à au moins 3 questions dans #help/support "
+            "et traitez au moins 1 ticket pour passer automatiquement Modérateur complet. "
+            "Chaque sanction est gardée dans un journal lu par le staff.")}},
     "translator": {
         "en": {"name": "Translator", "definition": (
-            "Translators make Raye Linux, its apps and its site speak your language. You work "
-            "on translation files in the repositories, keep the same tone and the same terms "
-            "as the rest of Raye, and check your text in the real interface before you send "
-            "it. A GitHub account is needed to send your work.")},
+            "Translators make Raye Linux, its apps and its site speak your language. Important: "
+            "there is no single translation repo — each Raye-Linux repository (installer, settings, "
+            "store, files, apps, theme) has its own `po/<lang>/` folder on the `dev` branch. If "
+            "your language folder (e.g. `po/nl/`) does not exist yet, create it yourself from the "
+            "`.pot` template or an existing `.po` file, keep every `msgid` intact, and open a PR "
+            "against `dev`. A GitHub account is needed to send your work.")},
         "fr": {"name": "Traducteur", "definition": (
             "Les traducteurs font parler Raye Linux, ses applications et son site dans votre "
-            "langue. Vous travaillez sur les fichiers de traduction des dépôts, gardez le même "
-            "ton et les mêmes termes que le reste de Raye, et vérifiez votre texte dans la "
-            "vraie interface avant de l'envoyer. Un compte GitHub est nécessaire.")}},
+            "langue. Important : il n'y a pas de dépôt de traduction unique — chaque dépôt "
+            "Raye-Linux (installer, settings, store, files, apps, theme) possède son propre "
+            "dossier `po/<lang>/` sur la branche `dev`. Si le dossier de votre langue (ex. "
+            "`po/nl/`) n'existe pas encore, créez-le vous-même à partir du fichier `.pot` ou "
+            "d'un `.po` existant, gardez chaque `msgid` intact et ouvrez une PR vers `dev`. "
+            "Un compte GitHub est nécessaire.")}},
     "tester": {
         "en": {"name": "Tester", "definition": (
             "Testers try Raye Linux before everyone else, on the private beta, the public beta "
@@ -116,10 +123,12 @@ SPECIALTY_NAMES = {
     "support": ("Support", "Support")}
 
 LEVEL_TEXT = {
-    "probation": ("You are in probation: you can watch and learn, and the owner ends it when "
-                  "you are ready.",
-                  "Vous êtes en probation : vous observez et apprenez, et le propriétaire y met "
-                  "fin quand vous êtes prêt."),
+    "probation": ("You are in probation with the Moderator (Probation) role: answer at least 3 "
+                  "member questions in #help/support and handle at least 1 support ticket (with "
+                  "no sanctions) to be promoted automatically to full Moderator.",
+                  "Vous êtes en probation avec le rôle Modérateur (Probation) : répondez à au "
+                  "moins 3 questions dans #help/support et traitez au moins 1 ticket (sans "
+                  "sanction) pour passer automatiquement Modérateur complet."),
     "member": ("You are a member. Your Trust Score grows with your work; at 70 points and "
                "three days you become senior.",
                "Vous êtes membre. Votre Trust Score monte avec votre travail ; à 70 points et "

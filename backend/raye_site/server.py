@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import (ai_client, app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
                sanctions, staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail)
-from . import identity, kits, notify, proposals, reviews, verify
+from . import identity, kits, notify, proposals, reviews, store_requests, verify
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -213,6 +213,16 @@ class App:
         self.verifier.init()
         self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config, claude_key, claude_model))
         self.proofs.init()
+        self.store_requests = store_requests.StoreRequests(
+            config.db_path, clock,
+            ai=lambda prompt: ai_client.chat_json(
+                config.support_ollama_url, config.support_model, prompt,
+                timeout=45, num_predict=700, temperature=0.1,
+                claude_key=claude_key, claude_model=claude_model,
+                label="store request verifier", prefer_claude=bool(claude_key),
+            ),
+        )
+        self.store_requests.init()
         self.sanctions = sanctions.Sanctions(self.team)
         self.task_rules = task_rules.Rules(self.tasks)
         self.task_rules.init()

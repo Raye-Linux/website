@@ -54,46 +54,65 @@ TEXT = {
         "task_subject": "New task for you: {title}",
         "task": "A new task is waiting for you: {title} ({points} points). The first person who "
                 "accepts takes it.",
+        "task_steps": [
+            "1. Open your private team page below (or run /tasks on Discord) to read the full instructions and exact links.",
+            "2. Click Accept if you can take it (or Decline so another teammate can pick it up).",
+            "3. Complete the work — for code/translations, fork the exact Raye-Linux repository listed in the task, work on the `dev` branch, and open a pull request against `dev`. Translators: each repo has its own `po/<lang>/` folder, and if your language folder does not exist yet (e.g. `po/nl/`), create it by copying an existing `.po` or `.pot` file.",
+            "4. When done, submit your proof (PR/commit/message link or screenshot + a clear summary) on your team page or via /tasks. Lio (AI) checks your proof and awards your Trust Score points.",
+        ],
         "points_subject": "Your Trust Score: {points:+d}",
         "points": "Your Trust Score changed by {points:+d} ({label}, {day}). It is now {score}.",
         "role_subject": "You received the {role} role in the Raye Team",
         "role": "Good news: you have been given the {role} role in the Raye Team!{extra} "
                 "Your current Trust Score is {score} (level {level}).",
-        "role_probation": " You start in probation so you can read the staff channels and learn "
-                          "with confirmed moderators.",
-        "role_next": "Check your team page for your tasks and access, join Discord ({discord}), "
-                     "and read your role guide: {guide}.",
+        "role_probation": " You start in probation with the Moderator (Probation) role on Discord: "
+                          "answer member questions in #help/support (at least 3 helpful replies) and "
+                          "handle at least 1 support ticket, and you will be promoted automatically to "
+                          "full Moderator.",
+        "role_next": "How to get started: open your team page below to see your tasks, Trust Score, "
+                     "and proof submission form; join Discord ({discord}); and read your role guide "
+                     "({guide}). Questions? Ask anytime in the team channels on Discord.",
         "promoted_subject": "Congratulations! You were promoted to {role}",
         "promoted": "Congratulations: you have been promoted to {role} in the Raye Team!{extra} "
                     "Your Trust Score is {score} (level {level}).",
-        "promoted_auto": " This promotion was granted automatically based on your Trust Score "
-                         "and activity.",
+        "promoted_auto": " This promotion was granted automatically based on your Trust Score, "
+                         "completed work, and activity.",
         "promoted_staff": " This promotion was granted by the Raye Team staff.",
-        "promoted_next": "Open your team page to see your updated access and tasks, or check "
-                         "the guide: {guide}.",
+        "promoted_next": "Open your team page below to see your updated roles, permissions, and "
+                         "tasks, and read the guide for your new level: {guide}.",
         "open": "Open my page", "why": "You get this because you are in the Raye Team. Only you can see your page."},
     "fr": {
         "hello": "Bonjour {name},", "sign": "L'équipe Raye Linux",
         "task_subject": "Nouvelle tâche pour toi : {title}",
         "task": "Une nouvelle tâche t'attend : {title} ({points} points). La première personne "
                 "qui accepte la prend.",
+        "task_steps": [
+            "1. Ouvre ta page membre ci-dessous (ou fais /tasks sur Discord) pour lire les consignes complètes et les liens exacts.",
+            "2. Clique sur Accepter si tu peux la faire (ou Refuser pour qu'un autre membre la prenne).",
+            "3. Réalise le travail — pour le code ou les traductions, fork le dépôt Raye-Linux indiqué dans la tâche, travaille sur la branche `dev` et ouvre une pull request vers `dev`. Traducteurs : chaque dépôt a son propre dossier `po/<lang>/`, et si ta langue n'existe pas encore (ex. `po/nl/`), crée le dossier toi-même en copiant un fichier `.po` ou `.pot` existant.",
+            "4. Une fois terminé, envoie ta preuve (lien PR/commit/message ou capture + résumé clair) sur ta page membre ou via /tasks. Lio (l'IA) vérifie la preuve et ajoute tes points de Trust Score.",
+        ],
         "points_subject": "Ton Trust Score : {points:+d}",
         "points": "Ton Trust Score a changé de {points:+d} ({label}, {day}). Il est maintenant à {score}.",
         "role_subject": "Tu as reçu le rôle {role} dans la Raye Team",
         "role": "Bonne nouvelle : le rôle {role} t'a été attribué dans la Raye Team !{extra} "
                 "Ton Trust Score actuel est de {score} (niveau {level}).",
-        "role_probation": " Tu commences en probation pour lire les salons du staff et apprendre "
-                          "avec les modérateurs confirmés.",
-        "role_next": "Ouvre ta page membre pour voir tes tâches et tes accès, rejoins Discord "
-                     "({discord}) et consulte ton guide de rôle : {guide}.",
+        "role_probation": " Tu commences en probation avec le rôle Modérateur (Probation) sur Discord : "
+                          "réponds aux questions des membres dans #help/support (au moins 3 réponses "
+                          "utiles) et traite au moins 1 ticket, puis tu passeras automatiquement "
+                          "Modérateur complet.",
+        "role_next": "Pour bien démarrer : ouvre ta page membre ci-dessous pour voir tes tâches, "
+                     "ton Trust Score et envoyer tes preuves ; rejoins Discord ({discord}) et "
+                     "consulte ton guide de rôle ({guide}). Une question ? Demande dans les salons "
+                     "de l'équipe sur Discord.",
         "promoted_subject": "Félicitations ! Tu as été promu {role}",
         "promoted": "Félicitations : tu as été promu {role} dans la Raye Team !{extra} "
                     "Ton Trust Score actuel est de {score} (niveau {level}).",
-        "promoted_auto": " Cette promotion a été accordée automatiquement grâce à ton Trust Score "
-                         "et ton activité.",
+        "promoted_auto": " Cette promotion a été accordée automatiquement grâce à ton Trust Score, "
+                         "ton travail et ton activité.",
         "promoted_staff": " Cette promotion a été accordée par le staff de la Raye Team.",
-        "promoted_next": "Ouvre ta page membre pour voir tes nouveaux accès et tes tâches, ou "
-                         "consulte le guide : {guide}.",
+        "promoted_next": "Ouvre ta page membre ci-dessous pour voir tes nouveaux rôles, accès et "
+                         "tâches, et consulte le guide de ton nouveau niveau : {guide}.",
         "open": "Ouvrir ma page", "why": "Tu reçois ce message car tu es dans la Raye Team. Toi seul vois ta page."},
 }
 
@@ -153,11 +172,17 @@ def _facts(team, key, member):
     with closing(team._connect()) as conn:
         if kind == "task":
             row = conn.execute(
-                "SELECT t.title, t.points, o.state, t.state AS task_state FROM task_offers o JOIN tasks t"
+                "SELECT t.title, t.details, t.points, t.skill, o.state, t.state AS task_state"
+                " FROM task_offers o JOIN tasks t"
                 " ON t.id = o.task_id WHERE o.id = ? AND o.discord = ?", (int(rest), member["discord"])).fetchone()
             if not row or row["state"] != "offered" or row["task_state"] != "open":
                 return None             # answered, taken by someone else or withdrawn meanwhile
-            return "task", {"title": _short(row["title"], 70), "points": row["points"]}
+            return "task", {
+                "title": _short(row["title"], 70),
+                "points": row["points"],
+                "summary": _short(row["details"] or "", 280),
+                "skill": row["skill"] or "",
+            }
         row = conn.execute("SELECT at, points, by, source FROM member_events WHERE id = ? AND discord = ?",
                            (int(rest), member["discord"])).fetchone()
     if not row or not row["points"]:
@@ -186,6 +211,16 @@ def build(team, key, member, sender, site_url="https://www.rayelinux.com"):
     hello = t["hello"].format(**values)
     plain = [hello, "", body]
     blocks = [("p", body)]
+    if kind == "task":
+        if values.get("summary"):
+            preview = ("Aperçu : " if lang == "fr" else "Overview: ") + values["summary"]
+            plain += ["", preview]
+            blocks.append(("p", preview))
+        steps_title = "Comment ça fonctionne" if lang == "fr" else "How it works"
+        steps = t.get("task_steps") or []
+        if steps:
+            plain += ["", steps_title, "-" * len(steps_title)] + ["- " + s for s in steps]
+            blocks += [("h", steps_title), ("li", steps)]
     if extra_para:
         plain += ["", extra_para]
         blocks.append(("p", extra_para))

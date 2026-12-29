@@ -1,0 +1,185 @@
+"""Tests for Wine & Linux Store Discord request verification, strict AI review,
+promotion emails, and translator task instruction sanitization."""
+
+import json
+import unittest
+from contextlib import closing
+
+from helpers import Clock, TempDir, make_config
+from raye_site import app_moderation, applications, member_mail, proposals, store_requests, task_proof, tasks, team
+
+
+class StoreRequestsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = self.enterContext(TempDir())
+        self.clock = Clock()
+        self.cfg = make_config(self.tmp)
+        self.ai_answer = None
+        self.sr = store_requests.StoreRequests(
+            self.cfg.db_path, self.clock, ai=lambda prompt: self.ai_answer
+        )
+        self.sr.init()
+
+    def test_store_parser_accepts_structured_format(self):
+        body = (
+            "name: immer\n"
+            "url: https://github.com/arximboldi/immer/archive/refs/tags/v0.9.1.tar.gz\n"
+            "version: 0.9.1\n"
+            "license: BSD-2-Clause\n"
+            "source: tarball\n"
+        )
+        fields, missing, err = store_requests.parse_store_fields("immer", body)
+        self.assertIsNone(err)
+        self.assertEqual(missing, [])
+        self.assertEqual(fields["name"], "immer")
+        self.assertEqual(fields["version"], "0.9.1")
+        self.assertEqual(fields["license"], "BSD-2-Clause")
+        self.assertEqual(fields["source"], "tarball")
+
+    def test_store_parser_requires_all_fields_and_blocks_exe(self):
+        _, missing, err = store_requests.parse_store_fields("MyApp", "name: MyApp\nversion: 1.0")
+        self.assertEqual(err, "missing_fields")
+        self.assertEqual(missing, ["url", "license", "source"])
+
+        body = (
+            "name: WinTool\n"
+            "url: https://example.com/wintool-1.0.exe\n"
+            "version: 1.0\n"
+            "license: MIT\n"
+            "source: binary\n"
+        )
+        _, _, err = store_requests.parse_store_fields("WinTool", body)
+        self.assertEqual(err, "windows_binary")
+
+    def test_wine_rejects_native_linux_app_with_existing_repo(self):
+        self.ai_answer = {
+            "verdict": "has_linux_native",
+            "app_name": "VLC",
+            "version": "3.0.21",
+            "existing_url": "https://flathub.org/apps/org.videolan.VLC",
+            "reason_en": "VLC already has a native Linux version on Flathub and APT.",
+            "reason_fr": "VLC existe déjà nativement sur Linux sur Flathub et APT.",
+        }
+        orig_cat = store_requests.load_store_catalogs
+        orig_fh = store_requests.search_flathub
+        store_requests.load_store_catalogs = lambda *a, **k: {"windows": [], "extras": [], "alternatives": []}
+        store_requests.search_flathub = lambda *a, **k: []
+        try:
+            res = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "101", "message_id": "201",
+                "author_id": "301", "author_name": "alice", "title": "VLC Media Player",
+                "content": "Please add VLC to Wine",
+            })
+        finally:
+            store_requests.load_store_catalogs = orig_cat
+            store_requests.search_flathub = orig_fh
+        self.assertEqual(res["status"], "rejected")
+        self.assertEqual(res["tag"], "Rejected")
+        self.assertIn("flathub.org/apps/org.videolan.VLC", res["embed"]["description"])
+
+    def test_wine_accepts_windows_only_and_worker_updates_to_added(self):
+        self.ai_answer = {
+            "verdict": "accepted",
+            "app_name": "Rufus-TestApp",
+            "version": "4.5",
+            "installer_url": "https://example.com/testapp-4.5.exe",
+            "homepage": "https://example.com",
+            "developer": "Example",
+            "license": "GPL-3.0-only",
+            "reason_en": "Windows-only utility verified and queued for automated Wine packaging.",
+            "reason_fr": "Utilitaire Windows uniquement vérifié et mis en file pour test et ajout auto.",
+        }
+        orig_cat = store_requests.load_store_catalogs
+        orig_fh = store_requests.search_flathub
+        orig_url = store_requests._url_reachable
+        store_requests.load_store_catalogs = lambda *a, **k: {"windows": [], "extras": [], "alternatives": []}
+        store_requests.search_flathub = lambda *a, **k: []
+        store_requests._url_reachable = lambda *a, **k: (True, "HTTP 200")
+        try:
+            res = self.sr.evaluate({
+                "kind": "wine", "channel_id": "1", "thread_id": "102", "message_id": "202",
+                "author_id": "302", "author_name": "bob", "title": "Rufus-TestApp 4.5",
+                "content": "https://example.com/testapp-4.5.exe",
+            })
+        finally:
+            store_requests.load_store_catalogs = orig_cat
+            store_requests.search_flathub = orig_fh
+            store_requests._url_reachable = orig_url
+
+        self.assertEqual(res["status"], "queued")
+        self.assertEqual(res["tag"], "In Progress")
+        pending = self.sr.pending_for_worker()
+        self.assertEqual(len(pending), 1)
+        rid = pending[0]["id"]
+
+        self.sr.worker_update(rid, "added", note_en="Tested and added to Raye Store!",
+                              note_fr="Testé et ajouté au Raye Store !", version="4.5")
+        notifs = self.sr.pending_notifications()
+        self.assertEqual(len(notifs), 1)
+        emb = store_requests.notification_embed(notifs[0])
+        self.assertEqual(emb["tag"], "Added to Store")
+        self.assertIn("Added to Raye Store", emb["embed"]["title"])
+        self.sr.ack_notification(rid)
+        self.assertEqual(self.sr.pending_notifications(), [])
+
+
+class StrictReviewAndMailTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = self.enterContext(TempDir())
+        self.clock = Clock()
+        self.cfg = make_config(self.tmp)
+        self.store = applications.Store(self.cfg.db_path, self.clock)
+        self.store.init()
+        self.team = team.Team(self.store, self.clock, ai=lambda a: None)
+        self.team.init()
+        self.tasks = tasks.Tasks(self.team)
+        self.tasks.init()
+
+    def test_gibberish_application_is_blocked_strictly(self):
+        verdict, why = app_moderation.precheck({
+            "discord": "user1", "github": "", "languages": "en",
+            "skills": "aaaaaaaaaa", "why": "idk lol test", "links": "",
+        })
+        self.assertEqual(verdict, "block")
+        self.assertTrue(why)
+
+    def test_translator_sanitizer_fixes_fake_repo_hallucination(self):
+        bad = "1) Fork the Raye Linux translation repository on GitHub.\n2) Open translations/nl/."
+        cleaned = proposals._sanitize_details("translator", bad)
+        self.assertNotIn("Raye Linux translation repository", cleaned)
+        self.assertNotIn("translations/nl/", cleaned)
+        self.assertIn("https://github.com/Raye-Linux/installer", cleaned)
+        self.assertIn("create `po/<lang>/`", cleaned)
+
+    def test_senior_and_probation_graduation_queue_promotion_emails(self):
+        self.team.add_member("mod_one", "mod1@example.org", "moderator", "owner")
+        self.team.set_flag("mod_one", "probation", False, "auto:probation-passed")
+        with closing(self.team._connect()) as conn:
+            keys = [r[0] for r in conn.execute("SELECT key FROM kit_mail WHERE discord = 'mod_one'")]
+        self.assertTrue(any(k.startswith("promoted:moderator_full:") for k in keys), keys)
+
+        # Promote to senior_moderator when score >= 70 and 3+ days
+        self.clock.advance(4 * 86400)
+        with closing(self.team._connect()) as conn:
+            with conn:
+                conn.execute("UPDATE members SET score = 75 WHERE discord = 'mod_one'")
+            self.team.reconcile_senior_roles(conn, {"senior_moderator": "999"})
+            keys = [r[0] for r in conn.execute("SELECT key FROM kit_mail WHERE discord = 'mod_one'")]
+        self.assertTrue(any(k.startswith("promoted:senior_moderator:") for k in keys), keys)
+
+    def test_verified_not_done_pr_proof_auto_rejects(self):
+        ev = {"kind": "github-pull", "checked": True, "fake": False, "match": False,
+              "doubt": False, "pr_open": True, "author_match": True, "org_match": True}
+        self.assertEqual(task_proof.decide(("not_done", 0.92, "PR is empty"), ev), "reject")
+
+    def test_task_email_includes_clear_steps(self):
+        self.team.add_member("trans_one", "t1@example.org", "translator", "owner", lang="fr")
+        tid = self.tasks.create("Traduction FR", "Traduire po/fr/ dans Raye-Linux/settings", "translator", 10, "owner")
+        self.tasks.offer(tid, "owner", only=["trans_one"])
+        with closing(self.team._connect()) as conn:
+            key = conn.execute("SELECT key FROM kit_mail WHERE discord = 'trans_one' AND key LIKE 'task:%'").fetchone()[0]
+        msg = member_mail.build(self.team, key, self.team.member("trans_one"), "no-reply@rayelinux.com")
+        body = msg.get_body(("plain",)).get_content()
+        self.assertIn("Comment ça fonctionne", body)
+        self.assertIn("po/<lang>/", body)
+        self.assertIn("Lio", body)
