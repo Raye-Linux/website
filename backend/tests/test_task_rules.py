@@ -1,4 +1,4 @@
-"""Tasks that go quiet: after a week a proposed task costs 2 points, goes to someone
+"""Tasks that go quiet: after a week the points go, the task goes to someone
 else (never the same person) and the member is told why. Finished tasks are
 posted in the team chat. A second AI can only make approvals stricter."""
 
@@ -52,21 +52,71 @@ class RulesTests(Base):
         self.assertEqual(out, [tid])
         task = self.tasks.get(tid)
         self.assertEqual((task["state"], task["assignee"]), ("open", None))
-        self.assertEqual(self.score("dev.one"), 38)
+        self.assertEqual(self.score("dev.one"), 35)
+
+    def test_nobody_is_late_before_the_end_of_a_pause(self):
+        tid = self.take("dev.one", points=5)
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO team_settings VALUES ('late_pause_until', ?)", (str(self.clock.now + 10 * DAY),))
+        self.clock.now += 9 * DAY
+        self.assertEqual(self.rules.sweep(), [])
+        self.assertEqual(self.score("dev.one"), 40)
+        self.clock.now += 2 * DAY
+        self.assertEqual(self.rules.sweep(), [tid])
+
+    def test_a_task_whose_proof_waits_for_staff_is_left_alone(self):
+        self.take("dev.one", points=5)
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO task_proofs (task_id, discord, text, at) SELECT id, assignee, 'done', 1 FROM tasks")
+        self.clock.now += 8 * DAY
+        self.assertEqual(self.rules.sweep(), [])
+        self.assertEqual(self.score("dev.one"), 40)
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE task_proofs SET outcome = 'rejected'")
+        self.assertEqual(len(self.rules.sweep()), 1)
 
     def test_one_reminder_a_day_while_the_task_is_held(self):
-        self.take("dev.one")
+        tid = self.take("dev.one")
         self.assertEqual(self.rules.remind_daily(), 0)          # not on the day it was taken
         self.clock.now += DAY
         self.assertEqual(self.rules.remind_daily(), 1)
         self.assertEqual(self.rules.remind_daily(), 0)          # once a day
         self.clock.now += DAY
         self.assertEqual(self.rules.remind_daily(), 1)
-        values = [n["value"] for n in self.notices("task-digest")]
-        self.assertEqual(len(values), 2)
-        text = tr.notice_text(values[0], self.rules, "dev.one")
+        values = [n["value"] for n in self.notices("task-reminder")]
+        self.assertEqual(values, ["task-reminder:%d" % tid] * 2)
+        text = tr.notice_text(values[0], self.rules)
         self.assertIn("reminder", text.lower())
-        self.assertIn("Translate the Store page", text)
+        self.assertIn("/tasks", text)
+
+    def test_somebody_removed_from_the_team_loses_the_task_and_hears_nothing(self):
+        tid = self.take("dev.one")
+        self.clock.now += DAY
+        self.assertTrue(self.team.revoke("dev.one", "owner", "left"))
+        score = self.score("dev.one")
+        self.assertEqual(self.rules.remind_daily(), 0)
+        self.assertEqual(self.rules.tell_holders(), 0)
+        self.assertEqual(self.rules.release_removed(), [tid])
+        self.assertEqual(self.rules.release_removed(), [])
+        task = self.tasks.get(tid)
+        self.assertEqual((task["state"], task["assignee"]), ("open", None))
+        self.assertEqual(self.score("dev.one"), score)          # no points taken for it
+        asked = [r["discord"] for r in self.rows("SELECT discord FROM task_offers WHERE task_id = ?"
+                                                 " AND state = 'offered'", tid)]
+        self.assertEqual(sorted(asked), ["dev.three", "dev.two"])
+
+    def test_a_reminder_already_waiting_is_not_sent_after_the_removal(self):
+        tid = self.take("dev.one")
+        self.team.revoke("dev.one", "owner", "left")
+        self.assertIsNone(tr.notice_text("task-reminder:%d" % tid, self.rules))
+
+    def test_the_task_of_an_active_member_or_the_owner_is_not_released(self):
+        self.take("dev.one")
+        with self.store._connect() as conn, conn:
+            conn.execute("INSERT INTO tasks (title, details, skill, points, state, assignee, created_by,"
+                         " created_at, taken_at) SELECT 'Mine', details, skill, points, state, 'owner',"
+                         " created_by, created_at, taken_at FROM tasks")
+        self.assertEqual(self.rules.release_removed(), [])
 
     def test_a_task_inside_the_week_is_left_alone(self):
         tid = self.take("dev.one")
@@ -102,15 +152,25 @@ class RulesTests(Base):
         notice = self.notices("task-late")
         self.assertEqual([n["discord"] for n in notice], ["dev.one"])
         text = tr.notice_text(notice[0]["value"], self.rules)
-        for part in ("Translate the Store page", "2 points", "deadline"):
+        for part in ("taken off your list", "/tasks", "/trust"):
             self.assertIn(part, text)
+
+    def test_a_late_task_costs_all_of_its_points(self):
+        for points in (15, 25, 40):
+            with self.team._connect() as conn, conn:
+                conn.execute("UPDATE members SET score = 90 WHERE discord = 'dev.one'")
+            tid = self.take("dev.one", title="Test it %d" % points, points=min(points, 25))
+            self.tasks.set_points(tid, points)
+            self.clock.advance(8 * DAY)
+            self.assertEqual(self.rules.sweep(), [tid])
+            self.assertEqual(self.team.member("dev.one")["score"], 90 - points)
 
     def test_the_sweep_runs_once_per_task(self):
         self.take("dev.one")
         self.clock.now += 8 * DAY
         self.rules.sweep()
         self.rules.sweep()
-        self.assertEqual(self.score("dev.one"), 38)
+        self.assertEqual(self.score("dev.one"), 35)
         self.assertEqual(len(self.notices("task-late")), 1)
 
     def test_those_who_hold_a_task_hear_about_the_rule_once(self):
@@ -120,7 +180,7 @@ class RulesTests(Base):
         self.assertEqual(sorted(n["discord"] for n in self.notices("task-rules")),
                          ["dev.one", "dev.two"])
         text = tr.notice_text(self.notices("task-rules")[0]["value"], self.rules)
-        for part in ("deadline", "2 points", "someone else"):
+        for part in ("7 days", "/tasks"):
             self.assertIn(part, text)
 
     def test_a_finished_task_is_posted_in_the_team_chat_once(self):

@@ -1,11 +1,14 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import Image from "next/image";
+import { messages } from "@/content/messages";
 import { locales, type Locale } from "@/lib/locales";
+import { isHolidaySeason } from "@/lib/season";
 
 export function Brand({ locale, label }: { locale: Locale; label: string }) {
   return (
     <a className="brand" href={locales[locale].home} aria-label={label}>
       <Image src="/assets/raye-mark.svg" width={40} height={40} alt="" unoptimized />
+      {isHolidaySeason() && <Image className="brand-hat" src="/assets/noel-hat.svg" width={20} height={16} alt="" unoptimized />}
       <span>raye<span className="brand-linux">linux</span></span>
     </a>
   );
@@ -41,6 +44,19 @@ export function ButtonLink({
     <a className={`button button-${variant} ${className}`} {...props}>
       {children}
     </a>
+  );
+}
+
+/** After a link that leaves for an English page: written out in text, a small "EN" where room is short. */
+export function InEnglish({ locale, short = false }: { locale: Locale; short?: boolean }) {
+  const note = messages[locale].inEnglish;
+  if (!note) return null;
+  if (!short) return <span className="in-english"> {note}</span>;
+  return (
+    <>
+      <span className="visually-hidden"> {note}</span>
+      <sup className="en-mark" aria-hidden="true">EN</sup>
+    </>
   );
 }
 

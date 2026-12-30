@@ -183,7 +183,7 @@ DOWNLOAD = {
         "needs": "Configuration minimale",
         "needs_items": [
             "Un processeur Intel ou AMD 64 bits, démarrage en mode UEFI ou BIOS",
-            "4 Go de mémoire, 8 Go conseillés",
+            "2 Go de mémoire et 2 cœurs au minimum, 8 Go conseillés",
             "25 Go d'espace disque libre",
             "Une clé USB de 8 Go ou plus",
             "Démarrage sécurisé (Secure Boot) et puce TPM pris en charge, sans être obligatoires",
@@ -270,7 +270,7 @@ DOWNLOAD = {
         "needs": "What you need",
         "needs_items": [
             "A 64-bit Intel or AMD processor, starting in UEFI or BIOS mode",
-            "4 GB of memory, 8 GB recommended",
+            "2 GB of memory and 2 cores at least, 8 GB recommended",
             "25 GB of free disk space",
             "A USB stick of 8 GB or more",
             "Secure Boot and the TPM chip are supported, not required",
@@ -359,10 +359,12 @@ def site_stats(lang):
               ("complete", "downloads"), ("machines", "PCs"))
     items = "".join(f'<div><dt>{label}</dt><dd data-stat="{key}">{num(s[key])}</dd></div>' for key, label in labels)
     note = (f"Téléchargements : toutes les copies complètes de l'image servies par Cloudflare depuis le 14 novembre. PC : toutes "
-            f"les adresses qui ont cherché des mises à jour Raye depuis le 12 novembre. Au <span data-stat='date'>{date_text(lang, s['date'])}</span>."
+            f"les adresses qui ont cherché des mises à jour Raye depuis le 12 novembre."
             if lang == "fr" else
             f"Downloads: every full copy of the image served by Cloudflare since November 14. PCs: every address "
-            f"that has checked for Raye updates since November 12. As of <span data-stat='date'>{date_text(lang, s['date'])}</span>.")
+            f"that has checked for Raye updates since November 12.")
+    if s.get("date"):
+        note += (" Au " if lang == "fr" else " As of ") + f"<span data-stat='date'>{date_text(lang, s['date'])}</span>."
     return f'<dl class="site-stats">{items}</dl>\n<p class="site-stats-note">{note}</p>'
 
 
@@ -804,17 +806,17 @@ HOME = {
              "anti-triche dans le noyau, comme Valorant ou Fortnite, ne fonctionnent pas."),
             ("Quel PC faut-il ?",
              "Un PC Intel ou AMD 64 bits, qui démarre en mode UEFI ou dans l'ancien mode BIOS, "
-             "avec au moins 4 Go de mémoire. Une fois démarré, sans rien d'ouvert, Raye en "
+             "avec au moins 2 cœurs et 2 Go de mémoire. Une fois démarré, sans rien d'ouvert, Raye en "
              "utilise environ 850 Mo (mesuré dans une machine virtuelle "
-             "de test) : le reste est pour vos applis, et 8 Go valent mieux pour beaucoup "
-             "d'onglets ou les jeux. {full_list}"),
+             "de test). 2 Go suffisent pour le web et la bureautique avec peu d'onglets, "
+             "pas pour les jeux : 8 Go sont conseillés. {full_list}"),
             ("Et sur un vieux PC ?",
              "Raye démarre aussi dans l'ancien mode BIOS. Si le processeur est ancien, "
              "l'installation le dit dès sa première page : Raye fonctionne, mais certaines "
              "applis et certains jeux en demandent un plus récent. Nous l'avons essayé dans une "
              "machine virtuelle de test en mode BIOS, avec un processeur ancien, sans 3D et "
-             "2 Go de mémoire : Raye démarre, s'installe et ouvre le bureau. 4 Go ou plus "
-             "restent conseillés."),
+             "2 Go de mémoire : Raye démarre, s'installe et ouvre le bureau. 8 Go restent "
+             "conseillés."),
             ("Et sur un Chromebook ?",
              "Beaucoup de Chromebooks à processeur Intel ou AMD peuvent faire tourner Raye, "
              "avec un micrologiciel communautaire appelé MrChromebox. Raye règle la rangée de "
@@ -986,15 +988,15 @@ HOME = {
              "anti-cheat, like Valorant or Fortnite, don't run."),
             ("What kind of PC do I need?",
              "A 64-bit Intel or AMD PC that starts in UEFI mode or the older BIOS mode, with "
-             "at least 4 GB of memory. Once started, with nothing open, Raye uses about "
-             "850 MB of it (measured in a test virtual machine): the rest is "
-             "for your apps, and 8 GB is better for lots of tabs or games. {full_list}"),
+             "at least 2 cores and 2 GB of memory. Once started, with nothing open, Raye uses about "
+             "850 MB of it (measured in a test virtual machine). 2 GB is enough for the "
+             "web and office work with few tabs, not for games: 8 GB is recommended. {full_list}"),
             ("What about an older PC?",
              "Raye also starts in the older BIOS mode. If the processor is old, Setup says so "
              "on its first page: Raye runs, but some apps and games need a newer one. We tried "
              "it in a test virtual machine in BIOS mode, with an older processor, no 3D and "
-             "2 GB of memory: Raye starts, installs and opens the desktop. 4 GB or more is "
-             "still recommended."),
+             "2 GB of memory: Raye starts, installs and opens the desktop. 8 GB is still "
+             "recommended."),
             ("What about a Chromebook?",
              "Many Chromebooks with an Intel or AMD processor can run Raye, with a community "
              "firmware called MrChromebox. Raye sets up the top row of keys. It takes more "
@@ -1331,6 +1333,8 @@ REPOS = [
      "Le noyau Raye : les correctifs CachyOS x XanMod plus ceux et les réglages de Raye, signé pour le Secure Boot."),
     ("community", "Raye Community, Raye's own chat: the server and the app.",
      "Raye Community, le chat de Raye : le serveur et l'appli."),
+    ("raye-shade", "Packages, configuration and documentation for Raye Shade (the security edition of Raye Linux).", "Paquets, configuration et documentation de Raye Shade (l'édition sécurité de Raye Linux)."),
+    ("raye-arch", "The Arch Linux edition of Raye Linux (in development).", "L'édition Arch Linux de Raye Linux (en développement)."),
     ("handbook", "The user guide.", "Le guide d'utilisation."),
     ("website", "This website.", "Ce site."),
     ("bot", "The Discord bot, and the tools that publish Raye's code and updates.",
@@ -1349,7 +1353,7 @@ SOURCE = {
                    "each repository says which licence applies. It lives on GitHub and is copied to "
                    "four other places, so it stays available if one of them goes down.",
            "clone": "To get a copy, clone from any of the five, for example from our own server:",
-           "packages": "The packages themselves are all on "
+           "packages": "The packages themselves are on "
                        "<a href=\"https://github.com/Raye-Linux/package-files/releases\" rel=\"noopener\">GitHub</a>, "
                        "with their checksums. Raye Update installs them for you, so you only need them to look inside.",
            "where": "Where to find it", "repo": "Repository", "ours": "Raye server",
@@ -1364,7 +1368,7 @@ SOURCE = {
                    "chaque dépôt indique la sienne. Il est sur GitHub et copié à quatre autres endroits, "
                    "pour rester disponible si l'un d'eux tombe.",
            "clone": "Pour en avoir une copie, clonez depuis n'importe lequel des cinq, par exemple depuis notre serveur :",
-           "packages": "Les paquets sont tous sur "
+           "packages": "Les paquets sont sur "
                        "<a href=\"https://github.com/Raye-Linux/package-files/releases\" rel=\"noopener\">GitHub</a>, "
                        "avec leurs sommes de contrôle. Raye Update les installe pour vous : ils ne servent qu'à regarder dedans.",
            "where": "Où le trouver", "repo": "Dépôt", "ours": "Serveur Raye",

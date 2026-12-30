@@ -15,7 +15,7 @@ import site_v1_join_text as J
 ARROW = ('<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
          '<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" '
          'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-ROLE_ORDER = ["beta", "public-beta", "beta-dev", "moderator", "translator", "developer", "other"]
+ROLE_ORDER = ["beta", "beta-dev", "moderator", "translator", "developer", "other"]
 
 
 def t(site, pair, lang):
@@ -84,7 +84,7 @@ def join_index(site, lang):
 # the same rules as the backend's validate() (raye_site/applications.py)
 GITHUB_REQUIRED = ("developer", "translator")
 LINKS_REQUIRED = ("developer", "translator", "other")
-SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+SKILLS_REQUIRED = ("moderator", "beta", "beta-dev")
 
 
 def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_id=None):
@@ -104,9 +104,9 @@ def field(name, label, hint, lang, kind="input", required=False, attrs="", hint_
 
 
 def discord_link(lang, return_path):
-    """The Discord account, linked through Discord (the backend refuses an
-    application without it). The typed field stays hidden: the script shows
-    it only when the server has no Discord sign-in configured."""
+    """The Discord account, linked through Discord. Optional: the Raye account
+    is the only required identity. The typed field stays hidden: the script
+    shows it only when the server has no Discord sign-in configured."""
     f = J.FORM
     start = "/api/oauth/discord/start?return=" + return_path
     req = (f' <span class="req-mark" aria-hidden="true">*</span>'
@@ -128,6 +128,35 @@ def discord_link(lang, return_path):
             f'autocapitalize="off">\n'
             f'<p class="field-hint" id="discord-hint">{f["discord_hint"][lang]}</p>\n</div>\n'
             f'<p class="field-err" id="discord-err" data-err-for="discord"></p>\n</div>')
+
+
+def github_link(lang, return_path, hint):
+    """The GitHub account, connected through GitHub like Discord. The typed field shows
+    only when the server does not ask for the connection (script), or without script."""
+    f = J.FORM
+    start = "/api/oauth/github/start?return=" + return_path
+    req = (f' <span class="req-mark" aria-hidden="true">*</span>'
+           f'<span class="visually-hidden"> {f["required"][lang]}</span>')
+    attrs = 'type="text" maxlength="100" autocomplete="off" spellcheck="false" autocapitalize="off"'
+    return (f'<div class="field discord-link" data-github-link>\n'
+            f'<p class="field-label">{f["github"][lang]}{req}</p>\n'
+            f'<p class="field-hint" id="github-link-hint">{hint[lang]}</p>\n'
+            f'<div class="link-row">\n'
+            f'<p class="discord-status" id="github-status" role="status" aria-live="polite" '
+            f'data-connected="{f["discord_connected"][lang]}" '
+            f'data-failed="{f["github_failed"][lang]}">{f["discord_none"][lang]}</p>\n'
+            f'<p><a class="btn btn-quiet btn-small" id="github-connect" href="{start}" '
+            f'data-change="{f["discord_change"][lang]}" aria-describedby="github-link-hint '
+            f'github-err">{f["github_connect"][lang]}</a></p>\n</div>\n'
+            f'<div data-github-typed hidden>\n'
+            f'<label class="field-label" for="github">{f["github_name"][lang]}</label>\n'
+            f'<input class="input" id="github" name="github" disabled aria-describedby="github-hint '
+            f'github-err" {attrs}>\n'
+            f'<p class="field-hint" id="github-hint">{f["github_name_hint"][lang]}</p>\n</div>\n'
+            f'<noscript><label class="field-label" for="github-plain">'
+            f'{f["github_name_noscript"][lang]}</label>\n'
+            f'<input class="input" id="github-plain" name="github" {attrs}></noscript>\n'
+            f'<p class="field-err" id="github-err" data-err-for="github"></p>\n</div>')
 
 
 def account_link(lang, return_path):
@@ -191,16 +220,16 @@ def apply_form(site, lang, role):
     parts = [
         f'<input type="hidden" name="role" value="{role}">',
         f'<input type="hidden" name="lang" value="{lang}">',
-        step(1, "discord", f["step_discord"][lang], discord_link(lang, return_path)),
+        step(1, "discord", f["step_discord"][lang], discord_link(lang, return_path) + "\n" +
+             field("community", f["community"][lang], f["community_hint"][lang], lang,
+                   attrs='type="text" autocomplete="off" maxlength="40" spellcheck="false" autocapitalize="off"')),
         step(2, "account", f["step_account"][lang], account_link(lang, return_path)),
         step(3, "about", f["step_about"][lang],
             field("languages", langs_label, f["languages_hint"][lang], lang,
                   required=role == "translator", attrs='type="text" maxlength="120"'),
             field("skills", skills_label[lang], skills_hint[lang], lang, kind="textarea",
                   required=role in SKILLS_REQUIRED, attrs='rows="3" maxlength="600"'),
-            *([field("github", f["github"][lang], github_hint[lang], lang, required=True,
-                     attrs='type="text" maxlength="100" autocomplete="off" spellcheck="false" '
-                           'autocapitalize="off"')] if role in GITHUB_REQUIRED else []),
+            *([github_link(lang, return_path, github_hint)] if role in GITHUB_REQUIRED else []),
             *([field("links", f["links"][lang], f["role_links"][role][lang], lang, kind="textarea",
                      required=True,
                      attrs='rows="2" maxlength="600" spellcheck="false" autocapitalize="off"')]
@@ -407,7 +436,8 @@ def legal(site, lang, key):
     paths = legal_paths(site, lang)
     if key in LV.PAGES:
         sections, summary = LV.PAGES[key]
-        inner = legal_text.render(sections, summary, lang, paths, updated=LV.UPDATED,
+        updated = LV.PRIVACY_UPDATED if key == "privacy" else LV.UPDATED
+        inner = legal_text.render(sections, summary, lang, paths, updated=updated,
                                   version=LV.VERSION, words=LV.WORDS, note=LV.DRAFT)
         title = (LV.TITLES.get(key) or legal_text.TITLES[key])[lang]
     else:

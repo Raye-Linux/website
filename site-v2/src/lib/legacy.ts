@@ -8,19 +8,70 @@ import legacyRoutes from "@/content/legacy-routes.json";
 import type { Locale } from "./locales";
 import { siteOrigin } from "./metadata";
 
+const FRENCH_UNPREFIXED = new Set([
+  "/",
+  "/docs/",
+  "/don/",
+  "/equipe/",
+  "/merci/",
+  "/partenaires/",
+  ...legacyRoutes
+    .filter((entry) => entry.source.startsWith("/fr/"))
+    .map((entry) => entry.source.slice(3)),
+]);
+
+function prefixFrenchHref(href: string) {
+  const [rawPath, hash = ""] = href.split("#");
+  const suffix = hash ? `#${hash}` : "";
+  if (rawPath === "/") return `/fr/${suffix}`;
+  const normalized = rawPath.endsWith("/") ? rawPath : `${rawPath}/`;
+  if (FRENCH_UNPREFIXED.has(normalized)) return `/fr${normalized}${suffix}`;
+  return href;
+}
+
+function rewriteFrenchLinks(html: string) {
+  return html.replace(/href="(\/[^"]*)"/g, (full, href: string) => {
+    if (
+      href.startsWith("/fr/") ||
+      href.startsWith("/en/") ||
+      href.startsWith("/ru/") ||
+      href.startsWith("/uk/") ||
+      href.startsWith("/assets/") ||
+      href.startsWith("/api/")
+    ) {
+      return full;
+    }
+    return `href="${prefixFrenchHref(href)}"`;
+  });
+}
+
+function normalizeAlternate(hreflang: string, url: string) {
+  if (hreflang !== "fr") return url;
+  if (!url.startsWith(siteOrigin)) return url;
+  const rel = url.slice(siteOrigin.length) || "/";
+  if (rel.startsWith("/fr/")) return url;
+  return `${siteOrigin}${prefixFrenchHref(rel)}`;
+}
+
 export const getLegacyPage = cache((pathname: string) => {
   const route = legacyRoutes.find((entry) => entry.source === pathname);
   if (!route) notFound();
   const html = readFileSync(path.join(process.cwd(), "public", route.destination), "utf8");
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/);
   if (!main) throw new Error(`Missing content in ${pathname}`);
+  const isFrench = pathname.startsWith("/fr/");
   return {
-    content: main[1],
+    content: isFrench ? rewriteFrenchLinks(main[1]) : main[1],
     classes: html.match(/<body class="([^"]*)"/)?.[1] ?? "v1",
     mainClass: html.match(/<main\b[^>]*class="([^"]*)"/)?.[1],
     title: decode(html.match(/<title>(.*?)<\/title>/)?.[1] ?? "Raye Linux"),
     description: decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ""),
-    alternates: Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((match) => [match[1], match[2]])),
+    alternates: Object.fromEntries(
+      [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((match) => [
+        match[1],
+        normalizeAlternate(match[1], match[2]),
+      ])
+    ),
     scripts: [...html.matchAll(/<script src="([^"]*)"/g)]
       .map((match) => match[1])
       .filter((src) => !src.startsWith("/assets/support.js") && !src.startsWith("/assets/lang.js")),
@@ -35,8 +86,9 @@ function decode(value: string) {
 }
 
 export function legacyParams(locale: Locale) {
-  return legacyRoutes.filter((entry) => entry.source.startsWith("/en/") === (locale === "en"))
-    .map((entry) => ({ slug: entry.source.slice(locale === "en" ? 4 : 1, -1).split("/") }));
+  const prefix = `/${locale}/`;
+  return legacyRoutes.filter((entry) => entry.source.startsWith(prefix))
+    .map((entry) => ({ slug: entry.source.slice(prefix.length, -1).split("/") }));
 }
 
 export function legacyMetadata(pathname: string, locale: Locale): Metadata {
@@ -65,7 +117,9 @@ export const legacyStyles = cache(() => {
   ).join("\n");
   return `@scope (body) to (.site-header, .site-footer, .skip-link) {\n${css}
 .legacy-content { background: none; }
+.legacy-content :is(p, .dl-accept li) a:not([class]) { text-decoration: underline; }
 }
+html[data-theme="light"] body { --accent-text: #5d22cf; }
 html:not([data-theme="light"]) .legacy-content {
   --bg-base: var(--background);
   --bg-secondary: var(--surface);
@@ -92,5 +146,6 @@ html[data-theme="light"] .legacy-content {
   --critical: #b91c1c;
   --success: #15803d;
   --amber: #8a5a00;
+  --sec-accent: #5d22cf;
 }`;
 });

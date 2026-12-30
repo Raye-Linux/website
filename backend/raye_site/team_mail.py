@@ -2,8 +2,8 @@
 whole onboarding, so nobody writes it by hand), declined, and the one-time
 note to people already in the team.
 English, or French when the application was sent from a French page.
-Sent from contact@rayelinux.com through the same SMTP account as the site;
-mailcow lets that account send as contact@ (sender ACL)."""
+Sent from no-reply@rayelinux.com through the same SMTP account as the site;
+an answer still reaches contact@ (Reply-To)."""
 
 import html
 import logging
@@ -18,7 +18,7 @@ from .mailer import load_smtp_settings, send
 
 log = logging.getLogger(__name__)
 
-TEAM_SENDER = "Raye Linux Team <contact@rayelinux.com>"
+TEAM_SENDER = "Raye Linux Team <no-reply@rayelinux.com>"
 REPLY_TO = "contact@rayelinux.com"
 DISCORD = "https://discord.gg/rayelinux"
 GITHUB = "https://github.com/Raye-Linux"
@@ -38,8 +38,8 @@ T = {
             "Thanks for applying as {role}. Your application is in, reference {ref}.",
             "Someone from the Raye Team reads every application. You'll get an email when it "
             "is decided, usually within a few days.",
-            "Nothing to do in the meantime. To withdraw it or have it deleted, just reply to "
-            "this email with the reference.",
+            "Nothing to do in the meantime. To withdraw it or have it deleted, write to "
+            "contact@rayelinux.com with the reference.",
         ],
         "declined_subject": "Your application to the Raye Team",
         "declined": [
@@ -59,28 +59,45 @@ T = {
             "Every member has a Trust Score from 0 to 100. Yours starts at {score}, from your "
             "application (what you've done before, the links you gave, how clear it was).",
             "It goes up as you help: pull requests that get merged, builds and tests that pass, "
-            "useful bug reports and tests, being there regularly. Each pull request is checked "
-            "automatically (build, tests and a security review) before a human looks at it.",
+            "useful bug reports and tests, being there regularly. Always open your pull requests "
+            "against the `dev` branch, never `main`. Each one is checked automatically for bugs "
+            "and security. A clean one can be merged automatically, only into `dev`; a human "
+            "looks at the others.",
             "Level 0, now: your role on Discord{role_note}.",
             "Level 1: a safe copy of the repositories to try things. What you push there "
             "never reaches Raye Linux itself.",
             "Level 2, from a score of 70 and at least 3 days in the team: write access to the "
-            "Raye Linux repositories on branches, through pull requests. The main branch is "
-            "protected: everything goes through review and green tests.",
+            "Raye Linux repositories on branches, through pull requests against `dev`. Nothing "
+            "goes straight to `main`: everything goes through review and green tests.",
             "Level 3: access to the project's servers. It is always opened by hand, by the "
             "project's owner, never automatically.",
             "A pull request that hides a secret, a backdoor, a download-and-run script or a "
             "mass deletion freezes the score and alerts the team.",
         ],
-        "moderator": "You start in probation: you can read the staff channels and your "
-                     "moderation actions are seen by a confirmed moderator. When your score "
-                     "is high enough, you get the full Moderator role and the staff panel, "
-                     "where you sign in with your Raye account.",
-        "next_title": "What to do now",
+        "moderator": "You start in probation with the Moderator (Probation) role on Discord: "
+                     "you can read the staff channels and learn with confirmed moderators. Answer "
+                     "at least 3 member questions in #help/support and handle at least 1 support "
+                     "ticket (with a clean record), and you will automatically graduate to the "
+                     "full Moderator role and staff panel.",
+        "translator": "Important for translators: there is NO single 'translation repository'. "
+                      "Each Raye Linux repository has its own `po/<lang>/` folder (for example "
+                      "Raye-Linux/installer, settings, store, files, apps, and theme). Always "
+                      "work on the `dev` branch and open your pull request against `dev`. If your "
+                      "language folder (e.g. `po/nl/`) does not exist yet in a repo, YES — create "
+                      "it yourself by copying an existing `.po` or `.pot` file and updating the "
+                      "`Language:` header.",
+        "developer": "Important for developers: always fork or branch from the `dev` branch of "
+                     "the exact repository listed in your task (https://github.com/Raye-Linux), "
+                     "run tests locally, and open your pull request against `dev` (never `main`).",
+        "other": "Important if you send something to GitHub (a page, an image, a fix): start from "
+                 "the `dev` branch of the right repository and open your pull request against "
+                 "`dev`, never `main`. The guide: https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md",
+        "next_title": "What to do now (step by step)",
         "next": [
-            "Join the Discord server if you're not there yet: {discord}",
-            "Read the code and open your first pull request: {github}",
-            "Questions? Reply to this email or ask in the team channels.",
+            "1. Join the Discord server if you're not there yet: {discord}",
+            "2. Open your private Raye Team page (https://www.rayelinux.com/api/team/me) or run /tasks on Discord to view and accept your tasks, track your Trust Score, and submit your proofs.",
+            "3. Developers & translators: connect your GitHub account (https://rayelinux.com/api/team/github) and check our repositories at {github}.",
+            "4. Questions? Ask anytime in the team channels on Discord or write to contact@rayelinux.com.",
         ],
         "system_subject": "The Raye Team has a new way to grow access",
         "system": [
@@ -98,8 +115,8 @@ T = {
             "référence {ref}.",
             "Quelqu'un de la Raye Team lit chaque candidature. Vous recevrez un courriel une "
             "fois la décision prise, en général en quelques jours.",
-            "Rien à faire d'ici là. Pour la retirer ou la faire effacer, répondez simplement à "
-            "ce courriel avec la référence.",
+            "Rien à faire d'ici là. Pour la retirer ou la faire effacer, écrivez à "
+            "contact@rayelinux.com avec la référence.",
         ],
         "declined_subject": "Votre candidature à la Raye Team",
         "declined": [
@@ -124,28 +141,44 @@ T = {
             "de vos réponses).",
             "Il monte quand vous aidez : pull requests acceptées, compilations et tests qui "
             "passent, rapports de bugs et tests utiles, présence régulière. Chaque pull request "
-            "est vérifiée automatiquement (compilation, tests et revue de sécurité) avant qu'un "
-            "humain la regarde.",
+            "va toujours vers la branche `dev`, jamais vers `main`, et est vérifiée automatiquement "
+            "(bugs et sécurité). Si tout est bon, elle peut être fusionnée automatiquement, "
+            "seulement dans `dev` ; un humain regarde les autres.",
             "Niveau 0, maintenant : votre rôle sur Discord{role_note}.",
             "Niveau 1 : une copie sans danger des dépôts pour essayer. Ce que vous y poussez "
             "n'arrive jamais dans Raye Linux.",
             "Niveau 2, à partir d'un score de 70 et d'au moins 3 jours dans l'équipe : l'accès "
-            "en écriture aux dépôts de Raye Linux sur des branches, par pull requests. La "
-            "branche principale est protégée : tout passe par une revue et des tests verts.",
+            "en écriture aux dépôts de Raye Linux sur des branches, par pull requests vers `dev`. "
+            "Rien ne va directement dans `main` : tout passe par une revue et des tests verts.",
             "Niveau 3 : l'accès aux serveurs du projet. Il est toujours ouvert à la main, par "
             "le propriétaire du projet, jamais automatiquement.",
             "Une pull request qui cache un secret, une porte dérobée, un script qui télécharge "
             "et exécute ou une suppression massive gèle le score et alerte l'équipe.",
         ],
-        "moderator": "Vous commencez en probation : vous lisez les salons du staff et vos "
-                     "actions de modération sont vues par un modérateur confirmé. Quand votre "
-                     "score est assez haut, vous recevez le rôle Moderator complet et le panneau du "
-                     "staff, où vous entrez avec votre compte Raye.",
-        "next_title": "Et maintenant",
+        "moderator": "Vous commencez en probation avec le rôle Modérateur (Probation) sur Discord : "
+                     "vous pouvez lire les salons du staff et apprendre avec les modérateurs confirmés. "
+                     "Répondez à au moins 3 questions de membres dans #help/support et traitez au moins "
+                     "1 ticket (sans sanction), et vous passerez automatiquement Modérateur complet avec "
+                     "accès au panneau staff.",
+        "translator": "Important pour les traducteurs : il n'existe PAS de « dépôt de traduction » unique. "
+                      "Chaque dépôt Raye Linux a son propre dossier `po/<lang>/` (par exemple "
+                      "Raye-Linux/installer, settings, store, files, apps et theme). Travaillez toujours "
+                      "sur la branche `dev` et ouvrez votre pull request vers `dev`. Si le dossier de "
+                      "votre langue (ex. `po/nl/`) n'existe pas encore dans un dépôt, OUI — créez-le "
+                      "vous-même en copiant un fichier `.po` ou `.pot` existant et en mettant à jour "
+                      "l'en-tête `Language:`.",
+        "developer": "Important pour les développeurs : créez toujours votre branche à partir de `dev` "
+                     "dans le dépôt exact indiqué dans votre tâche (https://github.com/Raye-Linux), "
+                     "lancez les tests en local et ouvrez votre pull request vers `dev` (jamais `main`).",
+        "other": "Important si vous envoyez quelque chose sur GitHub (une page, une image, une correction) : "
+                 "partez de la branche `dev` du bon dépôt et ouvrez votre pull request vers `dev`, "
+                 "jamais `main`. Le guide : https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md",
+        "next_title": "Et maintenant (étape par étape)",
         "next": [
-            "Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
-            "Lisez le code et ouvrez votre première pull request : {github}",
-            "Une question ? Répondez à ce courriel ou demandez dans les salons de l'équipe.",
+            "1. Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
+            "2. Ouvrez votre page membre (https://www.rayelinux.com/api/team/me) ou faites /tasks sur Discord pour voir et accepter vos tâches, suivre votre Trust Score et envoyer vos preuves.",
+            "3. Développeurs et traducteurs : liez votre compte GitHub (https://rayelinux.com/api/team/github) et parcourez les dépôts sur {github}.",
+            "4. Une question ? Demandez dans les salons de l'équipe sur Discord ou écrivez à contact@rayelinux.com.",
         ],
         "system_subject": "La Raye Team a une nouvelle façon d'ouvrir les accès",
         "system": [
@@ -165,8 +198,8 @@ def _blocks(t, kind, values):
         how = t["how"] if kind == "accepted" else t["how"][1:]
         out.append(("h", t["how_title"]))
         out.append(("li", [s.format(**values) for s in how]))
-        if values["role_id"] == "moderator" and kind == "accepted":
-            out.append(("p", t["moderator"]))
+        if values["role_id"] in ("moderator", "translator", "developer", "other") and kind == "accepted":
+            out.append(("p", t[values["role_id"]]))
         out.append(("h", t["next_title"]))
         out.append(("li", [s.format(**values) for s in t["next"]]))
     return out
@@ -235,6 +268,13 @@ def _html(lang, subject, hello, blocks, sign):
         elif tag == "li":
             items = "".join(f'<li style="margin:0 0 8px;">{html.escape(x)}</li>' for x in body)
             parts.append(f'<ul style="margin:0 0 12px;padding-left:20px;">{items}</ul>')
+        elif tag == "a":
+            label, url = body
+            parts.append(f'<p style="margin:0 0 16px;"><a href="{html.escape(url, quote=True)}" style="display:inline-block;'
+                         f'background:#6A2FE6;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:8px;'
+                         f'font-weight:600;">{html.escape(label)}</a></p>')
+        elif tag == "small":
+            parts.append(f'<p style="margin:0 0 12px;font-size:13px;color:#6B6874;">{html.escape(body)}</p>')
         else:
             parts.append(f'<p style="margin:0 0 12px;">{html.escape(body)}</p>')
     return f"""<!DOCTYPE html>
@@ -250,28 +290,25 @@ def _html(lang, subject, hello, blocks, sign):
 """
 
 
-GITHUB_ASK = ("Hi {name}! Raye developers now work on GitHub first. Please reply to this message "
-              "with your GitHub username (for example: octocat) so we can give you access. "
-              "No account yet? Create one at https://github.com/signup and reply when it's done.")
-GITHUB_DEADLINE = (" Developers and translators: if we don't have your GitHub username within 48 hours, "
-                   "your role is removed and you will need to apply again.")
-GITHUB_UNRANKED = ("We didn't get your GitHub username within 48 hours, so your Raye Team role was "
-                   "removed. You can apply again any time: https://rayelinux.com/en/join/")
+GITHUB_PAGE = "https://rayelinux.com/api/team/github"
+GITHUB_ASK = ("Hi {name}! Please connect your GitHub account to your Raye Team record, so your work is "
+              "counted as yours: {page}\nYou sign in with Discord, then with GitHub. No GitHub account "
+              "yet? You can create one on the same page.\n\n"
+              "Bonjour {name} ! Connectez votre compte GitHub à votre fiche de la Raye Team, pour que "
+              "votre travail soit compté à votre nom : {page}\nVous vous connectez avec Discord, puis "
+              "avec GitHub. Pas encore de compte GitHub ? Vous pouvez en créer un sur la même page.")
+GITHUB_REPLY = ("I cannot read a GitHub name here. Please use this page: {page}\n"
+                "Je ne peux pas lire un nom GitHub ici. Utilisez cette page : {page}").format(page=GITHUB_PAGE)
 
 
 def needs_github(member):
-    """Developers and translators must give their GitHub account in 48 hours."""
+    """Developers and translators connect their GitHub account; the Raye Team sets its own."""
     roles = set(member["roles"])
     return bool({"site:developer", "site:translator"} & roles) and "site:team" not in roles
 
 
 def github_ask_text(member):
-    return GITHUB_ASK.format(name=member["discord"]) + (GITHUB_DEADLINE if needs_github(member) else "")
-
-
-GITHUB_THANKS = "Thanks! Your GitHub account {login} is saved in your Raye Team record."
-GITHUB_AGAIN = ("I couldn't read a GitHub username in that. Please reply with just your username, "
-                "for example: octocat")
+    return GITHUB_ASK.format(name=member["discord"], page=GITHUB_PAGE)
 
 
 def dm_text(member):
@@ -280,7 +317,7 @@ def dm_text(member):
             "Your score: {score} (level {level}). Nothing you have is taken away. Your score "
             "grows with merged pull requests, green builds and useful tests and reports; at 70 "
             "and after 3 days you get write access to the repositories through pull requests. "
-            "Every pull request is checked automatically. The details are in the email we sent "
+            "Always open them against `dev`. Each one is checked automatically. The details are in the email we sent "
             "you. Questions: ask in the team channels.").format(
         name=member["discord"], access=access_text(member["roles"], "en"),
         score=member["score"], level=member["level"])

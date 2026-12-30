@@ -22,6 +22,8 @@ from contextlib import closing
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
+from . import member_mail
+from .team import STAFF_ROLES
 from .team_mail import DISCORD, _address, _html
 
 log = logging.getLogger(__name__)
@@ -54,35 +56,43 @@ CATALOG = {
             "Contributors help without writing code: improving the docs, testing, sharing ideas "
             "and helping newcomers on Discord. It is the easiest way in and nothing technical is "
             "required. Your score grows with useful reports, good answers to newcomers and "
-            "pages you fix.")},
+            "pages you fix. If you send a pull request on GitHub, open it against the dev branch.")},
         "fr": {"name": "Contributeur", "definition": (
             "Les contributeurs aident sans écrire de code : améliorer la documentation, tester, "
             "proposer des idées et aider les nouveaux sur Discord. C'est la porte d'entrée la "
             "plus simple et rien de technique n'est demandé. Votre score monte avec des "
-            "rapports utiles, de bonnes réponses aux nouveaux et des pages corrigées.")}},
+            "rapports utiles, de bonnes réponses aux nouveaux et des pages corrigées. Si vous "
+            "envoyez une pull request sur GitHub, ouvrez-la vers la branche dev.")}},
     "moderator": {
         "en": {"name": "Moderator", "definition": (
             "Moderators keep the Discord server safe and friendly. You answer reports, warn, "
             "time out, kick or ban with the RivenBot commands, and always give a reason. You "
-            "start in probation: you can see and learn, and the owner ends it when you are "
-            "ready. A sanction you hand out is kept in a log that staff can read.")},
+            "start in probation with the Moderator (Probation) role: answer at least 3 member "
+            "questions in #help/support and handle at least 1 support ticket, and you are promoted "
+            "automatically to full Moderator. Every sanction is logged for staff review.")},
         "fr": {"name": "Modérateur", "definition": (
             "Les modérateurs gardent le serveur Discord sûr et agréable. Vous traitez les "
             "signalements, avertissez, mettez en sourdine, expulsez ou bannissez avec les "
-            "commandes de RivenBot, toujours avec une raison. Vous commencez en probation : "
-            "vous observez et apprenez, et le propriétaire y met fin quand vous êtes prêt. "
-            "Chaque sanction est gardée dans un journal que le staff peut lire.")}},
+            "commandes de RivenBot, toujours avec une raison. Vous commencez en probation avec "
+            "le rôle Modérateur (Probation) : répondez à au moins 3 questions dans #help/support "
+            "et traitez au moins 1 ticket pour passer automatiquement Modérateur complet. "
+            "Chaque sanction est gardée dans un journal lu par le staff.")}},
     "translator": {
         "en": {"name": "Translator", "definition": (
-            "Translators make Raye Linux, its apps and its site speak your language. You work "
-            "on translation files in the repositories, keep the same tone and the same terms "
-            "as the rest of Raye, and check your text in the real interface before you send "
-            "it. A GitHub account is needed to send your work.")},
+            "Translators make Raye Linux, its apps and its site speak your language. Important: "
+            "there is no single translation repo — each Raye-Linux repository (installer, settings, "
+            "store, files, apps, theme) has its own `po/<lang>/` folder on the `dev` branch. If "
+            "your language folder (e.g. `po/nl/`) does not exist yet, create it yourself from the "
+            "`.pot` template or an existing `.po` file, keep every `msgid` intact, and open a PR "
+            "against `dev`. A GitHub account is needed to send your work.")},
         "fr": {"name": "Traducteur", "definition": (
             "Les traducteurs font parler Raye Linux, ses applications et son site dans votre "
-            "langue. Vous travaillez sur les fichiers de traduction des dépôts, gardez le même "
-            "ton et les mêmes termes que le reste de Raye, et vérifiez votre texte dans la "
-            "vraie interface avant de l'envoyer. Un compte GitHub est nécessaire.")}},
+            "langue. Important : il n'y a pas de dépôt de traduction unique — chaque dépôt "
+            "Raye-Linux (installer, settings, store, files, apps, theme) possède son propre "
+            "dossier `po/<lang>/` sur la branche `dev`. Si le dossier de votre langue (ex. "
+            "`po/nl/`) n'existe pas encore, créez-le vous-même à partir du fichier `.pot` ou "
+            "d'un `.po` existant, gardez chaque `msgid` intact et ouvrez une PR vers `dev`. "
+            "Un compte GitHub est nécessaire.")}},
     "tester": {
         "en": {"name": "Tester", "definition": (
             "Testers try Raye Linux before everyone else, on the private beta, the public beta "
@@ -114,10 +124,12 @@ SPECIALTY_NAMES = {
     "support": ("Support", "Support")}
 
 LEVEL_TEXT = {
-    "probation": ("You are in probation: you can watch and learn, and the owner ends it when "
-                  "you are ready.",
-                  "Vous êtes en probation : vous observez et apprenez, et le propriétaire y met "
-                  "fin quand vous êtes prêt."),
+    "probation": ("You are in probation with the Moderator (Probation) role: answer at least 3 "
+                  "member questions in #help/support and handle at least 1 support ticket (with "
+                  "no sanctions) to be promoted automatically to full Moderator.",
+                  "Vous êtes en probation avec le rôle Modérateur (Probation) : répondez à au "
+                  "moins 3 questions dans #help/support et traitez au moins 1 ticket (sans "
+                  "sanction) pour passer automatiquement Modérateur complet."),
     "member": ("You are a member. Your Trust Score grows with your work; at 70 points and "
                "three days you become senior.",
                "Vous êtes membre. Votre Trust Score monte avec votre travail ; à 70 points et "
@@ -369,6 +381,11 @@ class Kits:
             return "senior"
         return "member"
 
+    def role_level(self, m, role):
+        """The level in one role: only a staff role has a probation, the others
+        keep theirs when someone becomes a moderator."""
+        return self._level(m if role in STAFF_ROLES else dict(m, probation=0))
+
     def _setting(self, conn, key):
         row = conn.execute("SELECT value FROM team_settings WHERE key = ?", (key,)).fetchone()
         return row[0] if row else None
@@ -380,15 +397,14 @@ class Kits:
         for name in names:
             m = self.team.member(name)
             if m:
-                level = self._level(m)
-                yield m, level, ["%s:%s" % (r, level) for r in catalog_roles(m)]
+                yield m, ["%s:%s" % (r, self.role_level(m, r)) for r in catalog_roles(m)]
 
     def baseline(self):
         """Record what every active member already has: no kit goes out for it."""
         n = 0
         wanted = list(self._wanted())
         with closing(self._connect()) as conn, conn:
-            for m, _, keys in wanted:
+            for m, keys in wanted:
                 for key in keys:
                     n += conn.execute("INSERT OR IGNORE INTO kits_sent VALUES (?,?,?,?)",
                                       (m["discord"], key, "baseline", self.clock())).rowcount
@@ -398,7 +414,8 @@ class Kits:
 
     def sync(self, how="promotion"):
         """Queue the kit of every (role, level) a member reached and was not sent
-        yet: one kit per member and run (the first role), the rest are marked.
+        yet, never one below what they had in that role: one kit per member and
+        run (the first role), the rest are marked.
         Returns how many kits were queued; 0 before the baseline."""
         with closing(self._connect()) as conn:
             if self._setting(conn, "kits_baseline") is None:
@@ -406,10 +423,13 @@ class Kits:
         wanted = list(self._wanted())
         queued = 0
         with closing(self._connect()) as conn, conn:
-            for m, level, keys in wanted:
-                fresh = [k for k in keys if not conn.execute(
-                    "SELECT 1 FROM kits_sent WHERE discord = ? AND key = ?",
-                    (m["discord"], k)).fetchone()]
+            for m, keys in wanted:
+                had = {}                        # role: the highest level already sent
+                for (key,) in conn.execute("SELECT key FROM kits_sent WHERE discord = ?", (m["discord"],)):
+                    role, _, level = key.partition(":")
+                    if level in LEVELS:
+                        had[role] = max(had.get(role, -1), LEVELS.index(level))
+                fresh = [k for k in keys if LEVELS.index(k.partition(":")[2]) > had.get(k.partition(":")[0], -1)]
                 if not fresh:
                     continue
                 for i, key in enumerate(fresh):
@@ -446,7 +466,7 @@ class Kits:
             m = None if name in done else self.team.member(name)
             roles = catalog_roles(m) if m else []
             if roles:
-                yield m, roles[0], self._level(m)
+                yield m, roles[0], self.role_level(m, roles[0])
 
     def announce_existing(self, send=False):
         """[{discord, to, from, subject, text}] for every active member with an
@@ -482,12 +502,14 @@ class Kits:
         m = self.team.member(job["discord"])
         if not m or m["status"] != "active" or not m.get("email"):
             return None
+        if member_mail.is_page_mail(job["key"]):     # a new task or a Trust Score change
+            return member_mail.build(self.team, job["key"], m, sender)
         if job["key"].startswith("notify:"):         # panel staff: something needs a human
             from .notify import email_message as notify_message
             return notify_message(job["key"], m, sender)
         if job["key"] == "announce":
             roles = catalog_roles(m)
-            return email_message(roles[0], self._level(m), m, sender) if roles else None
+            return email_message(roles[0], self.role_level(m, roles[0]), m, sender) if roles else None
         role, _, level = job["key"].partition(":")
         if role not in CATALOG or level not in LEVELS:
             return None

@@ -2,14 +2,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { messages } from "@/content/messages";
 import { getSiteStats } from "@/lib/site-stats";
-import type { Locale } from "@/lib/locales";
+import { locales, type Locale } from "@/lib/locales";
 
 async function LiveStats({ locale }: { locale: Locale }) {
   await connection(); // per visit: the numbers follow stats.json instead of staying those of the build
   const stats = await getSiteStats();
   if (!stats) return null;
   const t = messages[locale].stats;
-  const format = new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA").format;
+  const format = new Intl.NumberFormat(locales[locale].intl).format;
   return (
     <>
       <p className="hero-stats">

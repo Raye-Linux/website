@@ -23,7 +23,7 @@ def L(fr, en):
 
 # The version the site speaks for. The download page reads its own from
 # tools/release.json; this one is for the text.
-VERSION = "2.0"
+VERSION = "3.0"
 
 # Every figure the site prints. `version` is the Raye version measured;
 # at launch test_site_v1.py refuses anything that was not measured on 1.0.
@@ -98,9 +98,9 @@ PAGES = {
     "download": {"path": L("/telecharger/", "/en/download/"), "name": L("Télécharger", "Download")},
     "games": {"path": L("/jeux/", "/en/games/"), "name": L("Jeux", "Games")},
     "desktops": {"path": L("/deux-bureaux/", "/en/two-desktops/"),
-                 "name": L("Deux bureaux", "Two desktops")},
+                 "name": L("Les bureaux", "Desktops")},
     "oldpcs": {"path": L("/vieux-pc/", "/en/old-pcs/"), "name": L("Vieux PC", "Older PCs")},
-    "v1": {"path": L("/nouveautes/", "/en/whats-new/"), "name": L("Dans la V1", "What's in V1")},
+    "v1": {"path": L("/nouveautes/", "/en/whats-new/"), "name": L("Nouveautés", "What's new")},
     "insider": {"path": L("/insider/", "/en/insider/"), "name": L("Raye Insider", "Raye Insider")},
 }
 
@@ -110,6 +110,11 @@ from site_v1_join_text import PAGES as _MORE  # noqa: E402
 
 PAGES.update(_MORE)
 
+# These routes are served by Next.js and have no static copies.
+NATIVE = {
+    "partners": {"path": L("/partenaires/", "/en/partners/"), "name": L("Partenaires", "Partners")},
+}
+
 NAV = ["desktop", "windows", "games", "install", "questions", "community"]
 FOOTER = [
     (L("Découvrir", "Look around"), ["desktop", "desktops", "windows", "games", "updates",
@@ -118,7 +123,7 @@ FOOTER = [
                                                     "download"]),
     (L("Le projet", "The project"), ["v1", "releases", "questions", "about",
                                       "source"]),
-    (L("Communauté", "Community"), ["community", "insider", "join", "team", "rules"]),
+    (L("Communauté", "Community"), ["community", "partners", "insider", "join", "team", "rules"]),
     (L("Légal", "Legal"), ["privacy", "terms", "cookies", "betaterms", "notice", "licenses"]),
 ]
 
@@ -272,6 +277,12 @@ def P(fr, en):
     return ("p", L(fr, en))
 
 
+def with_doc(pair, fr, en):
+    """An answer followed by the link to its exact page of the handbook."""
+    return L(f'{pair["fr"]} <a href="/docs/{fr}/">Voir le manuel</a>.',
+             f'{pair["en"]} <a href="/en/docs/{en}/">See the handbook</a>.')
+
+
 def H(key, fr, en):
     return ("h2", key, L(fr, en))
 
@@ -416,11 +427,11 @@ DESKTOP = {
     "next": "windows",
     "blocks": [
         H("taskbar", "La barre des tâches et Démarrer", "The taskbar and Start"),
-        P("La barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à "
+        P("Par défaut, la barre est centrée : Démarrer, la recherche, vos applis épinglées, puis l'horloge à "
           "droite. Avec deux écrans, chacun a sa barre et son horloge ; les icônes de "
           "notification restent sur l'écran principal, comme sous Windows 11. Une fenêtre "
           "réduite garde son bouton.",
-          "The taskbar is centered: Start, search, your pinned apps, then the clock on the right. "
+          "By default, the taskbar is centered: Start, search, your pinned apps, then the clock on the right. "
           "With two screens each one gets its own taskbar and clock; the notification icons stay "
           "on the main screen, as in Windows 11. A minimized window keeps its button."),
         P("Démarrer montre vos applis épinglées, puis « Toutes les applications » en catégories, "
@@ -438,6 +449,12 @@ DESKTOP = {
                  "animations ne sont pas encore celles de Windows 11.",
                  "Start and some menus open with a lag, and their animations are not yet the "
                  "Windows 11 ones.")),
+        P("Dans Paramètres → Personnalisation, choisissez Windows 10 pour retrouver la barre des tâches à gauche, les tuiles de Démarrer et le centre de notifications. Choisissez Windows 11 pour revenir aux icônes centrées.",
+          "In Settings → Personalization, choose Windows 10 for a left-aligned taskbar, Start tiles and Action Center. Choose Windows 11 to center the icons again."),
+        P("Dans Démarrer, faites un clic droit sur une appli et choisissez « Ajouter au bureau », ou faites-la glisser sur le bureau. Vous pouvez aussi créer automatiquement des raccourcis pour les nouvelles applis.",
+          "In Start, right-click an app and choose Add to desktop, or drag it onto the desktop. You can also have Raye create shortcuts for newly installed apps."),
+        P("Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs.",
+          "Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users."),
         H("keys", "Les raccourcis", "The shortcuts"),
         P("Ceux-ci ont été essayés un par un. Le menu de <kbd>Win</kbd>+<kbd>X</kbd> s'ouvre "
           "aussi d'un clic droit sur Démarrer, sur l'écran où est la souris.",
@@ -533,6 +550,9 @@ DESKTOP = {
                  "In Installed apps, the “…” menu shows up see-through."),
                L("Plusieurs pages ne sont pas finies.",
                  "Several pages are not finished.")),
+        H("display", "Résolution personnalisée", "Custom resolution"),
+        P("Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.",
+          "In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland."),
         H("control", "Le Panneau de configuration et l'Éditeur du Registre",
           "Control Panel and the Registry Editor"),
         P("<kbd>Win</kbd>+<kbd>R</kbd>, <code>control</code> : le Panneau de configuration, par "
@@ -793,6 +813,13 @@ UPDATES = {
                L("On ne peut pas encore démarrer sur un état précédent depuis le menu de "
                  "démarrage.",
                  "You can't yet start from an earlier state through the startup menu.")),
+        H("v3", "En option sur les processeurs x86-64-v3", "Optional packages for x86-64-v3 processors"),
+        P("Les paquets amd64v3 sont désactivés par défaut. Sur un PC qui utilise le noyau Raye, cette option ajoute aussi le noyau Raye v3. Au redémarrage, il démarre en priorité. Le noyau générique reste dans le menu de démarrage.",
+          "The amd64v3 packages are off by default. On a PC running the Raye kernel, enabling them also installs the Raye v3 kernel. It starts first on the next boot. The generic kernel stays in the boot menu."),
+        P("<strong>Attention ! Après le changement, ce disque exige un processeur x86-64-v3. Il ne démarrera plus sur un PC ou une machine virtuelle incompatible. Désactiver l’option arrête les nouvelles installations amd64v3, mais laisse les paquets déjà installés en place. En cas de doute, laissez l’option désactivée.</strong>",
+          "<strong>Warning! After the switch, this disk requires an x86-64-v3 processor. It will no longer boot on a PC or virtual machine without that support. Disabling the option stops new amd64v3 installations and leaves existing packages in place. If in doubt, leave it off.</strong>"),
+        P("La prochaine mise à jour téléchargera environ 750 Mo et réinstallera près de 1 500 paquets. Pour vérifier la compatibilité, lancez <code>/usr/libexec/raye-apt-v3 status</code>. Si votre processeur est compatible et que vous acceptez ces contraintes, lancez <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>.",
+          "The next update downloads about 750 MB and reinstalls around 1,500 packages. Check compatibility with <code>/usr/libexec/raye-apt-v3 status</code>. If your processor supports it and you accept these limits, run <code>sudo /usr/libexec/raye-apt-v3 enable --yes</code>."),
         H("source", "D'où viennent les mises à jour", "Where updates come from"),
         P("Les paquets de Raye viennent de <code>dl.rayelinux.com</code> et de "
           "<code>raye-linux.github.io/packages</code>, deux copies identiques fichier par "
@@ -821,14 +848,15 @@ SECURITY = {
                      "Internet.",
                      "Secure Boot, the encrypted disk opened by the TPM chip, the recovery key, "
                      "the password prompt, and what Raye Linux sends over the Internet."),
-    "lede": L("Sur un PC qui a une puce TPM, vous ne tapez qu'un mot de passe au démarrage, celui "
-              "de votre compte, et pourtant le disque est chiffré. Voici ce que ça protège, et ce "
-              "que ça ne protège pas.",
-              "On a PC with a TPM chip, you type only one password at startup, your account's, "
-              "and yet the disk is encrypted. Here is what that protects, and what it "
-              "doesn't."),
+    "lede": L("Le code PIN et le mot de passe vous permettent d’ouvrir votre session. Le disque chiffré a son propre mot de passe et sa clé de récupération.",
+              "You can sign in with a PIN or password. An encrypted disk has its own password and recovery key."),
     "next": "hardware",
     "blocks": [
+        H("signin", "Connexion et récupération", "Sign-in and recovery"),
+        P("Dans l’installateur, choisissez la connexion par code PIN ou par mot de passe et configurez vos questions de sécurité. Vous pourrez modifier vos choix dans Paramètres → Comptes → Options de connexion.",
+          "In Raye Setup, choose a PIN or a password for sign-in and set up your security questions. To change your choices later, open Settings → Accounts → Sign-in options."),
+        P("Votre code PIN ouvre la session et déverrouille l’écran. Votre mot de passe fonctionne toujours et reste nécessaire pour sudo. En cas d’oubli, utilisez le lien sous le champ de connexion ou de déverrouillage. Répondez aux questions que vous avez configurées pour choisir un nouveau code ou mot de passe.",
+          "Use your PIN to sign in or unlock the screen. Your password still works, and sudo still requires it. If you forget your PIN or password, follow the link on the sign-in or lock screen. Answer the questions you set up to choose a new PIN or password."),
         H("secureboot", "Secure Boot", "Secure Boot"),
         P("Raye démarre avec Secure Boot activé et les clés que la plupart des PC ont d'usine : "
           "sur la machine de test, je n'ai rien eu à changer dans le micrologiciel. Certains PC, "
@@ -966,10 +994,12 @@ HARDWARE = {
               "A 64-bit Intel or AMD processor, and a PC that starts in UEFI mode (most PCs since "
               "2012) or the older BIOS mode, MBR disks too: see "
               "<a href=\"{p:oldpcs}\">Older PCs</a>."),
-            L("4 Go de mémoire au minimum (8 Go conseillés pour le multitâche et les programmes "
-              "lourds). Des utilisateurs ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.",
-              "4 GB of memory minimum (8 GB recommended for multitasking and heavier programs). "
-              "Community users have run Raye on 4 GB Intel Celeron PCs."),
+            L("2 cœurs de processeur et 2 Go de mémoire au minimum (8 Go conseillés). 2 Go suffisent "
+              "pour le web et la bureautique avec peu d'onglets, pas pour les jeux. Des utilisateurs "
+              "ont fait tourner Raye sur des PC Intel Celeron avec 4 Go.",
+              "2 processor cores and 2 GB of memory minimum (8 GB recommended). 2 GB is enough "
+              "for the web and office work with few tabs, not for games. Community users have run "
+              "Raye on 4 GB Intel Celeron PCs."),
             L("{free} Go d'espace disque libre : c'est ce que l'installateur exige lui-même.",
               "{free} GB of free disk space: that's what the installer itself demands."),
             L("Une clé USB de 8 Go ou plus pour l'installation.",
@@ -1048,7 +1078,7 @@ HARDWARE = {
 
 INSTALL = {
     "eyebrow": L("Avant d'installer", "Before you install"),
-    "h1": L("Installer Raye, étape par étape", "Installing Raye, step by step"),
+    "h1": L("Installer Raye {v}, étape par étape", "Installing Raye {v}, step by step"),
     "description": L("Préparer la clé USB, l'installateur étape par étape, garder Windows à côté, "
                      "et ce que l'installateur ne fait pas.",
                      "Making the USB stick, the installer step by step, keeping Windows "
@@ -1133,9 +1163,9 @@ INSTALL = {
                "system” box is on the same page: ticked, it has you pick a disk password. With "
                "a TPM chip, you won't have to type it at startup.")),
             (L("Compte", "Account"),
-             L("Le nom du PC, puis votre nom et votre mot de passe. La page du compte Raye se "
+             L("Le nom du PC, votre nom et votre mot de passe. Choisissez ensuite votre mode de connexion et configurez vos questions de sécurité. La page du compte Raye se "
                "passe avec « Utiliser plutôt un compte local ».",
-               "The PC's name, then your name and your password. The Raye account page can be "
+               "The PC’s name, your name and your password. Choose how to sign in and set your security questions. The Raye account page can be "
                "skipped with “Use a local account instead”.")),
             (L("Confidentialité", "Privacy"),
              L("La position et les statistiques d'usage, que vous pourrez changer plus tard "
@@ -1224,14 +1254,16 @@ INSTALL = {
                  "essayer Raye.",
                  "The trial USB stick keeps the original signed kernel: nothing is enrolled just "
                  "to try Raye.")),
+        P("Sous Secure Boot, si vous manquez l’écran bleu d’inscription de la clé, utilisez le nouveau code affiché au démarrage suivant. Le code de l’installateur a expiré.",
+          "With Secure Boot, if you miss the blue key enrollment screen, use the new code shown at the next startup. The code from Setup has expired."),
         H("after", "Après", "Afterwards"),
         P("Au premier démarrage, si vous avez chiffré le disque, la puce TPM l'ouvre (sans puce, "
-          "Raye demande le mot de passe du disque), puis vous tapez le mot de passe de votre "
+          "Raye demande le mot de passe du disque), puis vous ouvrez la session avec votre code PIN ou le mot de passe de votre "
           "compte. La clé de récupération s'affiche à la première connexion (voir "
           "<a href=\"{p:security}\">Sécurité</a>). Deux minutes plus tard, Raye prépare "
           "l'espace des programmes Windows en arrière-plan.",
           "At first startup, if you encrypted the disk, the TPM chip opens it (without a chip, "
-          "Raye asks for the disk password), then you type your account password. The recovery "
+          "Raye asks for the disk password), then you sign in with your PIN or password. The recovery "
           "key shows at your first sign-in (see <a href=\"{p:security}\">Security</a>). Two "
           "minutes later, Raye prepares the space for Windows programs in the background."),
         limits(L("Sans chiffrement, le menu de démarrage reste affiché 5 secondes à chaque "
@@ -1252,14 +1284,15 @@ INSTALL = {
 
 QUESTIONS = {
     "eyebrow": L("Le projet", "The project"),
-    "h1": L("Questions", "Questions"),
+    "h1": L("Questions fréquentes", "Frequently asked questions"),
     "description": L("Les questions qu'on pose en venant de Windows, avec des réponses franches.",
                      "The questions people ask coming from Windows, with straight answers."),
     "lede": L("Celles que je me poserais en venant de Windows.",
               "The ones I'd ask coming from Windows."),
     "next": "releases",
     "blocks": [
-        ("qa", [
+        ("faq", [
+            (L("Ce que c'est", "What it is"), [
             (L("C'est gratuit ?", "Is it free?"),
              L("Oui. Raye ne coûte rien à télécharger ni à utiliser, et il n'y a pas de "
                "publicité dedans.",
@@ -1282,64 +1315,58 @@ QUESTIONS = {
                "for the base system and drivers for most PCs. The desktop, the apps, the "
                "installer and the updates on top are Raye's, and Raye keeps them up to date. "
                "Raye is not affiliated with Canonical or endorsed by it.")),
+            (L("Qui fait Raye ?", "Who makes Raye?"),
+             L("Moi, techoraye, au Québec. Il y a plus de détails sur la page "
+               "<a href=\"{p:about}\">À propos</a>.",
+               "Me, techoraye, in Quebec. There's more on the <a href=\"{p:about}\">About</a> "
+               "page.")),
+            (L("Y a-t-il un autre bureau que celui qui ressemble à Windows ?", "Is there another desktop besides the one that looks like Windows?"),
+             L("Oui, il y en a un second au choix. La <a href=\"{p:desktops}\">page des deux bureaux</a> le présente.",
+               "Yes, there is a second one to choose. The <a href=\"{p:desktops}\">page about the two desktops</a> presents it.")),
+            (L("Je peux avoir le look de Windows 10 ?", "Can I have the Windows 10 look?"),
+             L("Oui : Paramètres > Personnalisation > Style du bureau > Style Windows 10. La "
+               "barre des tâches passe à gauche avec une zone de recherche, les coins deviennent "
+               "carrés et Démarrer a une liste d'applis avec des tuiles.",
+               "Yes: Settings > Personalization > Desktop style > Windows 10 style. The taskbar "
+               "moves to the left with a search box, corners become square and Start gets an "
+               "app list with tiles.")),
+            (L("Pourquoi n'y a-t-il pas de lecteur C: ?", "Why is there no C: drive?"),
+             L("Parce qu'une lettre ne dit rien de ce qu'il y a sur un disque. Le disque du "
+               "système s'appelle Raye, une partition Windows s'appelle Windows.",
+               "Because a letter says nothing about what's on a disk. The system disk is called "
+               "Raye, a Windows partition is called Windows.")),
+            (L("Qu'est-ce que Raye ne fait pas ?", "What doesn't Raye do?"),
+             with_doc(L("Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un "
+               "écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de "
+               "localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le "
+               "nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place.",
+               "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick "
+               "Assist, no live captions, no find-my-device, no family accounts or backup to the "
+               "Windows cloud. The handbook says, for each, what you can do instead."), 'pas-dans-raye', 'not-in-raye')),
+            ]),
+            (L("Installer", "Installing"), [
             (L("Je peux l'essayer sans l'installer ?", "Can I try it without installing?"),
-             L("Oui, et c'est ce que fait la clé USB d'office : elle démarre sur « Try Raye "
+             with_doc(L("Oui, et c'est ce que fait la clé USB d'office : elle démarre sur « Try Raye "
                "Linux without installing ». Raye tourne depuis la clé et ne touche ni au disque "
                "ni à la mémoire d'échange de votre PC. L'icône Installer est sur le bureau quand "
                "vous voulez passer à l'installation.",
                "Yes, and that's what the USB stick does by default: it starts on “Try Raye Linux "
                "without installing”. Raye runs from the stick and touches neither your PC's disk "
                "nor its swap. The Install icon is on the desktop when you want to go on to the "
-               "install.")),
-            (L("Mes programmes vont-ils marcher ?", "Will my programs work?"),
-             L("Un .exe se lance d'un double-clic. Au premier lancement, Raye lui donne seul ce "
-               "qu'il demande souvent (.NET 6 à 9, Visual Basic 6, MFC, OpenAL, PhysX). Le Store "
-               "a des programmes Windows installés et essayés un par un, et dit lesquels ne "
-               "marchent qu'en partie, comme FL Studio et Affinity. Discord, Steam, VLC, GIMP ou "
-               "LibreOffice existent en version pour Raye, dans le Store.",
-               "An .exe starts with a double-click. On its first start, Raye gives it what "
-               "programs often ask for (.NET 6 to 9, Visual Basic 6, MFC, OpenAL, PhysX) by "
-               "itself. The Store has Windows programs installed and tried one by one, and says "
-               "which ones only partly work, such as FL Studio and Affinity. Discord, Steam, VLC, "
-               "GIMP or LibreOffice exist as Raye versions, in the Store.")),
-            (L("Et mes jeux ?", "What about my games?"),
-             L("Steam et Heroic sont dans le Store, et le mode jeu s'active tout seul pendant "
-               "une partie. Roblox passe par Sober. Les jeux qui ont un anti-triche dans le "
-               "noyau de Windows, comme Valorant, ne marchent pas. Easy Anti-Cheat v2 attend "
-               "que la clé de Raye soit acceptée par Epic : tout est sur la page "
-               "<a href=\"{p:games}\">Jeux</a>.",
-               "Steam and Heroic are in the Store, and Game Mode turns on by itself while you "
-               "play. Roblox runs through Sober. Games with an anti-cheat in the Windows kernel, "
-               "such as Valorant, don't work. Easy Anti-Cheat v2 waits for Raye's key to be "
-               "accepted by Epic: it's all on the <a href=\"{p:games}\">Games</a> page.")),
-            (L("Qu'est-ce que c'est, cet écran bleu au redémarrage ?",
-               "What is that blue screen at restart?"),
-             L("Si Secure Boot est actif et que vous passez au noyau de Raye, le micrologiciel "
-               "de votre PC demande une fois d'inscrire la clé de Raye. Raye vous montre "
-               "avant un code à six chiffres : appuyez sur une touche dans les 10 secondes, "
-               "choisissez Enroll MOK, Continue, Yes, tapez le code, puis Reboot. Si vous "
-               "manquez l'écran, rien de grave. Voir la page "
-               "<a href=\"{p:install}\">Installer</a>.",
-               "If Secure Boot is on and you move to Raye's kernel, your PC's firmware asks once "
-               "to enroll Raye's key. Raye shows you a six-digit code beforehand: press a key "
-               "within 10 seconds, choose Enroll MOK, Continue, Yes, type the code, then Reboot. "
-               "If you miss the screen, no harm done. See the <a href=\"{p:install}\">Install</a> "
-               "page.")),
-            (L("Y a-t-il un autre bureau que celui qui ressemble à Windows ?",
-               "Is there another desktop besides the one that looks like Windows?"),
-             L("Oui : Hyprland, où les fenêtres se rangent côte à côte et où l'on fait presque "
-               "tout au clavier. Les deux sont dans la même installation. Voir "
-               "<a href=\"{p:desktops}\">Deux bureaux</a>.",
-               "Yes: Hyprland, where windows line up side by side and you do almost everything "
-               "with the keyboard. Both are in the same install. See "
-               "<a href=\"{p:desktops}\">Two desktops</a>.")),
+               "install."), 'installer', 'installing')),
+            (L("Quel PC faut-il au minimum ?", "What PC do I need at least?"),
+             with_doc(L("{need}. Une fois la session ouverte, Raye utilise {m:ram}, mesurés sur la machine de test. Voir la page <a href=\"{p:hardware}\">Matériel</a>.",
+               "{need}. Once you've signed in, Raye uses {m:ram}, measured on the test machine. See the <a href=\"{p:hardware}\">Hardware</a> page."), 'materiel', 'hardware')),
+            (L("Et sur un vieux PC ?", "What about an older PC?"),
+             L("Raye démarre aussi dans l'ancien mode BIOS, sur des processeurs comme le Core 2 Duo, et avec peu de mémoire un mode léger s'active tout seul. Le détail est sur la page <a href=\"{p:oldpcs}\">Vieux PC</a>.",
+               "Raye also starts in the older BIOS mode, on processors like the Core 2 Duo, and with little memory a light mode turns itself on. The detail is on the <a href=\"{p:oldpcs}\">Older PCs</a> page.")),
             (L("Puis-je garder Windows ?", "Can I keep Windows?"),
-             L("Oui, Raye peut s'installer à côté. Si Windows est chiffré par BitLocker, il faut "
+             with_doc(L("Oui, Raye peut s'installer à côté. Si Windows est chiffré par BitLocker, il faut "
                "d'abord désactiver ce chiffrement dans Windows. Lisez la mise en garde de la page "
                "<a href=\"{p:install}\">Installer</a>, et sauvegardez vos fichiers.",
                "Yes, Raye can go alongside it. If Windows is encrypted by BitLocker, you first "
                "have to turn that encryption off in Windows. Read the warning on the "
-               "<a href=\"{p:install}\">Install</a> page, and back up your files.")),
+               "<a href=\"{p:install}\">Install</a> page, and back up your files."), 'windows-a-cote', 'windows-alongside')),
             (L("Et mes fichiers Windows ?", "What about my Windows files?"),
              L("Si Windows est à côté, sa partition apparaît dans Ce PC sous le nom Windows, et "
                "après la première connexion, Raye propose Paramètres > Comptes > Fichiers de "
@@ -1351,31 +1378,19 @@ QUESTIONS = {
                "to copy your folders, wallpaper and favorites. If Raye replaces Windows, “Replace "
                "Windows and keep my files” keeps your folders, wallpaper, Wi-Fi networks and "
                "browser profile.")),
-            (L("Je peux avoir le look de Windows 10 ?", "Can I have the Windows 10 look?"),
-             L("Oui : Paramètres > Personnalisation > Style du bureau > Style Windows 10. La "
-               "barre des tâches passe à gauche avec une zone de recherche, les coins deviennent "
-               "carrés et Démarrer a une liste d'applis avec des tuiles.",
-               "Yes: Settings > Personalization > Desktop style > Windows 10 style. The taskbar "
-               "moves to the left with a search box, corners become square and Start gets an "
-               "app list with tiles.")),
-            (L("Combien de mémoire Raye utilise-t-il ?", "How much memory does Raye use?"),
-             L("{m:ram} une fois la session ouverte, mesurés sur la machine de test, qui n'a pas "
-               "de carte graphique. Sur un vrai PC, ce sera un autre chiffre, et il sera sur la "
-               "page <a href=\"{p:hardware}\">Matériel</a>. 8 Go sont conseillés.",
-               "{m:ram} once you've signed in, measured on the test machine, which has no "
-               "graphics card. On a real PC the figure will differ, and it will be on the "
-               "<a href=\"{p:hardware}\">Hardware</a> page. 8 GB is recommended.")),
-            (L("Et sur un vieux PC ?", "What about an older PC?"),
-             L("Raye démarre en UEFI, et la clé démarre aussi dans l'ancien mode BIOS : je l'ai "
-               "vu dans une machine virtuelle de 2 Go. Si le processeur est ancien, "
-               "l'installateur le dit dès sa première page, sans bloquer : certaines applis et "
-               "certains jeux en demandent un plus récent. Aucun vrai vieux PC n'a encore été "
-               "essayé : tout est sur la page <a href=\"{p:oldpcs}\">Vieux PC</a>.",
-               "Raye starts in UEFI, and the stick also starts in the older BIOS mode: I saw it "
-               "in a 2 GB virtual machine. If the processor is old, the installer says so on its "
-               "first page, without stopping: some apps and games need a newer one. No real old "
-               "PC has been tried yet: it's all on the <a href=\"{p:oldpcs}\">Older PCs</a> "
-               "page.")),
+            (L("Qu'est-ce que c'est, cet écran bleu au redémarrage ?",
+               "What is that blue screen at restart?"),
+             with_doc(L("Si Secure Boot est actif et que vous passez au noyau de Raye, le micrologiciel "
+               "de votre PC demande une fois d'inscrire la clé de Raye. Raye vous montre "
+               "avant un code à six chiffres : appuyez sur une touche dans les 10 secondes, "
+               "choisissez Enroll MOK, Continue, Yes, tapez le code, puis Reboot. Si vous "
+               "manquez l'écran, rien de grave. Voir la page "
+               "<a href=\"{p:install}\">Installer</a>.",
+               "If Secure Boot is on and you move to Raye's kernel, your PC's firmware asks once "
+               "to enroll Raye's key. Raye shows you a six-digit code beforehand: press a key "
+               "within 10 seconds, choose Enroll MOK, Continue, Yes, type the code, then Reboot. "
+               "If you miss the screen, no harm done. See the <a href=\"{p:install}\">Install</a> "
+               "page."), 'securite', 'security')),
             (L("Mon portable ne sort pas de la veille.", "My laptop doesn't wake from sleep."),
              L("Raye le voit : la première fois, il prévient, la deuxième fois de suite, il "
                "désactive la veille, et fermer le capot verrouille le PC et éteint l'écran. "
@@ -1383,11 +1398,34 @@ QUESTIONS = {
                "Raye notices: the first time it warns you, the second time in a row it turns "
                "sleep off, and closing the lid locks the PC and turns the screen off. Settings > "
                "System > Power & battery turns it back on.")),
-            (L("Pourquoi n'y a-t-il pas de lecteur C: ?", "Why is there no C: drive?"),
-             L("Parce qu'une lettre ne dit rien de ce qu'il y a sur un disque. Le disque du "
-               "système s'appelle Raye, une partition Windows s'appelle Windows.",
-               "Because a letter says nothing about what's on a disk. The system disk is called "
-               "Raye, a Windows partition is called Windows.")),
+            ]),
+            (L("Programmes Windows et jeux", "Windows programs and games"), [
+            (L("Mes programmes vont-ils marcher ?", "Will my programs work?"),
+             with_doc(L("Un .exe se lance d'un double-clic. Au premier lancement, Raye lui donne seul ce "
+               "qu'il demande souvent (.NET 6 à 9, Visual Basic 6, MFC, OpenAL, PhysX). Le Store "
+               "a des programmes Windows installés et essayés un par un, et dit lesquels ne "
+               "marchent qu'en partie, comme FL Studio et Affinity. Discord, Steam, VLC, GIMP ou "
+               "LibreOffice existent en version pour Raye, dans le Store.",
+               "An .exe starts with a double-click. On its first start, Raye gives it what "
+               "programs often ask for (.NET 6 to 9, Visual Basic 6, MFC, OpenAL, PhysX) by "
+               "itself. The Store has Windows programs installed and tried one by one, and says "
+               "which ones only partly work, such as FL Studio and Affinity. Discord, Steam, VLC, "
+               "GIMP or LibreOffice exist as Raye versions, in the Store."), 'programmes-windows', 'windows-programs')),
+            (L("Et mes jeux ?", "What about my games?"),
+             with_doc(L("Steam et Heroic sont dans le Store, et le mode jeu s'active tout seul pendant "
+               "une partie. Roblox passe par Sober. Les jeux qui ont un anti-triche dans le "
+               "noyau de Windows, comme Valorant, ne marchent pas. Easy Anti-Cheat v2 attend "
+               "que la clé de Raye soit acceptée par Epic : tout est sur la page "
+               "<a href=\"{p:games}\">Jeux</a>.",
+               "Steam and Heroic are in the Store, and Game Mode turns on by itself while you "
+               "play. Roblox runs through Sober. Games with an anti-cheat in the Windows kernel, "
+               "such as Valorant, don't work. Easy Anti-Cheat v2 waits for Raye's key to be "
+               "accepted by Epic: it's all on the <a href=\"{p:games}\">Games</a> page."), 'jeux', 'gaming')),
+            (L("Et si un programme ne marche pas ?", "What if a program doesn't work?"),
+             L("Envoyez son nom et sa version, ce que vous avez fait et ce qui est arrivé. La liste de ce qu'on me signale fixe l'ordre dans lequel je corrige.",
+               "Send its name and version, what you did and what happened. The list of what people report sets the order I fix things in.")),
+            ]),
+            (L("Mises à jour et canaux", "Updates and channels"), [
             (L("Une mise à jour va-t-elle redémarrer mon PC pendant que je travaille ?",
                "Will an update restart my PC while I work?"),
              L("Non. Celles qui n'ont pas besoin d'un redémarrage s'installent pendant que vous "
@@ -1396,14 +1434,17 @@ QUESTIONS = {
                "No. The ones that don't need a restart install while you work; the others wait "
                "until you choose “Update and restart”. See "
                "<a href=\"{p:updates}\">Updates</a>.")),
-            (L("Qu'est-ce que Raye ne fait pas ?", "What doesn't Raye do?"),
-             L("Pas de dictée vocale, pas d'éclairage RVB, pas de diffusion sans fil vers un "
-               "écran, pas d'Assistance rapide, pas de sous-titres en direct, pas de "
-               "localisation de l'appareil, pas de comptes familiaux ni de sauvegarde vers le "
-               "nuage de Windows. Le manuel dit, pour chacun, ce qu'on peut faire à la place.",
-               "No voice typing, no RGB lighting, no wireless casting to a screen, no Quick "
-               "Assist, no live captions, no find-my-device, no family accounts or backup to the "
-               "Windows cloud. The handbook says, for each, what you can do instead.")),
+            (L("Comment avoir la nouvelle version ?", "How do I get a new version?"),
+             with_doc(L("Raye Update l'apporte tout seul, ou tout de suite par Paramètres > Raye Update > Rechercher les mises à jour. Pour une nouvelle installation, prenez l'image de la page <a href=\"{p:download}\">Télécharger</a>.",
+               "Raye Update brings it by itself, or right away through Settings > Raye Update > Check for updates. For a new install, take the image on the <a href=\"{p:download}\">Download</a> page."), 'mises-a-jour', 'updates')),
+            (L("C'est quoi, les quatre canaux ?", "What are the four channels?"),
+             L("Stable est le canal de tout le monde. Bêta publique reçoit les nouveautés quelques semaines avant. Bêta les reçoit dès qu'elles sont finies, et Dev reçoit chaque changement dès qu'il est fait. Bêta et Dev demandent d'être accepté dans l'équipe. Voir <a href=\"{p:insider}\">Raye Insider</a>.",
+               "Stable is everyone's channel. Public Beta gets new things a few weeks early. Beta gets them as soon as they're finished, and Dev gets every change as soon as it's made. Beta and Dev need you to be accepted in the team. See <a href=\"{p:insider}\">Raye Insider</a>.")),
+            ]),
+            (L("Compte et vie privée", "Account and privacy"), [
+            (L("Faut-il un compte Raye ?", "Do I need a Raye account?"),
+             L("Non, Raye marche pareil sans. Un compte Raye n'est obligatoire que pour postuler dans l'équipe. Si vous en créez un, il garde une liste de réglages, votre photo et votre bibliothèque d'applications d'un PC à l'autre, jamais vos mots de passe ni vos fichiers.",
+               "No, Raye works the same without one. A Raye account is only required to apply to join the team. If you create one, it keeps a list of settings, your picture and your app library from one PC to another, never your passwords or your files.")),
             (L("Raye envoie-t-il des données sur moi ?", "Does Raye send data about me?"),
              L("Non : aucun rapport d'utilisation ni de plantage, et pas de publicité. Comme "
                "tout téléchargement, les serveurs de mises à jour voient l'adresse IP de votre "
@@ -1417,31 +1458,21 @@ QUESTIONS = {
                "<a href=\"{p:privacy}\">Privacy</a> page, and the "
                "<a href=\"{p:cookies}\">cookies</a> page says what the site keeps in your "
                "browser.")),
-            (L("Faut-il un compte Raye ?", "Do I need a Raye account?"),
-             L("Non, il est facultatif : Raye marche pareil sans. Un compte Raye, ouvert depuis "
-               "la 1.0 sur account.rayelinux.com, garde une liste de réglages, votre photo et "
-               "votre bibliothèque d'applications d'un PC à l'autre ; jamais vos mots de passe ni "
-               "vos fichiers. Il sert aussi à entrer dans Raye Community et à débloquer les "
-               "canaux Bêta et Dev de <a href=\"{p:insider}\">Raye Insider</a>.",
-               "No, it's optional: Raye works the same without one. A Raye account, open since "
-               "1.0 on account.rayelinux.com, keeps a list of settings, your picture and your app "
-               "library from one PC to another; never your passwords or your files. It is also "
-               "how you enter Raye Community and unlock the Beta and Dev channels of "
-               "<a href=\"{p:insider}\">Raye Insider</a>.")),
-            (L("Qui fait Raye ?", "Who makes Raye?"),
-             L("Moi, techoraye, au Québec. Il y a plus de détails sur la page "
-               "<a href=\"{p:about}\">À propos</a>.",
-               "Me, techoraye, in Quebec. There's more on the <a href=\"{p:about}\">About</a> "
-               "page.")),
+            ]),
+            (L("Aider le projet", "Helping the project"), [
+            (L("Comment aider le projet ?", "How can I help the project?"),
+             L("Vous pouvez tester, traduire, modérer, coder ou dessiner : voir <a href=\"{p:join}\">Contribuer</a>. Signaler un bogue ou proposer une idée aide aussi.",
+               "You can test, translate, moderate, write code or draw: see <a href=\"{p:join}\">Join the team</a>. Reporting a bug or suggesting an idea helps too.")),
             (L("Comment signaler un problème ?", "How do I report a problem?"),
-             L("Sur le serveur Discord, dans #bugs, ou à "
+             with_doc(L("Sur le serveur Discord, dans #bugs, ou à "
                "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a> : "
                "quel PC vous avez, ce que vous avez fait, ce que vous attendiez et ce qui s'est "
                "passé. Une photo de l'écran aide beaucoup.",
                "On the Discord server, in #bugs, or at "
                "<a href=\"mailto:bonjour@rayelinux.com\">bonjour@rayelinux.com</a>: "
                "which PC you have, what you did, what you expected and what happened. A photo of "
-               "the screen helps a lot.")),
+               "the screen helps a lot."), 'signaler-un-probleme', 'report-a-bug')),
+            ]),
         ]),
     ],
 }
@@ -1451,16 +1482,18 @@ RELEASES = {
     "h1": L("Les versions, de la 0.1 à la {v}", "The releases, from 0.1 to {v}"),
     "description": L("L'histoire de Raye Linux version par version, avec les dates.",
                      "The history of Raye Linux release by release, with the dates."),
-    "lede": L("Avant la {v}, Raye n'a tourné que sur mes machines de test : aucune image n'a été "
-              "publiée, et les bêtas leur sont arrivées par Raye Update, comme les mises à jour "
-              "arriveront chez vous. Voici ce que chacune a apporté.",
-              "Before {v}, Raye only ran on my test machines: no image was published, and the "
-              "betas reached them through Raye Update, the way updates will reach you. Here is "
-              "what each one brought."),
+    "lede": L("Les versions de Raye, de la plus récente à la première image de travail.",
+              "Raye releases, from the latest update back to the first working image."),
     "next": "about",
     "blocks": [
         ("timeline", [
-            ("", L("{v}", "{v}"),
+            ("2026-12-19", L("{v}", "{v}"),
+             L('Connexion par code PIN, style Windows 10, raccourcis sur le bureau et résolutions personnalisées. <a href="{p:v1}">Les nouveautés de Raye {v}</a>.',
+               'PIN sign-in, the Windows 10 look, desktop shortcuts and custom resolutions. <a href="{p:v1}">What’s new in Raye {v}</a>.')),
+            ("2026-12-11", L("2.0", "2.0"),
+             L("Le noyau Raye 7.3.8, KDE Plasma (standard), le clavier à l’écran et les jeux Windows sur des puces graphiques plus anciennes.",
+               "Raye kernel 7.3.8, KDE Plasma (standard), the on-screen keyboard and Windows games on older graphics chips.")),
+            ("2026-11-26", L("1.0", "1.0"),
              L("Les applis Horloge et Carte graphique, des avis dans le Raye Store, le mode Essayer "
                "Raye sans l'installer, une installation qui garde vos fichiers, et Raye Update plus "
                "fiable.",
@@ -1515,20 +1548,25 @@ RELEASES = {
     ],
 }
 
+# the latest update on Stable: its number is written here and nowhere else
+STABLE, STABLE_DATE = "3.0.2", "2026-12-23"
+
 ABOUT = {
     "eyebrow": L("Le projet", "The project"),
-    "h1": L("Qui fait Raye, et comment", "Who makes Raye, and how"),
-    "description": L("Qui fait Raye Linux, pourquoi, comment il est construit et vérifié, ses "
-                     "licences et le code source.",
-                     "Who makes Raye Linux, why, how it's built and checked, its licenses and "
-                     "the source code."),
-    "lede": L("Raye est fait par une seule personne, moi, au Québec. La première image de travail "
-              "date du 30 octobre 2026.",
-              "Raye is made by one person, me, in Quebec. The first working image dates from "
-              "October 30, 2026."),
+    "h1": L("À propos de Raye Linux", "About Raye Linux"),
+    "description": L("Ce qu'est Raye Linux, pour qui, comment le projet a avancé depuis 2023, "
+                     "comment il est fait aujourd'hui et ce qui vient.",
+                     "What Raye Linux is, who it is for, how the project moved forward since 2023, "
+                     "how it is made today and what comes next."),
+    "lede": L("Raye Linux est un Linux gratuit qui ressemble à Windows 11 et se manie comme lui. "
+              "J'ai commencé le projet au début de 2023, avec un ami.",
+              "Raye Linux is a free Linux that looks and works like Windows 11. I started the "
+              "project in early 2023, with a friend."),
     "next": "home",
     "blocks": [
-        H("why", "Pourquoi", "Why"),
+        P('La version stable est <a href="{p:v1}">Raye Linux ' + STABLE + '</a>.',
+          'The current stable release is <a href="{p:v1}">Raye Linux ' + STABLE + '</a>.'),
+        H("why", "Pour qui", "Who it is for"),
         P("Je fais Raye pour quelqu'un qui connaît Windows 11 et qui veut changer de système "
           "sans réapprendre où sont les choses : la barre des tâches, Démarrer, les raccourcis, "
           "les Paramètres. Raye reprend cette disposition. Quand il s'en écarte, comme pour les "
@@ -1537,24 +1575,83 @@ ABOUT = {
           "learning again where things are: the taskbar, Start, the shortcuts, Settings. Raye "
           "keeps that layout. When it departs from it, as with drive letters, the page about it "
           "says why."),
-        H("how", "Comment c'est fait", "How it's made"),
-        P("Raye Linux est basé sur Ubuntu 26.04 LTS. Par-dessus, une quinzaine de dépôts de code "
-          "sont ceux de Raye : le bureau et son thème, l'installateur, les Paramètres, le "
-          "Store, Raye Update, l'Explorateur, le Gestionnaire des tâches et les autres applis, "
-          "le noyau optionnel, le manuel et ce site.",
-          "Raye Linux is based on Ubuntu 26.04 LTS. On top of it, about fifteen code "
-          "repositories are Raye's own: the desktop and its theme, the installer, Settings, the "
-          "Store, Raye Update, File Explorer, Task Manager and the other apps, the optional "
-          "kernel, the handbook and this website."),
-        P("Avant de publier une version, je l'installe de zéro sur la machine de test et je la "
-          "mets à jour depuis la précédente ; depuis la 0.3, des captures d'écran sont prises "
-          "toutes les 250 ms pendant le démarrage. Les paquets sont signés, et publiés sur deux "
-          "copies vérifiées identiques fichier par fichier.",
-          "Before publishing a version, I install it from scratch on the test machine and "
-          "update it from the previous one; since 0.3, screenshots are taken every 250 ms during "
-          "startup. The packages are signed, and published on two copies checked to be "
-          "identical file by file."),
-        H("licence", "Licences et code source", "Licenses and source code"),
+        H("history", "Comment ça a avancé", "How it moved forward"),
+        P("Le projet a commencé au début de 2023. Les dépôts de code publics sont venus bien plus "
+          "tard. Voici ce que je peux dater, du plus ancien au plus récent.",
+          "The project started in early 2023. The public code repositories came much later. "
+          "Here is what I can date, oldest first."),
+        ("history", [
+            ("2026-10-30", L("0.1", "0.1"),
+             L("La première image de travail, jamais publiée.",
+               "The first working image, never published.")),
+            ("2026-10-31", L("Le site", "The website"),
+             L("rayelinux.com ouvre, avec une page « bientôt ».",
+               "rayelinux.com opens, with a “coming soon” page.")),
+            ("2026-11-08", L("0.2 Bêta", "0.2 Beta"),
+             L("Les premiers paquets publiés.", "The first packages published.")),
+            ("2026-11-09", L("0.2 Bêta 2", "0.2 Beta 2"),
+             L("Deux séries de correctifs dans la même nuit.",
+               "Two rounds of fixes in the same night.")),
+            ("2026-11-11", L("0.3 Bêta", "0.3 Beta"),
+             L("Le Gestionnaire des tâches et un Explorateur refait.",
+               "Task Manager and a rebuilt File Explorer.")),
+            ("2026-11-14", L("0.5 Bêta", "0.5 Beta"),
+             L("La première image que tout le monde peut télécharger.",
+               "The first image anyone can download.")),
+            ("2026-11-19", L("1.0 Bêta", "1.0 Beta"),
+             L("Les applis Horloge et Carte graphique, des avis dans le Store et le mode Essayer "
+               "sans installer.",
+               "The Clock and Graphics Card apps, reviews in the Store and Try without "
+               "installing.")),
+            ("2026-11-21", L("1.0 Bêta 2", "1.0 Beta 2"),
+             L("Un second bureau au choix, le style Windows 10 et le mode jeu automatique.",
+               "A second desktop to choose, the Windows 10 look and the automatic game mode.")),
+            ("2026-11-26", L("1.0", "1.0"),
+             L("La première version stable.", "The first stable release.")),
+            ("2026-12-11", L("2.0", "2.0"),
+             L("Un noyau plus récent, le clavier à l'écran et les jeux Windows sur des puces "
+               "graphiques plus anciennes.",
+               "A newer kernel, the on-screen keyboard and Windows games on older graphics "
+               "chips.")),
+            ("2026-12-19", L("3.0", "3.0"),
+             L("Connexion par code PIN, style Windows 10 et résolutions personnalisées.",
+               "PIN sign-in, the Windows 10 look and custom resolutions.")),
+            ("2026-12-20", L("3.0.1", "3.0.1"),
+             L("Une nouvelle image avec les correctifs de la 3.0.",
+               "A new image with the fixes for 3.0.")),
+            (STABLE_DATE, L(STABLE, STABLE),
+             L("Une mise à jour : des correctifs pour le Wi-Fi Broadcom, la barre des tâches, "
+               "l'écran de verrouillage et les programmes Windows.",
+               "An update: fixes for Broadcom Wi-Fi, the taskbar, the lock screen and Windows "
+               "programs.")),
+        ]),
+        H("how", "Comment c'est fait aujourd'hui", "How it's made today"),
+        P("C'est moi, techoraye, au Québec, qui fais Raye, avec une petite équipe et des "
+          "testeurs. La page <a href=\"{p:team}\">Équipe</a> les nomme.",
+          "I, techoraye, make Raye in Quebec, with a small team and testers. The "
+          "<a href=\"{p:team}\">Team</a> page names them."),
+        P("Raye Linux est basé sur Ubuntu 26.04 LTS. Par-dessus, les dépôts de code de Raye "
+          "couvrent le bureau et son thème, l'installateur, les Paramètres, le Store, Raye "
+          "Update, l'Explorateur, le Gestionnaire des tâches et les autres applis, le noyau, le "
+          "manuel et ce site.",
+          "Raye Linux is based on Ubuntu 26.04 LTS. On top of it, Raye's code repositories cover "
+          "the desktop and its theme, the installer, Settings, the Store, Raye Update, File "
+          "Explorer, Task Manager and the other apps, the kernel, the handbook and this "
+          "website."),
+        P("Les mises à jour passent par quatre canaux : Dev, Bêta, Bêta publique et Stable. Une "
+          "nouveauté part de Dev et avance vers Stable à mesure qu'elle est essayée. Le détail "
+          "est sur la page <a href=\"{p:insider}\">Raye Insider</a>.",
+          "Updates go through four channels: Dev, Beta, Public Beta and Stable. Something new "
+          "starts on Dev and moves towards Stable as it gets tried. The detail is on the "
+          "<a href=\"{p:insider}\">Raye Insider</a> page."),
+        H("next", "Ce qui vient", "What comes next"),
+        P("La prochaine grande version est Raye Linux 4.0, « Moonbow ».",
+          "The next major release is Raye Linux 4.0, “Moonbow”."),
+        H("licence", "Libre, et où est le code", "Free, and where the code is"),
+        P("Raye est gratuit. La page <a href=\"{p:source}\">Code source</a> dit où trouver "
+          "chaque dépôt.",
+          "Raye is free. The <a href=\"{p:source}\">Source code</a> page says where to find "
+          "each repository."),
         P("Raye est fait surtout de logiciels libres ; certains micrologiciels de matériel, dont "
           "des cartes Wi-Fi ou graphiques ont besoin, ne le sont pas. Ce que j'écris pour Raye "
           "est sous licence GPL, version 3 ou ultérieure ; les pièces reprises d'ailleurs "
@@ -1605,6 +1702,7 @@ CONTENT = {
     "desktop": DESKTOP, "windows": WINDOWS, "updates": UPDATES, "security": SECURITY,
     "hardware": HARDWARE, "install": INSTALL, "questions": QUESTIONS,
     "releases": RELEASES, "about": ABOUT,
+
 }
 
 # the pages added for the launch (what is in V1, what comes next, games, the two

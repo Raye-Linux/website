@@ -77,13 +77,18 @@ def main(argv=None) -> int:
     ti.add_argument("--apply", action="store_true", help="really write them")
     ta = tsub.add_parser("announce", help="tell existing members about the system, once each")
     ta.add_argument("--send", action="store_true", help="really queue the mails and messages")
-    tg = tsub.add_parser("ask-github", help="ask members with no GitHub account, once, on Discord")
+    tg = tsub.add_parser("ask-github", help="ask developers and translators to connect GitHub, once,"
+                                          " on Discord (dry run)")
     tg.add_argument("--send", action="store_true", help="really queue the Discord messages")
     tr = tsub.add_parser("rescore", help="the value scale on the points already given (dry run)")
     tr.add_argument("--prs", help="what each merged PR is worth: raye-forge github.sync assess --dump")
     tr.add_argument("--apply", action="store_true", help="really change the scores (owner's go only)")
     tb = tsub.add_parser("badges", help="queue Raye account badges owed to linked members")
     tb.add_argument("--send", action="store_true", help="really queue them")
+    pr = sub.add_parser("proofs", help="task proofs reviewed by AI")
+    prsub = pr.add_subparsers(dest="what", required=True)
+    prr = prsub.add_parser("recheck", help="re-fetch GitHub PR diffs and re-run AI review on waiting proofs")
+    prr.add_argument("--force", action="store_true", help="recheck even recently checked proofs")
     args = parser.parse_args(argv)
 
     store = Store(args.db)
@@ -95,6 +100,8 @@ def main(argv=None) -> int:
         return applications_command(args, join)
     if args.command == "team":
         return team_command(args, join)
+    if args.command == "proofs":
+        return proofs_command(args, join)
 
     if args.command == "count":
         for key, value in store.counts().items():
@@ -157,14 +164,32 @@ def applications_command(args, join) -> int:
         print(f"deleted: {join.delete_person(email=args.email, discord=args.discord)}")
     elif args.what == "moderate":
         # the AI address comes from the same place as the service's; the text is never printed
+        from . import ai_client
         config = Config.from_env()
+        claude_key = ai_client.load_claude_key(config.claude_key_paths)
         mod = app_moderation.Moderator(join, ai=lambda a: app_moderation.ai_verdict(
-            config.support_ollama_url, config.support_model, a))
+            config.support_ollama_url, config.support_model, a,
+            claude_key=claude_key, claude_model=config.claude_model))
         results = mod.scan(apply=args.apply, include_checking=False)
         for r in results:
             print(f"{r['ref']}\t{r['was'] or '-'} -> {r['state']}\t{r['reason']}")
         blocked = sum(r["state"] == "blocked" for r in results)
         print(f"{'done' if args.apply else 'dry run'}: {len(results)} checked, {blocked} blocked")
+    return 0
+
+
+def proofs_command(args, join) -> int:
+    from . import ai_client, server as srv, task_proof, tasks as tk, team as tm
+    config = Config.from_env()
+    claude_key = ai_client.load_claude_key(config.claude_key_paths)
+    group = tm.Team(join)
+    group.init()
+    tasks = tk.Tasks(group)
+    tasks.init()
+    proofs = task_proof.Proofs(tasks, ai=srv._proof_ai(config, claude_key, config.claude_model))
+    proofs.init()
+    out = proofs.recheck_pending(force=args.force)
+    print(f"checked: {out['checked']}, approved: {out['approved']}, queued_merge: {out['queued_merge']}")
     return 0
 
 
@@ -208,13 +233,7 @@ def team_command(args, join) -> int:
         todo = group.ask_github(send=args.send)
         print("\n".join(todo))
         if todo and not args.send:
-            for name in todo:
-                m = group.member(name)
-                if "site:developer" in m["roles"] or "site:translator" in m["roles"]:
-                    print("--- sample Discord message (developer/translator) ---\n" + github_ask_text(m))
-                    break
-            print("--- sample Discord message (others) ---\n" + github_ask_text(
-                {"discord": todo[0], "roles": []}))
+            print("--- sample Discord message ---\n" + github_ask_text({"discord": todo[0]}))
         print(f"{'queued' if args.send else 'would ask'}: {len(todo)}")
         return 0
     if args.what == "announce":

@@ -21,7 +21,8 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import moderation
+from . import listing
+from . import ai_client, moderation
 from .ratelimit import RateLimiter
 from .staff_auth import StaffAuth, load_public_key  # noqa: F401  (load_public_key for server.py)
 from .validate import normalise_email
@@ -37,12 +38,12 @@ RETURN_COOKIE = "raye_site_return"
 SESSION_COOKIE = "raye_site_session"
 SESSION_TTL = 30 * 24 * 3600
 TEXT_MIN, TEXT_MAX = 20, 1000
-WRITES_PER_HOUR = 6
+WRITES_PER_HOUR = 15
 PUBLIC_MAX = 200
 REPLY_MAX = 1000
 REPLY_MAILS_PER_HOUR = 3
 REVIEWS_LINK_EN = "https://rayelinux.com/en/#reviews"
-REVIEWS_LINK_FR = "https://rayelinux.com/#avis"
+REVIEWS_LINK_FR = "https://rayelinux.com/fr/#avis"
 FRENCH_HINTS = {"le", "la", "les", "des", "est", "et", "je", "un", "une", "très", "pas", "pour",
                 "mon", "ma", "sur", "avec", "que", "qui", "ça", "c'est", "j'ai", "il", "elle",
                 "dans", "mais", "bien", "bon", "système", "merci", "vraiment", "fonctionne"}
@@ -145,23 +146,22 @@ def parse_who(raw):
     return None
 
 
-def ai_verdict(url, model, text, opener=None, timeout=AI_TIMEOUT):
-    """("approve" | "hold" | "reject", reason) from the local Ollama, or None."""
-    if not url:
+def ai_verdict(url, model, text, opener=None, timeout=AI_TIMEOUT,
+               claude_key=None, claude_model=None):
+    """("approve" | "hold" | "reject", reason) from local Ollama, with Claude Haiku fallback."""
+    if not url and not claude_key:
         return None
-    body = json.dumps({"model": model, "stream": False, "format": "json",
-                       "messages": [{"role": "user", "content": AI_PROMPT + text}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with (opener or urllib.request.build_opener()).open(req, timeout=timeout) as r:
-            out = json.loads(json.loads(r.read(262144))["message"]["content"])
-        verdict = str(out.get("verdict", "")).lower()
-        return (verdict if verdict in ("approve", "hold", "reject") else "hold",
-                str(out.get("reason", ""))[:200])
-    except Exception as exc:    # held for a person
-        log.info("review AI not reached (%s)", type(exc).__name__)
+    out = ai_client.chat_json(
+        url, model, AI_PROMPT + text,
+        timeout=timeout, num_predict=220, temperature=0.1,
+        claude_key=claude_key, claude_model=claude_model,
+        opener=opener, label="review AI",
+    )
+    if not isinstance(out, dict):
         return None
+    verdict = str(out.get("verdict", "")).lower()
+    return (verdict if verdict in ("approve", "hold", "reject") else "hold",
+            str(out.get("reason", ""))[:200])
 
 
 class Reviews:
@@ -311,6 +311,24 @@ class Reviews:
         sql = "SELECT * FROM reviews" + (" WHERE state = ?" if state else "") + " ORDER BY updated DESC"
         with closing(self._connect()) as conn:
             return [dict(r) for r in conn.execute(sql, (state,) if state else ())]
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages."""
+        base = "SELECT * FROM reviews"
+        filters = [
+            listing.Filter("state", "State", [
+                ("pending", "Waiting", "state = 'pending'", ()),
+                ("published", "Published", "state = 'published'", ()),
+                ("rejected", "Refused", "state = 'rejected'", ()),
+                ("any", "Any state", "1", ())], default="pending"),
+            listing.Filter("stars", "Stars", [
+                (str(n), "%d star%s" % (n, "" if n == 1 else "s"), "stars = ?", (n,))
+                for n in range(5, 0, -1)], any_label="Any stars"),
+            listing.periods("date", "Date", "updated", self.clock())]
+        sorts = [("newest", "Newest", "updated DESC, account"), ("oldest", "Oldest", "updated, account"),
+                 ("name", "Name", "fold(name), account")]
+        with closing(self._connect()) as conn:
+            return listing.run(conn, base, (), filters, sorts, query, ("name", "text", "reply"))
 
     @staticmethod
     def clean_reply(text):

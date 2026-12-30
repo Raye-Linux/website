@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+"""Keeps Discord staff roles as the Team Panel gives them (raye-team-role-guard.service)."""
+import sys
+
+from raye_site.role_guard import main
+
+sys.exit(main())

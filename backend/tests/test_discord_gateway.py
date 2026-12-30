@@ -25,6 +25,8 @@ def test_settings_match_production_and_reject_public_ollama():
 
 @pytest.fixture
 def discord_runtime(tmp_path, monkeypatch):
+    monkeypatch.setattr(gateway.talk, "QUIET", 0)
+    monkeypatch.setattr(gateway.talk, "DIRECT", 0)
     credential_dir = tmp_path / "credentials"
     credential_dir.mkdir()
     (credential_dir / "discord-bot-token").write_text("test-discord-token\n")
@@ -86,14 +88,24 @@ def discord_runtime(tmp_path, monkeypatch):
     return SimpleNamespace(client=client, session=session, response=response, thread=Thread, Message=Message)
 
 
+class Typing(MagicMock):
+    """channel.typing(): awaited once, or used around the answer."""
+    def __await__(self):
+        yield from ()
+
+
+def typing_sign():
+    return MagicMock(side_effect=lambda: Typing())
+
+
 def message(member=42, *, channel=None, content="Pilote AMD ?", guild_id=ai.GUILD_ID):
     now = datetime.now(timezone.utc)
     if channel is None:
         channel = SimpleNamespace(id=1570839286687727711, permissions_for=lambda _: SimpleNamespace(
             view_channel=True
-        ), typing=MagicMock())
+        ), typing=typing_sign())
     if not hasattr(channel, "typing"):
-        channel.typing = MagicMock()
+        channel.typing = typing_sign()
     return SimpleNamespace(
         author=SimpleNamespace(id=member, bot=False, created_at=now - timedelta(days=30)),
         channel=channel, guild=SimpleNamespace(id=guild_id, default_role=object()),
@@ -179,24 +191,6 @@ def test_only_public_eligible_messages_reach_model(discord_runtime):
     runtime.session.post.assert_called_once()
     for question in denied:
         question.reply.assert_not_awaited()
-
-
-def test_context_only_recent_messages_from_same_author():
-    question = message()
-    now = question.created_at
-
-    async def history(*, limit, before):
-        assert before is question
-        assert limit == 16
-        for member, minutes, content in [
-            (42, 1, "Même GPU"), (43, 2, "Autre membre"),
-            (42, 3, "Quatre écrans"), (42, 16, "Ancien"),
-        ]:
-            yield SimpleNamespace(author=SimpleNamespace(id=member), webhook_id=None,
-                                  content=content, created_at=now - timedelta(minutes=minutes))
-
-    question.channel.history = history
-    assert asyncio.run(gateway.previous_messages(question)) == ["Quatre écrans", "Même GPU"]
 
 
 def test_model_only_handles_one_request_at_a_time(discord_runtime):

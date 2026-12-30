@@ -1,24 +1,23 @@
 """What happens to a task over time.
 
-A PROPOSED task (found by the local AI) is optional: declining or ignoring it
-costs nothing. Once accepted it is due at its deadline (7 days after accepting
-when it has none): late, the member loses 2 points, once, the task goes back to
-the others (never to the same person) and they are told why.
-
-An ASSIGNED task (written by the staff, given to named members) is mandatory:
-late, the member loses half its points (at least 2), once, and keeps the task.
-A member away is not late until a day after the absence; staff extend a
-deadline or excuse a member in the panel. One reminder a day lists everything
-a member holds. A finished task is posted in the team chat, once, only if it
-was finished after the first run."""
+A member holds a task for 7 days. After that the points are taken off, the
+task goes back to the others (never to the same person: their offer stays
+closed) and they get a Discord message saying why. Members who hold a task
+when this rule starts are told once. A finished task is posted in the team
+chat, once, only if it was finished after the first run."""
 
 from contextlib import closing
 
-from . import task_texts as tx
+from . import member_dm, task_proof
 from . import tasks as tk
+from . import team as tm
 
-TASK_DAYS = tx.TASK_DAYS
+TASK_DAYS = 7
+TRANSLATOR_TASK_DAYS = 14
+IDEA_TASK_DAYS = 30
 DAY = 86400
+# the holder of a task is still in the team (the owner's own tasks have no member row)
+ACTIVE = "EXISTS (SELECT 1 FROM members m WHERE m.discord = tasks.assignee AND m.status = 'active')"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS task_flow (
     task_id  INTEGER NOT NULL,
@@ -34,11 +33,6 @@ CREATE TABLE IF NOT EXISTS task_reminders (
     day      TEXT NOT NULL,
     PRIMARY KEY (task_id, discord, day)
 );
-CREATE TABLE IF NOT EXISTS task_digests (
-    discord  TEXT NOT NULL,
-    day      TEXT NOT NULL,
-    PRIMARY KEY (discord, day)
-);
 CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -53,142 +47,118 @@ class Rules:
         return self.team._connect()
 
     def init(self):
-        self.tasks.init()
         with closing(self._connect()) as conn:
-            conn.executescript(SCHEMA)
+            conn.executescript(SCHEMA + task_proof.SCHEMA)
 
-    def due(self, task):
-        """When a held task is due: its own deadline, else 7 days after it was taken
-        (proposed tasks only; an assigned task with no deadline is never late). A member
-        away is not late: one more day after the absence ends."""
-        deadline = task["deadline"]
-        if deadline is None and task["kind"] == "proposed" and task["taken_at"]:
-            deadline = task["taken_at"] + TASK_DAYS * DAY
-        if deadline is None:
-            return None
-        with closing(self._connect()) as conn:
-            away = conn.execute("SELECT away_until FROM members WHERE discord = ?",
-                                (task["assignee"],)).fetchone()
-        if away and away[0]:
-            deadline = max(deadline, away[0] + DAY)
-        return deadline
-
-    def sweep(self):
-        """The penalty of every held task past its deadline, once. A proposed task goes back to
-        the others; an assigned one stays with the member (it is mandatory). Returns the ids."""
-        with closing(self._connect()) as conn:
-            held = [dict(r) for r in conn.execute(
-                "SELECT * FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
-                " AND excused = 0")]
-        missed = []
-        for task in held:
-            limit = self.due(task)
-            if limit is None or self.clock() <= limit or self._proof_waiting(task) \
-                    or not self._miss(task):
-                continue
-            if task["kind"] == "proposed":
-                self.tasks.offer(task["id"], "task rules")
-            missed.append(task["id"])
-        return missed
-
-    def _proof_waiting(self, task):
-        """A proof sent and waiting for staff stops the penalty: the member did their part."""
-        with closing(self._connect()) as conn:
-            try:
-                return conn.execute("SELECT 1 FROM task_proofs WHERE task_id = ? AND discord = ?"
-                                    " AND outcome = 'review'", (task["id"], task["assignee"])
-                                    ).fetchone() is not None
-            except Exception:                  # no proof table yet: nothing is waiting
-                return False
-
-    def _miss(self, task):
-        """Take the points of a late task, once. False when it was already done."""
-        loss = tx.loss_for(task)
-        who = task["assignee"]
-        with closing(self._connect()) as conn, conn:
-            if not conn.execute("SELECT 1 FROM tasks WHERE id = ? AND state = 'taken' AND assignee = ?",
-                                (task["id"], who)).fetchone():
-                return False                   # finished or withdrawn meanwhile
-            fresh = conn.execute("INSERT OR IGNORE INTO task_flow (task_id, discord, kind, at, loss)"
-                                 " VALUES (?,?,'late',?,?)",
-                                 (task["id"], who, self.clock(), loss)).rowcount
-            if not fresh:
-                return False
-            if task["kind"] == "proposed":
-                conn.execute("UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
-                             " WHERE id = ?", (task["id"],))
-                conn.execute("UPDATE task_offers SET state = 'closed', secret = NULL"
-                             " WHERE task_id = ? AND discord = ?", (task["id"], who))
-            self.team._queue(conn, who, "notice", "task-late:%d" % task["id"], "add")
-        self.team.add_event(who, -loss, "Task not done by its deadline: %s" % task["title"][:60],
-                            "task rules", source="task-late:%d:%s" % (task["id"], who))
-        return True
-
-    def tell_holders(self):
-        """The rule, once, to everyone who holds a proposed task now. Returns how many were told."""
+    def release_removed(self):
+        """Give the tasks of people who left the team back to the others: no points
+        taken, no message to them. Returns the task ids."""
         with closing(self._connect()) as conn:
             held = [dict(r) for r in conn.execute(
                 "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
-                " AND kind = 'proposed'")]
+                " AND assignee <> 'owner' AND NOT " + ACTIVE)]
+        released = []
+        for task in held:
+            with closing(self._connect()) as conn, conn:
+                n = conn.execute("UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
+                                 " WHERE id = ? AND state = 'taken' AND assignee = ? AND NOT " + ACTIVE,
+                                 (task["id"], task["assignee"])).rowcount
+                if not n:
+                    continue
+                conn.execute("UPDATE task_offers SET state = 'closed', secret = NULL"
+                             " WHERE task_id = ? AND discord = ?", (task["id"], task["assignee"]))
+            self.tasks.offer(task["id"], "task rules")
+            released.append(task["id"])
+        return released
+
+    def sweep(self):
+        """Take back every task held past its deadline (explicit due_days, or 7 days for
+        bug/regular tasks, 14 days for translation tasks, 30 days for monthly feature ideas),
+        unless its proof waits for staff."""
+        now = self.clock()
+        with closing(self._connect()) as conn:
+            pause = conn.execute("SELECT value FROM team_settings WHERE key = 'late_pause_until'").fetchone()
+            if pause and now < float(pause[0]):      # holidays: nobody is late before that day
+                return []
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(tasks)")}
+            due_expr = ("COALESCE(due_days, CASE WHEN COALESCE(kind, 'other') = 'idea' THEN ?"
+                        " WHEN skill = 'translator' THEN ? ELSE ? END)"
+                        if "due_days" in cols else
+                        "CASE WHEN COALESCE(kind, 'other') = 'idea' THEN ?"
+                        " WHEN skill = 'translator' THEN ? ELSE ? END")
+            late = [dict(r) for r in conn.execute(
+                "SELECT id, title, points, assignee, COALESCE(kind, 'other') AS kind, skill,"
+                " " + due_expr + " AS limit_days FROM tasks"
+                " WHERE state = 'taken' AND taken_at IS NOT NULL"
+                " AND taken_at + (" + due_expr + " * ?) < ?"
+                " AND NOT EXISTS (SELECT 1 FROM task_proofs p"
+                " WHERE p.task_id = tasks.id AND p.discord = tasks.assignee AND p.outcome IN ('review', 'accepting'))",
+                (IDEA_TASK_DAYS, TRANSLATOR_TASK_DAYS, TASK_DAYS,
+                 IDEA_TASK_DAYS, TRANSLATOR_TASK_DAYS, TASK_DAYS, DAY, now))]
+        taken_back = []
+        for task in late:
+            loss = int(task["points"])          # all of what it was worth (owner)
+            limit_days = int(task.get("limit_days") or TASK_DAYS)
+            with closing(self._connect()) as conn, conn:
+                n = conn.execute(
+                    "UPDATE tasks SET state = 'open', assignee = NULL, taken_at = NULL"
+                    " WHERE id = ? AND state = 'taken' AND assignee = ? AND NOT EXISTS (SELECT 1 FROM"
+                    " task_proofs p WHERE p.task_id = tasks.id AND p.discord = tasks.assignee"
+                    " AND p.outcome IN ('review', 'accepting'))",
+                    (task["id"], task["assignee"])).rowcount
+                if not n:
+                    continue
+                conn.execute("UPDATE task_offers SET state = 'closed', secret = NULL"
+                             " WHERE task_id = ? AND discord = ?", (task["id"], task["assignee"]))
+                conn.execute("INSERT OR IGNORE INTO task_flow (task_id, discord, kind, at, loss)"
+                             " VALUES (?,?,'late',?,?)",
+                             (task["id"], task["assignee"], self.clock(), loss))
+                self.team._queue(conn, task["assignee"], "notice", "task-late:%d" % task["id"], "add")
+            self.team.add_event(task["assignee"], -loss, "Task not done in %d days: %s"
+                                % (limit_days, task["title"][:60]), "task rules",
+                                source="task-late:%d:%s" % (task["id"], task["assignee"]),
+                                cap=tm.OWNER_MAX)
+            self.tasks.offer(task["id"], "task rules")
+            taken_back.append(task["id"])
+        return taken_back
+
+    def tell_holders(self):
+        """The rule, once, to everyone who holds a task now. Returns how many were told."""
+        with closing(self._connect()) as conn:
+            held = [dict(r) for r in conn.execute(
+                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL AND " + ACTIVE)]
         told = 0
         for task in held:
             with closing(self._connect()) as conn, conn:
                 n = conn.execute("INSERT OR IGNORE INTO task_flow (task_id, discord, kind, at)"
-                                 " VALUES (?,?,'rules',?)", (task["id"], task["assignee"],
-                                                             self.clock())).rowcount
+                                 " VALUES (?,?,'rules',?)",
+                                 (task["id"], task["assignee"], self.clock())).rowcount
                 if n:
                     self.team._queue(conn, task["assignee"], "notice",
                                      "task-rules:%d" % task["id"], "add")
                     told += n
         return told
 
-    def held_by(self, discord, older_than=0):
-        """The unfinished tasks a member accepted or was given, oldest first."""
-        with closing(self._connect()) as conn:
-            return [dict(r) for r in conn.execute(
-                "SELECT * FROM tasks WHERE state = 'taken' AND assignee = ? AND taken_at IS NOT NULL"
-                " AND taken_at < ? ORDER BY COALESCE(deadline, 9e15), id", (discord, older_than))]
-
     def remind_daily(self):
-        """One message a day to each member holding tasks: all of them in it, with their title and
-        deadline. Not for a task taken less than 20 hours ago. Returns how many were queued."""
+        """One reminder a day to each member who still holds a task, old ones included.
+        Not on the day it was taken. Returns how many were queued."""
         import time
         now = self.clock()
         day = time.strftime("%Y-%m-%d", time.gmtime(now))
         with closing(self._connect()) as conn:
-            who = [r[0] for r in conn.execute(
-                "SELECT DISTINCT assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
-                " AND taken_at IS NOT NULL AND taken_at < ?", (now - 20 * 3600,))]
+            held = [dict(r) for r in conn.execute(
+                "SELECT id, assignee FROM tasks WHERE state = 'taken' AND assignee IS NOT NULL"
+                " AND taken_at IS NOT NULL AND taken_at < ? AND " + ACTIVE, (now - 20 * 3600,))]
         queued = 0
-        for name in who:
+        for task in held:
             with closing(self._connect()) as conn, conn:
-                n = conn.execute("INSERT OR IGNORE INTO task_digests VALUES (?,?)",
-                                 (name, day)).rowcount
+                n = conn.execute("INSERT OR IGNORE INTO task_reminders VALUES (?,?,?)",
+                                 (task["id"], task["assignee"], day)).rowcount
                 if n:
-                    self.team._queue(conn, name, "notice", "task-digest:" + day, "add")
+                    self.team._queue(conn, task["assignee"], "notice",
+                                     "task-reminder:%d" % task["id"], "add")
                     queued += 1
         return queued
-
-    def ping_staff(self, discord, channel):
-        """Tell the staff, once each, who asked for more time. Returns how many were posted."""
-        if not channel:
-            return 0
-        posted = 0
-        for r in self.tasks.time_requests():
-            if r["posted"]:
-                continue
-            text = ("%s asks for more time on the task **%s** (assigned, deadline %s). Staff can "
-                    "extend it or excuse it in the panel." % (
-                        r["discord"], r["title"], tx.due(self.tasks.get(r["task_id"]) or {}, "en")))
-            status, _ = discord.call("POST", "/channels/%s/messages" % channel,
-                                     {"content": text, "allowed_mentions": {"parse": []}})
-            if status not in (200, 201):
-                continue
-            with closing(self._connect()) as conn, conn:
-                conn.execute("UPDATE task_time_requests SET posted = 1 WHERE task_id = ? AND"
-                             " discord = ?", (r["task_id"], r["discord"]))
-            posted += 1
-        return posted
 
     def announce(self, discord, channel):
         """Post each task finished since the first run in the team chat, once."""
@@ -224,95 +194,23 @@ class Rules:
         return self.tasks.get(task_id)
 
 
-def _member_lang(rules, discord):
-    m = rules.team.member(discord) if discord else None
-    return m["lang"] if m and m.get("lang") in ("fr", "en") else "en"
-
-
-def _when_left(task, now, fr):
-    """'tomorrow' / 'in 2 days' / 'late': what a member reads next to a deadline."""
-    limit = task.get("deadline") or (task["taken_at"] + TASK_DAYS * DAY
-                                     if task["kind"] == "proposed" and task.get("taken_at") else None)
-    if limit is None:
-        return ""
-    left = int((limit - now) // DAY) + (1 if (limit - now) % DAY else 0)
-    if limit < now:
-        return " ⚠ en retard" if fr else " ⚠ late"
-    if left <= 1:
-        return " ⚠ demain ou avant" if fr else " ⚠ due tomorrow or sooner"
-    if left == 2 and task["kind"] == "assigned":
-        return " ⚠ dans 2 jours" if fr else " ⚠ in 2 days"
-    return ""
-
-
-def digest_text(rules, discord):
-    """The one daily message: every task the member holds, with its deadline, its link, and
-    what a missed deadline costs."""
-    lang = _member_lang(rules, discord)
-    fr = lang == "fr"
-    now = rules.clock()
-    tasks = rules.held_by(discord, now - 20 * 3600)
-    if not tasks:
-        return None
-    lines = []
-    for t in tasks:
-        link = rules.tasks.where(t)
-        kind = ("obligatoire" if fr else "mandatory") if t["kind"] == "assigned" else (
-            "proposée" if fr else "proposed")
-        loss = tx.points(tx.loss_for(t))
-        lines.append("• **%s** (%s, %s) — %s : %s%s — %s %s%s" % (
-            t["title"], kind, tx.points(t["points"]), "échéance" if fr else "deadline",
-            tx.due(t, lang), _when_left(t, now, fr),
-            "si en retard" if fr else "if late", loss,
-            (" — " + link) if link else ""))
-    head = ("Rappel du jour : vos tâches en cours dans la Raye Team." if fr else
-            "Your daily reminder: the tasks you hold in the Raye Team.")
-    foot = ("Une tâche obligatoire en retard coûte la moitié de ses points (2 au minimum) ; une "
-            "tâche proposée acceptée, 2 points. Absent ? Dites-le au staff. Besoin de temps ? "
-            "Demandez-le depuis la page de la tâche." if fr else
-            "A mandatory task that is late costs half its points (2 at least); an accepted "
-            "proposed task, 2 points. Away? Tell the staff. Need time? Ask from the task page.")
-    return "\n".join([head, ""] + lines + ["", foot])
-
-
-def notice_text(value, rules, discord=None):
-    """The Discord message for a 'task-late:', 'task-rules:', 'task-digest:' or old
-    'task-reminder:' notice, or None."""
+def notice_text(value, rules, at=None):
+    """The one short DM line for a 'task-late', 'task-rules' or 'task-reminder' notice, or
+    None when there is nothing left to say (task gone, or a reminder for a task no longer held)."""
     kind, _, raw = value.partition(":")
-    if kind == "task-digest":
-        return digest_text(rules, discord)
     if not raw.isdigit() or kind not in ("task-late", "task-rules", "task-reminder"):
         return None
     task = rules.task(int(raw))
     if task is None:
         return None
-    fr = _member_lang(rules, discord or task.get("assignee")) == "fr"
+    at = rules.clock() if at is None else at
     if kind == "task-reminder":
-        return None                     # replaced by the one daily message
+        if task.get("state") != "taken" or not task.get("taken_at"):
+            return None
+        holder = rules.team.member(task["assignee"])
+        if holder is None or holder["status"] != "active":
+            return None
+        return member_dm.task_reminder(at)
     if kind == "task-rules":
-        return (("Un changement dans la Raye Team pour votre tâche **%s** : elle est à rendre "
-                 "avant l'échéance (%s). En retard : %s en moins, une seule fois, et elle passe à "
-                 "quelqu'un d'autre. Quand c'est fini, envoyez votre preuve depuis le lien de la "
-                 "tâche." if fr else
-                 "A change in the Raye Team about your task **%s**: it is due by its deadline (%s). "
-                 "If it is late you lose %s, once, and it goes to someone else. When you are "
-                 "done, send your proof from the link of the task.")
-                % (task["title"], tx.due(task, "fr" if fr else "en"),
-                   tx.points(tx.PROPOSED_LOSS)))
-    with closing(rules._connect()) as conn:
-        row = conn.execute("SELECT loss FROM task_flow WHERE task_id = ? AND kind = 'late'"
-                           " ORDER BY at DESC LIMIT 1", (task["id"],)).fetchone()
-    loss = tx.points(row[0] if row else 0)
-    if task["kind"] == "assigned":
-        return (("La tâche obligatoire **%s** n'a pas été rendue à l'échéance : %s retiré(s), une "
-                 "seule fois. Elle reste à vous et il faut la finir. Si c'est une erreur ou si vous "
-                 "étiez absent, dites-le au staff : il peut annuler." if fr else
-                 "Your mandatory task **%s** was not done by its deadline, so %s were taken off "
-                 "(once). It is still yours and must be finished. If this is a mistake or you "
-                 "were away, tell the staff: they can undo it.") % (task["title"], loss))
-    return (("Votre tâche **%s** n'a pas été rendue à l'échéance : %s retiré(s) et la tâche a été "
-             "donnée à quelqu'un d'autre. Vous ne pouvez pas la reprendre. Si c'est une erreur, "
-             "dites-le au staff dans les salons de l'équipe." if fr else
-             "Your task **%s** was not done by its deadline, so %s were taken off and the task "
-             "was given to someone else. You cannot take this task again. If you think this is a "
-             "mistake, tell the staff in the team channels.") % (task["title"], loss))
+        return member_dm.task_rules(at)
+    return member_dm.task_late(at)

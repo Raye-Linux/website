@@ -1,31 +1,27 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { teamMessages } from "@/content/team";
-import { locales, pageHref, type Locale } from "@/lib/locales";
+import { locales, pageHref, type PageLocale } from "@/lib/locales";
 import { siteOrigin } from "@/lib/metadata";
 import { getTeamDirectory } from "@/lib/team/provider";
-import { TeamDirectory, TeamDirectoryState } from "./team-directory";
+import { TeamDirectory } from "./team-directory";
 
-async function Directory({ locale }: { locale: Locale }) {
-  return <TeamDirectory locale={locale} result={await getTeamDirectory()} />;
-}
-
-export function TeamPage({ locale }: { locale: Locale }) {
+// No Suspense: a streamed list arrives in hidden pieces that only a script puts in place,
+// so without JavaScript, and for readers of the raw page, sections seem to be missing.
+export async function TeamPage({ locale }: { locale: PageLocale }) {
   const text = teamMessages[locale];
+  const result = await getTeamDirectory();
   return (
     <main id="main" className="team-page container" tabIndex={-1}>
       <header className="team-page-heading">
         <h1>{text.heading}</h1>
         <p>{text.intro}</p>
       </header>
-      <Suspense fallback={<TeamDirectoryState locale={locale} status="loading" />}>
-        <Directory locale={locale} />
-      </Suspense>
+      <TeamDirectory locale={locale} result={result} />
     </main>
   );
 }
 
-export function teamMetadata(locale: Locale): Metadata {
+export function teamMetadata(locale: PageLocale): Metadata {
   const text = teamMessages[locale];
   return {
     metadataBase: new URL(siteOrigin),

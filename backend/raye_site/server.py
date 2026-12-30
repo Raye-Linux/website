@@ -7,22 +7,26 @@ else."""
 import base64
 import email.parser
 import email.policy
+import hashlib
+import hmac
 import ipaddress
 import json
 import logging
+import os
 import re
 import signal
 import sys
 import threading
 import time
 import urllib.parse
+from contextlib import closing
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import (app_moderation, applications, bugs, community, internal_routes, join_oauth, moderation, pages,
-               staff, staff_auth, staff_routes, support, task_proof, task_rules, tasks, team, team_avatars, team_mail)
-from . import kits, notify, proposals, reviews, verify
+from . import (ai_client, app_moderation, applications, bugs, community, internal_routes, join_oauth, member_commands, moderation, pages,
+               sanctions, staff, staff_auth, staff_routes, support, member_css, member_page, task_proof, task_rules, tasks, team, team_avatars, team_mail)
+from . import identity, kits, notify, proposals, reviews, store_requests, verify, voluntary_prs
 from .config import Config
 from .mailer import Worker
 from .ratelimit import RateLimiter
@@ -32,7 +36,7 @@ from .validate import normalise_email, parse_lang, truthy
 log = logging.getLogger(__name__)
 
 MAX_BODY = 4096
-SIGNUPS_PER_IP_HOUR = 5
+SIGNUPS_PER_IP_HOUR = 15
 LINK_HITS_PER_IP = 30          # per 10 minutes, confirm and unsubscribe together
 GLOBAL_SIGNUPS_HOUR = 300      # all visitors together, protects the mail server
 
@@ -90,6 +94,15 @@ JOIN_ANSWERS = {
                    "en": "Links: up to three https addresses, one per line."},
     "github": {"fr": "Compte GitHub : seulement votre nom d'utilisateur (ou l'adresse de votre profil).",
                "en": "GitHub account: just your username (or your profile address)."},
+    "github_link": {"fr": "Connectez d'abord votre compte GitHub avec le bouton « Connecter GitHub ». "
+                          "Si vous ne voyez pas ce bouton, rechargez la page.",
+                    "en": "Connect your GitHub account first, with the \u201cConnect GitHub\u201d "
+                          "button. If you do not see this button, reload the page."},
+    "github_taken": {"fr": "Ce compte GitHub est déjà lié à un autre membre de l'équipe. Connectez "
+                           "le vôtre. Si c'est une erreur, écrivez à bonjour@rayelinux.com.",
+                     "en": "This GitHub account is already linked to another member of the team. "
+                           "Connect your own. If this is a mistake, write to "
+                           "bonjour@rayelinux.com."},
     "links": {"fr": "Trop de liens dans le texte : trois au plus.",
               "en": "Too many links in the text: three at most."},
     "too_long": {"fr": "Un des champs est trop long.", "en": "One of the fields is too long."},
@@ -119,6 +132,11 @@ JOIN_ANSWERS = {
     "rate": ANSWERS["rate"],
     "bad_request": ANSWERS["bad_request"],
 }
+
+
+# the pages of a form sent without JavaScript; any other error is "join_error"
+JOIN_PAGES = {"ok": "join_ok", "rate": "join_rate", "github_link": "join_github_link",
+              "github_taken": "join_github_taken"}
 
 
 def _limit_key(address: str) -> str:
@@ -156,11 +174,20 @@ class App:
         self.signups = RateLimiter(SIGNUPS_PER_IP_HOUR, 3600, clock)
         self.links = RateLimiter(LINK_HITS_PER_IP, 600, clock)
         self.global_cap = GLOBAL_SIGNUPS_HOUR
-        self.support = support.Support(config.support_ollama_url, config.support_model, clock)
+        claude_key = ai_client.load_claude_key(config.claude_key_paths)
+        claude_model = config.claude_model
+        # Automated backend reviewers use Claude ONLY when configured (never Ollama,
+        # which is reserved for the owner's own AI).
+        review_ollama = None if claude_key else config.support_ollama_url
+        self.support = support.Support(
+            config.support_ollama_url, config.support_model, clock,
+            claude_key=claude_key, claude_model=claude_model)
         self.bugs = bugs.Bugs(
             bugs.load_webhook(config.bug_webhook_paths), clock,
             review_url=bugs.load_webhook(config.bug_review_paths),
-            classifier=moderation.Classifier(config.support_ollama_url, config.support_model))
+            classifier=moderation.Classifier(
+                review_ollama, config.support_model,
+                claude_key=claude_key, claude_model=claude_model))
         self.feed = bugs.Feed(config.bugs_api_url, config.bugs_guild, clock)
         join_store = applications.Store(config.db_path, clock)
         join_store.init()
@@ -168,14 +195,19 @@ class App:
             join_store, config.join_webhook_paths, clock,
             accounts=applications.Accounts(config.account_api_url))
         self.team = team.Team(join_store, clock, ai=lambda a: team.ai_review(
-            config.support_ollama_url, config.support_model, a),
+            review_ollama, config.support_model, a,
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key)),
             latest_raye_version=config.latest_raye_version)
         self.team.init()
         self.team.give_probation_roles()
         # every application is moderated before staff sees it (app_moderation.py)
         self.moderator = app_moderation.Moderator(join_store, clock, ai=lambda a: app_moderation.ai_verdict(
-            config.support_ollama_url, config.support_model, a))
+            review_ollama, config.support_model, a,
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key)))
         self.moderator.on_cleared = self._cleared
+        self.moderator.on_rechecked = self._rechecked
         self.tasks = tasks.Tasks(self.team)
         self.tasks.init()
         self.kits = kits.Kits(self.team)
@@ -184,8 +216,29 @@ class App:
         self.proposals.init()
         self.verifier = verify.Verifier(join_store, clock)
         self.verifier.init()
-        self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config))
+        self.proofs = task_proof.Proofs(self.tasks, ai=_proof_ai(config, claude_key, claude_model))
         self.proofs.init()
+        self.store_requests = store_requests.StoreRequests(
+            config.db_path, clock,
+            ai=lambda prompt: ai_client.chat_json(
+                review_ollama, config.support_model, prompt,
+                timeout=45, num_predict=700, temperature=0.1,
+                claude_key=claude_key, claude_model=claude_model,
+                label="store request verifier", prefer_claude=bool(claude_key),
+            ),
+        )
+        self.store_requests.init()
+        self.voluntary_prs = voluntary_prs.VoluntaryPRs(
+            self.team,
+            ai=lambda prompt: ai_client.chat_json(
+                review_ollama, config.support_model, prompt,
+                timeout=60, num_predict=360, temperature=0.1,
+                claude_key=claude_key, claude_model=claude_model,
+                label="voluntary PR review", prefer_claude=bool(claude_key),
+            ),
+        )
+        self.voluntary_prs.init()
+        self.sanctions = sanctions.Sanctions(self.team)
         self.task_rules = task_rules.Rules(self.tasks)
         self.task_rules.init()
         self.notifier = notify.Notifier(self.tasks, keyfile=config.vapid_key_path)
@@ -200,16 +253,22 @@ class App:
         self.ip_hmac_key = applications.load_ip_hmac_key(config.ip_hmac_key_paths, config.db_path)
         self.account_internal = applications.InternalAccountClient(
             config.account_internal_url, self.internal_token)
-        self.account_check_ip = RateLimiter(12, 3600, clock)
-        self.account_check_discord = RateLimiter(10, 3600, clock)
+        self.account_check_ip = RateLimiter(40, 3600, clock)
+        self.account_check_discord = RateLimiter(30, 3600, clock)
         self.join.on_created = self._applied
         self.staff = staff.Staff(join_store, config.staff_token_paths, self.join.accounts, clock,
                                  team=self.team, on_change=self.team_mail.soon)
         self.staff.on_restore = self._cleared
+        self.staff.community_lookup = (identity.FileCommunityLookup(config.community_accounts_path)
+                                       if config.community_accounts_path else None)
+        self.staff.community_url = config.community_profile_url
+        self.member_commands = member_commands.Commands(
+            self.tasks, self.proofs, lambda who, action, ref, detail: self.staff.record(who, action, ref, detail))
         self.staff.auth = staff_auth.StaffAuth(
             staff_auth.load_public_key(config.staff_ticket_key_paths), self.team, clock, join_store)
         self.reviews = reviews.Reviews(join_store, clock, ai=lambda text: reviews.ai_verdict(
-            config.support_ollama_url, config.support_model, text))
+            review_ollama, config.support_model, text,
+            claude_key=claude_key, claude_model=claude_model))
         self.reviews.init()
         self.site_auth = reviews.SiteAuth(
             staff_auth.load_public_key(config.site_ticket_key_paths), None, clock, join_store)
@@ -230,8 +289,12 @@ class App:
 
     def public_team(self):
         with self._team_lock:
+            checked = {}
             try:
-                snapshot = json.loads((self.avatar_dir / team_avatars.ROSTER_FILE).read_text())
+                with (self.avatar_dir / team_avatars.ROSTER_FILE).open() as roster:
+                    snapshot = json.load(roster)
+                    # the grants worker replaces this file only after reading every member
+                    checked = {"checked_at": int(os.fstat(roster.fileno()).st_mtime)}
             except (OSError, ValueError):
                 snapshot = None
             rows = self.team.public_members() if snapshot is None else snapshot
@@ -239,7 +302,7 @@ class App:
             if self._team_cache:
                 expires, previous_rows, payload = self._team_cache
                 if now < expires and rows == previous_rows:
-                    return payload
+                    return {**payload, **checked}
             groups = {key: [] for key, _ in TEAM_GROUPS}
             if snapshot is None:
                 members = []
@@ -262,13 +325,15 @@ class App:
                 entry = {"name": name, "avatar": avatar, "roles": public_roles}
                 if role_names:
                     entry["role_names"] = role_names
+                if re.fullmatch(r"[0-9]{1,20}", discord_id or ""):
+                    entry["id"] = discord_id
                 for key in public_roles if snapshot is not None else public_roles[:1]:
                     groups[key].append(entry)
             payload = {"groups": [{"key": key, "members": members}
                                   for key, members in groups.items() if members]}
             self._team_cache = (now + 60, rows, payload)
             self._avatars_cache = None
-            return payload
+            return {**payload, **checked}
 
     def public_team_avatars(self):
         payload = self.public_team()
@@ -302,11 +367,17 @@ class App:
 
 
     def require_discord(self):
-        """A linked Discord account is needed to apply (config.join_require_discord)."""
-        switch = getattr(self.config, "join_require_discord", "auto")
-        if switch == "auto":
-            return self.join_oauth.available()["discord"]
+        """Discord is optional; only an explicit config.join_require_discord = "1" requires it."""
+        switch = getattr(self.config, "join_require_discord", "0")
         return switch in ("1", "true", "yes", "on")
+
+    def require_github(self, role=None):
+        """These roles connect GitHub (config.join_require_github). Never without the
+        GitHub sign-in: a missing setting must not close the form."""
+        if role is not None and role not in applications.GITHUB_REQUIRED:
+            return False
+        switch = getattr(self.config, "join_require_github", "auto")
+        return "github" in self.join_oauth.providers and switch not in ("0", "false", "no", "off")
 
     def require_account(self):
         """A linked Raye Account is needed to apply (config.join_require_account)."""
@@ -337,24 +408,100 @@ class App:
         else:
             work()
 
+    def _auto_decide_application(self, ref, decision, reason):
+        """Apply an AI application decision ('accept' or 'decline') automatically.
+        Returns True when the application was decided automatically (no human needed).
+        Owner-managed roles (such as moderator) always wait for human review."""
+        row = self.join.store.get(ref)
+        if not row or row["status"] != "pending" or row.get("moderation") == "restored":
+            return False
+        note = ("AI review: " + reason) if reason else "AI review"
+        if row["role"] in team.OWNER_ROLES:
+            if reason:
+                self.staff.add_note(ref, "ai", "AI review (%s): %s" % (decision, reason))
+            return False
+        if decision == "accept" and row.get("moderation") == "clear":
+            try:
+                if self.staff.act(ref, "accepted", "ai", note) == "accepted":
+                    log.info("application %s auto-accepted by AI", ref)
+                    return True
+            except staff.NoContact:
+                self.staff.add_note(ref, "ai", "AI recommended accept, waiting for Discord or Raye Community link")
+                return False
+            except team.GithubTaken as exc:
+                self.staff.add_note(ref, "ai", "AI recommended accept, GitHub conflict (%s)" % exc)
+                return False
+        elif decision == "decline":
+            if self.staff.act(ref, "declined", "ai", note) == "declined":
+                log.info("application %s auto-declined by AI", ref)
+                return True
+        elif decision == "review" and reason:
+            self.staff.add_note(ref, "ai", note)
+        return False
+
     def _cleared(self, ref):
-        """Moderation let it through (or staff restored it): the "received"
-        mail, the start score, the staff channel."""
-        self.team.queue_mail(ref, "received")
+        """Moderation let it through (or staff restored it): run AI review &
+        score. If AI clearly accepts or declines, handle automatically (no human
+        needed); otherwise send the 'received' mail and notify staff."""
+        decision, reason = None, ""
         try:
-            self.team.score_application(ref)
+            _, decision, reason = self.team.review_application(ref)
         except Exception:   # the score is worked out again at acceptance
             log.exception("start score failed")
+        if decision and self._auto_decide_application(ref, decision, reason):
+            self.team_mail.process_once()
+            return
+        self.team.queue_mail(ref, "received")
         self.join.notify_soon()
         self.team_mail.process_once()
 
+    def _rechecked(self, ref):
+        """Previously unchecked application just cleared moderation: run AI
+        review and auto-decide without duplicating the 'received' mail."""
+        decision, reason = None, ""
+        try:
+            _, decision, reason = self.team.review_application(ref)
+        except Exception:
+            log.exception("recheck start score failed")
+        if decision and self._auto_decide_application(ref, decision, reason):
+            self.team_mail.process_once()
 
-def _proof_ai(config):
-    """The local AI, checked by a second one when a Groq key is set."""
+    def retry_unreviewed_applications(self):
+        """Retry AI review for pending applications whose previous AI review
+        timed out or ran before moderation cleared."""
+        with closing(self.join.store._connect()) as conn:
+            refs = [r[0] for r in conn.execute(
+                "SELECT a.id FROM applications a WHERE a.status = 'pending'"
+                " AND COALESCE(a.moderation, '') IN ('clear', 'flagged')"
+                " AND (a.start_score IS NULL"
+                "  OR a.start_reasons LIKE '%AI review not reached%'"
+                "  OR (a.moderation = 'clear' AND NOT EXISTS ("
+                "      SELECT 1 FROM staff_notes n WHERE n.app_id = a.id AND n.staff = 'ai')))"
+                " ORDER BY a.created_at LIMIT 20")]
+        done = 0
+        for ref in refs:
+            try:
+                _, decision, reason = self.team.review_application(ref)
+                if decision and self._auto_decide_application(ref, decision, reason):
+                    done += 1
+            except Exception:
+                log.exception("retry AI review of %s failed", ref)
+        if done:
+            self.team_mail.process_once()
+        return done
+
+
+def _proof_ai(config, claude_key=None, claude_model=None):
+    """Claude AI ONLY when configured (never Ollama) for GitHub PR diff & proof
+    review; optionally cross-checked by Groq."""
+    review_ollama = None if claude_key else config.support_ollama_url
     def ask(task, text, ev):
         shown = {"task": {"title": task["title"], "details": task["details"]},
                  "checked_link_data": ev, "member_text": text}
-        local = task_proof.ai_verdict(config.support_ollama_url, config.support_model, shown)
+        local = task_proof.ai_verdict(
+            review_ollama, config.support_model, shown,
+            claude_key=claude_key, claude_model=claude_model,
+            prefer_claude=bool(claude_key))
         if not config.groq_api_key:
             return local
         second = task_proof.second_verdict(config.groq_api_key, config.groq_model, shown)
@@ -491,6 +638,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._reject(exc)
         if path == "/api/health":
             return self._text(200, "ok\n")
+        if path == member_page.CSS_PATH:
+            return self._send(200, member_css.CSS.encode(), "text/css; charset=utf-8",
+                              {"Cache-Control": "public, max-age=3600"})
+        if path == member_page.PATH:
+            return member_page.handle(self, "GET", path, query)
         if path.startswith("/api/staff/"):
             return staff_routes.handle(self, "GET", path, query)
         if path.startswith("/api/site/") or path == "/api/reviews":
@@ -513,9 +665,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/team/verify":
             return self._verify_page(query.get("ref"), query.get("code"))
         if path == "/api/team/task":
-            return self._task_page(query.get("t"), query.get("auto"))
+            return self._task_page(query.get("t"))
+        if path == voluntary_prs.PATH:
+            return self._voluntary_page(query.get("t"))
         if path == "/api/team/link-account":
             return self._link_account_page(query.get("t"))
+        if path == "/api/team/github":
+            return self._link_github(failed="oauth_error" in query)
         if path == "/api/team/public":
             return self._json(200, self.app.public_team(),
                               extra={"Cache-Control": "public, max-age=300"})
@@ -566,6 +722,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/team/link-account":
                 kind, fields = self._read_body()
                 return self._link_account_post(fields)
+            if path == "/api/team/github":
+                kind, fields = self._read_body()
+                return self._link_github(fields)
+            if path in (member_page.ANSWER_PATH, member_page.PROOF_PATH):
+                return member_page.handle(self, "POST", path, query)
+            if path == "/api/team/link-discord":
+                return self._link_discord()
             if path.startswith("/api/staff/"):
                 return staff_routes.handle(self, "POST", path, query)
             if path.startswith("/api/site/") or path in ("/api/reviews", "/api/reviews/delete"):
@@ -577,6 +740,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._verify_page(fields.get("ref"), fields.get("code"), fields.get("url"), True)
             if path == "/api/team/task/proof":
                 return self._task_proof()
+            if path == voluntary_prs.PATH:
+                return self._voluntary_submit()
             if path == "/api/team/task":
                 kind, fields = self._read_body()
                 return self._task_answer(fields.get("t"), fields.get("answer"))
@@ -681,8 +846,7 @@ class Handler(BaseHTTPRequestHandler):
                 if ref:
                     payload["reference"] = ref
                 return self._json(status, payload, extra)
-            return self._page(status, "join_ok" if key == "ok" else "join_" + (
-                "rate" if key == "rate" else "error"), lang, extra=extra)
+            return self._page(status, JOIN_PAGES.get(key, "join_error"), lang, extra=extra)
 
         try:
             kind, fields = self._read_body(applications.MAX_BODY)
@@ -706,6 +870,9 @@ class Handler(BaseHTTPRequestHandler):
         site_acct = reviews.site_account(self)
         if self.app.require_account() and not site_acct and not fields.get("account_token"):
             return answer(400, "account_link")
+        need_github = self.app.require_github(str(fields.get("role")))
+        if need_github and not connected["github"]:
+            return answer(400, "github_link")
         account_id = None
         raye_os = None
         email_verified = False
@@ -728,7 +895,10 @@ class Handler(BaseHTTPRequestHandler):
             app["discord_verified"] = True
             app["discord_id"] = connected["discord"]["id"]
         if connected["github"]:
-            app["github_verified"] = True
+            app["github_id"] = connected["github"]["id"]
+            if need_github and self.app.team.github_is_other(
+                    app["github_id"], app["discord"], app.get("discord_id"), account_id):
+                return answer(409, "github_taken")
         # only well-formed applications count: a typo must not lock anyone out
         ip = self._ip()
         ip_hash = applications.hash_ip(self.app.ip_hmac_key, ip)
@@ -824,6 +994,65 @@ class Handler(BaseHTTPRequestHandler):
         body = pages.render_link_account(state, member, acct, member.get("lang"), token)
         return self._send(200, body.encode("utf-8"), "text/html; charset=utf-8", extra)
 
+    def _link_discord(self):
+        """A member without Discord links it later: signed in with the Raye
+        account, and "Connect Discord" (OAuth) done in this browser."""
+        acct = reviews.site_account(self)
+        connected = self.app.join_oauth.connected(join_oauth.parse_cookie(self.headers.get("Cookie")))
+        if not acct:
+            return self._json(401, {"ok": False, "error": "account_link"})
+        if not connected["discord"]:
+            return self._json(400, {"ok": False, "error": "discord_link"})
+        d = connected["discord"]
+        name = self.app.team.link_discord(acct["id"], d["username"], d["id"])
+        if name is None:
+            return self._json(409, {"ok": False, "error": "cannot"})
+        self.app.team_mail.soon()
+        return self._json(200, {"ok": True})
+
+    def _link_github(self, fields=None, failed=False):
+        """A present member connects GitHub: Discord (OAuth) says who they are, no Raye
+        account needed. GET shows the next step; only the POST of the last one, with the
+        token of this session and this GitHub account, changes the record."""
+        if self._limited():
+            return
+        lang = "fr" if self.headers.get("Accept-Language", "").lower().startswith("fr") else "en"
+        oauth, team_ = self.app.join_oauth, self.app.team
+
+        def show(status, state, **more):
+            body = pages.render_link_github(state, lang, failed=failed, **more)
+            self._send(status, body.encode("utf-8"), "text/html; charset=utf-8")
+
+        if not all(oauth.available().values()):
+            return show(503, "off")
+        sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
+        connected = oauth.connected(sid)
+        discord, github = connected["discord"], connected["github"]
+        if not discord:
+            return show(200, "discord")
+        name = team_.by_discord_id(discord["id"])
+        if name is None:
+            return show(403, "unknown")
+        member = team_.member(name)
+        if not github:
+            return show(200, "github", member=member)
+        token = hashlib.sha256(f"link-github:{sid}:{discord['id']}:{github['id']}".encode()).hexdigest()
+        if fields is None:
+            return show(200, "confirm", member=member, github=github["username"], token=token)
+        origin = self.headers.get("Origin")
+        if (origin not in (None, "null") + reviews.ORIGINS
+                or not hmac.compare_digest(str(fields.get("t")).encode(), token.encode())):
+            return show(403, "retry", member=member)
+        try:
+            name = team_.link_github(discord["id"], github["username"], github["id"])
+        except team.GithubTaken:
+            oauth.disconnect(sid, "github")
+            return show(409, "taken", member=member)
+        if name is None:
+            return show(403, "unknown")
+        oauth.clear(sid)
+        return show(200, "done", member=team_.member(name))
+
     def _link_account_post(self, fields):
         if self._limited():
             return
@@ -869,7 +1098,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _oauth_status(self):
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
-        return self._json(200, self.app.join_oauth.status(sid))
+        return self._json(200, dict(self.app.join_oauth.status(sid),
+                                    require={"github": self.app.require_github()}))
 
     def _oauth_start(self, provider: str, return_to: str | None):
         sid = join_oauth.parse_cookie(self.headers.get("Cookie"))
@@ -915,7 +1145,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self._json(status, {"ok": False, "error": code}, extra)
 
-        if not s.url or not s.kb:
+        if not s.enabled() or not s.kb:
             return refuse(503, "not_configured")
         try:
             kind, fields = self._read_body(support.MAX_BODY)
@@ -1001,15 +1231,14 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200 if view else 404, body.encode("utf-8"), "text/html; charset=utf-8",
                    {"X-Robots-Tag": "noindex"})
 
-    def _task_page(self, token, auto=None):
+    def _task_page(self, token):
         """The page behind a task link: what the task is, Accept and Decline.
         Opening it changes nothing."""
         if self._limited():
             return
         state, task, lang = self.app.tasks.check(token)
         body = pages.render_task(state, task, lang, token if state == "offered" else None,
-                                 token if state == "accepted" and task["state"] == "taken" else None,
-                                 auto_token=token if auto == "off" and state != "invalid" else None)
+                                 token if state == "accepted" and task["state"] == "taken" else None)
         self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
                    "text/html; charset=utf-8")
 
@@ -1062,24 +1291,51 @@ class Handler(BaseHTTPRequestHandler):
             data = part.get_payload(decode=True) or b""
             if name == "shot":
                 shot = (data, part.get_content_type()) if data else None
-            elif name in ("t", "link", "text"):
+            elif name in ("t", "task", "link", "text", "why", "what_done"):
                 fields[name] = data.decode("utf-8", "replace")
         return fields, shot
+
+    def _voluntary_page(self, raw_token):
+        if self._limited():
+            return
+        row = self.app.voluntary_prs.by_token(raw_token)
+        lang = "en"
+        if row:
+            m = self.app.team.member(row["discord"])
+            lang = "fr" if (m and m.get("lang") == "fr") else "en"
+        body = voluntary_prs.render_page(row, raw_token, lang=lang)
+        self._send(200 if row else 404, body.encode(), "text/html; charset=utf-8",
+                   extra={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+    def _voluntary_submit(self):
+        if self._limited():
+            return
+        fields, shot = self._read_proof_form()
+        raw_token = fields.get("t") or ""
+        row = self.app.voluntary_prs.by_token(raw_token)
+        lang = "en"
+        if row:
+            m = self.app.team.member(row["discord"])
+            lang = "fr" if (m and m.get("lang") == "fr") else "en"
+        note = None
+        if not self.app.proof_limit.hit(self._ip()):
+            return self._text(429, "too many submissions\n")
+        try:
+            res = self.app.voluntary_prs.submit(raw_token, fields.get("why"), fields.get("what_done"), shot)
+            row = self.app.voluntary_prs.get(res["id"])
+            note = res["status"]
+        except ValueError as exc:
+            note = str(exc)
+        body = voluntary_prs.render_page(row, raw_token, lang=lang, note=note)
+        self._send(200, body.encode(), "text/html; charset=utf-8",
+                   extra={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
     def _task_answer(self, token, answer):
         if self._limited():
             return
-        if answer not in ("accept", "accept_all", "decline", "more_time", "auto_off"):
+        if answer not in ("accept", "decline"):
             return self._task_page(token)
-        if answer == "more_time":
-            state = self.app.tasks.more_time(token)
-            _, task, lang = self.app.tasks.check(token)
-        elif answer == "auto_off":
-            state = self.app.tasks.auto_off(token)
-            _, task, lang = self.app.tasks.check(token)
-        else:
-            state, task, lang = self.app.tasks.answer(token, answer in ("accept", "accept_all"),
-                                                      auto=answer == "accept_all")
+        state, task, lang = self.app.tasks.answer(token, answer == "accept")
         body = pages.render_task(state, task, lang, None)
         self._send(404 if state == "invalid" else 200, body.encode("utf-8"),
                    "text/html; charset=utf-8")
@@ -1183,17 +1439,33 @@ def main() -> int:
     worker.start()
 
     def retry_staff_channel():
-        # applications the staff channel has not heard of yet, every ten minutes
+        # applications the AI or staff channel has not finished yet (initial pass after 15s, then every 3m)
+        delay = 15
         while True:
-            time.sleep(600)
+            time.sleep(delay)
+            delay = 180
             try:
                 httpd.app.moderator.scan(apply=True)   # what the AI could not read yet
+                httpd.app.retry_unreviewed_applications()
+                httpd.app.proofs.recheck_pending()
                 httpd.app.join.deliver_pending()
                 httpd.app.team_mail.process_once()
             except Exception:   # never let this thread die
                 log.exception("staff channel retry failed")
 
     threading.Thread(target=retry_staff_channel, daemon=True).start()
+
+    def retry_proofs():
+        # proofs the AI never answered are asked again, every two minutes
+        while True:
+            time.sleep(120)
+            try:
+                httpd.app.proofs.retry_unanswered()
+            except Exception:
+                log.exception("proof AI retry failed")
+
+    threading.Thread(target=retry_proofs, daemon=True).start()
+
     log.info("listening on %s:%d", config.listen_host, config.listen_port)
     try:
         httpd.serve_forever()

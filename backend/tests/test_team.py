@@ -2,10 +2,13 @@
 staff keys, the mails to applicants and the import of earlier members."""
 
 import os
+import threading
 import unittest
+from contextlib import closing
 
 from raye_site import applications as apps
 from raye_site import staff as st
+from raye_site import staff_routes as routes
 from raye_site import team as tm
 from raye_site.team_mail import Sender
 
@@ -118,9 +121,13 @@ class TeamTests(unittest.TestCase):
 
     def test_moderators_start_in_probation_without_the_role(self):
         self.staff.act(self.submit(role="moderator", discord="mod.one"), "accepted", "owner")
-        self.assertEqual(self.grants(), [])
+        self.assertEqual(self.grants(), [("discord", "moderator_probation", "add")])
         self.team.set_flag("mod.one", "probation", False, "owner")
-        self.assertEqual(self.grants(), [("discord", "moderator", "add")])
+        self.assertEqual(self.grants(), [
+            ("discord", "moderator_probation", "add"),
+            ("discord", "moderator", "add"),
+            ("discord", "moderator_probation", "remove"),
+        ])
 
     def test_level_2_needs_70_and_three_days_and_no_red_flag(self):
         self.staff.act(self.submit(), "accepted", "owner")
@@ -162,7 +169,8 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.grants(), [])
         self.team.add_event("dev.one", 1, "PR merged", "ci")
         self.senior_turn()
-        self.assertEqual(self.grants(), [("discord", "senior_developer", "add")])
+        self.assertEqual([g for g in self.grants() if g[0] == "discord"],
+                         [("discord", "senior_developer", "add")])
 
     def test_every_track_reaches_its_senior_role_at_70(self):
         from raye_site import team as tm
@@ -258,7 +266,10 @@ class TeamTests(unittest.TestCase):
         out, msgs = self.send_all()
         self.assertEqual(out["sent"], 2)
         self.assertEqual(msgs[1]["Subject"], "Bienvenue dans la Raye Team")
-        self.assertIn("contact@rayelinux.com", msgs[1]["From"])
+        for msg in msgs:
+            self.assertIn("no-reply@rayelinux.com", msg["From"])
+            self.assertEqual(msg["Reply-To"], "contact@rayelinux.com")
+        self.assertIn("contact@rayelinux.com", msgs[1].get_body(("plain",)).get_content())
         self.assertIn("pull request", msgs[1].get_body(("plain",)).get_content())
         self.assertEqual(self.team.mail_due(), [])
 
@@ -302,13 +313,64 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(self.team.member("new.one")["probation"], 1)
         self.assertNotIn(("discord", "moderator", "add"), self.grants())
 
-    def test_the_admin_role_is_full_so_nobody_new_gets_it(self):
-        self.team.add_member("new.one", "new@example.org", "moderator", "owner")
-        self.assertFalse(self.team.change_role("new.one", "admin", True, "owner"))
-        roles = self.team.member("new.one")["roles"]
-        self.assertNotIn("site:admin", roles)
-        self.assertNotIn(("discord", "admin", "add"), self.grants())
+    def test_one_more_admin_and_then_it_is_full_again(self):
+        for name in ("new.one", "other.one"):
+            self.team.add_member(name, name + "@example.org", "moderator", "owner")
+        self.assertEqual(self.team.free_places("admin"), 1)
+        self.assertTrue(self.team.change_role("new.one", "admin", True, "owner"))
+        self.assertIn(("discord", "admin", "add"), self.grants("new.one"))
+        self.assertEqual(self.team.free_places("admin"), 0)
+        self.assertFalse(self.team.change_role("other.one", "admin", True, "owner"))
+        self.assertNotIn("site:admin", self.team.member("other.one")["roles"])
+        self.assertNotIn(("discord", "admin", "add"), self.grants("other.one"))
+        # who holds it loses and costs nothing
+        self.assertTrue(self.team.change_role("new.one", "admin", True, "owner"))
+        self.team.init()                      # a restart does not open the place again
+        self.assertEqual(self.team.free_places("admin"), 0)
+
+    def test_admin_never_comes_with_a_new_member(self):
         self.assertIsNone(self.team.add_member("other.one", "o@example.org", "admin", "owner"))
+        self.assertEqual(self.team.free_places("admin"), 1)
+
+    def test_an_unknown_member_does_not_use_the_place(self):
+        self.assertFalse(self.team.change_role("nobody", "admin", True, "owner"))
+        self.assertEqual(self.team.free_places("admin"), 1)
+
+    def test_two_at_the_same_time_cannot_both_get_admin(self):
+        names = ["m%d.one" % i for i in range(6)]
+        for name in names:
+            self.team.add_member(name, name + "@example.org", "beta", "owner")
+        start, got = threading.Barrier(len(names)), []
+
+        def give(name):
+            start.wait()
+            got.append(self.team.change_role(name, "admin", True, "owner"))
+
+        threads = [threading.Thread(target=give, args=(n,)) for n in names]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(got), [False] * 5 + [True])
+        holders = [n for n in names if "site:admin" in self.team.member(n)["roles"]]
+        self.assertEqual(len(holders), 1)
+
+    def route(self, who, name, role="admin", add=True):
+        out = []
+        self.staff.team = self.team
+        routes._member_action(self.staff, who, name, "role", {"role": role, "add": add},
+                              lambda payload, status=200: out.append((status, None)),
+                              lambda status, error, *a, **k: out.append((status, error)))
+        return out[0]
+
+    def test_only_the_owner_gives_admin_from_the_panel(self):
+        self.team.add_member("helper", "h@example.org", "team", "owner")
+        self.team.add_member("new.one", "new@example.org", "beta", "owner")
+        for who in ("staff:helper", "admin:helper", "account:helper"):
+            self.assertEqual(self.route(who, "new.one"), (403, "owner_only"), who)
+        self.assertEqual(self.team.free_places("admin"), 1)
+        self.assertEqual(self.route("Ana Owner", "new.one"), (200, None))
+        self.assertEqual(self.route("Ana Owner", "helper"), (409, "role_full"))
 
     def test_a_member_is_linked_to_their_account_by_email(self):
         self.team.add_member("new.one", "new@example.org", "beta", "owner")
@@ -365,63 +427,72 @@ class TeamTests(unittest.TestCase):
         self.assertTrue(self.team.github_event("octocat", 2, "PR merged", "gh-pr:files#5"))
         self.assertEqual(self.team.member(name)["score"], start + 2)
 
-    def test_members_without_github_are_asked_once_and_their_reply_is_kept(self):
+    def test_developers_and_translators_are_asked_once_with_the_page(self):
         from raye_site import grants
-        self.team.add_member("new.one", "new@example.org", "developer", "owner")
-        self.assertEqual(self.team.ask_github(), ["new.one"])
-        self.assertEqual(self.team.ask_github(send=True), ["new.one"])
-        self.assertEqual(self.team.ask_github(send=True), [])
-        sent, replies = [], [{"id": "101", "author": {"id": "77"}, "content": "sure"},
-                             {"id": "102", "author": {"id": "77"}, "content": "github.com/octocat"}]
-
-        class FakeDiscord:
-            def find(self, name): return "77"
-            def member(self, user): return 200, "new.one"
-            def dm_open(self, user, text): sent.append(text); return ("c1", "100")
-            def dm(self, user, text): sent.append(text); return True
-            def call(self, method, path, body=None):
-                return 200, [r for r in replies if int(r["id"]) > int(path.split("after=")[1].split("&")[0])]
-        conf = {"roles": {}, "guild": "1"}
-        self.addCleanup(setattr, grants, "github_exists", grants.github_exists)
-        grants.github_exists = lambda login: login == "octocat"
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertIn("GitHub username", sent[0])
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("new.one")["github"], "octocat")
-        self.assertIn("octocat", sent[-1])
-        n = len(sent)
-        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(len(sent), n)          # answered: never read again
-        self.assertEqual(grants.reply_login("it is octocat"), None)
-
-    def test_a_developer_without_github_after_48_hours_is_unranked(self):
-        from raye_site import grants
-        self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
-        self.team.add_member("tester.one", "t@example.org", "beta", "owner")
-        self.team.add_member("boss", "b@example.org", "developer", "owner")
+        for name, role in (("dev.one", "developer"), ("tr.one", "translator"), ("tester.one", "beta"),
+                           ("boss", "developer"), ("linked.one", "developer")):
+            self.team.add_member(name, name + "@example.org", role, "owner")
         self.team.change_role("boss", "team", True, "owner")
-        self.assertNotIn("boss", self.team.ask_github(send=True))
+        self.team.set_github("dev.one", "typed-name", "owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET discord_id = discord")
+        self.team.link_github("linked.one", "octocat", "9")
+        self.assertEqual(sorted(self.team.ask_github()), ["dev.one", "tr.one"])
         sent = []
 
         class FakeDiscord:
-            def find(self, name): return {"dev.one": "1", "tester.one": "2"}.get(name, "3")
-            def member(self, user): return 200, {"1": "dev.one", "2": "tester.one"}.get(user, "boss")
+            def find(self, name): return name
+            def member(self, user): return 200, user
             def dm_open(self, user, text): sent.append((user, text)); return ("c" + user, "100")
             def dm(self, user, text): sent.append((user, text)); return True
             def call(self, method, path, body=None): return 200, []
         conf = {"roles": {}, "guild": "1"}
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        texts = dict(sent)
-        self.assertIn("48 hours", texts["1"])
-        self.assertNotIn("48 hours", texts["2"])
-        self.clock.advance(47 * 3600)
+        self.assertEqual([t for t in sent if "GitHub" in t[1]], [])        # a dry run queues nothing
+        self.team.ask_github(send=True)
+        self.assertEqual(self.team.ask_github(send=True), [])
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("dev.one")["status"], "active")
-        self.clock.advance(2 * 3600)
+        asked = {u: t for u, t in sent if "GitHub" in t}
+        self.assertEqual(set(asked), {"dev.one", "tr.one"})
+        for text in asked.values():
+            self.assertEqual(text.count("https://rayelinux.com/api/team/github"), 2)    # English, French
+            self.assertIn("Bonjour", text)
+            self.assertNotRegex(text, r"48|remove|retir")
+
+    def test_no_answer_never_takes_a_role_and_an_answer_gets_the_page_once(self):
+        from raye_site import grants
+        self.team.add_member("dev.one", "dev@example.org", "developer", "owner")
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE members SET discord_id = '1'")
+        self.team.ask_github(send=True)
+        sent, replies = [], []
+
+        class FakeDiscord:
+            def find(self, name): return "1"
+            def member(self, user): return 200, "dev.one"
+            def dm_open(self, user, text): return ("c1", "100")
+            def dm(self, user, text): sent.append(text); return True
+            def call(self, method, path, body=None): return 200, list(replies)
+        conf = {"roles": {}, "guild": "1"}
         grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
-        self.assertEqual(self.team.member("dev.one")["status"], "revoked")
-        self.assertEqual(self.team.member("tester.one")["status"], "active")
-        self.assertIn("apply again", sent[-1][1])
+        before = (self.team.member("dev.one")["roles"], self.team.member("dev.one")["score"])
+        for hours in (49, 24 * 5):
+            self.clock.advance(hours * 3600)
+            grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        sent.clear()
+        replies.append({"id": "101", "author": {"id": "1"}, "content": "octocat"})
+        for _ in range(3):
+            grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("https://rayelinux.com/api/team/github", sent[0])
+        m = self.team.member("dev.one")
+        self.assertEqual((m["github"], m["status"]), (None, "active"))
+        self.assertEqual((m["roles"], m["score"]), before)
+        # somebody who already got the older answer hears nothing new
+        with closing(self.team._connect()) as conn, conn:
+            conn.execute("UPDATE github_asks SET done_at = NULL, nudged = 1, asked_at = ?", (self.clock(),))
+        grants.run_once(self.config.db_path, conf, FakeDiscord(), self.clock)
+        self.assertEqual(len(sent), 1)
 
     def test_import_keeps_what_people_already_have(self):
         ref = self.submit(role="beta", discord="_meexy.")
@@ -455,6 +526,88 @@ class TeamTests(unittest.TestCase):
         grants.run_once(self.config.db_path, conf, d, self.clock)
         self.assertEqual(d.calls[-1], ("900", "11", False))
         self.assertEqual(d.dms, ["900"])
+
+    def unrevoke_route(self, who, name, body):
+        out = []
+        self.staff.team = self.team
+        routes._member_action(self.staff, who, name, "unrevoke", body,
+                              lambda payload, status=200: out.append((status, None, payload)),
+                              lambda status, error, *a, **k: out.append((status, error, None)))
+        return out[0]
+
+    def test_unrevoke_without_role_lets_member_reapply(self):
+        self.team.add_member("rev.one", "rev@example.org", "moderator", "owner")
+        self.team.revoke("rev.one", "owner", note="took a break")
+        self.assertEqual(self.team.member("rev.one")["status"], "revoked")
+        self.assertEqual(self.team.member("rev.one")["previous_role"], "moderator")
+        status, err, payload = self.unrevoke_route("Ana Owner", "rev.one", {"note": "welcome back"})
+        self.assertEqual((status, err), (200, None))
+        m = payload["member"]
+        self.assertEqual((m["status"], m["roles"], m["revoked_at"]), ("active", [], None))
+        # Cannot unrevoke an already active member
+        self.assertEqual(self.unrevoke_route("Ana Owner", "rev.one", {})[:2], (409, "cannot"))
+        # Can re-apply and be accepted cleanly
+        ref = self.submit(role="moderator", discord="rev.one", email="rev@example.org")
+        self.assertEqual(self.staff.act(ref, "accepted", "owner"), "accepted")
+        self.assertIn("site:moderator", self.team.member("rev.one")["roles"])
+
+    def test_unrevoke_with_role_probation_penalty_and_permissions(self):
+        self.team.add_member("mod.back", "mod@example.org", "moderator", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 100 WHERE discord = 'mod.back'")
+        self.team.revoke("mod.back", "owner", note="quitting")
+        # Non-owner cannot assign moderator, skip probation, or clear return penalty
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "moderator"})[:2],
+                         (403, "owner_only"))
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "beta", "end_probation": True})[:2],
+                         (403, "owner_only"))
+        self.assertEqual(self.unrevoke_route("account:mod.two", "mod.back", {"role": "beta", "clear_penalty": True})[:2],
+                         (403, "owner_only"))
+        # Cannot unrevoke oneself
+        self.assertEqual(self.unrevoke_route("account:mod.back", "mod.back", {})[:2],
+                         (403, "own_record"))
+        # Bad role values are rejected
+        self.assertEqual(self.unrevoke_route("Ana Owner", "mod.back", {"role": 123})[:2],
+                         (400, "bad_request"))
+        self.assertEqual(self.unrevoke_route("Ana Owner", "mod.back", {"role": "bogus"})[:2],
+                         (400, "bad_request"))
+        # Owner unrevokes directly as moderator without probation and with cleared penalty
+        status, err, payload = self.unrevoke_route("Ana Owner", "mod.back", {
+            "role": "moderator", "note": "back on team", "end_probation": True, "clear_penalty": True,
+        })
+        self.assertEqual((status, err), (200, None))
+        m = payload["member"]
+        self.assertEqual((m["status"], m["probation"], m["score"], m["removals"]), ("active", 0, 100, 0))
+        self.assertIn("site:moderator", m["roles"])
+        self.assertIn("discord:moderator", m["roles"])
+        self.assertIn(("discord", "moderator", "add"), self.grants("mod.back"))
+
+    def test_unrevoke_with_role_keeps_return_penalty_by_default(self):
+        self.team.add_member("dev.back", "devb@example.org", "developer", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET score = 80 WHERE discord = 'dev.back'")
+        self.team.revoke("dev.back", "owner", note="left")
+        self.assertTrue(self.team.unrevoke("dev.back", "owner", role="developer"))
+        m = self.team.member("dev.back")
+        self.assertEqual((m["status"], m["score"], m["removals"]), ("active", 40, 1))
+        self.assertGreater(m["slow_until"], self.clock())
+        self.assertIn("site:developer", m["roles"])
+        self.assertIn(("discord", "raye_developer", "add"), self.grants("dev.back"))
+
+    def test_revoked_member_reapplying_under_new_discord_name_keeps_record(self):
+        self.team.add_member("old.handle", "re@example.org", "beta", "owner")
+        with self.store._connect() as conn, conn:
+            conn.execute("UPDATE members SET discord_id = '777777' WHERE discord = 'old.handle'")
+        self.team.revoke("old.handle", "owner", note="left")
+        app_data = dict(apps.validate(application(role="beta", discord="new.handle", email="re@example.org",
+                                                  links="", github="")), discord_id="777777")
+        ref, _ = self.store.add(app_data)
+        self.team.score_application(ref)
+        self.assertEqual(self.staff.act(ref, "accepted", "owner"), "accepted")
+        self.assertIsNone(self.team.member("old.handle"))
+        m = self.team.member("new.handle")
+        self.assertIsNotNone(m)
+        self.assertEqual((m["status"], m["discord_id"]), ("active", "777777"))
 
 if __name__ == "__main__":
     unittest.main()

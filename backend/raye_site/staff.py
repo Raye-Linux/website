@@ -27,6 +27,8 @@ import secrets
 import time
 from contextlib import closing
 
+from . import identity
+from . import listing
 from .ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -73,6 +75,10 @@ def load_token(paths):
 
 class Forbidden(Exception):
     pass
+
+
+class NoContact(Exception):
+    """Accept refused: no Discord and no Raye Community account to reach them."""
 
 
 class Staff:
@@ -133,12 +139,37 @@ class Staff:
                          " VALUES (?,?,?,?,?)",
                          (self.clock(), staff[:80], action, ref, detail[:200]))
 
+    def log_page(self, query):
+        """The log: filtered, counted and cut in pages."""
+        base = "SELECT id, at, staff, action, app_id, detail FROM staff_log"
+        with closing(self.store._connect()) as conn:
+            filters = [
+                listing.equals("who", "Who", "staff", listing.values(conn, base, (), "staff"), "Anyone"),
+                listing.equals("what", "Action", "action",
+                               listing.values(conn, base, (), "action"), "Any action"),
+                listing.periods("date", "Date", "at", self.clock())]
+            sorts = [("newest", "Newest", "id DESC"), ("oldest", "Oldest", "id"),
+                     ("name", "Name", "fold(staff), id DESC")]
+            rows, bar = listing.run(conn, base, (), filters, sorts, query,
+                                    ("staff", "action", "app_id", "detail"))
+        return [{"at": r["at"], "staff": r["staff"], "action": r["action"], "ref": r["app_id"],
+                 "detail": r["detail"]} for r in rows], bar
+
     def log_rows(self, limit=100):
         with closing(self.store._connect()) as conn:
             rows = conn.execute("SELECT at, staff, action, app_id, detail FROM staff_log"
                                 " ORDER BY id DESC LIMIT ?", (max(1, min(int(limit), 500)),))
             return [{"at": r[0], "staff": r[1], "action": r[2], "ref": r[3], "detail": r[4]}
                     for r in rows.fetchall()]
+
+    # how staff can reach someone (identity.py)
+
+    community_lookup = None
+    community_url = ""
+
+    def contact(self, row):
+        """Discord / Raye Community state of an application or a member row."""
+        return identity.contact_state(self.community_lookup, row, self.community_url)
 
     # reading
 
@@ -152,16 +183,54 @@ class Staff:
                 "moderation": row.get("moderation"),
                 "flag": row.get("moderation_reason") if row.get("moderation") in FLAGGED else None}
 
+    def _contact_flags(self, row):
+        c = self.contact(row)
+        return {"discord_linked": c["discord_linked"], "community": c["community"]}
+
     def list(self, state=None, role=None):
         if state is not None and state not in STATES:
             raise ValueError("state")
         status = {"accepted": "approved", "new": "pending", "in_review": "pending",
                   "checking": "pending", "blocked": "declined"}.get(state, state)
         rows = self.store.list(status=status, role=role, limit=500)
-        out = [self._summary(r) for r in rows]
+        out = [dict(self._summary(r), **self._contact_flags(r)) for r in rows]
         if state:
             out = [r for r in out if r["state"] == state]
         return out
+
+    def page(self, query):
+        """The panel's list: filtered, counted and cut in pages. Withdrawn applications and
+        those still being moderated are not in it, and neither is any address."""
+        # "stage" says in SQL what state_of() says in Python
+        base = ("SELECT * FROM (SELECT id, role, lang, discord, discord_id, account_id, community,"
+                " status, in_review_at, created_at, decided_at, role_given_at, start_score, moderation,"
+                " moderation_reason, CASE"
+                " WHEN moderation = 'blocked' AND status = 'declined' THEN 'blocked'"
+                " WHEN status = 'pending' THEN CASE WHEN moderation = 'checking' THEN 'checking'"
+                " WHEN in_review_at IS NOT NULL THEN 'in_review' ELSE 'new' END"
+                " WHEN status = 'approved' THEN 'accepted' ELSE status END AS stage"
+                " FROM applications) WHERE stage NOT IN ('checking', 'withdrawn')")
+        with closing(self.store._connect()) as conn:
+            filters = [
+                listing.Filter("state", "State", [
+                    ("waiting", "Waiting", "stage IN ('new', 'in_review')", ()),
+                    ("new", "New", "stage = 'new'", ()),
+                    ("in_review", "In review", "stage = 'in_review'", ()),
+                    ("accepted", "Accepted", "stage = 'accepted'", ()),
+                    ("declined", "Declined", "stage = 'declined'", ()),
+                    ("blocked", "Blocked", "stage = 'blocked'", ()),
+                    ("any", "Any state", "1", ())], default="waiting"),
+                listing.equals("role", "Role", "role",
+                               listing.values(conn, base, (), "role"), "Any role"),
+                listing.periods("date", "Sent", "created_at", self.clock())]
+            sorts = [("waiting", "Waiting first", "(stage = 'new') DESC,"
+                      " COALESCE(start_score, 0) DESC, created_at DESC, id"),
+                     ("score", "Highest score", "COALESCE(start_score, 0) DESC, created_at DESC, id"),
+                     ("newest", "Newest", "created_at DESC, id"), ("oldest", "Oldest", "created_at, id"),
+                     ("name", "Name", "fold(discord), id")]
+            rows, bar = listing.run(conn, base, (), filters, sorts, query,
+                                    ("discord", "community", "role"))
+        return [dict(self._summary(r), **self._contact_flags(r)) for r in rows], bar
 
     def counts(self):
         out = dict.fromkeys(STATES, 0)
@@ -181,11 +250,15 @@ class Staff:
             return None
         self.record(staff, "view", ref)
         data = self._summary(row)
+        data.update(self.contact(row))
         data.update(email=row["email"], account=bool(row["account_id"]),
                     raye_os=json.loads(row["raye_os"]) if row.get("raye_os") else None,
                     languages=row["languages"], skills=row["skills"], why=row["why"],
                     decided_by=row["decided_by"], decision_note=row["decision_note"],
                     links=row.get("links") or "", discord_id=row.get("discord_id"),
+                    github=row["github"], github_state="verified" if row["github_id"] else "typed",
+                    github_conflict=self.team.github_conflict(
+                        row["discord"], row["github"], row["github_id"]) if self.team else [],
                     moderation_reason=row.get("moderation_reason"),
                     start_reasons=json.loads(row.get("start_reasons") or "[]"),
                     notes=self.notes(ref))
@@ -212,9 +285,17 @@ class Staff:
                     "UPDATE applications SET in_review_at = ? WHERE id = ? AND status = 'pending'",
                     (now if action == "in_review" else None, ref)).rowcount > 0
         elif action == "accepted":
+            if not self.contact(row)["reachable"]:
+                raise NoContact()
             ok = self.store.decide(ref, "approved", staff, note)
             if ok and self.team:
-                self.team.accept(self.store.get(ref), staff)
+                from .team import GithubTaken
+                try:
+                    self.team.accept(self.store.get(ref), staff)
+                except GithubTaken as exc:      # nothing was given: it waits again
+                    self.store.reopen(ref)
+                    self.record(staff, "accept refused", ref, "GitHub also on %s" % exc)
+                    raise
         elif action == "declined":
             ok = self.store.decide(ref, "declined", staff, note)
             if ok and self.team:

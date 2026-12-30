@@ -13,7 +13,6 @@ welcome message (the mail holds the details)."""
 
 import json
 import os
-import re
 import logging
 import sqlite3
 import time
@@ -22,7 +21,7 @@ import urllib.parse
 import urllib.request
 from contextlib import closing
 
-from . import discord_activity, discord_good, inactivity, reviews, sanctions, team_avatars
+from . import discord_activity, discord_good, identity, inactivity, member_dm, reviews, sanctions, team_avatars
 
 log = logging.getLogger("raye-team-grants")
 
@@ -39,6 +38,7 @@ class Discord:
     def __init__(self, token, guild, opener=None):
         self.token, self.guild = token, guild
         self.opener = opener or urllib.request.build_opener()
+        self.retry_after = 0                   # seconds asked by the last 429
 
     def call(self, method, path, body=None, reason=None):
         headers = {"Authorization": "Bot " + self.token, "User-Agent": AGENT}
@@ -54,6 +54,8 @@ class Discord:
                 raw = r.read()
                 return r.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                self.retry_after = _retry_after(exc)
             return exc.code, None
         except (OSError, ValueError) as exc:     # timeout, network down, bad JSON
             log.info("Discord not reached (%s)", type(exc).__name__)
@@ -97,19 +99,28 @@ class Discord:
         return (chan["id"], msg["id"]) if status == 200 and msg else None
 
 
+def _retry_after(exc):
+    try:
+        return min(float(json.loads(exc.read())["retry_after"]), 600)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return 60
+
+
 def run_once(db_path, conf, discord, clock=time.time):
     """Apply the pending Discord grants. Returns {"done", "waiting", "failed"}."""
     from .applications import Store
-    from .team import Team
+    from .team import Team, ensure_github_columns
 
-    out = {"done": 0, "waiting": 0, "failed": 0}
+    out = {"done": 0, "waiting": 0, "failed": 0, "skipped": 0}
     role_ids = conf["roles"]
     conn = sqlite3.connect(db_path, timeout=15)
     conn.row_factory = sqlite3.Row
     with closing(conn):
         inactivity.ensure_columns(conn)     # before anything writes points (older database)
+        ensure_github_columns(conn)
+        conn.commit()
         follow_names(conn, discord)
-        github_replies(conn, db_path, discord, clock)
+        github_replies(conn, discord, clock)
         missing = Team(Store(db_path), clock).reconcile_senior_roles(conn, role_ids)
         rows = conn.execute("SELECT g.*, m.discord_id FROM grants g LEFT JOIN members m"
                             " ON m.discord = g.discord WHERE g.state = 'pending' AND"
@@ -123,6 +134,10 @@ def run_once(db_path, conf, discord, clock=time.time):
             if processed >= 50:
                 continue
             processed += 1
+            if not g["discord_id"] and identity.is_placeholder(g["discord"]):
+                _mark(conn, g["id"], "done", identity.SKIPPED_NO_DISCORD, clock)
+                out["skipped"] += 1
+                continue
             if g["kind"] == "notice":
                 out[_notice(conn, db_path, g, discord, clock)] += 1
                 continue
@@ -139,7 +154,8 @@ def run_once(db_path, conf, discord, clock=time.time):
             if status in (200, 204) or (status == 404 and g["op"] == "remove"):
                 first = g["op"] == "add" and not conn.execute(
                     "SELECT 1 FROM grants WHERE discord = ? AND kind = 'discord' AND op = 'add'"
-                    " AND state = 'done'", (g["discord"],)).fetchone()
+                    " AND state = 'done' AND COALESCE(error, '') NOT LIKE 'skipped:%'",
+                    (g["discord"],)).fetchone()
                 _mark(conn, g["id"], "done", None, clock)
                 out["done"] += 1
                 if first and conf.get("dm") and not discord.dm(user, WELCOME):
@@ -164,6 +180,8 @@ def follow_names(conn, discord):
     an old name never receives anyone's access."""
     rows = conn.execute("SELECT discord, discord_id FROM members WHERE status = 'active'").fetchall()
     for r in rows:
+        if identity.is_placeholder(r["discord"]) and not r["discord_id"]:
+            continue    # no Discord: nothing to look for
         if not r["discord_id"]:
             user = discord.find(r["discord"])
             if user and not conn.execute("SELECT 1 FROM members WHERE discord_id = ?",
@@ -188,6 +206,82 @@ def follow_names(conn, discord):
                          (name, "Discord name changed from " + r["discord"]))
 
 
+def _points_text(conn, value):
+    """The one-line DM of a 'points:<event id>' notice, or None."""
+    from .team import source_kind
+    try:
+        event = int(value.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return None
+    row = conn.execute("SELECT at, points, by, source FROM member_events WHERE id = ?",
+                       (event,)).fetchone()
+    if row is None or not row["points"]:
+        return None
+    return member_dm.points(row["points"], source_kind(row["source"], row["by"])[0], row["at"])
+
+
+def _notify_thread_done(conn, db_path, value, discord):
+    """Post a completion update directly inside the original Discord #bugs/#ideas thread."""
+    try:
+        tid = int(value.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return False, "bad task id"
+    task = conn.execute(
+        "SELECT id, title, kind, assignee, source_thread_id, source_author_id FROM tasks WHERE id = ?",
+        (tid,),
+    ).fetchone()
+    if not task:
+        return False, "task not found"
+    thread_id = (task["source_thread_id"] or "").strip()
+    author_id = (task["source_author_id"] or "").strip()
+    # Fallback lookup in thread-index.json for tasks created before source_thread_id was recorded
+    if not thread_id:
+        import os
+        idx_path = os.path.join(os.path.dirname(os.path.abspath(db_path)), "thread-index.json")
+        if os.path.isfile(idx_path):
+            try:
+                from .proposals import match_backlog_thread
+                tmap = json.loads(open(idx_path, encoding="utf-8").read())
+                thread_id, author_id = match_backlog_thread(dict(task), tmap)
+            except Exception:
+                pass
+    if not thread_id:
+        return False, "no linked Discord thread"
+    # Look up merged/approved PR link if one exists for this task
+    pr_row = None
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'task_proofs'").fetchone():
+        pr_row = conn.execute(
+            "SELECT link FROM task_proofs WHERE task_id = ? AND outcome = 'approved' AND link <> ''"
+            " ORDER BY id DESC LIMIT 1", (tid,),
+        ).fetchone()
+    pr_link = pr_row["link"] if pr_row else ""
+    if not author_id:
+        st_th, th_info = discord.call("GET", "/channels/" + thread_id)
+        if st_th == 200 and isinstance(th_info, dict) and th_info.get("owner_id"):
+            author_id = str(th_info["owner_id"])
+    ping = f"<@{author_id}> " if author_id else ""
+    is_idea = (task["kind"] == "idea")
+    en_what = "Your idea has been completed!" if is_idea else "This bug / task has been fixed!"
+    fr_what = "Ton idée a été réalisée !" if is_idea else "Ce bug / cette tâche a été corrigé !"
+    pr_line = f"\n🔗 **PR / Link:** {pr_link}" if pr_link else ""
+    by_line = f" (by `{task['assignee']}`)" if task["assignee"] else ""
+    body = {
+        "content": (
+            f"{ping}✅ **{en_what}** / **{fr_what}**\n"
+            f"**Task:** {task['title']}{by_line}{pr_line}\n"
+            "🇬🇧 Thank you for reporting this — it will ship in the next Raye Linux update.\n"
+            "🇫🇷 Merci pour ton retour — ce sera inclus dans la prochaine mise à jour de Raye Linux."
+        )[:1900],
+        "allowed_mentions": {"users": [author_id]} if author_id else {"parse": []},
+    }
+    st, _ = discord.call("POST", f"/channels/{thread_id}/messages", body)
+    if st in (400, 403):
+        # Thread may be archived: try unarchiving and reposting once
+        discord.call("PATCH", f"/channels/{thread_id}", {"archived": False})
+        st, _ = discord.call("POST", f"/channels/{thread_id}/messages", body)
+    return (st in (200, 201)), (None if st in (200, 201) else f"Discord HTTP {st}")
+
+
 def _notice(conn, db_path, g, discord, clock):
     """The one Discord message telling a member about the new system. Someone
     not on the server, or with closed messages, is simply skipped."""
@@ -199,20 +293,38 @@ def _notice(conn, db_path, g, discord, clock):
     if member is None or user is None:
         _mark(conn, g["id"], "done", "not on the Discord server", clock)
         return "done"
+    if g["value"].startswith("thread-done:"):
+        ok, err = _notify_thread_done(conn, db_path, g["value"], discord)
+        _mark(conn, g["id"], "done", None if ok else err, clock)
+        return "done"
     if g["value"].startswith("inactive:"):
         text = inactivity.notice_text(g["value"], member)
         ok = bool(text) and discord.dm(user, text)
         _mark(conn, g["id"], "done", None if ok else "messages closed or unknown notice", clock)
         return "done"
-    if g["value"].startswith(("task:", "task-auto:", "task-given:")):
-        return _task_offer_notice(conn, db_path, g, user, discord, clock)
-    if g["value"].startswith(("task-late:", "task-rules:", "task-reminder:", "task-digest:")):
+    if g["value"].startswith("task:"):
+        from .tasks import Tasks
+        tasks = Tasks(Team(Store(db_path)))
+        offer = tasks.offer_for_notice(g["value"])
+        if offer is None:               # answered, withdrawn or taken meanwhile
+            _mark(conn, g["id"], "done", "offer no longer open", clock)
+            return "done"
+        ok = discord.dm(user, member_dm.task_added(g["at"]))
+        tasks.forget_secret(offer["id"])
+        _mark(conn, g["id"], "done", None if ok else "messages closed", clock)
+        return "done"
+    if g["value"].startswith(("task-late:", "task-rules:", "task-reminder:")):
         from . import task_rules
         from .tasks import Tasks
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
-        text = task_rules.notice_text(g["value"], rules, g["discord"])
+        text = task_rules.notice_text(g["value"], rules, g["at"])
         ok = bool(text) and discord.dm(user, text)
-        _mark(conn, g["id"], "done", None if ok else "messages closed or nothing to say", clock)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown task", clock)
+        return "done"
+    if g["value"].startswith("points:"):
+        text = _points_text(conn, g["value"])
+        ok = bool(text) and discord.dm(user, text)
+        _mark(conn, g["id"], "done", None if ok else "messages closed or unknown event", clock)
         return "done"
     if g["value"].startswith("kit:"):
         from .kits import Kits
@@ -239,130 +351,26 @@ def _notice(conn, db_path, g, discord, clock):
     return "done"
 
 
-def _task_offer_notice(conn, db_path, g, user, discord, clock):
-    """An offer, a task given by the staff, or a task taken by "accept all": the embed is sent
-    and the Discord message is kept, so a later reminder can link to it."""
-    from . import tasks as tk
-    from .team import Team
-    from .applications import Store
-    tasks = tk.Tasks(Team(Store(db_path)))
-    tasks.init()
-    kind = g["value"].split(":", 1)[0]
-    offer = tasks.offer_for_auto(g["value"]) if kind in ("task-auto", "task-given") \
-        else tasks.offer_for_notice(g["value"])
-    if offer is None:               # answered, withdrawn or taken meanwhile
-        _mark(conn, g["id"], "done", "offer no longer open", clock)
-        return "done"
-    build = {"task": tk.notice_message, "task-auto": tk.auto_message,
-             "task-given": tk.given_message}[kind]
-    sent = None
-    if hasattr(discord, "dm_open"):             # embed + button, and the message id
-        sent = discord.dm_open(user, "", build(offer))
-    elif getattr(discord, "dm_rich", None):
-        sent = discord.dm_rich(user, "", build(offer))
-    else:
-        sent = discord.dm(user, tk.notice_text(offer))
-    if isinstance(sent, tuple):
-        tasks.record_dm(offer["id"], sent[0], sent[1])
-    tasks.forget_secret(offer["id"])
-    _mark(conn, g["id"], "done", None if sent else "messages closed", clock)
-    return "done"
-
-
 ASK_DAYS = 14
-DEADLINE_HOURS = 48       # developers and translators: GitHub account or unranked
-URL_LOGIN = re.compile(r"github\.com/([A-Za-z0-9-]{1,39})", re.I)
 
 
-def reply_login(text):
-    """A GitHub username in a reply: a github.com address, an @name, or a
-    message that is only the name. Anything else: None (we ask again)."""
-    from .applications import github_login
-    found = URL_LOGIN.search(text) or re.search(r"(?:^|\s)@([A-Za-z0-9-]{1,39})\b", text)
-    words = text.strip().strip(".!`'\"").split()
-    raw = found.group(1) if found else (words[0] if len(words) == 1 else "")
-    if not found and raw.lower() in COMMON:
-        return None
-    try:
-        return github_login(raw) or None
-    except ValueError:
-        return None
-
-
-COMMON = {"sure", "ok", "okay", "yes", "yeah", "yep", "no", "nope", "hi", "hello", "hey", "thanks",
-          "thx", "ty", "lol", "idk", "wait", "done", "what", "why", "later", "soon", "github"}
-
-
-def github_exists(login):
-    """True/False from GitHub's public API; None when it cannot be asked now."""
-    req = urllib.request.Request("https://api.github.com/users/" + urllib.parse.quote(login),
-                                 headers={"User-Agent": AGENT, "Accept": "application/vnd.github+json"})
-    try:
-        with urllib.request.urlopen(req, timeout=10):
-            return True
-    except urllib.error.HTTPError as exc:
-        return False if exc.code == 404 else None
-    except OSError:
-        return None
-
-
-def github_replies(conn, db_path, discord, clock):
-    """Reads the answers to the GitHub question (two weeks at most): the first
-    reply that holds a username fills the member's record."""
-    from .applications import Store, github_login
-    from .team import Team
-    from .team_mail import GITHUB_AGAIN, GITHUB_THANKS, GITHUB_UNRANKED, needs_github
+def github_replies(conn, discord, clock):
+    """Someone who answers the GitHub question gets the address of the page once. A name
+    typed here is not a link: only the page (/api/team/github) connects an account. No
+    answer costs nothing: no role is taken for it."""
+    from .team_mail import GITHUB_REPLY
     asks = conn.execute("SELECT a.*, m.discord_id FROM github_asks a JOIN members m"
                         " ON m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at > ?",
                         (clock() - ASK_DAYS * 86400,)).fetchall()
-    unsure = False
     for a in asks:
         _, msgs = discord.call("GET", "/channels/%s/messages?after=%s&limit=20" % (a["channel"], a["after"]))
-        mine = sorted((m for m in msgs or [] if m.get("author", {}).get("id") == a["discord_id"]),
-                      key=lambda m: int(m["id"]))
-        if not mine:
+        if not any(m.get("author", {}).get("id") == a["discord_id"] for m in msgs or []):
             continue
-        login = None
-        for m in mine:
-            login = reply_login(m.get("content") or "")
-            if login:
-                break
-        last = mine[-1]["id"]
-        real = github_exists(login) if login else False
-        if real is None:
-            unsure = True                # GitHub not reachable: read the same replies next time
-            continue
-        login = login if real else None
-        if login:
-            Team(Store(db_path)).set_github(a["discord"], login, "discord reply")
-            discord.dm(a["discord_id"], GITHUB_THANKS.format(login=login))
-            with conn:
-                conn.execute("UPDATE github_asks SET done_at = ?, after = ? WHERE discord = ?",
-                             (clock(), last, a["discord"]))
-        else:
-            if not a["nudged"]:
-                discord.dm(a["discord_id"], GITHUB_AGAIN)
-            with conn:
-                conn.execute("UPDATE github_asks SET nudged = 1, after = ? WHERE discord = ?",
-                             (last, a["discord"]))
-
-    # after reading the replies: an answer sent in time always counts, and
-    # nobody is unranked while a reply could not be checked
-    if unsure:
-        return
-    team = Team(Store(db_path))
-    late = conn.execute("SELECT a.discord, m.discord_id FROM github_asks a JOIN members m ON"
-                        " m.discord = a.discord WHERE a.done_at IS NULL AND a.asked_at < ?"
-                        " AND m.status = 'active' AND m.github IS NULL",
-                        (clock() - DEADLINE_HOURS * 3600,)).fetchall()
-    for a in late:
-        member = team.member(a["discord"])
-        if member and needs_github(member):
-            team.revoke(a["discord"], "no GitHub account within 48 hours", penalty=False)
-            discord.dm(a["discord_id"], GITHUB_UNRANKED)
-            with conn:
-                conn.execute("UPDATE github_asks SET done_at = ? WHERE discord = ?",
-                             (clock(), a["discord"]))
+        with conn:          # first: a message that cannot leave is not tried for ever
+            conn.execute("UPDATE github_asks SET nudged = 1, done_at = ? WHERE discord = ?",
+                         (clock(), a["discord"]))
+        if not a["nudged"]:
+            discord.dm(a["discord_id"], GITHUB_REPLY)
 
 
 def discover(db_path, conf, discord, apply=False, clock=time.time):
@@ -449,20 +457,26 @@ def after_grants(db_path, conf, make_discord):
         from .team import Team
         rules = task_rules.Rules(Tasks(Team(Store(db_path))))
         rules.init()
+        if rules.release_removed():
+            log.info("tasks of people who left the team given back")
         if rules.sweep():
-            log.info("tasks past their deadline: penalties applied")
+            log.info("tasks taken back after %d days", task_rules.TASK_DAYS)
         rules.tell_holders()
         if rules.remind_daily():
             log.info("daily task reminders queued")
         rules.announce(make_discord(), conf.get("team_channel"))
-        rules.ping_staff(make_discord(), conf.get("team_channel"))
 
     def review_retries():
+        from . import ai_client
         from .applications import Store
         url = os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434")
         model = os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest")
+        claude_key = ai_client.load_claude_key()
+        claude_model = ai_client.default_claude_model()
         r = reviews.Reviews(Store(db_path), time.time,
-                            ai=lambda text: reviews.ai_verdict(url, model, text, timeout=180))
+                            ai=lambda text: reviews.ai_verdict(
+                                url, model, text, timeout=180,
+                                claude_key=claude_key, claude_model=claude_model))
         r.init()
         if r.retry_unanswered():
             log.info("reviews sent to the AI again")
@@ -476,13 +490,40 @@ def after_grants(db_path, conf, make_discord):
         n.init()
         n.scan()
 
+    def mod_actions():
+        from . import ai_client
+        url = os.environ.get("RAYE_AI_OLLAMA_URL", "http://127.0.0.1:11434")
+        model = os.environ.get("RAYE_AI_OLLAMA_MODEL", "TechorayeAI:latest")
+        claude_key = ai_client.load_claude_key()
+        claude_model = ai_client.default_claude_model()
+        sanctions.review_mod_actions(
+            db_path,
+            ai=lambda act: sanctions.review_mod_action_ai(
+                url, model, act, claude_key=claude_key, claude_model=claude_model,
+            ),
+            discord=make_discord(),
+            team_channel=conf.get("team_channel"),
+        )
+
+    def presence():
+        inactivity.check_server_presence(db_path, make_discord())
+
+    def probation_job():
+        from . import probation
+        res = probation.process(db_path, make_discord(), conf)
+        if res["roles_fixed"] or res["tasks_created"] or res["graduated"]:
+            log.info("probation: %s", res)
+
     def board():
         if conf.get("leaderboard_channel"):
             discord_activity.post_leaderboard(db_path, make_discord(), conf["leaderboard_channel"])
 
     for name, job in (("the Discord roster", roster), ("the Discord activity", activity),
                       ("the sanctions", lambda: sanctions.apply(db_path)),
+                      ("the moderation actions AI review", mod_actions),
+                      ("the moderator probation checks", probation_job),
                       ("the good things on Discord", good),
+                      ("the 72h server presence check", presence),
                       ("the inactivity rules", lambda: inactivity.apply(db_path)),
                       ("the onboarding kits", kits_job),
                       ("the ownership challenges", challenges),

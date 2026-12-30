@@ -10,13 +10,13 @@ import "@/app/globals.css";
 
 export const siteViewport: Viewport = { themeColor: "#000000", colorScheme: "dark light" };
 
-export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
+export async function SiteShell({ locale, rootRedirect = false, children }: { locale: Locale; rootRedirect?: boolean; children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang={locale} suppressHydrationWarning>
       <body>
         <ThemeProvider nonce={nonce}>
-          {locale === "fr" && <Script src="/assets/lang.js" strategy="beforeInteractive" nonce={nonce} />}
+          {rootRedirect && <Script src="/assets/lang.js" strategy="beforeInteractive" nonce={nonce} />}
           <SiteHeader locale={locale} />
           {children}
           <SiteFooter locale={locale} />

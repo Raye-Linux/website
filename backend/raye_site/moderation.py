@@ -14,6 +14,8 @@ import time
 import unicodedata
 import urllib.request
 
+from . import ai_client
+
 log = logging.getLogger(__name__)
 
 MIN_REAL_WORDS = 4
@@ -224,32 +226,31 @@ class Classifier:
     """Asks the help box's model what a report is. Any failure, a slow
     model included, gives None: the report then waits for a person."""
 
-    def __init__(self, ollama_url, model, timeout=CLASSIFY_TIMEOUT, opener=None):
-        self.url = ollama_url.rstrip("/") + "/api/chat" if ollama_url else None
+    def __init__(self, ollama_url, model, timeout=CLASSIFY_TIMEOUT, opener=None,
+                 claude_key=None, claude_model=None):
+        self.ollama_url = ollama_url.rstrip("/") if ollama_url else None
+        self.url = self.ollama_url + "/api/chat" if self.ollama_url else None
         self.model = model
         self.timeout = timeout
         self.opener = opener or urllib.request.build_opener()
+        self.claude_key = claude_key
+        self.claude_model = claude_model
 
     def label(self, report):
-        if not self.url:
+        if not self.ollama_url and not self.claude_key:
             return None
         text = "<report>\nWhat happened: %s\nSteps: %s\n</report>" % (
             report["what"].replace("</report>", ""), report["steps"].replace("</report>", "")
             or "(none)")
-        body = {"model": self.model, "stream": False, "think": False, "format": "json",
-                "messages": [{"role": "system", "content": SYSTEM},
-                             {"role": "user", "content": text}],
-                "options": {"temperature": 0, "num_predict": 60}}
-        req = urllib.request.Request(self.url, data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
-        try:
-            with self.opener.open(req, timeout=self.timeout) as r:
-                answer = json.loads(r.read(65536))
-        except Exception as exc:   # refused, timeout, bad JSON, HTTP error
-            log.warning("bug check: model unavailable (%s)", type(exc).__name__)
+        out = ai_client.chat_json(
+            self.ollama_url, self.model, text, system=SYSTEM,
+            timeout=self.timeout, num_predict=80, temperature=0,
+            claude_key=self.claude_key, claude_model=self.claude_model,
+            opener=self.opener, label="bug check", max_bytes=65536,
+        )
+        if not isinstance(out, dict):
             return None
-        content = (answer.get("message") or {}).get("content") if isinstance(answer, dict) else None
-        return parse_label(content)
+        return parse_label(json.dumps(out))
 
 
 def decide(report, duplicates, classifier):

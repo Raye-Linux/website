@@ -40,6 +40,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 
+from . import identity
 from .bugs import AGENT, clean, load_webhook
 from .ratelimit import RateLimiter
 from .validate import normalise_email, truthy
@@ -54,7 +55,6 @@ MAX_BODY = 8192
 # (discord/state.json "roles"; the ids are read there, never copied here)
 DISCORD_ROLES = {
     "beta": "beta_tester",
-    "public-beta": "public_beta_tester",
     "beta-dev": "beta_tester_dev",
     "moderator": "moderator",
     "translator": "translator",
@@ -76,8 +76,8 @@ SKILLS_MAX = 600
 WHY_MIN = 30
 WHY_MAX = 1500
 LINKS_MAX = 3                 # web addresses in all the text together
-PER_IP_HOUR = 3
-ALL_HOUR = 40
+PER_IP_HOUR = 10
+ALL_HOUR = 150
 TIMEOUT = 10
 NOTIFY_TRIES = 12             # then it waits for a human (admin notify --all)
 KEEP_DECIDED = 30 * 24 * 3600     # declined or withdrawn: deleted 30 days after
@@ -141,11 +141,18 @@ FIELDS = ("id", "role", "lang", "email", "account_id", "discord", "languages", "
           "consent_version", "status", "created_at", "notified_at", "notify_attempts",
           "decided_at", "decided_by", "decision_note", "role_given_at", "in_review_at",
           "links", "start_score", "start_reasons", "github", "discord_id", "moderation",
-          "moderation_reason", "verify_consent", "ip_hash", "raye_os")
+          "moderation_reason", "verify_consent", "ip_hash", "raye_os", "community", "github_id")
 # the staff channel never hears of an application still being moderated, nor of a blocked one
 NOT_HELD = " AND COALESCE(moderation, 'clear') NOT IN ('checking', 'blocked')"
 LINKS_FIELD_MAX = 600          # the "links to your past work" field: up to 3 addresses
+COMMUNITY_NAME = re.compile(r"[A-Za-z0-9._-]{2,40}")   # optional Raye Community username
 WORK_LINK = re.compile(r"^https://[^\s<>\"']{4,200}$")
+
+
+def same_person(row, discord_id, account_id):
+    """True when a row (application or member) has the same verified Discord or Raye account."""
+    return bool((discord_id and row["discord_id"] == discord_id)
+                or (account_id and (row["account_id"] or "").lower() == account_id.lower()))
 
 
 def discord_name(raw):
@@ -192,9 +199,20 @@ def validate(fields):
         app["email"] = normalise_email(fields.get("email"))
         if app["email"] is None:
             raise ValueError("email")
-    app["discord"] = discord_name(fields.get("discord"))
-    if app["discord"] is None:
-        raise ValueError("discord")
+    raw_discord = fields.get("discord")
+    if isinstance(raw_discord, str) and raw_discord.strip():
+        app["discord"] = discord_name(raw_discord)
+        if app["discord"] is None:
+            raise ValueError("discord")
+    else:
+        app["discord"] = None   # optional: submit() gives a placeholder key
+    raw_community = fields.get("community")
+    if isinstance(raw_community, str) and raw_community.strip():
+        app["community"] = raw_community.strip().lstrip("@")
+        if not COMMUNITY_NAME.fullmatch(app["community"]):
+            raise ValueError("community")
+    else:
+        app["community"] = None
     app["languages"] = _text(fields, "languages", LANGUAGES_MAX)
     app["skills"] = _text(fields, "skills", SKILLS_MAX)
     app["why"] = _text(fields, "why", WHY_MAX, WHY_MIN)
@@ -227,7 +245,7 @@ def validate(fields):
 # they made. Moderators and testers describe their moderation or their PC instead.
 GITHUB_REQUIRED = ("developer", "translator")
 LINKS_REQUIRED = ("developer", "translator", "other")
-SKILLS_REQUIRED = ("moderator", "beta", "public-beta", "beta-dev")
+SKILLS_REQUIRED = ("moderator", "beta", "beta-dev")
 SKILLS_MIN = 10
 
 GITHUB_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
@@ -429,7 +447,9 @@ class Store:
                                   ("discord_id", "TEXT"), ("moderation", "TEXT"),
                                   ("moderation_reason", "TEXT"),
                                   ("verify_consent", "INTEGER NOT NULL DEFAULT 0"),
-                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT")):
+                                  ("ip_hash", "TEXT"), ("raye_os", "TEXT"), ("community", "TEXT"),
+                                  # the id GitHub gave when the account was connected; NULL = a typed name
+                                  ("github_id", "TEXT")):
                     if col not in cols:
                         conn.execute("ALTER TABLE applications ADD COLUMN %s %s" % (col, kind))
                 conn.execute("CREATE INDEX IF NOT EXISTS applications_ip_hash ON applications(ip_hash)")
@@ -447,21 +467,25 @@ class Store:
         with closing(self._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
-                "SELECT id FROM applications WHERE role = ? AND status = 'pending' AND"
+                "SELECT id, account_id, discord_id FROM applications WHERE role = ? AND status = 'pending' AND"
                 " (discord = ? OR (email IS NOT NULL AND email = ?) OR (account_id IS NOT NULL AND account_id = ?))",
                 (app["role"], app["discord"], email, account_id)).fetchone()
             if row:
+                if app.get("github_id") and same_person(row, app.get("discord_id"), account_id):
+                    conn.execute("UPDATE applications SET github = ?, github_id = ? WHERE id = ?",
+                                 (app["github"], app["github_id"], row["id"]))
                 return row["id"], False
             ref = secrets.token_hex(8)
             conn.execute(
                 "INSERT INTO applications (id, role, lang, email, account_id, discord, languages,"
                 " skills, why, links, github, consent_version, created_at, discord_id, moderation,"
-                " verify_consent, ip_hash, raye_os)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " verify_consent, ip_hash, raye_os, community, github_id)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (ref, app["role"], app["lang"], email, account_id, app["discord"],
                  app["languages"], app["skills"], app["why"], app.get("links", ""),
                  app.get("github") or None, CONSENT_VERSION, now, app.get("discord_id"),
-                 moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json))
+                 moderation, int(truthy(app.get("verify_consent"))), ip_hash, raye_os_json,
+                 app.get("community"), app.get("github_id")))
             return ref, True
 
     # automated moderation (app_moderation.py)
@@ -591,6 +615,13 @@ class Store:
                 " decision_note = ? WHERE id = ? AND status = 'pending'",
                 (decision, self.clock(), staff.strip()[:80], (note or "")[:500], ref)).rowcount > 0
 
+    def reopen(self, ref):
+        """An acceptance that could not go through: the application waits again."""
+        with closing(self._connect()) as conn, conn:
+            return conn.execute(
+                "UPDATE applications SET status = 'pending', decided_at = NULL, decided_by = NULL,"
+                " decision_note = NULL WHERE id = ? AND status = 'approved'", (ref,)).rowcount > 0
+
     def role_given(self, ref):
         with closing(self._connect()) as conn, conn:
             return conn.execute(
@@ -674,14 +705,15 @@ class Store:
 def staff_message(app):
     """The post for the private staff channel. No email address: it stays
     in the database and the staff panel."""
-    discord_val = app["discord"] + (" (verified)" if app.get("discord_verified") else "")
+    discord_val = ("not linked" if identity.is_placeholder(app["discord"])
+                   else app["discord"] + (" (verified)" if app.get("discord_verified") else ""))
     fields = [{"name": "Discord", "value": discord_val, "inline": True},
               {"name": "Page language", "value": "French" if app["lang"] == "fr" else "English",
                "inline": True},
               {"name": "Contact", "inline": True,
                "value": "Raye account" if app.get("account_id") else "Email (in the staff panel)"}]
     if app.get("github"):
-        gh_val = app["github"] + (" (verified)" if app.get("github_verified") else "")
+        gh_val = app["github"] + (" (verified)" if app.get("github_id") else " (typed)")
         fields.append({"name": "GitHub", "value": gh_val, "inline": True})
     if app["languages"]:
         fields.append({"name": "Languages", "value": app["languages"][:1024]})
@@ -781,6 +813,8 @@ class Applications:
                 raise ValueError("account")
             account_id, app["email"] = found
             email_verified = True
+        if not app.get("discord"):
+            app["discord"] = identity.placeholder_name(account_id, app.get("email"))
         if self.store.blocked_person(
             discord_id=app.get("discord_id"),
             discord=app["discord"],

@@ -16,6 +16,8 @@ import urllib.request
 from contextlib import closing
 from pathlib import Path
 
+from .config import OWNER_DISCORD_ID
+
 PANEL = "https://www.rayelinux.com/api/staff/panel"
 SUBJECT = "mailto:no-reply@rayelinux.com"
 # the services browsers use; nothing else may be called with a staff member's address
@@ -33,7 +35,11 @@ CREATE TABLE IF NOT EXISTS team_settings (key TEXT PRIMARY KEY, value TEXT NOT N
 """
 LABELS = {"application": "A new application is waiting for a decision.",
           "proof": "A task proof needs a human check.",
-          "proposal": "An AI-proposed task is waiting for approval."}
+          "proposal": "An AI-proposed task is waiting for approval.",
+          "sanction": "A sanction of a staff member waits for the owner."}
+# At most one "something needs a human" email per staff member every 6 hours
+# (urgent owner sanctions bypass this cooldown) so admins are never spammed.
+EMAIL_COOLDOWN = 6 * 3600
 
 
 def b64(raw):
@@ -136,6 +142,7 @@ class Notifier:
 
     def _waiting(self, conn, since):
         for r in conn.execute("SELECT id FROM applications WHERE status = 'pending'"
+                              " AND COALESCE(moderation, '') != 'checking'"
                               " AND created_at > ?", (since,)):
             yield "application", r[0]
         if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'task_proofs'").fetchone():
@@ -146,6 +153,10 @@ class Notifier:
             for r in conn.execute("SELECT id FROM proposals WHERE state = 'proposed'"
                                   " AND created_at > ?", (since,)):
                 yield "proposal", str(r[0])
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sanction_state'").fetchone():
+            for r in conn.execute("SELECT id FROM sanction_state WHERE state = 'waiting'"
+                                  " AND at > ?", (since,)):
+                yield "sanction", r[0]
 
     def scan(self):
         """Notify every new item once. Returns how many items were announced."""
@@ -161,14 +172,23 @@ class Notifier:
                                          (k, ref)).fetchone()]
             for kind, ref in fresh:
                 conn.execute("INSERT INTO notified VALUES (?,?,?)", (kind, ref, self.clock()))
-            staff = [r[0] for r in conn.execute(
+            staff = {r[0] for r in conn.execute(
                 "SELECT discord FROM members WHERE status = 'active' AND roles LIKE '%\"site:admin\"%'"
-                " AND email IS NOT NULL AND email <> ''")]
+                " AND email IS NOT NULL AND email <> ''")}
+            owner = conn.execute("SELECT discord FROM members WHERE status = 'active' AND discord_id = ?"
+                                 " AND email IS NOT NULL AND email <> ''", (OWNER_DISCORD_ID,)).fetchone()
+            owner = owner[0] if owner else None
+            now = self.clock()
             for kind, ref in fresh:
-                for name in staff:
+                for name in ({owner} - {None} if kind == "sanction" else staff):
+                    if kind != "sanction" and conn.execute(
+                        "SELECT 1 FROM kit_mail WHERE discord = ? AND key LIKE 'notify:%'"
+                        " AND at > ?", (name, now - EMAIL_COOLDOWN)
+                    ).fetchone():
+                        continue
                     conn.execute("INSERT OR IGNORE INTO kit_mail (discord, key, how, at)"
                                  " VALUES (?,?,?,?)", (name, "notify:%s:%s" % (kind, ref),
-                                                       "notify", self.clock()))
+                                                       "notify", now))
         if fresh:
             self._push_all()
         return len(fresh)

@@ -446,7 +446,9 @@ PRIVACY = [
         "copied every night to a disk at home. I keep it while I answer and follow up your "
         "request; you can ask me to delete it afterwards. For a request about your rights, I "
         "keep a record of the request and my answer, because the law can ask me to show that I "
-        "answered.")),
+        "answered."),
+      P("Quand la Raye Team écrit à un membre de l'équipe depuis le panneau du personnel, le courriel part de bonjour@rayelinux.com. Les courriels échangés ainsi entre le personnel et ce membre, les siens et les nôtres, sont gardés dans le panneau du personnel, lisibles seulement par la Raye Team et par la personne du personnel qui a commencé la conversation, tant que le membre fait partie de l'équipe ou jusqu'à ce qu'il demande de les effacer. Les courriels de personnes qui ne sont pas membres de l'équipe n'y sont pas copiés.",
+        "When the Raye Team writes to a team member from the staff panel, the email goes out from bonjour@rayelinux.com. The emails exchanged this way between the staff and that member, yours and ours, are kept in the staff panel, readable only by the Raye Team and by the staff member who started the conversation, for as long as the member is in the team or until the member asks for them to be erased. Mail from anyone who is not a team member is not copied there.")),
     S("accounts", "Les comptes Raye (quand ils ouvriront)", "Raye accounts (once they open)",
       P("Les comptes Raye ne sont <strong>pas encore ouverts</strong> : aucun serveur de "
         "comptes ne tourne. Ce qui suit décrit ce que le compte gardera, d'après son code. "

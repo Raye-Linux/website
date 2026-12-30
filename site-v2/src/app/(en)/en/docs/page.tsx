@@ -7,11 +7,11 @@ import { notFound } from "next/navigation";
 export function generateMetadata(): Metadata {
   const doc = getDocBySlug("en");
   return {
-    title: doc ? `${doc.title} — Raye Linux` : "Documentation — Raye Linux",
+    title: doc ? `${doc.title} · Raye Linux` : "Documentation · Raye Linux",
     description: doc?.description ?? "Complete documentation for Raye Linux 1.0.",
     alternates: {
       canonical: "https://www.rayelinux.com/en/docs/",
-      languages: { en: "https://www.rayelinux.com/en/docs/", fr: "https://www.rayelinux.com/docs/" },
+      languages: { en: "https://www.rayelinux.com/en/docs/", fr: "https://www.rayelinux.com/fr/docs/" },
     },
   };
 }

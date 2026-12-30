@@ -108,6 +108,22 @@ MESSAGES = {
                "Go back to the form and check the email address, the Discord name, the text "
                "(30 characters at least) and the consent box."),
     },
+    "join_github_link": {
+        "fr": ("Connectez votre compte GitHub",
+               "Ce rôle demande un compte GitHub. Revenez au formulaire, utilisez le bouton "
+               "« Connecter GitHub », puis envoyez votre candidature."),
+        "en": ("Connect your GitHub account",
+               "This role needs a GitHub account. Go back to the form, use the "
+               "\u201cConnect GitHub\u201d button, then send your application."),
+    },
+    "join_github_taken": {
+        "fr": ("Ce compte GitHub est déjà lié",
+               "Il est lié à un autre membre de l'équipe. Revenez au formulaire et connectez le "
+               "vôtre. Si c'est une erreur, écrivez à bonjour@rayelinux.com."),
+        "en": ("This GitHub account is already linked",
+               "It is linked to another member of the team. Go back to the form and connect your "
+               "own. If this is a mistake, write to bonjour@rayelinux.com."),
+    },
     "join_rate": {
         "fr": ("Un instant",
                "Trop de candidatures en peu de temps. Réessayez dans une heure."),
@@ -178,10 +194,9 @@ TASK = {
     "closed": {"fr": "Cette tâche est fermée", "en": "This task is closed"},
     "invalid": {"fr": "Lien inconnu", "en": "Unknown link"},
     "done": {"fr": "Tâche terminée", "en": "Task done"},
-    "asked": {"fr": "Le staff est prévenu", "en": "The staff are told"},
-    "auto_off": {"fr": "Acceptation automatique arrêtée", "en": "Automatic accepting stopped"},
     "proof_approved": {"fr": "Preuve validée", "en": "Proof accepted"},
     "proof_review": {"fr": "Preuve reçue, l'équipe la regarde", "en": "Proof received, staff will look"},
+    "proof_rejected": {"fr": "Preuve à corriger", "en": "Proof needs fixes"},
     "proof_penalized": {"fr": "Preuve refusée", "en": "Proof refused"},
     "proof_error": {"fr": "Preuve incomplète", "en": "Proof not accepted"},
 }
@@ -209,6 +224,8 @@ PROOF_RESULT = {
                  "en": "The AI checked your proof: the task is done and its points are added."},
     "review": {"fr": "L'IA n'est pas sûre (ou n'a pas pu vérifier) : l'équipe regarde votre preuve. Aucun point n'est retiré.",
                "en": "The AI is not sure (or could not check): staff will look at your proof. No point is removed."},
+    "rejected": {"fr": "Lio (l'IA) a vérifié votre preuve et la tâche n'est pas encore complète ou ne correspond pas. Corrigez ce qui manque et renvoyez votre preuve (aucun point n'est retiré).",
+                 "en": "Lio (AI) checked your proof and the task is not complete yet or does not match. Fix what is missing and submit again (no points removed)."},
     "penalized": {"fr": "La preuve a été vérifiée et ne correspond pas à votre travail : des points ont été retirés. Si c'est une erreur, écrivez à l'équipe : elle peut annuler.",
                   "en": "The proof was checked and is not your work: points were removed. If this is a mistake, write to the team: they can undo it."},
     "no_proof": {"fr": "Il faut un lien ou une capture d'écran.", "en": "A link or a screenshot is needed."},
@@ -238,31 +255,11 @@ TASK_TEXT = {
     "invalid": {"fr": "Ce lien ne correspond à aucune tâche.",
                 "en": "This link does not match any task."},
     "done": {"fr": "Cette tâche est terminée. Merci !", "en": "This task is done. Thank you!"},
-    "asked": {"fr": "Votre demande de temps est envoyée au staff. Il peut prolonger l'échéance ou vous excuser.",
-              "en": "Your request for more time went to the staff. They can extend the deadline or excuse you."},
-    "auto_off": {"fr": "C'est fait : les prochaines tâches de ce type vous seront proposées, sans être prises à votre place.",
-                 "en": "Done: the next tasks of this kind will be offered to you again, not taken for you."},
     "proof_approved": {"fr": "", "en": ""}, "proof_review": {"fr": "", "en": ""},
-    "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
+    "proof_rejected": {"fr": "", "en": ""}, "proof_penalized": {"fr": "", "en": ""}, "proof_error": {"fr": "", "en": ""},
 }
 TASK_BUTTONS = {"accept": {"fr": "Accepter", "en": "Accept"},
-                "accept_all": {"fr": "Accepter cette tâche et toutes celles de ce type",
-                               "en": "Accept this task and all tasks like this"},
-                "decline": {"fr": "Refuser", "en": "Decline"},
-                "more_time": {"fr": "J'ai besoin de plus de temps", "en": "I need more time"},
-                "auto_off": {"fr": "Ne plus accepter automatiquement", "en": "Stop accepting automatically"}}
-TASK_KIND = {
-    "proposed": {"fr": "Tâche proposée (facultative) : refuser ou ignorer ne coûte rien. Une fois acceptée, "
-                       "elle doit être rendue avant l'échéance, sinon 2 points en moins (une fois).",
-                 "en": "Proposed task (optional): declining or ignoring it costs nothing. Once accepted it "
-                       "must be done by the deadline, or you lose 2 points (once)."},
-    "assigned": {"fr": "Tâche obligatoire confiée par l'équipe : pas de refus possible. Non rendue à "
-                       "l'échéance, vous perdez la moitié de ses points (2 au minimum, une fois). Absent "
-                       "ou besoin de temps ? Demandez-le ci-dessous.",
-                 "en": "Mandatory task given by the team: it cannot be declined. If it is not done by "
-                       "the deadline you lose half its points (2 at least, once). Away or need more "
-                       "time? Ask below."},
-}
+                "decline": {"fr": "Refuser", "en": "Decline"}}
 TASK_POINTS = {"fr": "%d points", "en": "%d points"}
 
 
@@ -270,24 +267,8 @@ READ_FIRST = {"fr": "Lisez toute la description jusqu'en bas : le bouton Accepte
               "en": "Read the whole description down to here: the Accept button unlocks afterwards."}
 
 
-DEADLINE_LABEL = {"fr": "Échéance :", "en": "Deadline:"}
-
-
-def _deadline(task, lang):
-    from . import task_texts
-    return task_texts.due(task, lang)
-
-
-def _answer_form(token, answer, lang, cls):
-    return ('<form method="post" action="/api/team/task">'
-            f'<input type="hidden" name="t" value="{html.escape(token)}">'
-            f'<input type="hidden" name="answer" value="{answer}">'
-            f'<button class="{cls}" type="submit">{_t(TASK_BUTTONS[answer][lang])}</button></form>')
-
-
 def render_task(state: str, task: dict | None, lang: str | None, token: str | None,
-                proof_token: str | None = None, note: str | None = None,
-                auto_token: str | None = None) -> str:
+                proof_token: str | None = None, note: str | None = None) -> str:
     """The page behind a task link. The buttons only show while the offer is open;
     the proof form shows once the task is taken (proof_token), with the rules."""
     langs = [lang] if lang in OTHER else ["fr", "en"]
@@ -297,10 +278,6 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
         if task and state != "invalid":
             parts.append(f"<h2>{_t(task['title'])}</h2>")
             parts.append(f"<p>{_t(TASK_POINTS[l] % task['points'])}</p>")
-            if task.get("kind") in TASK_KIND and state not in ("invalid", "done"):
-                parts.append(f"<p>{_t(TASK_KIND[task['kind']][l])}</p>"
-                             f"<p><strong>{_t(DEADLINE_LABEL[l])}</strong> "
-                             f"{_t(_deadline(task, l))}</p>")
             if task.get("details"):
                 paras = [x.strip() for x in task["details"].split("\n") if x.strip()]
                 parts.append('<div class="task-details">'
@@ -311,17 +288,12 @@ def render_task(state: str, task: dict | None, lang: str | None, token: str | No
             parts.append(f"<p><strong>{_t(PROOF_RESULT[note][l])}</strong></p>")
         if proof_token:
             parts.append(f"<p>{_t(PROOF_RULES[l])}</p>" + _proof_form(proof_token, l))
-            if task and task.get("kind") == "assigned":
-                parts.append(_answer_form(proof_token, "more_time", l, "btn"))
-        if auto_token:
-            parts.append(_answer_form(auto_token, "auto_off", l, "btn btn-accent"))
         if token:
             words = len((task or {}).get("details", "").split())
             secs = min(30, max(5, words // 4))
             parts.append(f'<p class="task-read-hint" data-read-seconds="{secs}">'
                          f"{_t(READ_FIRST[l])}</p><span id=\"task-end\"></span>")
-            for answer, cls in (("accept", "btn btn-accent"), ("accept_all", "btn"),
-                                ("decline", "btn")):
+            for answer, cls in (("accept", "btn btn-accent"), ("decline", "btn")):
                 parts.append('<form method="post" action="/api/team/task">'
                              f'<input type="hidden" name="t" value="{html.escape(token)}">'
                              f'<input type="hidden" name="answer" value="{answer}">'
@@ -491,6 +463,98 @@ def render_link_account(state: str, member: dict | None, account: dict | None,
     parts.append(f'<p class="result-home"><a href="{href}">{_t(label)}</a></p>')
     parts.append("</section>")
     return _shell(l, title, "".join(parts))
+
+
+LINK_GITHUB_COPY = {
+    "off": {"en": ("Not available right now", "Please try again later."),
+            "fr": ("Pas disponible en ce moment", "Réessayez plus tard.")},
+    "discord": {"en": ("Connect your GitHub account to the Raye Team",
+                       "First sign in with the Discord account you use in the Raye Team."),
+                "fr": ("Connecter votre compte GitHub à la Raye Team",
+                       "Connectez-vous d'abord avec le compte Discord que vous utilisez dans la Raye Team.")},
+    "unknown": {"en": ("This Discord account is not in the Raye Team",
+                       "Use the account you have in the team. If this is the right one, write to "
+                       "bonjour@rayelinux.com."),
+                "fr": ("Ce compte Discord n'est pas dans la Raye Team",
+                       "Utilisez celui que vous avez dans l'équipe. Si c'est le bon, écrivez à "
+                       "bonjour@rayelinux.com.")},
+    "github": {"en": ("Connect your GitHub account",
+                      "Sign in with GitHub, so your work is counted as yours. No account yet? You can "
+                      "create one on the same page. We only keep your username and its id."),
+               "fr": ("Connecter votre compte GitHub",
+                      "Connectez-vous avec GitHub, pour que votre travail soit compté à votre nom. Pas "
+                      "encore de compte ? Vous pouvez en créer un sur la même page. Nous gardons "
+                      "seulement votre nom d'utilisateur et son identifiant.")},
+    "confirm": {"en": ("Is this your GitHub account?", "Check the name, then confirm."),
+                "fr": ("Est-ce bien votre compte GitHub ?", "Vérifiez le nom, puis confirmez.")},
+    "done": {"en": ("Your GitHub account is connected", "Nothing else to do. You can close this page."),
+             "fr": ("Votre compte GitHub est connecté", "Rien d'autre à faire. Vous pouvez fermer cette page.")},
+    "taken": {"en": ("This GitHub account is already linked",
+                     "It is linked to another member of the team. Connect your own. If this is a mistake, "
+                     "write to bonjour@rayelinux.com."),
+              "fr": ("Ce compte GitHub est déjà lié",
+                     "Il est lié à un autre membre de l'équipe. Connectez le vôtre. Si c'est une erreur, "
+                     "écrivez à bonjour@rayelinux.com.")},
+    "retry": {"en": ("Please try again", "This page was open for too long, or in two windows."),
+              "fr": ("Réessayez", "Cette page est restée ouverte trop longtemps, ou dans deux fenêtres.")},
+}
+LINK_GITHUB_WORDS = {
+    "member": {"en": "Raye Team member:", "fr": "Membre de la Raye Team :"},
+    "now": {"en": "GitHub on your record:", "fr": "GitHub sur votre fiche :"},
+    "new": {"en": "GitHub account you signed in with:", "fr": "Compte GitHub que vous avez connecté :"},
+    "none": {"en": "none", "fr": "aucun"},
+    "verified": {"en": "connected", "fr": "connecté"},
+    "staff": {"en": "set by the team, not connected", "fr": "inscrit par l'équipe, pas connecté"},
+    "typed": {"en": "typed, not connected", "fr": "écrit à la main, pas connecté"},
+    "discord": {"en": "Connect Discord", "fr": "Connecter Discord"},
+    "other_discord": {"en": "Use another Discord account", "fr": "Utiliser un autre compte Discord"},
+    "github": {"en": "Connect GitHub", "fr": "Connecter GitHub"},
+    "other": {"en": "Use another GitHub account", "fr": "Utiliser un autre compte GitHub"},
+    "yes": {"en": "Yes, connect this account", "fr": "Oui, connecter ce compte"},
+    "failed": {"en": "The sign-in did not work. Please try again.",
+               "fr": "La connexion n'a pas abouti. Réessayez."},
+}
+
+
+def render_link_github(state: str, lang: str, member: dict | None = None, github: str | None = None,
+                       token: str | None = None, failed: bool = False) -> str:
+    """The page where a member connects GitHub (/api/team/github): Discord says who they
+    are, GitHub gives the account, then they confirm."""
+    def word(key):
+        return _t(LINK_GITHUB_WORDS[key][lang])
+
+    def button(provider, key, accent=True):
+        style = ' class="btn btn-accent"' if accent else ""
+        return (f'<p><a{style} href="/api/oauth/{provider}/start?return=/api/team/github">'
+                f'{word(key)}</a></p>')
+
+    title, lead = LINK_GITHUB_COPY[state][lang]
+    parts = [f'<section class="result-block" lang="{lang}">', f"<h1>{_t(title)}</h1>", f"<p>{_t(lead)}</p>"]
+    if failed:
+        parts.append(f'<p role="alert"><strong>{word("failed")}</strong></p>')
+    if member:
+        now = word("none")
+        if member["github"]:
+            now = f'{_t(member["github"])} ({word(member["github_state"])})'
+        parts.append(f'<p><strong>{word("member")}</strong> @{_t(member["discord"])}<br>'
+                     f'<strong>{word("now")}</strong> {now}</p>')
+    if state == "discord":
+        parts.append(button("discord", "discord"))
+    elif state == "unknown":
+        parts.append(button("discord", "other_discord"))
+    elif state in ("github", "retry"):
+        parts.append(button("github", "github"))
+    elif state == "taken":
+        parts.append(button("github", "other"))
+    elif state == "confirm":
+        parts.append(f'<p><strong>{word("new")}</strong> {_t(github)}</p>'
+                     '<form method="post" action="/api/team/github">'
+                     f'<input type="hidden" name="t" value="{html.escape(token)}">'
+                     f'<button class="btn btn-accent" type="submit">{word("yes")}</button></form>')
+        parts.append(button("github", "other", accent=False))
+    href, label = HOME[lang]
+    parts.append(f'<p class="result-home"><a href="{href}">{_t(label)}</a></p></section>')
+    return _shell(lang, title, "".join(parts))
 
 
 def _shell(main_lang: str, title: str, blocks: str) -> str:

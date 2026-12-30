@@ -74,6 +74,68 @@ class PanelTests(unittest.TestCase):
         except ValueError:
             return r, raw
 
+    def test_only_the_owner_decides_a_staff_sanction(self):
+        app = self.httpd.app
+        app.team.add_member("mod.one", "m@example.org", "beta", "owner")
+        def wait(sid):
+            with app.team._connect() as conn, conn:
+                app.sanctions._keep(conn, {"id": sid, "discord": "mod.one", "moderator": "5", "kind": "warn",
+                                           "reason": "x", "at": int(self.clock())}, "waiting")
+        wait("w1")
+        wait("w2")
+        start = app.team.member("mod.one")["score"]
+        app.staff.authenticate, real = lambda *a: "account:mod.one", app.staff.authenticate
+        r, j = self.call("POST", "/api/staff/sanctions/w1/dismiss", {})
+        self.assertEqual((r.status, j["error"]), (403, "owner_only"))
+        app.team.add_member("crew.one", "c@example.org", "beta", "owner")
+        for who, status in (("staff:crew.one", 403), ("staff:chief", 409)):
+            app.staff.authenticate = lambda *a, who=who: who
+            self.assertEqual(self.call("POST", "/api/staff/sanctions/none/dismiss", {})[0].status, status)
+        app.staff.authenticate = real
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w1/dismiss", {})[0].status, 200)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w1/confirm", {})[0].status, 409)
+        self.assertEqual(app.team.member("mod.one")["score"], start)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/confirm", {})[0].status, 200)
+        self.assertEqual(app.team.member("mod.one")["score"], start - 2)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/return", {})[0].status, 200)
+        self.assertEqual(app.team.member("mod.one")["score"], start)
+        self.assertEqual(self.call("POST", "/api/staff/sanctions/w2/bogus", {})[0].status, 404)
+        r, j = self.call("GET", "/api/staff/sanctions")
+        self.assertEqual({s["id"]: s["state"] for s in j["sanctions"]}, {"w1": "dismissed", "w2": "returned"})
+        self.assertEqual(self.call("GET", "/api/staff/sanctions", token=None)[0].status, 401)
+
+    def test_only_the_owner_goes_past_25_points(self):
+        app = self.httpd.app
+        for name in ("mod.one", "crew.one", "dev.one"):
+            app.team.add_member(name, name[:3] + "@example.org", "developer", "owner")
+        score = lambda: app.team.member("dev.one")["score"]
+        task = lambda n: {"title": "Release the beta", "details": "", "skill": "developer", "points": n}
+        real = app.staff.authenticate
+        for who in ("account:mod.one", "staff:crew.one"):
+            app.staff.authenticate = lambda *a, who=who: who
+            self.assertFalse(self.call("GET", "/api/staff/me")[1]["any_points"])
+            self.assertEqual(self.call("POST", "/api/staff/tasks", task(26))[0].status, 400)
+            r, j = self.call("POST", "/api/staff/tasks", task(25))
+            self.assertEqual(r.status, 200)
+            url = "/api/staff/tasks/%d/points" % j["task"]["id"]
+            self.assertEqual(self.call("POST", url, {"points": 2})[0].status, 403)
+            before = score()
+            self.call("POST", "/api/staff/members/dev.one/event", {"points": 100, "reason": "help"})
+            self.assertEqual(score(), before + 25)
+        app.staff.authenticate = real
+        self.assertTrue(self.call("GET", "/api/staff/me")[1]["any_points"])
+        self.assertEqual(self.call("POST", url, {"points": 0})[0].status, 400)
+        self.assertEqual(self.call("POST", url, {"points": 100})[1]["task"]["points"], 100)
+        before = score()
+        self.call("POST", "/api/staff/members/dev.one/event", {"points": -40, "reason": "mistake"})
+        self.assertEqual(score(), before - 40)
+        tid = j["task"]["id"]
+        with app.team._connect() as conn, conn:
+            conn.execute("UPDATE tasks SET state = 'taken', assignee = 'dev.one' WHERE id = ?", (tid,))
+        self.assertEqual(self.call("POST", "/api/staff/tasks/%d/state" % tid, {"state": "done"})[0].status, 200)
+        self.assertEqual(score(), before + 60)
+        self.assertEqual(self.call("POST", url, {"points": 5})[0].status, 409)
+
     # ---- closed to the public
 
     def test_every_data_route_refuses_without_the_token(self):
@@ -124,6 +186,22 @@ class PanelTests(unittest.TestCase):
         with self.store_conn() as conn:   # queued (it may already be waiting for a retry)
             kinds = [r[0] for r in conn.execute("SELECT kind FROM app_mail")]
         self.assertIn("accepted", kinds)
+
+    def test_the_discord_route_is_for_the_local_bot_only_and_answers_a_view(self):
+        app = self.httpd.app
+        app.internal_token = "i" * 40
+        body = {"action": "tasks", "discord_id": "123"}
+        r, _ = self.call("POST", "/api/team/internal/discord", body, token="i" * 40, name="",
+                         ip="192.168.8.219")
+        self.assertEqual(r.status, 404)                       # not the bot's address
+        r, _ = self.call("POST", "/api/team/internal/discord", body, token="x" * 40, name="",
+                         ip="127.0.0.1")
+        self.assertEqual(r.status, 404)                       # wrong token
+        ok = dict(token="i" * 40, name="", ip="127.0.0.1")
+        r, j = self.call("POST", "/api/team/internal/discord", body, **ok)
+        self.assertEqual((r.status, j["view"]["description"]), (200, "You are not in the Raye Team."))
+        r, _ = self.call("POST", "/api/team/internal/discord", {"action": "boom", "discord_id": "1"}, **ok)
+        self.assertEqual(r.status, 400)
 
     def test_the_badge_route_needs_the_token_and_the_account_machine(self):
         app = self.httpd.app

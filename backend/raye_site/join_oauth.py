@@ -35,8 +35,9 @@ TIMEOUT = 10
 USER_AGENT = "RayeLinuxSite/1.0 (+https://rayelinux.com)"
 
 # Only redirect back to one of the "Join the team" pages on this site
-# (the role pages, or the Team pages of the new site).
-SAFE_RETURN = re.compile(r"^/(?:(?:en/join|rejoindre)(?:/[a-z0-9-]+)?|equipe|en/team)/$")
+# (the role pages, or the Team pages of the new site), or to the page where a
+# member connects GitHub.
+SAFE_RETURN = re.compile(r"^/(?:(?:(?:en/join|(?:fr/)?rejoindre)(?:/[a-z0-9-]+)?|(?:fr/)?equipe|en/team)/|api/team/github)$")
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{24,96}$")
 
 DISCORD_AUTHORIZE = "https://discord.com/oauth2/authorize"
@@ -191,7 +192,8 @@ class JoinOAuth:
         verifier = secrets.token_urlsafe(48) if provider == "discord" else None
         with self._lock:
             self._prune(now)
-            sid, _ = self._ensure_session(sid, now)
+            sid, sess = self._ensure_session(sid, now)
+            switching_github = provider == "github" and bool(sess.get("github"))
             if len(self._states) >= MAX_STATES:
                 oldest = min(self._states, key=lambda k: self._states[k]["exp"])
                 self._states.pop(oldest, None)
@@ -219,6 +221,10 @@ class JoinOAuth:
             "scope": "read:user",
             "state": state,
         }
+        # Only pass prompt=select_account when switching away from an already-connected account;
+        # sending it unconditionally causes GitHub to bounce signed-in mobile sessions to /dashboard.
+        if switching_github:
+            params["prompt"] = "select_account"
         return sid, GITHUB_AUTHORIZE + "?" + urllib.parse.urlencode(params)
 
     def finish(self, provider: str, sid: str | None, code: str | None,

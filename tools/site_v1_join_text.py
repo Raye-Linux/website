@@ -3,10 +3,11 @@ and one page per role), the Community page and the community rules.
 French and English side by side, as in site_v1_text.py, which merges the
 PAGES below into its own.
 
-The role keys ("beta", "public-beta", ...) are the ones the backend
+The role keys ("beta", "beta-dev", ...) are the ones the backend
 accepts (backend/raye_site/applications.py, DISCORD_ROLES); a test checks
 that both lists agree. Nothing here promises what is not built: applications
-require both a linked Discord account and a verified Raye account, the testing
+require a verified Raye account (Discord is optional, but to be accepted a person
+needs a linked Discord or a Raye Community account), the testing
 roles' update channels unlock from the badge the team adds to the Raye
 account, and every application is read by a person of the Raye Team."""
 
@@ -21,8 +22,6 @@ PAGES = {
              "name": L("Rejoindre l'équipe", "Join the team")},
     "jbeta": {"path": L("/rejoindre/beta-privee/", "/en/join/beta/"),
               "name": L("Testeur de la bêta privée", "Beta tester")},
-    "jpublic": {"path": L("/rejoindre/beta-publique/", "/en/join/public-beta/"),
-                "name": L("Testeur de la bêta publique", "Public beta tester")},
     "jdev": {"path": L("/rejoindre/beta-dev/", "/en/join/beta-dev/"),
              "name": L("Testeur Dev", "Beta tester Dev")},
     "jmod": {"path": L("/rejoindre/moderation/", "/en/join/moderator/"),
@@ -73,7 +72,7 @@ TEAM = {
 
 JOIN = {
     "eyebrow": L("Rejoindre l'équipe", "Join the team"),
-    "h1": L("Aidez à faire Raye.", "Help make Raye."),
+    "h1": L("Aidez à faire Raye", "Help make Raye"),
     "lede": L("Raye est fait par une seule personne, avec l'aide de sa communauté. Si vous "
               "voulez tester, traduire, modérer, coder ou dessiner, choisissez un rôle, lisez ce "
               "qu'il demande, puis envoyez une courte candidature.",
@@ -88,9 +87,9 @@ JOIN = {
     "how_title": L("Comment ça se passe", "How it works"),
     "how": [
         (L("Vous envoyez le formulaire", "You send the form"),
-         L("Deux minutes : votre compte Discord, votre compte Raye, et quelques phrases "
+         L("Deux minutes : votre compte Raye (Discord est facultatif) et quelques phrases "
            "sur ce que vous voulez faire.",
-           "Two minutes: your Discord account, your Raye account, and a few sentences on "
+           "Two minutes: your Raye account (Discord is optional) and a few sentences on "
            "what you want to do.")),
         (L("La Raye Team la lit", "The Raye Team reads it"),
          L("Une personne de l'équipe lit chaque candidature. Rien n'est accepté automatiquement. "
@@ -98,10 +97,16 @@ JOIN = {
            "A person on the team reads every application. Nothing is accepted automatically. "
            "We try to answer within two weeks.")),
         (L("Vous recevez votre rôle", "You get your role"),
-         L("Si c'est oui, vous recevez le rôle sur notre serveur Discord, avec son salon privé. "
-           "Pour la bêta privée et la bêta Dev, l'équipe ajoute aussi le badge à votre compte "
+         L("Si c'est oui, vous recevez le rôle sur notre serveur Discord, avec son salon privé, "
+           "si vous avez connecté Discord ; sinon tout vous arrive par courriel et sur une page "
+           "privée du site, et Raye Community est votre salon. Pour être accepté, il faut Discord "
+           "ou un compte Raye Community (connexion à community.rayelinux.com avec votre compte "
+           "Raye). Pour la bêta privée et la bêta Dev, l'équipe ajoute aussi le badge à votre compte "
            "Raye : il débloque le canal dans Paramètres › Raye Update › Raye Insider.",
-           "If it's a yes, you get the role on our Discord server, with its private channel. "
+           "If it's a yes, you get the role on our Discord server, with its private channel, "
+           "if you connected Discord; otherwise everything reaches you by email and on a private "
+           "page of the site, and Raye Community is your chat. To be accepted you need Discord or "
+           "a Raye Community account (sign in to community.rayelinux.com with your Raye account). "
            "For the private beta and the Dev beta, the team also adds the badge to your Raye "
            "account: it unlocks the channel in Settings › Raye Update › Raye Insider.")),
         (L("Vous partez quand vous voulez", "You leave whenever you like"),
@@ -167,33 +172,6 @@ ROLES = {
               "pour une bêta donnée.",
               "Keeping unreleased things to yourself whenever the team asks for a given "
               "beta."),
-        ],
-    },
-    "public-beta": {
-        "page": "jpublic",
-        "summary": L("Passer à la bêta publique et en parler dans un salon dédié.",
-                     "Switch to the public beta and talk about it in its own channel."),
-        "lede": L("La bêta publique est la version presque finie, ouverte à qui veut. Le rôle "
-                  "vous donne le salon où ses testeurs se parlent et où l'équipe répond.",
-                  "The public beta is the nearly finished version, open to anyone who wants it. "
-                  "The role gives you the channel where its testers talk and the team "
-                  "answers."),
-        "at": [(L("Temps", "Time"), L("à votre rythme", "at your own pace")),
-               (L("Discord", "Discord"), L("rôle Public Beta Tester, salon #public-beta",
-                                           "Public Beta Tester role, #public-beta channel")),
-               (L("Canal de mises à jour", "Update channel"),
-                L("bêta publique", "public beta"))],
-        "means": [
-            L("Vous utilisez la bêta publique au quotidien et vous dites ce qui vous gêne.",
-              "You use the public beta every day and say what gets in your way."),
-            L("Vous aidez les autres testeurs quand vous connaissez la réponse.",
-              "You help other testers when you know the answer."),
-        ],
-        "expect": [
-            L("Aucune connaissance technique : savoir décrire ce que vous voyez suffit.",
-              "No technical knowledge: being able to describe what you see is enough."),
-            L("Suivre les règles de la communauté, comme partout sur le serveur.",
-              "Following the community rules, as everywhere on the server."),
         ],
     },
     "beta-dev": {
@@ -376,10 +354,10 @@ ROLE_UI = {
 FORM = {
     "title": L("Votre candidature", "Your application"),
     "intro": L("Les champs marqués d'un astérisque sont obligatoires. Comptez deux minutes. "
-               "Un formulaire par rôle, avec les mêmes comptes. Vos réponses sont conservées "
+               "Pour plusieurs rôles, envoyez un formulaire par rôle avec les mêmes comptes. Vos réponses sont conservées "
                "pendant que vous vous connectez, et chaque candidature passe d'abord par une "
                "vérification automatique.",
-               "Fields with an asterisk are required. It takes two minutes. One form per role, "
+               "Fields with an asterisk are required. It takes two minutes. To apply for several roles, send one form per role "
                "with the same accounts. Your answers are kept while you connect, and every "
                "application first goes through an automated check."),
     "step_discord": L("Discord", "Discord"),
@@ -416,11 +394,10 @@ FORM = {
                          "réponses déjà remplies sont conservées.",
                          "Sign in with your existing Raye account, or create a new one. "
                          "Everything you have filled in is kept."),
-    "account_need_discord": L("Connectez d'abord votre compte Discord ci-dessus pour détecter "
-                              "automatiquement votre compte Raye, ou utilisez les boutons "
-                              "ci-dessous.",
-                              "Connect your Discord account above first to automatically detect "
-                              "your Raye account, or use the buttons below."),
+    "account_need_discord": L("Entrez votre adresse pour détecter votre compte Raye, ou "
+                              "utilisez les boutons ci-dessous.",
+                              "Enter your address to detect your Raye account, or use the "
+                              "buttons below."),
     "account_check_failed": L("Impossible de vérifier cette adresse pour le moment. Vous pouvez "
                               "tout de même vous connecter ou créer un compte ci-dessous.",
                               "Could not check this address right now. You can still sign in or "
@@ -433,10 +410,15 @@ FORM = {
     "discord": L("Nom d'utilisateur Discord", "Discord username"),
     # the Discord account is linked, not typed (backend: join_oauth.py, scope "identify")
     "discord_account": L("Compte Discord", "Discord account"),
-    "discord_link_hint": L("Le rôle est donné à ce compte. Discord nous transmet seulement son "
-                           "identifiant et votre nom d'utilisateur.",
-                           "The role is given to this account. Discord only gives us its id and "
-                           "your username."),
+    "discord_link_hint": L("Obligatoire : connectez votre compte Discord pour postuler. Le rôle est "
+                           "donné à ce compte ; Discord nous transmet seulement son identifiant et "
+                           "votre nom d'utilisateur.",
+                           "Required: connect your Discord account to apply. The role is given to "
+                           "this account; Discord only gives us its id and your username."),
+    "community": L("Nom d'utilisateur Raye Community (facultatif)",
+                   "Raye Community username (optional)"),
+    "community_hint": L("Si vous avez un compte sur Raye Community, indiquez son nom d'utilisateur.",
+                        "If you have a Raye Community account, enter its username."),
     "discord_connect": L("Connecter Discord", "Connect Discord"),
     "discord_change": L("Utiliser un autre compte", "Use another account"),
     "discord_connected": L("Connecté : {name}", "Connected: {name}"),
@@ -457,8 +439,19 @@ FORM = {
     "skills_hint": L("En quelques mots : votre matériel, vos outils, ce que vous avez déjà fait.",
                      "In a few words: your hardware, your tools, what you've done before."),
     "github": L("Votre compte GitHub", "Your GitHub account"),
-    "github_hint": L("Votre nom d'utilisateur. Les développeurs acceptés travaillent d'abord sur GitHub.",
-                     "Your username. Accepted developers start working on GitHub."),
+    # the GitHub account is connected, not typed (backend: join_oauth.py)
+    "github_hint": L("Obligatoire : connectez votre compte GitHub, pour que votre travail soit compté "
+                     "à votre nom. Nous gardons seulement votre nom d'utilisateur et son identifiant.",
+                     "Required: connect your GitHub account, so your work is counted as yours. We only "
+                     "keep your username and its id."),
+    "github_name": L("Nom d'utilisateur GitHub", "GitHub username"),
+    "github_name_hint": L("Seulement votre nom, par exemple : octocat.",
+                          "Just your name, for example: octocat."),
+    "github_name_noscript": L("Nom d'utilisateur GitHub (seulement si le bouton ne marche pas)",
+                              "GitHub username (only if the button does not work)"),
+    "github_connect": L("Connecter GitHub", "Connect GitHub"),
+    "github_failed": L("La connexion à GitHub n'a pas abouti. Réessayez.",
+                       "Connecting to GitHub did not work. Please try again."),
     "links": L("Liens vers vos travaux : un a trois exemples", "Links to your past work: one to three examples"),
     "links_hint": L("Jusqu'à trois adresses https : GitHub, GitLab, Codeberg, traductions, "
                     "projets. Un travail qu'on peut voir compte dans votre score de départ.",
@@ -493,8 +486,11 @@ FORM = {
         "other": L("Jusqu'à trois adresses https : votre portfolio ou des exemples de votre travail.",
                    "Up to three https addresses: your portfolio or examples of your work."),
     },
-    "github_tr": L("Les traductions passent par GitHub : votre nom d'utilisateur.",
-                   "Translations go through GitHub: your username."),
+    "github_tr": L("Obligatoire : les traductions passent par GitHub. Pas encore de compte ? Vous "
+                   "pouvez en créer un sur la même page. Nous gardons seulement votre nom "
+                   "d'utilisateur et son identifiant.",
+                   "Required: translations go through GitHub. No account yet? You can create one on "
+                   "the same page. We only keep your username and its id."),
     "why": L("Pourquoi voulez-vous aider ?", "Why do you want to help?"),
     "why_hint": L("Entre 30 et 1 500 caractères.", "Between 30 and 1,500 characters."),
     "consent": L("J'accepte que la Raye Team garde cette candidature pour l'étudier, comme le "
@@ -573,16 +569,8 @@ COMMUNITY = {
            "What runs, what doesn't, and how.")),
     ],
     "chat_title": L("Raye Community, en bêta", "Raye Community, in beta"),
-    "chat": L("Raye Community est le clavardage de Raye, sur le site et dans Raye Linux. Vous y "
-              "entrez avec votre compte Raye, et vos rôles et badges vous suivent. C'est un "
-              "début : les salons du serveur Discord, les images, les messages privés et les "
-              "tickets arrivent avec la 1.1. D'ici là, l'aide et les bogues restent sur "
-              "Discord. Ce qu'elle garde est sur la page {privacy}.",
-              "Raye Community is Raye's own chat, on the website and in Raye Linux. You enter "
-              "it with your Raye account, and your roles and badges follow you. It's a start: "
-              "the Discord server's channels, images, private messages and tickets come with "
-              "1.1. Until then, help and bugs stay on Discord. What it keeps is on the "
-              "{privacy} page."),
+    "chat": L("Raye Community est installé et épinglé à la barre des tâches. Ouvrez-le et connectez-vous avec votre compte Raye pour discuter avec les autres utilisateurs. La page {privacy} détaille les données conservées.",
+              "Raye Community comes installed and pinned to the taskbar. Open it and sign in with your Raye account to chat with other users. The {privacy} page explains what the service keeps."),
     "chat_go": L("Ouvrir Raye Community", "Open Raye Community"),
     "privacy_word": L("Confidentialité", "Privacy"),
     "help_title": L("Aller plus loin", "Going further"),

@@ -124,6 +124,15 @@ def gpg_grouping(fpr):
     return half(0, 20) + "  " + half(20, 40)
 
 
+def public_page_file(route):
+    """Native Next.js pages have no index.html in the legacy snapshot."""
+    if route in ("/partenaires/", "/en/partners/"):
+        group = "(en)" if route.startswith("/en/") else "(fr)"
+        return os.path.join(ROOT, "..", "site-v2", "src", "app", group,
+                            route.strip("/"), "page.tsx")
+    return os.path.join(ROOT, route.lstrip("/"), "index.html")
+
+
 def release_json():
     with open(RELEASE_JSON, encoding="utf-8") as f:
         return json.load(f)
@@ -1219,7 +1228,7 @@ class HomePageTests(unittest.TestCase):
         # /root/raye-final/beta1/idle-ram-3.md, 852 MiB); the minimum is the
         # download page's. support_facts.md says the same figure.
         idle = {"fr": "environ 850 Mo", "en": "about 850 MB"}
-        minimum = {"fr": "4 Go de mémoire", "en": "4 GB of memory"}
+        minimum = {"fr": "2 Go de mémoire", "en": "2 GB of memory"}
         pages_ = builder().DOWNLOAD
         for lang in HOMES:
             faq = read(HOMES[lang])

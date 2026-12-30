@@ -1,13 +1,13 @@
 import { teamMessages } from "@/content/team";
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 import type { TeamDirectoryResult } from "@/lib/team/schema";
 import { TeamAvatarsProvider } from "./team-avatars-context";
+import { SECTION_ORDER, splitTeamGroups } from "@/lib/team/split";
 import { TeamMemberRow } from "./team-member";
-
-const categoryOrder = ["team", "moderators", "developers", "translators", "contributors", "testers"] as const;
+import { TeamProfileProvider } from "./team-profile";
 
 export function TeamDirectoryState({ locale, status }: {
-  locale: Locale;
+  locale: PageLocale;
   status: Exclude<TeamDirectoryResult["status"], "ready"> | "loading";
 }) {
   const text = teamMessages[locale].states[status];
@@ -19,18 +19,19 @@ export function TeamDirectoryState({ locale, status }: {
   );
 }
 
-export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult; locale: Locale }) {
+export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult; locale: PageLocale }) {
   if (result.status !== "ready") return <TeamDirectoryState locale={locale} status={result.status} />;
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
-  const groups = new Map(result.directory.groups.map((group) => [group.key, group.members]));
-  if (!categoryOrder.some((key) => (groups.get(key)?.length ?? 0) > 0)) {
+  const groups = splitTeamGroups(result.directory.groups);
+  if (!SECTION_ORDER.some((key) => (groups.get(key)?.length ?? 0) > 0)) {
     return <TeamDirectoryState locale={locale} status="empty" />;
   }
 
   return (
     <TeamAvatarsProvider>
+      <TeamProfileProvider locale={locale}>
       <div className="team-directory">
-        {categoryOrder.map((key) => {
+        {SECTION_ORDER.map((key) => {
           const group = [...(groups.get(key) ?? [])].sort((a, b) => collator.compare(a.name, b.name));
           if (!group.length) return null;
           return (
@@ -38,13 +39,15 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
               <h2 id={`role-${key}`}>{teamMessages[locale].categories[key]}</h2>
               <ul>
                 {group.map((member) => (
-                  <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale} />
+                  <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale}
+                    category={teamMessages[locale].categories[key]} />
                 ))}
               </ul>
             </section>
           );
         })}
       </div>
+      </TeamProfileProvider>
     </TeamAvatarsProvider>
   );
 }

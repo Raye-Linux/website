@@ -39,8 +39,10 @@ class InsiderPageTests(unittest.TestCase):
     def test_beta_and_dev_go_through_the_account_applications(self):
         for lang in ("en", "fr"):
             text = page(lang)
-            for key in ("jpublic", "jbeta", "jdev"):
+            for key in ("jbeta", "jdev"):
                 self.assertIn(f'href="{V.PAGES[key]["path"][lang]}"', text, (lang, key))
+            self.assertNotIn("public-beta", text)
+            self.assertNotIn("beta-publique", text)
 
     def test_every_page_of_the_site_links_to_it(self):
         for lang in ("en", "fr"):

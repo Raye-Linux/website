@@ -6,8 +6,8 @@ const base = process.env.SITE_URL ?? "http://127.0.0.1:3000";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const pages = [
-  ...["beta", "public-beta", "beta-dev", "developer", "translator", "moderator", "design-and-more"].map((r) => `/en/join/${r}/`),
-  ...["beta-privee", "beta-publique", "beta-dev", "developpement", "traduction", "moderation", "design-et-autres"].map((r) => `/rejoindre/${r}/`),
+  ...["beta", "beta-dev", "developer", "translator", "moderator", "design-and-more"].map((r) => `/en/join/${r}/`),
+  ...["beta-privee", "beta-dev", "developpement", "traduction", "moderation", "design-et-autres"].map((r) => `/rejoindre/${r}/`),
 ];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
 const failures = [];

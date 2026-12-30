@@ -6,6 +6,8 @@ import type { DocSearchItem } from "@/lib/docs";
 
 type DocsSearchProps = {
   items: DocSearchItem[];
+  /** Language of the documentation searched, when it may differ from the page. */
+  resultsLang: string;
   labels: {
     button: string;
     placeholder: string;
@@ -28,7 +30,7 @@ function makeExcerpt(text: string, query: string): string {
   return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
 }
 
-export function DocsSearch({ items, labels }: DocsSearchProps) {
+export function DocsSearch({ items, resultsLang, labels }: DocsSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -133,7 +135,7 @@ export function DocsSearch({ items, labels }: DocsSearchProps) {
             {results.length === 0 ? (
               <p className="search-empty">{labels.empty}</p>
             ) : (
-              <ul>
+              <ul lang={resultsLang}>
                 {results.map((item) => (
                   <li key={item.href}>
                     <a href={item.href} className="search-result-link" onClick={close}>

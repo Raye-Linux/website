@@ -8,6 +8,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { sanitizeRayeText } from "./sanitize-text.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_V2 = path.resolve(__dirname, "..");
@@ -40,65 +41,6 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-/**
- * Clean handbook text so it complies with Raye website visible-text policy
- * (no third-party distro names, no Wine/KDE/Plasma/Microsoft/Mac/ChromeOS mentions).
- */
-function sanitizeRayeText(md, locale) {
-  let out = md;
-  if (locale === "en") {
-    out = out
-      .replace(/On Windows, Mac or Linux:/g, "On Windows or Linux:")
-      .replace(/On Linux Mint:/g, "On another Linux PC:")
-      .replace(/Fedora Media Writer and GNOME Disks/g, "GNOME Disks")
-      .replace(/\bChrome ?OS\b/gi, "the factory system")
-      .replace(/\bUbuntu 26\.04 LTS\b/g, "Ubuntu 26.04 LTS")
-      .replace(/\b(?:KDE Plasma|Plasma|KDE)\b/gi, "the standard desktop")
-      .replace(/\bMicrosoft\s+Office\b/gi, "Office desktop apps")
-      .replace(/\bMicrosoft\b/gi, "the vendor")
-      .replace(/\bOneDrive\b/gi, "cloud drive sync")
-      .replace(/\bCalamares\b/gi, "Raye Setup")
-      .replace(/\bWine\b/gi, "the Windows compatibility layer")
-      .replace(/\bUbuntu\b(?! 26\.04 LTS)/g, "the base system")
-      .replace(/\bDebian\b/g, "the package base")
-      .replace(/\bFedora\b/g, "other systems")
-      .replace(/\bArch Linux\b/gi, "rolling systems")
-      .replace(/\bmacOS\b/gi, "other desktops")
-      .replace(/\bApple\b/gi, "other vendors")
-      .replace(/\bAndroid\b/gi, "phone")
-      .replace(/\bCopilot\b/gi, "built-in assistants")
-      .replace(/\bexperiences?\b/gi, "use")
-      .replace(/\bpowerful\b/gi, "capable")
-      .replace(/\bseamless\w*\b/gi, "direct");
-  } else {
-    out = out
-      .replace(/Sous Windows, Mac ou Linux\s*:/g, "Sous Windows ou Linux :")
-      .replace(/Sous Linux Mint\s*:/g, "Sur un autre PC Linux :")
-      .replace(/Fedora Media Writer et Disques GNOME/g, "Disques GNOME")
-      .replace(/Fedora Media Writer et GNOME Disks/g, "GNOME Disks")
-      .replace(/\bChrome ?OS\b/gi, "le système d'origine")
-      .replace(/\b(?:KDE Plasma|Plasma|KDE)\b/gi, "le bureau standard")
-      .replace(/\bMicrosoft\s+Office\b/gi, "la suite bureautique Office")
-      .replace(/\bMicrosoft\b/gi, "l'éditeur")
-      .replace(/\bOneDrive\b/gi, "la synchronisation cloud")
-      .replace(/\bCalamares\b/gi, "l'installateur Raye")
-      .replace(/\bWine\b/gi, "la couche de compatibilité Windows")
-      .replace(/\bUbuntu\b(?! 26\.04 LTS)/g, "le système de base")
-      .replace(/\bDebian\b/g, "la base de paquets")
-      .replace(/\bFedora\b/g, "d'autres systèmes")
-      .replace(/\bArch Linux\b/gi, "les systèmes en mise à jour continue")
-      .replace(/\bmacOS\b/gi, "d'autres systèmes")
-      .replace(/\bApple\b/gi, "d'autres fabricants")
-      .replace(/\bAndroid\b/gi, "téléphone")
-      .replace(/\bCopilot\b/gi, "les assistants intégrés")
-      .replace(/\bexpériences?\b/gi, "usage")
-      .replace(/\bfluides?\b/gi, "réactif")
-      .replace(/\bpuissant\w*\b/gi, "complet")
-      .replace(/\bélégant\w*\b/gi, "soigné");
-  }
-  return out;
-}
-
 function renderInline(text) {
   let out = escapeHtml(text);
   // Inline code first (protect content)
@@ -106,6 +48,15 @@ function renderInline(text) {
   out = out.replace(/`([^`]+)`/g, (_, code) => {
     const idx = codes.push(`<code>${code}</code>`) - 1;
     return `\u0000CODE${idx}\u0000`;
+  });
+  // Links to another handbook chapter go to its page here; a chapter the site does not show keeps only its label
+  out = out.replace(/\[([^\]]+)\]\s*\(((?:\d\d)-[a-z0-9-]+\.md)(#[a-z0-9-]+)?\)/g, (_, label, file, hash = "") => {
+    const entry = MANIFEST.find((e) => e.enFile === `en/${file}` || e.frFile === `fr/${file}`);
+    if (!entry) return label;
+    const fr = entry.frFile === `fr/${file}`;
+    const slug = fr ? entry.frSlug : entry.enSlug;
+    const home = slug === (fr ? "apercu" : "overview");
+    return `<a href="${fr ? "" : "/en"}/docs/${home ? "" : `${slug}/`}${hash}">${label}</a>`;
   });
   // Links [label](url)
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_, label, url) => {
@@ -174,6 +125,17 @@ function markdownToHtml(md) {
       continue;
     }
 
+    // Indented code block (four spaces), as the handbook writes its commands
+    if (/^ {4}/.test(lines[i])) {
+      const buf = [];
+      while (i < lines.length && (/^ {4}/.test(lines[i]) || (lines[i].trim() === "" && /^ {4}/.test(lines[i + 1] ?? "")))) {
+        buf.push(lines[i].slice(4));
+        i++;
+      }
+      html.push(`<pre><code>${escapeHtml(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+
     // Headings
     const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (hMatch) {
@@ -190,7 +152,7 @@ function markdownToHtml(md) {
       if (level === 2 || level === 3) {
         headings.push({ id, text: text.replace(/`/g, ""), level });
       }
-      html.push(`<h${level} id="${id}"><a class="doc-anchor" href="#${id}" aria-hidden="true">#</a>${renderInline(text)}</h${level}>`);
+      html.push(`<h${level} id="${id}"><a class="doc-anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${renderInline(text)}</h${level}>`);
       i++;
       continue;
     }
@@ -314,28 +276,29 @@ const BUILTIN_DOCS = {
   overview: {
     en: `# Raye Linux Documentation
 
-Everything you need to install, update, game, run Windows programs, and contribute to Raye Linux 1.0 — written plainly, without filler.
+Start with [what’s new in Raye Linux 3.0](/en/whats-new/), or choose a guide below. Open Raye Community from the taskbar if you need help.
 
 ## Start here
 
-- **[Installing Raye Linux](/en/docs/installing/)** — system requirements, making a bootable USB stick, and running Raye Setup.
-- **[First steps](/en/docs/first-steps/)** — Start menu, File Explorer, Settings, Raye Store, and your optional Raye Account.
-- **[Installing next to Windows](/en/docs/windows-alongside/)** — keep Windows on the same PC with a clean boot menu.
+- **[Installing Raye Linux](/en/docs/installing/)**: system requirements, making a bootable USB stick, and running Raye Setup.
+- **[First steps](/en/docs/first-steps/)**: Start menu, File Explorer, Settings, Raye Store, and your optional Raye Account.
+- **[Installing next to Windows](/en/docs/windows-alongside/)**: keep Windows on the same PC with a clean boot menu.
 
 ## Daily use
 
-- **[Updates & channels](/en/docs/updates/)** — how background updates, "Update and restart", and Beta/Dev channels work.
-- **[Windows programs](/en/docs/windows-programs/)** — Raye Store recipes, double-clicking \`.exe\` installers, and honest compatibility limits.
-- **[Gaming & NVIDIA](/en/docs/gaming/)** — Steam, Game Mode, NVIDIA drivers, and what works with anti-cheat.
-- **[Hyprland & customization](/en/docs/hyprland/)** — switch between the standard desktop and Hyprland, move the taskbar, or customize the lock screen.
+- **[Updates & channels](/en/docs/updates/)**: how background updates, "Update and restart", and Beta/Dev channels work.
+- **[Windows programs](/en/docs/windows-programs/)**: Raye Store recipes, double-clicking \`.exe\` installers, and honest compatibility limits.
+- **[Gaming & NVIDIA](/en/docs/gaming/)**: Steam, Game Mode, NVIDIA drivers, and what works with anti-cheat.
+- **[Hyprland & customization](/en/docs/hyprland/)**: switch between the standard desktop and Hyprland, move the taskbar, or customize the lock screen.
 
 ## Hardware, security & help
 
-- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (3 GB RAM, 64-bit dual-core, UEFI or legacy BIOS) and tested machines.
-- **[Security & Secure Boot](/en/docs/security/)** — disk encryption, recovery keys, firewall, and privacy.
-- **[What Raye does not do (yet)](/en/docs/not-in-raye/)** — honest gaps compared to Windows and what to use instead.
-- **[FAQ](/en/docs/faq/)** — quick answers to the most common questions.
-- **[Report a bug](/en/docs/report-a-bug/)** — how to collect logs and get help in Raye Community.
+- **[Hardware & older PCs](/en/docs/hardware/)**: minimum requirements (2 GB RAM, 64-bit, 2 cores, UEFI or legacy BIOS) and tested machines.
+- **[Security & Secure Boot](/en/docs/security/)**: disk encryption, recovery keys, firewall, and privacy.
+- **[Forgot your password or PIN?](/en/docs/forgot-password/)**: set a new one with your security questions and keep your files.
+- **[What Raye does not do (yet)](/en/docs/not-in-raye/)**: honest gaps compared to Windows and what to use instead.
+- **[FAQ](/en/docs/faq/)**: quick answers to the most common questions.
+- **[Report a bug](/en/docs/report-a-bug/)**: how to collect logs and get help in Raye Community.
 
 ## Need a human?
 
@@ -343,28 +306,29 @@ Join **[Raye Community](https://community.rayelinux.com)** and ask in \`#help\` 
 `,
     fr: `# Documentation Raye Linux
 
-Tout ce qu'il faut pour installer, mettre à jour, jouer, lancer des programmes Windows et contribuer à Raye Linux 1.0 — expliqué simplement et sans détour.
+Découvrez [les nouveautés de Raye Linux 3.0](/nouveautes/) ou choisissez un guide ci-dessous. Pour demander de l’aide, ouvrez Raye Community depuis la barre des tâches.
 
 ## Bien commencer
 
-- **[Installer Raye Linux](/docs/installer/)** — configuration requise, création de la clé USB et installation.
-- **[Premiers pas](/docs/premiers-pas/)** — menu Démarrer, Explorateur de fichiers, Paramètres, Raye Store et compte Raye facultatif.
-- **[Installer à côté de Windows](/docs/windows-a-cote/)** — garder Windows sur le même PC avec un menu au démarrage.
+- **[Installer Raye Linux](/docs/installer/)** : configuration requise, création de la clé USB et installation.
+- **[Premiers pas](/docs/premiers-pas/)** : menu Démarrer, Explorateur de fichiers, Paramètres, Raye Store et compte Raye facultatif.
+- **[Installer à côté de Windows](/docs/windows-a-cote/)** : garder Windows sur le même PC avec un menu au démarrage.
 
 ## Au quotidien
 
-- **[Mises à jour et canaux](/docs/mises-a-jour/)** — mises à jour en arrière-plan, « Mettre à jour et redémarrer », et canaux Bêta/Dev.
-- **[Programmes Windows](/docs/programmes-windows/)** — recettes du Raye Store, installateurs \`.exe\` et limites réelles de compatibilité.
-- **[Jeux et pilotes NVIDIA](/docs/jeux/)** — Steam, Mode Jeu, pilotes NVIDIA et état honnête des anti-triches.
-- **[Hyprland et personnalisation](/docs/hyprland/)** — passer du bureau standard à Hyprland, déplacer la barre des tâches ou personnaliser l'écran de verrouillage.
+- **[Mises à jour et canaux](/docs/mises-a-jour/)** : mises à jour en arrière-plan, « Mettre à jour et redémarrer », et canaux Bêta/Dev.
+- **[Programmes Windows](/docs/programmes-windows/)** : recettes du Raye Store, installateurs \`.exe\` et limites réelles de compatibilité.
+- **[Jeux et pilotes NVIDIA](/docs/jeux/)** : Steam, Mode Jeu, pilotes NVIDIA et état honnête des anti-triches.
+- **[Hyprland et personnalisation](/docs/hyprland/)** : passer du bureau standard à Hyprland, déplacer la barre des tâches ou personnaliser l'écran de verrouillage.
 
 ## Matériel, sécurité et aide
 
-- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (3 Go de RAM, 64 bits double cœur, UEFI ou BIOS) et machines testées.
-- **[Sécurité et Secure Boot](/docs/securite/)** — chiffrement du disque, clé de récupération, pare-feu et confidentialité.
-- **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** — les manques assumés face à Windows et quoi utiliser à la place.
-- **[Questions fréquentes](/docs/faq/)** — réponses rapides aux questions les plus courantes.
-- **[Signaler un problème](/docs/signaler-un-probleme/)** — récupérer les journaux et obtenir de l'aide sur Raye Community.
+- **[Matériel et vieux PC](/docs/materiel/)** : exigences minimales (2 Go de RAM, 64 bits, 2 cœurs, UEFI ou BIOS) et machines testées.
+- **[Sécurité et Secure Boot](/docs/securite/)** : chiffrement du disque, clé de récupération, pare-feu et confidentialité.
+- **[Mot de passe ou NIP oublié ?](/docs/mot-de-passe-oublie/)** : en choisir un nouveau avec vos questions de sécurité, sans perdre vos fichiers.
+- **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** : les manques assumés face à Windows et quoi utiliser à la place.
+- **[Questions fréquentes](/docs/faq/)** : réponses rapides aux questions les plus courantes.
+- **[Signaler un problème](/docs/signaler-un-probleme/)** : récupérer les journaux et obtenir de l'aide sur Raye Community.
 
 ## Besoin d'aide ?
 
@@ -374,25 +338,27 @@ Rejoignez **[Raye Community](https://community.rayelinux.com)** et posez votre q
   hardware: {
     en: `# Hardware Requirements & Older PCs
 
-Check whether your PC is ready for Raye Linux 1.0 before wiping a drive. You can also try Raye directly from the USB stick without installing anything.
+Check whether your PC is ready for Raye Linux 3.0 before wiping a drive. You can also try Raye directly from the USB stick without installing anything.
 
 ## Minimum and recommended specs
 
 | Component | Minimum | Recommended |
 | --- | --- | --- |
-| Processor | 64-bit dual-core Intel or AMD, 2008 or newer (Core 2 Duo) | 4 cores or more |
-| Memory (RAM) | 3 GB | 8 GB or more |
+| Processor | 64-bit Intel or AMD, 2 cores, 2008 or newer (Core 2 Duo) | 4 cores or more |
+| Memory (RAM) | 2 GB | 8 GB or more |
 | Storage | 25 GB free space, a hard disk works | 64 GB SSD or more |
 | Firmware | UEFI or legacy BIOS | UEFI with Secure Boot |
 | Graphics | Any Intel, AMD, or NVIDIA GPU supported by Mesa | Vulkan-capable GPU for gaming |
 
+2 GB is enough for the web and office work with few tabs, not for games.
+
 Tested by our community on a 2009 laptop (Core 2 Duo, 3 GB RAM, hard disk).
 
-## Older PCs and 3 to 4 GB RAM machines
+## Older PCs and 2 to 4 GB RAM machines
 
-Raye Linux 1.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
+Raye Linux 3.0 boots on both UEFI and legacy BIOS machines. A community member runs it on a 2009 LG Xnote R510 (Core 2 Duo P8400, 2.8 GB of usable memory, hard disk, Intel GMA 4500MHD): 785 MB of memory and 14% processor in use at the desktop. On a processor without SSE4.2 (such as the Core 2 Duo), setup says the processor is old without stopping: some apps and games need a newer one. On older 4 GB RAM laptops (including dual-core Celeron systems), Raye enables compressed memory (zram) automatically so browsing and light office work stay responsive.
 
-If you have 3 or 4 GB of RAM:
+If you have 2 to 4 GB of RAM:
 - Keep browser tabs reasonable and avoid heavy video editors.
 - Use the Raye Store for native Linux builds whenever one exists instead of running a Windows build.
 - An SSD makes a larger difference than adding CPU speed on older laptops.
@@ -408,25 +374,27 @@ Most Intel, AMD, and modern Realtek Wi-Fi/Bluetooth chips work right away. Netwo
 `,
     fr: `# Matériel requis et vieux PC
 
-Vérifiez si votre PC est prêt pour Raye Linux 1.0 avant d'effacer un disque. Vous pouvez aussi essayer Raye directement depuis la clé USB sans rien installer.
+Vérifiez si votre PC est prêt pour Raye Linux 3.0 avant d'effacer un disque. Vous pouvez aussi essayer Raye directement depuis la clé USB sans rien installer.
 
 ## Configuration minimale et recommandée
 
 | Composant | Minimum | Recommandé |
 | --- | --- | --- |
-| Processeur | Intel ou AMD 64 bits double cœur, de 2008 ou plus récent (Core 2 Duo) | 4 cœurs ou plus |
-| Mémoire (RAM) | 3 Go | 8 Go ou plus |
+| Processeur | Intel ou AMD 64 bits, 2 cœurs, de 2008 ou plus récent (Core 2 Duo) | 4 cœurs ou plus |
+| Mémoire (RAM) | 2 Go | 8 Go ou plus |
 | Stockage | 25 Go d'espace libre, un disque dur suffit | SSD de 64 Go ou plus |
 | Firmware | UEFI ou BIOS classique | UEFI avec Secure Boot |
 | Graphique | Toute carte Intel, AMD ou NVIDIA prise en charge par Mesa | Carte compatible Vulkan pour le jeu |
 
+2 Go suffisent pour le web et la bureautique avec peu d'onglets, pas pour les jeux.
+
 Essayé par notre communauté sur un portable de 2009 (Core 2 Duo, 3 Go de RAM, disque dur).
 
-## Vieux PC et machines avec 3 ou 4 Go de RAM
+## Vieux PC et machines avec 2 à 4 Go de RAM
 
-Raye Linux 1.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
+Raye Linux 3.0 démarre sur les PC UEFI comme sur les PC BIOS plus anciens. Un membre de la communauté le fait tourner sur un LG Xnote R510 de 2009 (Core 2 Duo P8400, 2,8 Go de mémoire utilisable, disque dur, Intel GMA 4500MHD) : 785 Mo de mémoire et 14 % de processeur utilisés au bureau. Sur un processeur sans SSE4.2 (comme le Core 2 Duo), l'installation prévient que le processeur est ancien, sans bloquer : certaines applis et certains jeux en demandent un plus récent. Sur les portables avec 4 Go de RAM (y compris Celeron double cœur), la mémoire compressée (zram) est activée automatiquement pour garder la navigation et la bureautique réactives.
 
-Si votre PC a 3 ou 4 Go de RAM :
+Si votre PC a 2 à 4 Go de RAM :
 - Limitez le nombre d'onglets ouverts simultanément.
 - Privilégiez les versions Linux natives dans le Raye Store plutôt qu'un équivalent Windows.
 - Un SSD change bien davantage le ressenti au quotidien qu'un processeur plus rapide.
@@ -452,6 +420,12 @@ Raye Linux ships with a tuned kernel, Game Mode, and graphics drivers ready so y
 - **Game Mode:** turns on automatically for full-screen games (or toggle it in **Settings → Gaming → Game Mode**) to prioritize CPU scheduling and GPU clocks.
 - **Controllers:** Xbox, PlayStation DualSense/DualShock, and generic USB/Bluetooth controllers work out of the box.
 
+## Display and games
+
+In Settings → System → Display, select your monitor and choose Custom resolution. Enter the width, height and refresh rate. This also works on Hyprland.
+
+To fill the screen while playing at a lower resolution, open Settings → Gaming → Stretched resolution. Choose the game resolution and smooth, sharp or FSR scaling. In Steam, open the game’s properties and paste the command shown into Launch Options.
+
 ## NVIDIA drivers
 
 During installation or in **Settings → System → Graphics**, Raye installs the signed NVIDIA driver compatible with Secure Boot. After a kernel update, Raye keeps the matching NVIDIA module aligned before you restart.
@@ -472,6 +446,12 @@ Raye Linux inclut un noyau optimisé, le Mode Jeu et les pilotes graphiques prê
 - **Mode Jeu :** s'active automatiquement pour les jeux plein écran (ou dans **Paramètres → Jeux → Mode Jeu**) afin de prioriser le processeur et la carte graphique.
 - **Manettes :** les manettes Xbox, PlayStation DualSense/DualShock et la plupart des manettes USB/Bluetooth fonctionnent immédiatement.
 
+## Affichage et jeux
+
+Dans Paramètres → Système → Affichage, sélectionnez votre écran, puis Résolution personnalisée. Indiquez la largeur, la hauteur et la fréquence de rafraîchissement. Cette option fonctionne aussi sous Hyprland.
+
+Pour jouer à une résolution plus basse en plein écran, ouvrez Paramètres → Jeux → Résolution étirée. Choisissez la résolution du jeu et un rendu lisse, net ou FSR. Dans Steam, ouvrez les propriétés du jeu et collez la commande affichée dans les options de lancement.
+
 ## Pilotes NVIDIA
 
 Pendant l'installation ou depuis **Paramètres → Système → Graphismes**, Raye installe le pilote NVIDIA signé compatible avec Secure Boot. Lors d'une mise à jour du noyau, le module NVIDIA correspondant est préparé avant le redémarrage.
@@ -490,7 +470,7 @@ Straight answers to the questions people ask before installing Raye Linux.
 
 ## Is Raye Linux really free?
 
-Yes. Downloading, installing, and updating Raye Linux costs nothing. There are no ads, no paid tiers, and no forced subscriptions.
+Yes. Downloading, installing, and updating Raye Linux costs nothing. It has no ads, paid tiers or forced subscriptions.
 
 ## Do I need a Raye Account?
 
@@ -506,11 +486,11 @@ Yes. Raye Setup supports side-by-side installation (dual-boot) so you can choose
 
 ## How do updates work?
 
-Open **Settings → Raye Update**. Regular app and security updates install quietly in the background. Larger system or kernel updates wait until you click **Update and restart**.
+Open **Settings → Raye Update**. Regular app and security updates install in the background. Larger system or kernel updates wait until you click **Update and restart**.
 
 ## Does Raye collect telemetry?
 
-No personal telemetry, no ad IDs, and no usage tracking. Update checks only download signed package metadata from Raye mirrors. See our [Privacy policy](/en/privacy/).
+Raye sends no personal telemetry and has no advertising ID or usage tracking. Update checks only download signed package metadata from Raye mirrors. See our [Privacy policy](/en/privacy/).
 `,
     fr: `# Questions fréquentes
 
@@ -518,7 +498,7 @@ Des réponses directes aux questions que l'on se pose avant d'installer Raye Lin
 
 ## Raye Linux est-il vraiment gratuit ?
 
-Oui. Le téléchargement, l'installation et les mises à jour sont entièrement gratuits. Il n'y a aucune publicité, aucune version payante ni abonnement imposé.
+Oui. Le téléchargement, l'installation et les mises à jour sont entièrement gratuits. Il ne contient ni publicité, ni version payante, ni abonnement imposé.
 
 ## Faut-il un compte Raye ?
 
@@ -534,11 +514,11 @@ Oui. L'installateur Raye propose l'installation côte à côte (double démarrag
 
 ## Comment fonctionnent les mises à jour ?
 
-Ouvrez **Paramètres → Raye Update**. Les mises à jour courantes s'installent discrètement. Les mises à jour système ou noyau attendent que vous choisissiez **Mettre à jour et redémarrer**.
+Ouvrez **Paramètres → Raye Update**. Les mises à jour courantes s'installent en arrière-plan. Les mises à jour système ou noyau attendent que vous choisissiez **Mettre à jour et redémarrer**.
 
 ## Raye collecte-t-il de la télémétrie ?
 
-Aucune télémétrie personnelle, aucun identifiant publicitaire et aucun suivi d'usage. Les vérifications de mise à jour ne font que télécharger les métadonnées signées des paquets. Consultez notre [Politique de confidentialité](/confidentialite/).
+Raye n'envoie aucune télémétrie personnelle et n'a ni identifiant publicitaire ni suivi d'usage. Les vérifications de mise à jour ne font que télécharger les métadonnées signées des paquets. Consultez notre [Politique de confidentialité](/confidentialite/).
 `,
   },
   legal: {
@@ -548,10 +528,10 @@ Raye Linux is an open-source project. All legal documents are written in plain l
 
 ## Documents
 
-- **[Privacy Policy](/en/privacy/)** — what our website, accounts, and update servers store (and what they do not).
-- **[Legal Notice](/en/legal/)** — project ownership, hosting, and contact details.
-- **[Open-Source Licenses](/en/licenses/)** — GPL, MIT, Apache, and third-party notices for Raye packages.
-- **[Source Code](/en/source/)** — every public repository on GitHub and project mirrors.
+- **[Privacy Policy](/en/privacy/)**: what our website, accounts, and update servers store (and what they do not).
+- **[Legal Notice](/en/legal/)**: project ownership, hosting, and contact details.
+- **[Open-Source Licenses](/en/licenses/)**: GPL, MIT, Apache, and third-party notices for Raye packages.
+- **[Source Code](/en/source/)**: every public repository on GitHub and project mirrors.
 
 > Note: our legal pages are written by the Raye team in plain words; they have not been reviewed by a lawyer.
 `,
@@ -561,10 +541,10 @@ Raye Linux est un projet au code ouvert. Tous les documents légaux sont rédig�
 
 ## Documents
 
-- **[Politique de confidentialité](/confidentialite/)** — ce que le site, les comptes et les serveurs de mise à jour conservent (et ce qu'ils ne collectent pas).
-- **[Mentions légales](/mentions-legales/)** — éditeur du projet, hébergement et contact.
-- **[Licences libres](/licences/)** — GPL, MIT, Apache et mentions tierces des paquets Raye.
-- **[Code source](/code-source/)** — tous les dépôts publics sur GitHub et miroirs du projet.
+- **[Politique de confidentialité](/confidentialite/)** : ce que le site, les comptes et les serveurs de mise à jour conservent (et ce qu'ils ne collectent pas).
+- **[Mentions légales](/mentions-legales/)** : éditeur du projet, hébergement et contact.
+- **[Licences libres](/licences/)** : GPL, MIT, Apache et mentions tierces des paquets Raye.
+- **[Code source](/code-source/)** : tous les dépôts publics sur GitHub et miroirs du projet.
 
 > Note : ces pages sont rédigées par l'équipe Raye en mots simples ; elles n'ont pas été relues par un avocat.
 `,
@@ -588,6 +568,7 @@ const MANIFEST = [
   { key: "not-in-raye", section: "hardware", enSlug: "not-in-raye", frSlug: "pas-dans-raye", enFile: "en/08-not-in-raye.md", frFile: "fr/08-not-in-raye.md" },
 
   { key: "security", section: "troubleshoot", enSlug: "security", frSlug: "securite", enFile: "en/05-security.md", frFile: "fr/05-securite.md" },
+  { key: "forgot-password", section: "troubleshoot", enSlug: "forgot-password", frSlug: "mot-de-passe-oublie", enFile: "en/14-forgot-password.md", frFile: "fr/14-mot-de-passe-oublie.md" },
   { key: "report-a-bug", section: "troubleshoot", enSlug: "report-a-bug", frSlug: "signaler-un-probleme", enFile: "en/06-report-a-bug.md", frFile: "fr/06-signaler-un-probleme.md" },
   { key: "faq", section: "troubleshoot", enSlug: "faq", frSlug: "faq", builtin: "faq", editEn: "https://github.com/Raye-Linux/website", editFr: "https://github.com/Raye-Linux/website" },
 
@@ -614,7 +595,8 @@ async function loadDoc(entry, locale) {
   const parsed = markdownToHtml(clean);
 
   // Verify zero forbidden words, hollow marketing words, or emojis
-  const checkText = parsed.searchText.replace(ALLOWED_PHRASES, "");
+  // the naming rule is for running text: commands and file names keep their real names
+  const checkText = parsed.html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(ALLOWED_PHRASES, "");
   const badNames = [...checkText.matchAll(FORBIDDEN_NAMES)].map((m) => m[0]);
   const badCaps = [...checkText.matchAll(FORBIDDEN_CAPS)].map((m) => m[0]);
   const badHollow = [...checkText.matchAll(HOLLOW_WORDS)].map((m) => m[0]);

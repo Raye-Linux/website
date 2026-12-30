@@ -31,8 +31,10 @@ HTML = """<!doctype html>
 </section>
 <section id="app" hidden>
 <nav id="tabs" aria-label="Sections"></nav>
+<div id="bar" role="search" aria-label="Filters"><input id="q" type="search" placeholder="Search" aria-label="Search" maxlength="80" autocomplete="off"><div id="filters"></div><button id="clear" class="plain" type="button">Clear</button></div>
+<button id="back" class="plain" type="button">Back to the list</button>
 <div id="cols" class="cols">
-<div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><input id="find" type="search" placeholder="Search a name, a role…" aria-label="Search the list" autocomplete="off"><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
+<div id="side"><datalist id="specialties"><option value="designer"><option value="animator"><option value="writer"><option value="events"><option value="support"></datalist><div id="tools"></div><ul id="list" class="list"></ul><p id="empty" class="muted" hidden></p><nav id="pager" aria-label="Pages"></nav></div>
 <div id="detail" aria-live="polite"></div>
 </div>
 </section>
@@ -50,7 +52,7 @@ CSS = """
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{background:var(--panel);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:16px;min-height:52px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:52px}
 h1{font-size:1rem;font-weight:600;margin:0}
 h2{font-size:1.15rem;margin:0 0 4px}
 h3{font-size:.95rem;margin:22px 0 8px}
@@ -80,18 +82,26 @@ button.plain{background:var(--panel);color:var(--fg);border-color:var(--line)}
 button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
-#tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0;margin-bottom:-1px}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:thin;gap:28px;border-bottom:1px solid var(--line);margin:18px 0 20px}
+#tabs button{flex:none;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);padding:8px 0}
 #tabs button[aria-current=page]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
-.cols{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
-.cols.single{grid-template-columns:1fr}
+#bar{display:flex;align-items:center;gap:6px;margin:0 0 16px;overflow-x:auto;scrollbar-width:thin;padding:3px;margin:0 -3px 13px}
+#back{display:none}
+#filters{display:contents}
+#bar select{flex:0 1 auto;width:auto;min-width:88px;field-sizing:content;padding:6px 0 6px 2px;font-size:13px}
+#bar input{flex:1 1 70px;width:70px;min-width:70px;max-width:280px}
+#bar button{flex:none;padding:6px 10px}
+.cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.cols.single{grid-template-columns:minmax(0,1fr)}
+#side,#detail{min-width:0}
+.list button,.meta{overflow-wrap:anywhere}
 .cols.single #side{display:none}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tools:empty{display:none}
 #tools button[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
-#find{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px}
-#pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+.scroll td{white-space:nowrap}
+#pager,.pager{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .list:empty{display:none}
 .list li+li{border-top:1px solid var(--line)}
@@ -116,6 +126,24 @@ li p{margin:0}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
 th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
 th{font-size:.85rem;font-weight:600;color:var(--mute)}
+@media(max-width:760px){
+.wrap{padding:0 14px}
+.bar{padding-top:8px;padding-bottom:8px}
+#who{margin:0;flex:1 1 100%;order:3}
+h1{flex:1}
+#tabs{gap:22px;margin:10px 0 16px}
+#bar{padding:3px 3px 8px;margin:0 -3px 10px}
+#bar input,#bar select{flex:0 0 calc((100% - 16px)/2.5);width:auto;min-width:0;field-sizing:fixed;font-size:16px}
+#app>#notify{margin:20px 0 24px}
+.reading #side,.reading #bar{display:none}
+.reading #back{display:inline-block;margin-bottom:12px}
+.cols{grid-template-columns:minmax(0,1fr)}
+.box{padding:14px;overflow-x:auto}
+#detail{overflow-x:auto;scroll-margin-top:12px}
+dl{grid-template-columns:minmax(0,1fr);gap:2px}
+dd{margin-bottom:8px}
+input,textarea,select{font-size:16px}
+}
 @media(forced-colors:active){button{border:1px solid ButtonText}}
 """
 
@@ -133,18 +161,28 @@ JS = r"""
 (function () {
   'use strict';
   var KEY = 'raye-staff';
-  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['reviews', 'Reviews'], ['log', 'Log']];
-  var STATES = [['new', 'New'], ['in_review', 'In review'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['blocked', 'Blocked']];
+  var SECTIONS = [['applications', 'Applications'], ['team', 'Team'], ['revoked', 'Revoked'], ['tasks', 'Tasks'], ['proposals', 'Proposed tasks'], ['sanctions', 'Sanctions'], ['reviews', 'Reviews'], ['log', 'Log']];
   var ROLES = ['beta', 'public-beta', 'beta-dev', 'translator', 'developer', 'other', 'moderator', 'admin', 'team'];
   var OWNER_ROLES = ['moderator', 'admin', 'team'];
   var PROBATION_ROLES = ['moderator'];
   var LEVELS = { '-1': 'Revoked', 0: 'Level 0', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3' };
+  var NO_CONTACT = 'Cannot accept: this person has no Discord linked and no Raye Community account, so the team cannot reach them in chat. Ask them to connect Discord or sign in to community.rayelinux.com with their Raye account, then accept again.';
+  // one GitHub account, one member: who else has it, and how to settle it
+  function githubTaken(names) {
+    return 'This GitHub account is also on the record of ' + names.join(', ') + '. Find out who owns it, ' +
+      'correct or clear the GitHub login of the other member, then try again.';
+  }
+  function githubText(x) {
+    return x.github ? x.github + ' (' + { verified: 'verified: connected with GitHub', staff: 'set by staff', typed: 'typed, not verified' }[x.github_state] + ')' : '';
+  }
   var ERRORS = {
+    no_contact: NO_CONTACT,
     owner_only: 'Only the owner can do this.', cannot: 'Not possible right now.', role_full: 'Admin is full: nobody new can get it.',
     bad_request: 'One of the values is not valid.', note: 'The note is empty or too long.',
-    denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
+    forbidden: 'You cannot do this.', send_failed: 'The email could not be sent. Try again later.',
+    not_found: 'Not found.', denied: 'Your session ended. Sign in again.', limited: 'Too many tries. Wait ten minutes.'
   };
-  var creds = null, owner = false, counts = {}, section = 'applications', state = 'new', current = null;
+  var creds = null, owner = false, anyPoints = false, section = 'applications', current = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -174,6 +212,15 @@ JS = r"""
     return s;
   }
   function when(ts) { return ts ? new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : ''; }
+  // a person without Discord is keyed by a placeholder: show a readable name
+  function nameOf(x) {
+    return x.discord_linked === false ? 'No Discord #' + String(x.discord).slice(-4) : x.discord;
+  }
+  function reach(x) {
+    var d = x.discord_linked ? 'Discord \u2713' : 'Discord: not linked';
+    var c = x.community ? 'Raye Community \u2713' : (x.community_known === false ? 'Raye Community: unknown' : 'Raye Community: no account');
+    return d + ' \u00b7 ' + c;
+  }
   function facts(pairs) {
     var dl = el('dl');
     pairs.forEach(function (p) { if (!p[1]) return; dl.appendChild(el('dt', p[0])); dl.appendChild(el('dd', p[1])); });
@@ -223,7 +270,7 @@ JS = r"""
     var ok = el('button', opts.ok, opts.danger ? 'danger' : null); ok.type = 'submit';
     var row = el('div', null, 'row');
     row.appendChild(ok);
-    row.appendChild(button('Cancel', 'plain', function () { box.textContent = ''; }));
+    row.appendChild(button('Cancel', 'plain', function () { box.textContent = ''; if (opts.cancel) opts.cancel(); }));
     f.appendChild(row); f.appendChild(err);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -233,7 +280,8 @@ JS = r"""
       api('POST', opts.path, opts.body ? opts.body(values) : {}).then(function (j) {
         ok.disabled = false;
         if (!j.ok) {
-          err.textContent = (opts.errors || {})[j.error] || ERRORS[j.error] || 'That did not work. Try again.';
+          err.textContent = j.error === 'github_taken' ? githubTaken(j.names) :
+            (opts.errors || {})[j.error] || ERRORS[j.error] || 'That did not work. Try again.';
           return;
         }
         box.textContent = '';
@@ -259,6 +307,7 @@ JS = r"""
     var b = $('notify');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
     b.hidden = false;
+    if (phone.matches) $('app').appendChild(b);      // at the bottom: the header stays short
     b.onclick = function () {
       Notification.requestPermission().then(function (p) {
         if (p !== 'granted') { b.textContent = 'Notifications are blocked in this browser'; return null; }
@@ -291,101 +340,154 @@ JS = r"""
       $('login-error').textContent = '';
       $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
       setupNotify();
-      owner = !!j.owner; counts = j.counts || {};
+      owner = !!j.owner;
+      anyPoints = !!j.any_points;
       $('who').textContent = j.staff + (owner ? ' (owner)' : '');
-      go(section);
+      var at = fromAddress(location.hash) || fromAddress(sessionStorage.getItem(KEY + '-at'));
+      sessionStorage.removeItem(KEY + '-at');
+      if (at) {
+        section = at.section; history.replaceState(null, '', location.pathname);
+        params = at.params; history.replaceState(null, '', address());
+        go(at.section, at.params);
+      } else go(section);
     });
   }
 
+  // ---- lists filtered, counted and cut in pages by the server
+  // The choices are kept in the address: #sanctions?kind=warn&page=2
+
+  var params = new URLSearchParams(), asked = 0, typing = null;
+  function address() { var q = params.toString(); return location.pathname + '#' + section + (q ? '?' + q : ''); }
+  function narrow(name, value, replace) {
+    if (value) params.set(name, value); else params.delete(name);
+    if (name !== 'page') params.delete('page');
+    history[replace ? 'replaceState' : 'pushState'](null, '', address());
+    LISTS[section]();
+  }
+  // an answer that arrives after a newer question is dropped
+  function getList(path, then) {
+    var mine = ++asked, q = params.toString();
+    api('GET', path + (q ? '?' + q : '')).then(function (j) { if (mine === asked) then(j); });
+  }
+  function select(name, label, options, value, usual) {
+    var s = choice(options, value);
+    s.name = name; s.setAttribute('aria-label', label);
+    s.addEventListener('change', function () { narrow(name, s.value === usual ? '' : s.value); });
+    return s;
+  }
+  function drawBar(list) {
+    var box = $('filters'), had = document.activeElement && document.activeElement.name;
+    box.textContent = '';
+    list.filters.forEach(function (f) {
+      box.appendChild(select(f.name, f.label, f.choices.map(function (c) {
+        return [c[0], c[1] + ' (' + c[2] + ')'];
+      }), f.value, f['default']));
+    });
+    box.appendChild(select('sort', 'Sort', list.sorts, list.sort, list.sorts[0][0]));
+    if (had && box.querySelector('[name="' + had + '"]')) box.querySelector('[name="' + had + '"]').focus();
+    $('clear').disabled = !params.toString();
+  }
+  function showList(j, items, failText, emptyText, label, key, pick) {
+    var ul = $('list'), e = $('empty'), pager = $('pager');
+    ul.textContent = ''; pager.textContent = '';
+    if (!j.ok) { e.hidden = false; e.textContent = failText; return; }
+    var list = j.list;
+    drawBar(list);
+    items.forEach(function (it) { row(it, label, key, pick); });
+    e.hidden = items.length > 0; e.textContent = params.toString() ? 'Nothing matches these filters.' : emptyText;
+    drawPager(list, pager);
+  }
+  function drawPager(list, pager) {
+    if (!list.total) return;
+    pager.appendChild(el('span', list.first + '-' + list.last + ' of ' + list.total, 'meta'));
+    if (list.pages > 1) {
+      pager.appendChild(button('Previous', 'plain', function () { narrow('page', String(list.page - 1)); })).disabled = list.page <= 1;
+      pager.appendChild(button('Next', 'plain', function () { narrow('page', String(list.page + 1)); })).disabled = list.page >= list.pages;
+    }
+  }
+  function fromAddress(hash) {
+    var m = /^#([a-z]+)(?:\?(.*))?$/.exec(hash || '');
+    if (!m || !SECTIONS.some(function (s) { return s[0] === m[1]; })) return null;
+    return { section: m[1], params: new URLSearchParams(m[2] || '') };
+  }
+
+  // ---- on a phone the details take the place of the list (the class does nothing on a wide screen)
+
+  var phone = window.matchMedia('(max-width:760px)'), listAt = 0;
+  function reading(on) { $('app').classList.toggle('reading', on); }
+  function isReading() { return $('app').classList.contains('reading'); }
+  function openDetail() {
+    if (!phone.matches || isReading()) return;
+    listAt = window.scrollY;
+    history.pushState({ detail: true }, '', location.href);
+    reading(true);
+    window.scrollTo(0, 0);
+  }
+  function backToList() {
+    reading(false);
+    window.scrollTo(0, listAt);
+    var at = $('list').querySelector('[aria-current]');
+    if (at) { at.focus({ preventScroll: true }); at.scrollIntoView({ block: 'nearest' }); }
+  }
+  function closeDetail() { if (history.state && history.state.detail) history.back(); else backToList(); }
+
   // ---- sections
 
-  function go(name) {
-    section = name; current = null;
+  // from: the section and filters read in the address; without it, a fresh section
+  function go(name, from) {
+    section = name; current = null; asked++; reading(false);
+    params = from || new URLSearchParams();
+    if (!from) history.pushState(null, '', address());
+    $('filters').textContent = ''; $('pager').textContent = '';
+    $('q').value = params.get('q') || '';
     var nav = $('tabs'); nav.textContent = '';
     SECTIONS.forEach(function (s) {
       var b = button(s[1], null, function () { go(s[0]); });
       if (s[0] === section) b.setAttribute('aria-current', 'page');
       nav.appendChild(b);
     });
+    var here = nav.querySelector('[aria-current]');
+    if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 24;
     $('cols').className = section === 'log' ? 'cols single' : 'cols';
     $('tools').textContent = ''; $('list').textContent = ''; $('empty').hidden = true;
-    if (section === 'applications') { drawStates(); loadApps(); blank('Pick an application.'); }
+    if (section === 'applications') { loadApps(); blank('Pick an application.'); }
     if (section === 'team') { loadTeam(); blank('Pick a member, or add one.'); }
+    if (section === 'revoked') { loadRevoked(); blank('Pick a revoked member.'); }
     if (section === 'tasks') { loadTasks(); blank('Pick a task, or create one.'); }
     if (section === 'proposals') { loadProposals(); blank('Pick a proposed task.'); }
+    if (section === 'sanctions') { loadSanctions(); blank('Pick a sanction.'); }
     if (section === 'reviews') { loadReviews(); blank('Pick a review.'); }
     if (section === 'log') loadLog();
   }
 
   function blank(text) { var d = $('detail'); d.textContent = ''; d.appendChild(el('p', text, 'muted')); }
 
-  // the list on the left: searched, sorted by score (highest first), 20 a page
-  var PAGE = 20, listState = null;
-  function fill(items, failText, emptyText, label, key, pick, score) {
-    listState = { items: items, failText: failText, emptyText: emptyText, label: label, key: key,
-                  pick: pick, score: score, page: 0 };
-    $('find').value = '';
-    draw();
-  }
-  function draw() {
-    var st = listState, ul = $('list'), e = $('empty'), pager = $('pager');
-    ul.textContent = ''; pager.textContent = '';
-    if (!st) return;
-    if (!st.items) { e.hidden = false; e.textContent = st.failText; return; }
-    var q = $('find').value.trim().toLowerCase();
-    var shown = st.items.filter(function (it) { return !q || st.label(it).join(' ').toLowerCase().indexOf(q) >= 0; });
-    if (st.score) shown = shown.slice().sort(function (x, y) { return (st.score(y) || 0) - (st.score(x) || 0); });
-    e.hidden = shown.length > 0; e.textContent = q ? 'Nobody matches "' + q + '".' : st.emptyText;
-    var pages = Math.max(1, Math.ceil(shown.length / PAGE));
-    if (st.page >= pages) st.page = pages - 1;
-    shown.slice(st.page * PAGE, st.page * PAGE + PAGE).forEach(function (it) { row(it); });
-    if (pages > 1) {
-      pager.appendChild(button('Previous', 'plain', function () { st.page--; draw(); })).disabled = st.page === 0;
-      pager.appendChild(el('span', 'Page ' + (st.page + 1) + ' of ' + pages + ' (' + shown.length + ')', 'meta'));
-      pager.appendChild(button('Next', 'plain', function () { st.page++; draw(); })).disabled = st.page >= pages - 1;
-    }
-  }
-  function row(it) {
-    var st = listState, ul = $('list'), label = st.label, key = st.key, pick = st.pick;
-    {
-      var t = label(it), b = button(t[0]);
-      b.appendChild(el('small', t[1]));
-      if (key(it) === current) b.setAttribute('aria-current', 'true');
-      b.addEventListener('click', function () {
-        unselect(); current = key(it);
-        b.setAttribute('aria-current', 'true');
-        pick(it);
-      });
-      var li = el('li'); li.appendChild(b); ul.appendChild(li);
-    }
+  // one line of the list on the left
+  function row(it, label, key, pick) {
+    var t = label(it), b = button(t[0]);
+    b.appendChild(el('small', t[1]));
+    if (key(it) === current) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', function () {
+      unselect(); current = key(it);
+      b.setAttribute('aria-current', 'true');
+      openDetail();
+      if (phone.matches) blank('Loading.');
+      pick(it);
+    });
+    var li = el('li'); li.appendChild(b); $('list').appendChild(li);
   }
 
   // ---- applications
 
-  function drawStates() {
-    var tools = $('tools'); tools.textContent = '';
-    STATES.forEach(function (s) {
-      var b = button(s[1] + ' (' + (counts[s[0]] || 0) + ')', 'plain', function () {
-        state = s[0]; current = null; drawStates(); loadApps(); blank('Pick an application.');
-      });
-      b.setAttribute('aria-pressed', String(s[0] === state));
-      tools.appendChild(b);
-    });
-  }
-
-  function refreshCounts() {
-    api('GET', 'me').then(function (j) { if (j.ok) { counts = j.counts; if (section === 'applications') drawStates(); } });
-  }
-
   function loadApps() {
-    api('GET', 'applications?state=' + state).then(function (j) {
-      if (section !== 'applications') return;
-      fill(j.ok ? j.applications : null, 'Cannot load the applications.', 'No application here.',
-        function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + a.discord,
+    getList('applications', function (j) {
+      showList(j, j.applications, 'Cannot load the applications.', 'No application here.',
+        function (a) { return [(a.flag && a.state !== 'blocked' ? '\u26a0 ' : '') + nameOf(a),
           a.role + (a.start_score == null ? '' : ', score ' + a.start_score) + ', ' + when(a.created_at)
+          + (a.state === 'new' ? '' : ', ' + a.state.replace('_', ' '))
+          + (a.discord_linked || a.community ? '' : ', no way to reach')
           + (a.flag ? ' \u2014 ' + (a.state === 'blocked' ? '' : 'flagged: ') + a.flag : '')]; },
-        function (a) { return a.ref; }, function (a) { openApp(a.ref); },
-        function (a) { return a.start_score; });
+        function (a) { return a.ref; }, function (a) { openApp(a.ref); });
     });
   }
 
@@ -429,7 +531,7 @@ JS = r"""
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'), area = el('div', null, 'ask');
     if (msg) box.appendChild(el('p', msg, 'done'));
-    box.appendChild(el('h2', a.discord));
+    box.appendChild(el('h2', nameOf(a)));
     box.appendChild(el('p', a.role + ' application, ' + a.state.replace('_', ' '), 'meta'));
     if (a.state === 'blocked') box.appendChild(el('p', 'Blocked by the automated moderation: ' + (a.moderation_reason || '')
       + '. It was never in New nor posted to Discord; the person was only told it could not be accepted.', 'error'));
@@ -444,29 +546,31 @@ JS = r"""
       ['Email', a.email || (a.account ? 'Raye account' : '')],
       ['Raye account', a.account ? 'Linked (verified)' : 'Not linked'],
       ['Raye Linux', a.account ? rayeOsText : ''],
-      ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : 'not linked (applied before the Discord link)'],
+      ['Contact', reach(a)], ['Discord ID', a.discord_id ? a.discord_id + ' (linked)' : ''],
+      ['Raye Community profile', a.community_url || ''],
       ['Automated check', a.moderation ? a.moderation + (a.moderation_reason ? ': ' + a.moderation_reason : '') : 'not run'],
-      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', a.github || ''],
+      ['Languages', a.languages], ['Skills', a.skills], ['Links', a.links], ['GitHub', githubText(a)], ['Raye Community', a.community || ''],
       ['Start score', a.start_score == null ? 'Not worked out yet' : String(a.start_score)],
       ['Score reasons', (a.start_reasons || []).join('\n')], ['Sent', when(a.created_at)],
       ['Decided', a.decided_at ? when(a.decided_at) + ' by ' + (a.decided_by || '') : ''],
       ['Decision note', a.decision_note || ''], ['Discord role given', a.role_given_at ? when(a.role_given_at) : '']]));
+    if ((a.github_conflict || []).length && a.state !== 'accepted') box.appendChild(el('p', githubTaken(a.github_conflict), 'error'));
     box.appendChild(el('h3', 'Why they want to join'));
     box.appendChild(el('p', a.why, 'text'));
 
     var row = el('div', null, 'row');
     function move(action) {
       api('POST', 'applications/' + a.ref + '/state', { action: action, note: '' }).then(function (j) {
-        refreshCounts(); loadApps();
-        openApp(a.ref, j.ok ? null : (j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
+        loadApps();
+        openApp(a.ref, j.ok ? null : (j.error === 'no_contact' ? NO_CONTACT : j.error === 'cannot' ? 'It cannot move that way now.' : 'That did not work.'));
       });
     }
     function decide(action, label) {
-      ask(area, { title: label + ' ' + a.discord, ok: label, danger: action === 'declined',
+      ask(area, { title: label + ' ' + nameOf(a), ok: label, danger: action === 'declined',
         fields: [{ name: 'note', label: 'Note for the record (optional)', input: input('textarea', '', { maxlength: '1000' }) }],
         path: 'applications/' + a.ref + '/state', body: function (v) { return { action: action, note: v.note }; },
-        errors: { cannot: 'It cannot move that way now.' },
-        done: function () { refreshCounts(); loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
+        errors: { cannot: 'It cannot move that way now.', no_contact: NO_CONTACT },
+        done: function () { loadApps(); openApp(a.ref, label === 'Accept' ? 'Accepted.' : 'Declined.'); } });
     }
     if (a.state === 'new') row.appendChild(button('Start review', 'plain', function () { move('in_review'); }));
     if (a.state === 'in_review') row.appendChild(button('Back to new', 'plain', function () { move('new'); }));
@@ -476,7 +580,13 @@ JS = r"""
     }
     if (a.state === 'blocked') row.appendChild(button('Restore to New', 'plain', function () { move('restore'); }));
     if (a.state === 'accepted') {
-      row.appendChild(button('Open the member', 'plain', function () { go('team'); current = a.discord; openMember(a.discord); }));
+      row.appendChild(button('Open the member', 'plain', function () {
+        api('GET', 'members/' + encodeURIComponent(a.discord)).then(function (j) {
+          if (!j.ok) { go('team'); blank('Cannot open this member.'); return; }
+          go(j.member.status === 'revoked' ? 'revoked' : 'team');
+          current = j.member.discord; openDetail(); showMember(j.member);
+        });
+      }));
     }
     if (row.childNodes.length) box.appendChild(row);
     box.appendChild(area);
@@ -514,28 +624,43 @@ JS = r"""
   function loadTeam() {
     var tools = $('tools'); tools.textContent = '';
     tools.appendChild(button('Add a member', null, addMember));
-    api('GET', 'members').then(function (j) {
-      if (section !== 'team') return;
-      fill(j.ok ? j.members : null, 'Cannot load the team.', 'Nobody in the team yet.',
+    var places = el('span', '', 'meta'); tools.appendChild(places);
+    getList('members', function (j) {
+      if (j.ok) places.textContent = j.admin_places ? j.admin_places + ' admin place is free' : 'Admin is full';
+      showList(j, j.members, 'Cannot load the team.', 'No member yet.',
         function (m) {
-          var warn = m.account_status === 'overdue' ? '\u26a0 ' : '';
-          var acctNote = m.account_status === 'overdue'
-            ? ', Raye account overdue (' + m.account_overdue_days + 'd)'
-            : (m.account_status === 'pending' ? ', Raye account pending' : '');
-          return [warn + m.discord, LEVELS[m.level] + ', score ' + m.score + (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
-            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') + acctNote];
+          return [nameOf(m), LEVELS[m.level] + ', score ' + m.score + (m.status !== 'active' ? ', ' + m.status : '') +
+            (m.probation ? ', probation' : '') + (m.frozen ? ', frozen' : '') +
+            ((m.suspended || []).length ? ', role suspended' : '') + (m.away_until && m.away_until * 1000 > Date.now() ? ', away' : '') +
+            (m.discord_linked ? '' : ', Discord not linked')];
         },
-        function (m) { return m.discord; }, function (m) { openMember(m.discord); },
-        function (m) { return m.score; });
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
+    });
+  }
+
+  function loadRevoked() {
+    var tools = $('tools'); tools.textContent = '';
+    getList('revoked', function (j) {
+      showList(j, j.members, 'Cannot load the revoked members.', 'No revoked member.',
+        function (m) {
+          var bits = [];
+          if (m.revoked_at) bits.push('revoked ' + when(m.revoked_at));
+          bits.push('score ' + (m.removed_score != null ? m.removed_score : m.score));
+          if (m.previous_role) bits.push(m.previous_role);
+          if (m.last_removal) bits.push(m.last_removal);
+          if (m.removals) bits.push(m.removals + (m.removals === 1 ? ' removal' : ' removals'));
+          return [nameOf(m), bits.join(' \u00b7 ')];
+        },
+        function (m) { return m.discord; }, function (m) { openMember(m.discord); });
     });
   }
 
   function addMember() {
     var picked = '';
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'Add a member', ok: 'Add',
+    ask(box, { title: 'Add a member', ok: 'Add', cancel: closeDetail,
       text: 'For someone who joins without an application. They get the access of their role and a welcome mail.',
       fields: [
         { name: 'discord', label: 'Discord username', input: input('text', '', { required: '', maxlength: '40' }) },
@@ -561,7 +686,7 @@ JS = r"""
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'), area = el('div', null, 'ask');
     if (msg) box.appendChild(el('p', msg, 'done'));
-    box.appendChild(el('h2', m.discord));
+    box.appendChild(el('h2', nameOf(m)));
     box.appendChild(el('p', LEVELS[m.level] + ', score ' + m.score, 'meta'));
     var acctLabel = m.account_status === 'linked' ? 'Linked' : 'Not linked';
     var osLabel = 'No Raye Linux PC synced';
@@ -572,20 +697,28 @@ JS = r"""
     }
     box.appendChild(facts([
       ['Status', m.status + (m.probation ? ', probation' : '') + (m.frozen ? ', score frozen' : '')],
-      ['Raye account', acctLabel], ['Raye Linux', osLabel],
-      ['Role', (m.catalog || []).join(', ')], ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
-      ['Email', m.email || ''], ['GitHub', m.github || ''], ['Access', m.roles.join(', ')],
-      ['Joined', when(m.joined_at)], ['Start score', (m.start_reasons || []).join('\n')],
+      ['Raye account', acctLabel], ['Discord', m.discord_linked ? 'linked' : 'not linked'],
+      ['Raye Community', m.community ? 'account' + (m.community_url ? ': ' + m.community_url : '') : (m.community_known === false ? 'unknown' : 'no account')],
+      ['Raye Linux', osLabel],
+      ['Role', (m.catalog || []).join(', ')],
+      ['Previous role', m.status === 'revoked' && m.previous_role ? m.previous_role : ''],
+      ['Specialty', m.specialty || ''], ['What they do', m.about || ''],
+      ['Email', m.has_email ? 'on file (kept private)' : ''], ['GitHub', githubText(m)], ['Access', m.roles.join(', ')],
+      ['Joined', when(m.joined_at)],
+      ['Revoked', m.revoked_at ? when(m.revoked_at) : ''],
+      ['Start score', (m.start_reasons || []).join('\n')],
       ['Last activity', m.status === 'active' ? when(m.last_active) + ' (' + days(m.idle_days) + ' ago)' : ''],
       ['Away until', m.away_until ? when(m.away_until) + (m.away_reason ? ', ' + m.away_reason : '') : ''],
       ['Suspended for inactivity', (m.suspended || []).join(', ')],
       ['Return penalty', m.slow_until && m.slow_until * 1000 > Date.now() ? 'automatic points count half until ' + when(m.slow_until) : ''],
       ['Removals', m.removals ? m.removals + (m.last_removal ? ' (last: ' + m.last_removal + ')' : '') : '']]));
 
+    if ((m.github_conflict || []).length) box.appendChild(el('p', githubTaken(m.github_conflict), 'error'));
+
     var base = 'members/' + encodeURIComponent(m.discord) + '/';
     if (m.status === 'active' && m.probation) {
       var note = el('div', null, 'notice');
-      note.appendChild(el('p', 'In probation. Their Discord staff role (moderator) is given only when you end the probation.'));
+      note.appendChild(el('p', 'In probation (Moderator Probation role active). Graduates automatically to full Moderator after answering 3+ member questions and handling at least 1 ticket — or end probation manually below.'));
       var nr = el('div', null, 'row');
       nr.appendChild(button('End probation (gives the Discord role)', null, function () {
         ask(area, { text: 'End the probation of ' + m.discord + '? Their Discord role is queued now.', ok: 'End probation',
@@ -594,16 +727,22 @@ JS = r"""
       }));
       note.appendChild(nr); box.appendChild(note);
     }
-    var saved = function (j) { loadTeam(); showMember(j.member, 'Saved.'); };
+    var saved = function (j) { (section === 'revoked' ? loadRevoked : loadTeam)(); showMember(j.member, 'Saved.'); };
     var row = el('div', null, 'row');
     function act(label, opts, cls) {
       opts.path = base + opts.path; opts.done = opts.done || saved;
       row.appendChild(button(label, cls == null ? 'plain' : cls, function () { ask(area, opts); }));
     }
+    function actGithub() {
+      act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
+        text: m.github_state === 'verified' ? 'The member connected this account with GitHub. A change here is marked as set by staff.' : null,
+        fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
+        body: function (v) { return { login: v.login }; } });
+    }
     if (m.status === 'active') {
       var have = m.roles.filter(function (r) { return r.indexOf('site:') === 0; }).map(function (r) { return r.slice(5); });
       act('Change score', { title: 'Change the score', ok: 'Save', path: 'event',
-        fields: [{ name: 'points', label: 'Points, from -25 to 25', input: input('number', '5', { min: '-25', max: '25', step: '1', required: '' }) },
+        fields: [{ name: 'points', label: anyPoints ? 'Points (you have no limit)' : 'Points, from -25 to 25', input: input('number', '5', pointsRange(-25)) },
                  { name: 'reason', label: 'Reason (kept in the history)', input: input('text', '', { required: '' }) }],
         body: function (v) { return { points: parseInt(v.points, 10) || 0, reason: v.reason }; } }, '');
       act('Red flag', { title: 'Red flag', text: 'The score freezes until someone unfreezes it.', ok: 'Add red flag', danger: true,
@@ -624,7 +763,7 @@ JS = r"""
       if (take.length) act('Take role', { title: 'Take a role', ok: 'Take', path: 'role',
         fields: [{ name: 'role', label: 'Role', input: choice(take, take[0]) }].concat(bugFields()),
         body: function (v) { return { role: v.role, add: false, note: v.note, bug: v.bug === true }; } });
-      if (!m.email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
+      if (!m.has_email) act('Invite by email', { title: 'Invite by email', ok: 'Send invite', path: 'email',
         text: 'They get a link to create their Raye account, already signed in.',
         fields: [{ name: 'email', label: 'Email', input: input('email', '', { required: '' }) }],
         body: function (v) { return { email: v.email }; } });
@@ -634,9 +773,7 @@ JS = r"""
                  { name: 'about', label: 'What they do (one line, 300 characters)', input: input('text', m.about || '', { maxlength: '300' }) }],
         body: function (v) { return { specialty: v.specialty, about: v.about }; },
         errors: { bad_request: 'Specialty only for the Other role; no < > & characters; 300 characters at most.' } });
-      act('GitHub login', { title: 'GitHub login', ok: 'Save', path: 'github',
-        fields: [{ name: 'login', label: 'GitHub login (leave empty to clear)', input: input('text', m.github || '', { maxlength: '39' }) }],
-        body: function (v) { return { login: v.login }; } });
+      actGithub();
       if (owner && !m.level3) act('Open level 3', { text: 'Give ' + m.discord + ' access to the servers (level 3)?',
         ok: 'Open level 3', path: 'flag', body: function () { return { field: 'level3', value: true }; } });
       act('Set absence', { title: 'Absence / Absence', ok: 'Save', path: 'away',
@@ -646,10 +783,62 @@ JS = r"""
         body: function (v) { return { days: parseInt(v.days, 10) || 0, reason: v.reason }; } });
       if (m.away_until) act('End absence', { text: 'End the absence of ' + m.discord + '?', ok: 'End absence', path: 'away',
         body: function () { return { days: 0 }; } });
-      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? This cannot be undone from here. ' +
-        'Coming back later is slower, unless you tick the bug box. / Le retour sera plus lent, sauf si vous cochez la case bug.',
+      act('Revoke all access', { text: 'Remove every access of ' + m.discord + ' now? They move to the Revoked section and can be unrevoked later. ' +
+        'Coming back later is slower, unless you tick the bug box. / Ils passeront dans la section Revoked et pourront \u00eatre r\u00e9tablis plus tard. Le retour sera plus lent, sauf si vous cochez la case bug.',
         ok: 'Revoke all access', danger: true, path: 'revoke', fields: bugFields(),
         body: function (v) { return { note: v.note, bug: v.bug === true }; } });
+    }
+    if (m.status === 'revoked') {
+      var revNote = el('div', null, 'notice');
+      revNote.appendChild(el('p', 'Revoked member. You can unrevoke them so they can re-apply on the site, or restore them directly with a role from here. / Membre r\u00e9voqu\u00e9 : vous pouvez le r\u00e9tablir pour qu\u2019il r\u00e9applique sur le site, ou lui r\u00e9attribuer un r\u00f4le directement ici.'));
+      box.appendChild(revNote);
+      var restoreRoles = rolesFor(ROLES);
+      var pickedRestore = '';
+      if (restoreRoles.length) {
+        var defaultRole = (m.previous_role && restoreRoles.indexOf(m.previous_role) >= 0) ? m.previous_role : restoreRoles[0];
+        var assignFields = [
+          { name: 'role', label: 'Role to assign / R\u00f4le \u00e0 attribuer', input: choice(restoreRoles, defaultRole) },
+          { name: 'note', label: 'Note (kept in the history) / Note (gard\u00e9e dans l\u2019historique)', input: input('text', '', { maxlength: '200' }) }
+        ];
+        if (owner) {
+          assignFields.push({ name: 'end_probation', label: 'Skip probation (gives moderator Discord role right away) / Sans p\u00e9riode d\u2019essai (donne le r\u00f4le mod\u00e9rateur directement)', input: input('checkbox', null, {}) });
+        }
+        if (anyPoints) {
+          assignFields.push({ name: 'clear_penalty', label: 'Clear return penalty and keep previous score / Effacer la p\u00e9nalit\u00e9 de retour et garder le score', input: input('checkbox', null, {}) });
+        }
+        act('Unrevoke & assign role', {
+          title: 'Unrevoke & assign role / R\u00e9tablir avec un r\u00f4le',
+          text: 'Restore ' + nameOf(m) + ' to the active team and give them this role now.',
+          ok: 'Unrevoke & assign', path: 'unrevoke', fields: assignFields,
+          body: function (v) {
+            pickedRestore = v.role;
+            return { role: v.role, note: v.note, end_probation: v.end_probation === true, clear_penalty: v.clear_penalty === true };
+          },
+          done: function (j) {
+            var doneMsg = j.member.probation && PROBATION_ROLES.indexOf(pickedRestore) >= 0
+              ? probationNote(j.member, pickedRestore)
+              : 'Unrevoked and role assigned. / R\u00e9tabli avec son r\u00f4le.';
+            go('team'); current = j.member.discord; openDetail(); showMember(j.member, doneMsg);
+          }
+        }, '');
+      }
+      var reapplyFields = [
+        { name: 'note', label: 'Note (kept in the history) / Note (gard\u00e9e dans l\u2019historique)', input: input('text', '', { maxlength: '200' }) }
+      ];
+      if (anyPoints) {
+        reapplyFields.push({ name: 'clear_penalty', label: 'Clear return penalty / Effacer la p\u00e9nalit\u00e9 de retour', input: input('checkbox', null, {}) });
+      }
+      act('Unrevoke (let them re-apply)', {
+        title: 'Unrevoke / R\u00e9tablir',
+        text: 'Remove the revoked status of ' + nameOf(m) + ' without giving a role yet, so they can re-apply on the site (or receive a role later from Team).',
+        ok: 'Unrevoke', path: 'unrevoke', fields: reapplyFields,
+        body: function (v) { return { note: v.note, clear_penalty: v.clear_penalty === true }; },
+        done: function (j) {
+          go('team'); current = j.member.discord; openDetail();
+          showMember(j.member, 'Unrevoked. They can re-apply on the site or you can give them a role here. / R\u00e9tabli : il peut r\u00e9appliquer sur le site ou recevoir un r\u00f4le ici.');
+        }
+      });
+      if (m.github) actGithub();
     }
     if (m.inactivity_rules) {
       var rules = el('details', null, 'rules');
@@ -709,12 +898,11 @@ JS = r"""
   // ---- proposed tasks (the local AI proposes, staff decides)
 
   function loadProposals(msg) {
-    api('GET', 'proposals').then(function (j) {
-      if (section !== 'proposals') return;
+    getList('proposals', function (j) {
       var tools = $('tools'); tools.textContent = '';
       if (j.ok && owner) tools.appendChild(button('Auto-accept: ' + j.auto, 'plain', function () { autoMode(j.auto); }));
       var shown = null;
-      fill(j.ok ? j.proposals : null, 'Cannot load the proposals.', 'Nothing proposed yet.',
+      showList(j, j.proposals, 'Cannot load the proposals.', 'Nothing proposed yet.',
         function (p) {
           if (p.id === current) shown = p;
           return [p.title, p.state + ', ' + p.skill + ', ' + p.points + ' points, size ' + p.size + ', access ' + p.access +
@@ -722,16 +910,17 @@ JS = r"""
         },
         function (p) { return p.id; }, function (p) { showProposal(p); });
       if (shown) showProposal(shown, msg);
+      else if (msg) blank(msg);
     });
   }
 
   function autoMode(now) {
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'Auto-accept', ok: 'Save', path: 'proposals/auto',
-      text: 'off: every proposal waits for you. small: the AI is sure, the task is small, the assignee is a member with the right role and no lab access. medium: small and medium. Every automatic task is marked and can be undone here.',
-      fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium'], now) }],
+    ask(box, { title: 'Auto-accept', ok: 'Save', cancel: closeDetail, path: 'proposals/auto',
+      text: 'off: every proposal waits for you. small: S tasks. medium: S and M tasks. all: S, M and L tasks (bugs & ideas, never lab/owner). Every automatic task is marked and can be undone here.',
+      fields: [{ name: 'mode', label: 'Mode', input: choice(['off', 'small', 'medium', 'all'], now) }],
       body: function (v) { return { mode: v.mode }; }, done: function () { loadProposals('Saved.'); } });
   }
 
@@ -769,36 +958,50 @@ JS = r"""
   // ---- tasks
 
   function loadTasks(msg) {
-    api('GET', 'tasks').then(function (j) {
-      if (section !== 'tasks') return;
+    getList('tasks', function (j) {
       var tools = $('tools'); tools.textContent = '';
       if (j.ok) tools.appendChild(button('New task', null, function () { newTask(j.skills); }));
       var shown = null;
-      fill(j.ok ? j.tasks : null, 'Cannot load the tasks.', 'No task yet.',
+      releases = !!j.releases;
+      showList(j, j.tasks, 'Cannot load the tasks.', 'No task yet.',
         function (t) {
           if (t.id === current) shown = t;
           return [t.title, t.skill + ', ' + t.state + ', ' + t.points + ' points' + (t.assignee ? ', ' + t.assignee : '') +
-            (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '')];
+            (t.proofs.some(function (p) { return p.outcome === 'review'; }) ? ', PROOF TO REVIEW' : '') +
+            (t.proofs.some(function (p) { return p.merge_state === 'failed'; }) ? ', MERGE FAILED' : '') +
+            (t.proofs.some(function (p) { return p.merge_state === 'owner'; }) ? ', WAITING FOR THE OWNER'
+              : t.proofs.some(function (p) { return p.outcome === 'accepting'; }) ? ', MERGING ON GITHUB' : '')];
         },
         function (t) { return t.id; }, function (t) { showTask(t); });
       if (shown) showTask(shown, msg);
+      else if (msg) blank(msg);
     });
   }
 
+  function pointsRange(min) {
+    var r = { step: '1', required: '' };
+    if (!anyPoints) r.max = '25';
+    if (min > 0 || !anyPoints) r.min = String(min);
+    return r;
+  }
+
   function newTask(skills) {
-    unselect();
+    unselect(); openDetail();
     var d = $('detail'); d.textContent = '';
     var box = el('div', null, 'box'); d.appendChild(box);
-    ask(box, { title: 'New task', ok: 'Create task',
+    ask(box, { title: 'New task', ok: 'Create task', cancel: closeDetail,
       fields: [
         { name: 'title', label: 'Title (4 to 120 characters)', input: input('text', '', { required: '', minlength: '4', maxlength: '120' }) },
         { name: 'skill', label: 'Skill it needs', input: choice(skills, 'developer') },
-        { name: 'points', label: 'Points added to the score when done (1 to 25)', input: input('number', '5', { min: '1', max: '25', step: '1', required: '' }) },
+        { name: 'points', label: 'Points added to the score when done ' + (anyPoints ? '(you have no limit)' : '(1 to 25)'), input: input('number', '5', pointsRange(1)) },
         { name: 'details', label: 'Details (optional, up to 4000 characters)', input: input('textarea', '', { maxlength: '4000' }) }],
       path: 'tasks',
       body: function (v) { return { title: v.title, skill: v.skill, points: parseInt(v.points, 10), details: v.details }; },
       errors: { bad_request: 'Check the title, the skill and the points.' },
-      done: function (j) { current = j.task.id; loadTasks('Task created.'); } });
+      done: function (j) {
+        current = j.task.id; params = new URLSearchParams(); $('q').value = '';
+        history.replaceState(null, '', address()); loadTasks('Task created.');
+      } });
   }
 
   function showTask(t, msg) {
@@ -823,6 +1026,9 @@ JS = r"""
     if (t.state === 'taken') act('Mark done', { path: 'state', ok: 'Mark done',
       text: 'Mark "' + t.title + '" done? ' + t.assignee + ' gets ' + t.points + ' points.',
       body: function () { return { state: 'done' }; } }, '');
+    if (anyPoints && (t.state === 'open' || t.state === 'taken')) act('Change points', { path: 'points', ok: 'Save',
+      fields: [{ name: 'points', label: 'Points added to the score when done', input: input('number', String(t.points), pointsRange(1)) }],
+      body: function (v) { return { points: parseInt(v.points, 10) }; } });
     if (t.state === 'open' || t.state === 'taken') act('Withdraw', { path: 'state', ok: 'Withdraw', danger: true,
       text: 'Withdraw this task? Open offers close.', body: function () { return { state: 'closed' }; } });
     if (row.childNodes.length) box.appendChild(row);
@@ -837,6 +1043,20 @@ JS = r"""
     d.appendChild(box);
   }
 
+  var releases = false;
+
+  function mergeText(p) {
+    var note = p.merge_note || '';
+    if (p.merge_state === 'owner') return 'Waiting for the owner: ' + note;
+    if (p.merge_state === 'merged') return 'merged. ' + note;
+    if (p.merge_state === 'github') return 'already merged on GitHub. Approve to give the points.';
+    if (p.merge_state === 'pending') return (p.outcome === 'accepting' ? 'Merging on GitHub\u2026 The points are given once it is merged. '
+      : 'waiting for the merge job ') + note;
+    if (p.merge_state === 'failed') return p.outcome === 'review'
+      ? 'GitHub did not accept it: ' + note + '. Nothing was given. You can approve again.' : 'FAILED: ' + note;
+    return '';
+  }
+
   function proofBox(p, t) {
     var b = el('div', null, 'box');
     var ev = p.evidence ? JSON.parse(p.evidence) : null;
@@ -844,7 +1064,8 @@ JS = r"""
       (p.penalty ? ' (' + p.penalty + ' points)' : '') + (p.auto ? ' (automatic)' : p.decided_by ? ' (by ' + p.decided_by + ')' : ''), 'meta'));
     b.appendChild(facts([['Link', p.link || ''], ['Text', p.text],
       ['AI', p.verdict ? p.verdict + ' ' + Math.round(p.confidence * 100) + '%' : 'did not answer'],
-      ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason]]));
+      ['Checked data', ev ? ev.note + (ev.title ? ' (' + ev.title + ')' : '') : ''], ['Why', p.reason],
+      ['Merge', mergeText(p)]]));
     var area = el('div', null, 'ask'), row = el('div', null, 'row');
     function act(label, verb, text, danger) {
       row.appendChild(button(label, danger ? 'plain' : '', function () {
@@ -857,31 +1078,73 @@ JS = r"""
         var img = document.createElement('img'); img.src = 'data:' + j.type + ';base64,' + j.data;
         img.style.maxWidth = '100%'; area.textContent = ''; area.appendChild(img); }); }));
     if (p.outcome === 'review') {
-      act('Approve', 'approve', 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
+      act('Approve', 'approve', /github\.com\/raye-linux\/[^\/]+\/pull\//i.test(p.link || '')
+        ? 'Approve this proof? The pull request is merged on GitHub first; ' + p.discord + ' gets ' + t.points + ' points once it is merged.'
+        : 'Approve this proof? ' + p.discord + ' gets ' + t.points + ' points.');
       act('Reject', 'reject', 'Reject this proof? Nothing is removed, they can try again.', true);
+    }
+    if (p.merge_state === 'failed' && p.outcome === 'approved')
+      act('Try the merge again', 'merge', 'Ask the merge job to merge this pull request again?');
+    if (p.merge_state === 'owner') {
+      if (releases) act('Allow this merge (owner)', 'release', 'Let the merge job merge this exact commit on GitHub?');
+      if (p.outcome === 'accepting') act('Reject', 'reject', 'Reject this proof? Nothing is merged.', true);
     }
     if (p.outcome === 'penalized') act('Undo penalty', 'undo', 'Give the ' + p.penalty + ' points back to ' + p.discord + '?');
     b.appendChild(row); b.appendChild(area);
     return b;
   }
 
+  // ---- sanctions given on Discord (sanctions.py)
+
+  var SANCTION_STATES = { waiting: 'WAITING for the owner', counted: 'Counted', dismissed: 'Dismissed',
+    returned: 'Points given back', removed: 'Removed on Discord' };
+
+  var decides = false;
+  function loadSanctions(msg) {
+    getList('sanctions', function (j) {
+      decides = !!j.decides;
+      var shown = null;
+      showList(j, j.sanctions, 'Cannot load the sanctions.', 'No sanction.',
+        function (s) {
+          if (s.id === current) shown = s;
+          return [s.kind + ': ' + s.discord, SANCTION_STATES[s.state] + ', ' + when(s.at)];
+        },
+        function (s) { return s.id; }, function (s) { showSanction(s); });
+      if (shown) showSanction(shown, msg);
+      else if (msg) blank(msg);
+    });
+  }
+
+  function showSanction(s, msg) {
+    var d = $('detail'); d.textContent = '';
+    var box = el('div', null, 'box'), area = el('div', null, 'ask'), row = el('div', null, 'row');
+    if (msg) box.appendChild(el('p', msg, 'done'));
+    box.appendChild(el('h2', s.kind + ': ' + s.discord));
+    box.appendChild(el('p', SANCTION_STATES[s.state] + ', ' + when(s.at), 'meta'));
+    box.appendChild(facts([['Reason', s.reason], ['Given by', s.given_by], ['Points', String(s.points)],
+      ['Decided by', s.decided_by ? s.decided_by + ', ' + when(s.decided_at) : '']]));
+    function act(label, verb, text, danger) {
+      row.appendChild(button(label, danger ? 'plain' : '', function () {
+        ask(area, { path: 'sanctions/' + s.id + '/' + verb, ok: label, danger: !!danger, text: text,
+          done: function () { loadSanctions('Saved.'); } }); }));
+    }
+    if (decides && s.state === 'waiting') {
+      act('Dismiss', 'dismiss', 'Dismiss it? ' + s.discord + ' loses nothing.');
+      act('Take the points', 'confirm', 'Take ' + s.points + ' points from ' + s.discord + '?', true);
+    }
+    if (decides && s.state === 'counted') act('Give the points back', 'return', 'Give ' + s.points + ' points back to ' + s.discord + '?');
+    if (s.state === 'waiting') box.appendChild(el('p', 'A sanction of a staff member never takes points by itself: the owner decides here.', 'meta'));
+    box.appendChild(row); box.appendChild(area); d.appendChild(box);
+  }
+
   // ---- reviews of the website (reviews.py): the AI's verdict, then people decide
 
-  var reviewState = 'pending';
-  var REVIEW_STATES = [['pending', 'Waiting'], ['published', 'Published'], ['rejected', 'Refused']];
   function stars(n) { return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); }
 
   function loadReviews(msg) {
-    api('GET', 'reviews?state=' + reviewState).then(function (j) {
-      if (section !== 'reviews') return;
-      var tools = $('tools'); tools.textContent = '';
-      REVIEW_STATES.forEach(function (st) {
-        var b = button(st[1], st[0] === reviewState ? '' : 'plain', function () {
-          reviewState = st[0]; current = null; loadReviews(); blank('Pick a review.'); });
-        tools.appendChild(b);
-      });
+    getList('reviews', function (j) {
       var shown = null;
-      fill(j.ok ? j.reviews : null, 'Cannot load the reviews.', 'No review here.',
+      showList(j, j.reviews, 'Cannot load the reviews.', 'No review here.',
         function (r) {
           if (r.account === current) shown = r;
           return [r.name + '  ' + stars(r.stars), r.text.slice(0, 80)];
@@ -935,13 +1198,15 @@ JS = r"""
   // ---- log
 
   function loadLog() {
-    var d = $('detail'); d.textContent = '';
-    api('GET', 'log').then(function (j) {
-      if (section !== 'log') return;
-      d.textContent = '';
+    getList('log', function (j) {
+      var d = $('detail'); d.textContent = '';
       if (!j.ok) { d.appendChild(el('p', 'Cannot load the log.', 'muted')); return; }
-      if (!j.log.length) { d.appendChild(el('p', 'Nothing in the log yet.', 'muted')); return; }
-      var table = el('table'), head = el('tr');
+      drawBar(j.list);
+      if (!j.log.length) {
+        d.appendChild(el('p', params.toString() ? 'Nothing matches these filters.' : 'Nothing in the log yet.', 'muted'));
+        return;
+      }
+      var table = el('table'), head = el('tr'), scroll = el('div', null, 'scroll'), pager = el('nav', null, 'pager');
       ['When', 'Who', 'Action', 'About'].forEach(function (h) { head.appendChild(el('th', h)); });
       table.appendChild(head);
       j.log.forEach(function (r) {
@@ -949,9 +1214,16 @@ JS = r"""
         [when(r.at), r.staff, r.action, r.ref || ''].forEach(function (c) { tr.appendChild(el('td', c)); });
         table.appendChild(tr);
       });
-      d.appendChild(table);
+      scroll.appendChild(table); d.appendChild(scroll);
+      pager.setAttribute('aria-label', 'Pages');
+      drawPager(j.list, pager);
+      d.appendChild(pager);
     });
   }
+
+  // every section's list is cut in pages by the server
+  var LISTS = { applications: loadApps, team: loadTeam, revoked: loadRevoked, tasks: loadTasks, proposals: loadProposals,
+    sanctions: loadSanctions, reviews: loadReviews, log: loadLog };
 
   // ---- start
 
@@ -974,7 +1246,30 @@ JS = r"""
       });
   }
   $('signout').addEventListener('click', signOut);
-  $('find').addEventListener('input', function () { if (listState) { listState.page = 0; draw(); } });
+  // the list keeps its own place when the details close
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', function (e) {
+    var at = creds && fromAddress(location.hash);
+    if (!at) return;
+    var here = location.pathname + location.hash === address();
+    // forward again to the details just left
+    if (here && e.state && e.state.detail) { reading(true); window.scrollTo(0, 0); return; }
+    if (isReading()) backToList();
+    if (!here) go(at.section, at.params);
+  });
+  $('back').addEventListener('click', closeDetail);
+  $('q').addEventListener('input', function () {
+    clearTimeout(typing);
+    var at = section;
+    typing = setTimeout(function () { if (at === section) narrow('q', $('q').value.trim(), true); }, 250);
+  });
+  $('clear').addEventListener('click', function () {
+    params = new URLSearchParams(); $('q').value = '';
+    history.pushState(null, '', address());
+    LISTS[section]();
+  });
+  // signing in leaves the page: keep the address of a shared link for the way back
+  if (fromAddress(location.hash)) sessionStorage.setItem(KEY + '-at', location.hash);
   try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.token) signIn(saved); } catch (e) { signOut(); }
 })();
 """

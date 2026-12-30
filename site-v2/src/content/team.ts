@@ -1,11 +1,12 @@
-import type { Locale } from "@/lib/locales";
+import type { PageLocale } from "@/lib/locales";
 
 type TeamMessages = {
   title: string;
   description: string;
   heading: string;
   intro: string;
-  categories: Record<"team" | "moderators" | "developers" | "translators" | "contributors" | "testers", string>;
+  profile: { close: string; roles: string; verified: string; discord: string; newTab: string };
+  categories: Record<"raye-team" | "admins" | "moderators" | "developers" | "translators" | "contributors" | "testers", string>;
   states: Record<"not-configured" | "unavailable" | "empty" | "loading", { title: string; body: string }>;
 };
 
@@ -15,8 +16,9 @@ export const teamMessages = {
     description: "Les personnes qui contribuent au développement, aux traductions et à la communauté de Raye Linux.",
     heading: "L’équipe de Raye Linux",
     intro: "Les personnes qui développent Raye, le traduisent et animent sa communauté.",
+    profile: { close: "Fermer", roles: "Rôles dans l’équipe", verified: "Membre vérifié", discord: "Voir sur Discord", newTab: "(nouvel onglet)" },
     categories: {
-      team: "Équipe", moderators: "Modération", developers: "Développement",
+      "raye-team": "Raye Team", admins: "Administrateurs", moderators: "Modération", developers: "Développement",
       translators: "Traduction", contributors: "Contributions", testers: "Tests",
     },
     states: {
@@ -31,8 +33,9 @@ export const teamMessages = {
     description: "The people contributing to Raye Linux development, translations and community.",
     heading: "The Raye Linux team",
     intro: "The people developing Raye, translating it and looking after its community.",
+    profile: { close: "Close", roles: "Team roles", verified: "Verified member", discord: "View on Discord", newTab: "(opens in a new tab)" },
     categories: {
-      team: "Team", moderators: "Moderators", developers: "Developers",
+      "raye-team": "Raye Team", admins: "Admins", moderators: "Moderators", developers: "Developers",
       translators: "Translators", contributors: "Contributors", testers: "Testers",
     },
     states: {
@@ -42,4 +45,4 @@ export const teamMessages = {
       loading: { title: "Loading the team…", body: "Fetching the list of members and their roles." },
     },
   },
-} satisfies Record<Locale, TeamMessages>;
+} satisfies Record<PageLocale, TeamMessages>;

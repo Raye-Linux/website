@@ -12,20 +12,148 @@
    ]
   },
   {
+   "title": "✅ Raye Linux 2.0 · out December 13",
+   "color": "9b6bff",
+   "items": [
+    [
+     "done",
+     "Fix: the on-screen keyboard in Settings > Personalization > Text input works"
+    ],
+    [
+     "done",
+     "Reviews on rayelinux.com: stars and a short comment, with a Raye account"
+    ],
+    [
+     "done",
+     "Raye Linux 2.0 is out: the new ISO, the Raye kernel and Raye Update with self-repair"
+    ]
+   ]
+  },
+  {
+   "title": "🔨 Raye Linux 2.1",
+   "color": "9b6bff",
+   "items": [
+    [
+     "doing",
+     "Raye kernel on Linux 7.3.8, on the Dev channel first, with the NVIDIA and Broadcom modules"
+    ],
+    [
+     "doing",
+     "Russian and Ukrainian across Raye: Settings, Store, apps, the shell, Setup, the handbook and Windows program names (merged from the community)"
+    ],
+    [
+     "doing",
+     "Redesigned folder icons drawn by the community, at every size"
+    ],
+    [
+     "doing",
+     "Fix: starting Windows from the Raye boot menu no longer hangs at the spinner"
+    ],
+    [
+     "planned",
+     "Steam Deck LCD and OLED: hardware profiles and a read-only Secure Boot check, tested on a real Deck"
+    ],
+    [
+     "planned",
+     "The website in Russian and Ukrainian"
+    ],
+    [
+     "planned",
+     "Raye Minimal: a small ISO with a text installer and a choice of desktop (to decide)"
+    ],
+    [
+     "doing",
+     "Fix: a dead network drive no longer freezes Files and the desktop: faster timeouts, a watchdog that disconnects it and tells you"
+    ],
+    [
+     "doing",
+     "Files: Send via Bluetooth and symbolic sidebar icons"
+    ],
+    [
+     "done",
+     "Fix: updates that stop halfway repair themselves, and a failure names the package"
+    ],
+    [
+     "planned",
+     "Fix: the PC shuts down and restarts instead of hanging on the Raye logo"
+    ],
+    [
+     "doing",
+     "Fix: the keyboard and mouse no longer stop responding at random"
+    ],
+    [
+     "planned",
+     "Fix: NVIDIA drivers build on every kernel update"
+    ],
+    [
+     "planned",
+     "Fix: pinned apps, Start apps and Log out keep working after an update"
+    ],
+    [
+     "doing",
+     "Fix: speakers are found on Intel Alder Lake-N laptops, and the Audio troubleshooter says what is missing"
+    ],
+    [
+     "planned",
+     "Secure Boot: a simple guide and key enrolment for Raye's kernels"
+    ],
+    [
+     "planned",
+     "Settings > Display works on Hyprland, with custom resolutions and a 15-second \"keep this resolution?\" check"
+    ],
+    [
+     "planned",
+     "Games at a lower resolution look smooth, cursor included, and Steam games show their icon in the taskbar"
+    ],
+    [
+     "planned",
+     "Fix: Uninstall from Start search opens the right Store page"
+    ],
+    [
+     "planned",
+     "Russian is offered as plain Russian in Language and Regional format"
+    ],
+    [
+     "doing",
+     "Fix: Wi-Fi drops, Bluetooth devices that pair but do not connect, and USB printers"
+    ],
+    [
+     "doing",
+     "Fix: updates no longer fail on PCs that use NVIDIA's DKMS driver with the Raye kernel"
+    ],
+    [
+     "planned",
+     "A Desktop page in KDE System Settings to switch between Raye, KDE standard and Hyprland"
+    ],
+    [
+     "planned",
+     "Raye measured against other gaming distros with real numbers: boot time, frame times and idle RAM"
+    ]
+   ]
+  },
+  {
    "title": "🕒 V1.1 · early December",
    "color": "8a8f98",
    "items": [
     [
      "done",
-     "Already out on the Dev and Beta channels: 35 fixes and community ideas (File Explorer, sign-in screen, Secure Boot, NVIDIA drivers, Bluetooth, Windows apps, Welcome app...), each one listed in #release-notes"
+     "Raye Team panel: new moderators and team members start on probation, then get full access and sign in with their Raye account; people already in the team are added and told by private message"
+    ],
+    [
+     "done",
+     "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
+    ],
+    [
+     "done",
+     "Raye Team: roadmap tasks offered to each member by skill, with Accept and Decline buttons"
     ],
     [
      "doing",
-     "Stable channel: a full review of everything now on Beta, security first, before it reaches every Raye PC (two problems found so far, fixes on the way)"
+     "40+ popular Windows apps in the Store, each one tested, and \"Optimized for Raye\" badges"
     ],
     [
      "doing",
-     "Donations through Open Collective: the money goes to the project (servers, domains, development tools, test hardware), never to one person, with a public ledger"
+     "Taskbar: a transparency slider and an apps-only taskbar"
     ],
     [
      "doing",
@@ -36,24 +164,24 @@
      "Community idea: app icons closer to the Windows 11 look, drawn by Raye"
     ],
     [
+     "done",
+     "Fix: the brightness and volume pop-ups are cut off (\"10\" instead of \"100\")"
+    ],
+    [
      "planned",
      "Raye Setup: the slides shown during the install use the new screenshots of the real system, the same as the website"
     ],
     [
-     "doing",
-     "Raye Community complete, built on Matrix: encryption, images, private messages, the Discord server's channels and support tickets, statuses, your Raye profile picture, bots with Raye Assistant and staff tools, then it replaces the Discord server"
+     "planned",
+     "Join the team: access step by step as the trust score grows (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
     ],
     [
      "planned",
-     "Every language: all of Raye translated"
+     "Raye's own code forge (Forgejo) for all the source code, with issues and pull requests; GitHub, Codeberg and GitLab stay as mirrors"
     ],
     [
      "planned",
      "Raye WinLayer: Raye's Windows layer, faster with ntsync, a ready recipe for each tested app (components installed by themselves), and a diagnosis that suggests a fix when an app crashes"
-    ],
-    [
-     "planned",
-     "An automated lab that installs and tests Windows apps on its own, compares them with Windows and fixes what breaks"
     ],
     [
      "planned",
@@ -72,52 +200,64 @@
      "Raye WinLayer: the first program opens fast after install, and installers no longer show an old-style gray window"
     ],
     [
-     "doing",
-     "40+ popular Windows apps in the Store, each one tested, and \"Optimized for Raye\" badges"
-    ],
-    [
-     "doing",
-     "Taskbar: a transparency slider and an apps-only taskbar"
-    ],
-    [
-     "done",
-     "Join the team: links to your past work in the form, a starting trust score that grows with your work, emails at each step, and accepting someone gives their Discord role"
+     "planned",
+     "Raye ASIO: low-latency audio for music apps like FL Studio, through PipeWire"
     ],
     [
      "planned",
-     "Join the team: access step by step as the trust score grows (a safe test mirror, GitHub, the server mirror), and new developers' changes go to the Dev channel for testers"
-    ],
-    [
-     "doing",
-     "Raye Team panel: new moderators and team members start on probation, then get full access and sign in with their Raye account; people already in the team are added and told by private message"
+     "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
     ],
     [
      "done",
-     "Raye Team panel: the team adds someone by hand (no application needed), gives or removes roles, including an admin role, and links a member's Raye account later"
-    ],
-    [
-     "doing",
-     "A Team page on the website: everyone accepted into the Raye team shows up on their own, grouped by role (team, developers, translators, contributors, testers), with their Discord name and picture, or their Raye account's picture"
-    ],
-    [
-     "doing",
-     "Raye Team: roadmap tasks offered to each member by skill, with Accept and Decline buttons"
+     "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
     ],
     [
      "planned",
-     "Raye's own code forge (Forgejo) for all the source code, with issues and pull requests; GitHub, Codeberg and GitLab stay as mirrors"
+     "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
     ],
     [
-     "done",
-     "Fix: Device Portal turned on but unreachable (port 50443 never answered); Settings now shows when it is not running"
+     "planned",
+     "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ],
     [
-     "done",
-     "Fix: Bluetooth headsets and earbuds show a headset icon in the Bluetooth panel, not a blank page"
+     "planned",
+     "Community idea: a touchpad acceleration on/off switch in Settings"
+    ],
+    [
+     "planned",
+     "Community idea: drag an app from Start to the desktop to make a shortcut, like Windows"
+    ],
+    [
+     "planned",
+     "Community idea: more ways to make Raye yours: the Start button logo, the lock screen clock's position and size, hide desktop icons, see-through windows, icon packs"
+    ],
+    [
+     "planned",
+     "Fix: the startup screen text no longer flickers while it animates, with a nicer font"
+    ],
+    [
+     "planned",
+     "Community idea: an About Raye window like Windows' winver"
+    ],
+    [
+     "planned",
+     "Task Manager: one graph per logical processor, and a Windows 10 style as an option"
+    ],
+    [
+     "planned",
+     "Windows 10 feel: a choice between a Windows 10 and Windows 11 look for Settings, Task Manager, Volume Mixer, Action Center, Personalization, Network and About"
     ],
     [
      "doing",
-     "Fix: the brightness and volume pop-ups are cut off (\"10\" instead of \"100\")"
+     "Raye Community: @mentions and @here notify with a sound, like Discord; the app is no longer forced, the Store recommends it"
+    ],
+    [
+     "planned",
+     "PC VR: SteamVR headsets and wireless streaming to Quest (WiVRn, ALVR) work out of the box, tested in the lab"
+    ],
+    [
+     "planned",
+     "PlayStation VR2 on PC (with Sony's PC adapter): checked in the lab, working or a clear note on what is missing"
     ]
    ]
   },
@@ -134,18 +274,6 @@
     ],
     [
      "planned",
-     "Raye ASIO: low-latency audio for music apps like FL Studio, through PipeWire"
-    ],
-    [
-     "planned",
-     "Community idea: DankMaterialShell (DMS) as a one-click setup for Hyprland, and for niri and MangoWC once Raye offers them"
-    ],
-    [
-     "planned",
-     "FL Studio runs great on Raye: tested in the lab, its own recipe, low latency, and Open in the Store launches FL Studio itself, not one of its plugins"
-    ],
-    [
-     "planned",
      "Windows programs: a Raye window with a progress bar when one gets ready, showing each step live (preparing, installing, setting up) instead of a single notification"
     ],
     [
@@ -155,14 +283,6 @@
     [
      "planned",
      "A new website: a simpler, hand-made look with one real screenshot on the home page, an honest \"Is Raye for you?\" part, and full documentation with a sidebar and search (install, updates, games, Windows programs, help)"
-    ],
-    [
-     "planned",
-     "Verified boot: the kernel, its startup files and its boot options in one image signed with Raye's key (UKI), so the PC refuses to start anything that was changed"
-    ],
-    [
-     "planned",
-     "An immutable edition: the whole system checked at every start (dm-verity), with updates that switch in one go"
     ]
    ],
    "color": "8a8f98"

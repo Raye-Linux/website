@@ -10,18 +10,19 @@ sections, which do not change) with the V1 wording over it."""
 import html
 import json
 import os
+import re
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 PENDING_FILE = os.path.join(TOOLS, "release-v1.json")
 
 V1_TEXT = {
     "fr": {
-        "description": "Télécharger Raye Linux 2.0 : l'image ISO, comment la vérifier, l'écrire "
+        "description": "Télécharger Raye Linux 3.0.1 : l'image ISO, comment la vérifier, l'écrire "
                        "sur une clé USB, et ce qu'il faut savoir avant.",
         "known": "Ce qu'il faut savoir",
         "status_pending": "En préparation",
-        "status_live": "Version 2.0",
-        "lede_pending": "L'image de Raye Linux 2.0 sera ici à la sortie. La taille et la somme "
+        "status_live": "Version 3.0.1",
+        "lede_pending": "L'image de Raye Linux 3.0 sera ici à la sortie. La taille et la somme "
                         "de contrôle seront inscrites le jour de la publication, pas avant : "
                         "celles d'une autre image ne vérifieraient rien. En attendant, lisez ce "
                         "qui suit.",
@@ -48,7 +49,7 @@ V1_TEXT = {
         "needs_items": [
             "Un processeur Intel ou AMD 64 bits et un PC qui démarre en mode UEFI ou dans "
             "l'ancien mode BIOS (disques MBR compris)",
-            "8 Go de mémoire conseillés",
+            "2 cœurs de processeur et 2 Go de mémoire au minimum, 8 Go conseillés",
             "{free} Go d'espace disque libre",
             "Une clé USB de 8 Go ou plus",
             "Secure Boot et puce TPM pris en charge, sans être obligatoires",
@@ -66,12 +67,12 @@ V1_TEXT = {
         ],
     },
     "en": {
-        "description": "Download Raye Linux 2.0: the ISO image, how to check it, write it to a "
+        "description": "Download Raye Linux 3.0.1: the ISO image, how to check it, write it to a "
                        "USB stick, and what to know first.",
         "known": "What to know",
         "status_pending": "In preparation",
-        "status_live": "Version 2.0",
-        "lede_pending": "The Raye Linux 2.0 image will be here at release. Its size and checksum "
+        "status_live": "Version 3.0.1",
+        "lede_pending": "The Raye Linux 3.0 image will be here at release. Its size and checksum "
                         "will be filled in on the day it is published, not before: another "
                         "image's checksum would verify nothing. Meanwhile, read what follows.",
         "lede_live": "The Raye Linux image, to write to a USB stick to install it. If something "
@@ -95,7 +96,7 @@ V1_TEXT = {
         "needs_items": [
             "A 64-bit Intel or AMD processor and a PC that starts in UEFI mode or the older "
             "BIOS mode (MBR disks too)",
-            "8 GB of memory recommended",
+            "2 processor cores and 2 GB of memory at least, 8 GB recommended",
             "{free} GB of free disk space",
             "A USB stick of 8 GB or more",
             "Secure Boot and a TPM chip are supported, not required",
@@ -127,6 +128,71 @@ def is_pending():
     return bool(state().get("pending"))
 
 
+def security_edition(lang):
+    with open(os.path.join(TOOLS, f"security-edition.{lang}.html"), encoding="utf-8") as f:
+        return f.read().rstrip()
+
+
+NET_INSTALL_FILE = os.path.join(TOOLS, "net-install.json")
+
+
+def net_install(lang, b):
+    """The Net Install block: "coming soon" while net-install.json holds null,
+    a real download once it holds {folder, iso, size, date, sha256}."""
+    with open(os.path.join(TOOLS, f"net-install.{lang}.html"), encoding="utf-8") as f:
+        block = f.read().rstrip()
+    with open(NET_INSTALL_FILE, encoding="utf-8") as f:
+        entry = json.load(f)
+    if not entry:
+        return block
+    get, sums, sig, terms = (
+        ("Télécharger l'ISO Net Install", "Somme de contrôle", "Signature",
+         'En téléchargeant, vous acceptez les <a href="/conditions/">conditions d\'utilisation</a>.')
+        if lang == "fr" else
+        ("Download the Net Install ISO", "Checksum file", "Signature",
+         'By downloading, you accept the <a href="/en/terms/">terms of use</a>.'))
+    folder, iso = html.escape(entry["folder"]), html.escape(entry["iso"])
+    foot = f"""<div class="sec-edition-foot">
+<p>{size_line(lang, b, entry)}</p>
+<a class="btn btn-accent" href="{folder}{iso}">{get}</a>
+</div>
+<p class="small">{terms}</p>
+{verify_box(lang, b, entry, f'<li><a href="{folder}SHA256SUMS">{sums}</a></li><li><a href="{folder}SHA256SUMS.asc">{sig}</a></li>')}"""
+    block = re.sub(r'<p class="sec-edition-badge">.*?</p>\n', "", block)
+    return re.sub(r'<div class="sec-edition-foot">.*?</div>', lambda _: foot, block, flags=re.S)
+
+
+def size_line(lang, b, info):
+    return f'{b.size_text(lang, info["size"])} · {b.date_text(lang, info["date"])}'
+
+
+def verify_box(lang, b, info, links, steps=""):
+    """The closed "Verify your download" part: exact size, checksum, key."""
+    title, file_, size, unit = (("Vérifier le téléchargement", "Fichier", "Taille exacte", "octets")
+                                if lang == "fr" else
+                                ("Verify your download", "File", "Exact size", "bytes"))
+    exact = f'{info["size"]:,}'
+    if lang == "fr":
+        exact = exact.replace(",", "\u00a0")
+    t = b.DOWNLOAD[lang]
+    return f"""<details class="dl-verify">
+<summary>{title}</summary>
+<dl class="dl-facts">
+<div><dt>{file_}</dt><dd><code>{html.escape(info["iso"])}</code></dd></div>
+<div><dt>{size}</dt><dd>{exact} {unit}</dd></div>
+<div><dt>{t['sha']}</dt><dd><code class="hash">{info["sha256"]}</code></dd></div>
+<div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
+</dl>
+<ul class="dl-links">{links}</ul>
+{steps}
+</details>"""
+
+
+def arch_edition(lang):
+    with open(os.path.join(TOOLS, f"arch-edition.{lang}.html"), encoding="utf-8") as f:
+        return f.read().rstrip()
+
+
 def page(site, lang):
     b = site.b
     import site_v1_text as V
@@ -137,7 +203,8 @@ def page(site, lang):
     urls, iso = info["urls"], info["iso"]
     folder = urls["r2_folder"]
     free = str(V.FREE_GB)
-    head = site.head(lang, "download", t["get_title"] + " Raye " + V.VERSION + " · Raye Linux",
+    dl_ver = info.get("release", V.VERSION) if not pending else V.VERSION
+    head = site.head(lang, "download", t["get_title"] + " Raye Linux " + dl_ver,
                      t["description"])
     parts = " ".join(info.get("parts", []))
     commands = {
@@ -154,15 +221,12 @@ def page(site, lang):
     if pending:
         status, lede = t["status_pending"], t["lede_pending"]
         meta = t["pending_size"]
-        sha = f'<dd>{t["pending_sha"]}</dd>'
         action = f'<span class="btn btn-held">{t["pending_get"]}</span>'
-        accept = ""
-        links = ""
+        accept = verify = notes_link = ""
     else:
         status, lede = t["status_live"], t["lede_live"]
         meta = (f'{b.size_text(lang, info["size"])} · {t["kind"]} · '
                 f'{b.date_text(lang, info["date"])}')
-        sha = f'<dd><code class="hash">{info["sha256"]}</code></dd>'
         action = f'<a class="btn btn-accent" href="#accept" data-accept>{t["get"]}</a>'
         accept = f"""<section id="accept" class="card dl-card dl-accept" aria-labelledby="accept-title">
 <h2 id="accept-title">{t['accept_title']}</h2>
@@ -175,12 +239,17 @@ def page(site, lang):
 </section>
 """
         notes = f"release-notes-{info['release']}{'.fr' if lang == 'fr' else ''}.md"
-        links = f"""<ul class="dl-links">
+        notes_link = f'<p class="dl-notes"><a href="{folder}{notes}">{t["notes"]}</a></p>'
+        distroscope = f"https://www.distroscope.com/{lang}/distro/raye-linux/"
+        before, name = (("Pour comparer les versions\u00a0: ", "Raye Linux sur DistroScope")
+                        if lang == "fr" else ("To compare versions: ", "Raye Linux on DistroScope"))
+        notes_link += f'\n<p class="dl-notes">{before}<a href="{distroscope}" rel="noopener">{name}</a></p>'
+        links = f"""
 <li><a href="{folder}SHA256SUMS">{t['sums']}</a></li>
 <li><a href="{folder}SHA256SUMS.asc">{t['sig']}</a></li>
 <li><a href="{folder}raye-archive.asc">{t['key']}</a></li>
-<li><a href="{folder}{notes}">{t['notes']}</a></li>
-</ul>"""
+"""
+        verify = verify_box(lang, b, info, links, f'<ol class="steps">\n{steps}\n</ol>')
     skip = "Aller au contenu" if lang == "fr" else "Skip to content"
     return f"""{head}
 <body class="v1 page-download">
@@ -189,35 +258,32 @@ def page(site, lang):
 <main id="main" class="download wrap">
 <header class="dl-head">
 <p class="status"><span class="dot" aria-hidden="true"></span>{status}</p>
-<h1>{t['get_title']} Raye Linux {V.VERSION}</h1>
+<h1>{t['get_title']} Raye Linux {dl_ver}</h1>
 <p class="lede">{lede}</p>
+<p><a href="{site.path('v1', lang)}">{site.name('v1', lang)} · Raye {V.VERSION}</a></p>
 </header>
 
 <section class="dl-file card" aria-labelledby="file-title">
 <div class="dl-file-top">
 <div>
-<h2 id="file-title">{html.escape(iso)}</h2>
+<h2 id="file-title">Raye Linux {dl_ver}</h2>
 <p class="dl-meta">{meta}</p>
 </div>
 <div class="dl-actions">
 {action}
 </div>
 </div>
-<dl class="dl-facts">
-<div><dt>{t['sha']}</dt>{sha}</div>
-<div><dt>{t['fingerprint']}</dt><dd><code>{b.FINGERPRINT}</code></dd></div>
-</dl>
-{links}
+{notes_link}
+{verify}
 </section>
+
+{net_install(lang, b)}
+
+{security_edition(lang)}
+
+{arch_edition(lang)}
 
 {accept}<div class="dl-grid">
-<section class="card dl-card" aria-labelledby="verify-title">
-<h2 id="verify-title">{t['verify']}</h2>
-<ol class="steps">
-{steps}
-</ol>
-</section>
-
 <section class="card dl-card" aria-labelledby="usb-title">
 <h2 id="usb-title">{t['usb']}</h2>
 <ul class="plain">

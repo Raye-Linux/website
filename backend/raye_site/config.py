@@ -17,6 +17,7 @@ DEFAULT_DISCORD_OAUTH_ENV = "/etc/raye-site/discord-oauth.env"
 DEFAULT_GITHUB_OAUTH_ENV = "/etc/raye-site/github-oauth.env"
 DEFAULT_IP_HMAC_KEY = "/etc/raye-site/ip-hmac-key"
 DEFAULT_DISCORD_INVITE = "rayelinux"
+OWNER_DISCORD_ID = "1404671427960897609"
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,9 @@ class Config:
     # the help bubble: an Ollama server; unset, the bubble answers 503
     support_ollama_url: str | None = None
     support_model: str = "TechorayeAI:latest"
+    # optional Claude Haiku fallback (loaded from /etc/raye-site/anthropic-api-key)
+    claude_key_paths: tuple = ()
+    claude_model: str = "claude-haiku-5-5"
     # the key behind desktop notifications for panel staff (made on first start)
     vapid_key_path: str = "/var/lib/private/raye-site/vapid.pem"
     # optional second AI for task proofs (free Groq API); a secret, never logged, unset = off
@@ -58,6 +62,7 @@ class Config:
     # other lab machines (the account server applies Raye account badges)
     team_internal_token_paths: tuple = ()
     team_internal_ips: tuple = ("192.168.8.219",)
+    team_discord_ips: tuple = ("127.0.0.1",)           # the Raye Linux bot on this server (/tasks, /trust)
     team_github_ips: tuple = ("192.168.8.213",)       # the GitHub tool on VM 114
     # public half of the account server's key for Raye Team panel sign-in tickets
     staff_ticket_key_paths: tuple = ("/etc/raye-site/staff-ticket.pub",)
@@ -80,12 +85,21 @@ class Config:
     discord_oauth_paths: tuple = ()
     github_oauth_paths: tuple = ()
     oauth_base_url: str | None = None
-    # "Join the team" needs a linked Discord account: "auto" = when the Discord
-    # OAuth client is configured, "1" = always, "0" = never (the typed name is kept)
-    join_require_discord: str = "auto"
+    # Discord is optional on "Join the team": "1" makes it required again; anything
+    # else (default "0") leaves it optional
+    join_require_discord: str = "0"
+    # Raye Community accounts (matrix_users of raye_community on prod-01): a file
+    # with one Raye account id per line, written by a job on prod-01. Optional:
+    # without it "has a Raye Community account" is unknown, so counts as no.
+    community_accounts_path: str = ""
+    # Raye Community profile link; {id} is the Raye account id
+    community_profile_url: str = "https://community.rayelinux.com/#/user/{id}"
     # "Join the team" needs a linked Raye account: "auto" = when SiteAuth is
     # configured (site-ticket.pub present), "1" = always, "0" = never
     join_require_account: str = "auto"
+    # developers and translators connect GitHub: "auto" or "1" = when the GitHub
+    # sign-in is configured (without it the typed name comes back), "0" = never
+    join_require_github: str = "auto"
 
     @classmethod
     def from_env(cls, env=None) -> "Config":
@@ -123,6 +137,9 @@ class Config:
         github_oauth_paths.append(env.get("RAYE_GITHUB_OAUTH_ENV", DEFAULT_GITHUB_OAUTH_ENV))
         ip_hmac_paths = [os.path.join(creds, "smtp_ip-hmac-key")] if creds else []
         ip_hmac_paths.append(env.get("RAYE_SITE_IP_HMAC_KEY", DEFAULT_IP_HMAC_KEY))
+        claude_key_paths = ([os.path.join(creds, "anthropic-api-key"),
+                             os.path.join(creds, "smtp_anthropic-api-key")] if creds else [])
+        claude_key_paths.append(env.get("RAYE_ANTHROPIC_KEY_FILE", "/etc/raye-site/anthropic-api-key"))
         oauth_base = (env.get("RAYE_OAUTH_BASE_URL") or "").strip().rstrip("/") or None
         if oauth_base and not oauth_base.startswith("https://"):
             raise ValueError("RAYE_OAUTH_BASE_URL must be https")
@@ -137,6 +154,8 @@ class Config:
             smtp_cafile=env.get("RAYE_SITE_SMTP_CAFILE") or None,
             support_ollama_url=support_url(env.get("RAYE_SUPPORT_OLLAMA_URL")),
             support_model=env.get("RAYE_SUPPORT_MODEL") or "TechorayeAI:latest",
+            claude_key_paths=tuple(claude_key_paths),
+            claude_model=(env.get("RAYE_AI_CLAUDE_MODEL") or "claude-haiku-5-5").strip(),
             vapid_key_path=env.get("RAYE_VAPID_KEY") or "/var/lib/private/raye-site/vapid.pem",
             groq_api_key=(env.get("RAYE_GROQ_API_KEY") or "").strip() or None,
             groq_model=(env.get("RAYE_GROQ_MODEL") or "").strip() or None,
@@ -164,8 +183,12 @@ class Config:
             discord_oauth_paths=tuple(discord_oauth_paths),
             github_oauth_paths=tuple(github_oauth_paths),
             oauth_base_url=oauth_base,
-            join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "auto").strip().lower(),
+            join_require_discord=(env.get("RAYE_JOIN_REQUIRE_DISCORD") or "0").strip().lower(),
+            community_accounts_path=(env.get("RAYE_COMMUNITY_ACCOUNTS_FILE") or "").strip(),
+            community_profile_url=(env.get("RAYE_COMMUNITY_PROFILE_URL")
+                                   or "https://community.rayelinux.com/#/user/{id}").strip(),
             join_require_account=(env.get("RAYE_JOIN_REQUIRE_ACCOUNT") or "auto").strip().lower(),
+            join_require_github=(env.get("RAYE_JOIN_REQUIRE_GITHUB") or "auto").strip().lower(),
         )
 
 
@@ -209,6 +232,7 @@ class DiscordAIConfig:
     help_channels: frozenset[int]
     owner_id: int
     team_channels: frozenset[int] = frozenset()
+    helper_role: int = 0        # pinged when the assistant gives up, 0 = nobody
 
     @classmethod
     def from_env(cls, env=None):
@@ -220,11 +244,14 @@ class DiscordAIConfig:
         channels = frozenset(int(value) for value in env.get(
             "RAYE_AI_HELP_CHANNELS", "1570839286687727711,1570841908136120407,1570839287728050206"
         ).split(","))
-        owner = int(env.get("RAYE_AI_OWNER_ID", "1404671427960897609"))
+        owner = int(env.get("RAYE_AI_OWNER_ID", OWNER_DISCORD_ID))
 
         if not url or not model or min(channels) <= 0 or owner <= 0:
             raise ValueError("Invalid Discord AI settings")
         team = frozenset(int(v) for v in env.get("RAYE_AI_TEAM_CHANNELS", "1570839269507866664").split(",") if v.strip())
         if team and min(team) <= 0:
             raise ValueError("Invalid Discord AI settings")
-        return cls(url, model, channels, owner, team)
+        helper = int(env.get("RAYE_AI_HELPER_ROLE", "").strip() or 0)
+        if helper < 0:
+            raise ValueError("Invalid Discord AI settings")
+        return cls(url, model, channels, owner, team, helper)

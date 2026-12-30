@@ -17,11 +17,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const doc = getDocBySlug("en", slug);
-  if (!doc) return { title: "Documentation — Raye Linux" };
+  if (!doc) return { title: "Documentation · Raye Linux" };
   const enUrl = `https://www.rayelinux.com${getDocHref("en", doc.slug)}`;
   const frUrl = `https://www.rayelinux.com${getDocHref("fr", doc.twinSlug)}`;
   return {
-    title: `${doc.title} — Raye Linux Docs`,
+    title: `${doc.title} · Raye Linux Docs`,
     description: doc.description,
     alternates: { canonical: enUrl, languages: { en: enUrl, fr: frUrl } },
   };
