@@ -19,7 +19,6 @@ import { SiteStats } from "./site-stats";
 import { HomeHeaderScroll } from "./home-header-scroll";
 import { shotText } from "@/lib/hero-shot";
 import { holidayGreeting, isHolidaySeason } from "@/lib/season";
-import { Snow } from "./snow";
 import { HolidayGreeting } from "./holiday-greeting";
 
 const featureShots = ["explorer", "settings"];
@@ -35,7 +34,6 @@ export function HomePage({ locale }: { locale: Locale }) {
     <main id="main" className="home-page" tabIndex={-1}>
       <HomeHeaderScroll />
       <StructuredData locale={locale} />
-      {holidays && <Snow />}
 
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-stack">
