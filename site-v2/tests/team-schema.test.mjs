@@ -30,6 +30,20 @@ test("rejects malformed required fields and excessive collections", () => {
   assert.equal(publicTeamResponseSchema.safeParse({ groups: Array.from({ length: 51 }, (_, i) => ({ key: String(i), members: [] })) }).success, false);
 });
 
+test("accepts the member id and the check time, and drops an id that is not a number", () => {
+  const payload = publishedShape();
+  payload.checked_at = 1798649672;
+  payload.groups[0].members[0].id = "123";
+  const parsed = publicTeamResponseSchema.parse(payload);
+  assert.equal(parsed.checked_at, 1798649672);
+  assert.equal(parsed.groups[0].members[0].id, "123");
+  payload.groups[0].members[0].id = "../me";
+  payload.checked_at = "now";
+  const bad = publicTeamResponseSchema.parse(payload);
+  assert.equal(bad.groups[0].members[0].id, undefined);
+  assert.equal(bad.checked_at, undefined);
+});
+
 test("ignores additional fields to tolerate compatible upstream additions", () => {
   const payload = publishedShape();
   payload.generated_at = "2026-12-06T00:00:00Z";

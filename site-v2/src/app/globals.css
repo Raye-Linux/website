@@ -308,6 +308,34 @@ kbd { display: inline-block; padding: .15rem .5rem; border: 1px solid #c7c4ce; b
 .team-member-name h3 { font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
 .team-member-name p { margin-top: .15rem; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
 .team-role[data-role-key="testers"] > ul { columns: 2; column-gap: 2rem; }
+.team-member { position: relative; }
+.team-member-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+/* the whole row opens the profile */
+.team-member-open::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.team-member-open:focus-visible { outline: none; }
+.team-member-open:focus-visible::after { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* a row that can be opened: chevron at the right, light background under the pointer or the focus */
+.team-member { cursor: pointer; padding-inline: .6rem; margin-inline: -.6rem; }
+.team-member:first-child { padding-top: .8rem; }
+.team-role > ul { margin-block-start: -.8rem; }
+.team-member:hover, .team-member:focus-within { background: var(--surface); }
+.team-member-more { flex: none; margin-inline-start: auto; color: var(--muted); }
+html:has(.team-profile[open]) { overflow: hidden; }
+.team-profile { margin: auto; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--foreground); overscroll-behavior: contain; }
+.team-profile::backdrop { background: #000a; }
+.team-profile-body { position: relative; padding: 1.75rem 1.5rem 1.5rem; }
+.team-profile-close { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.team-profile-close:hover { color: var(--foreground); }
+.team-profile-picture { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; font-size: 1.6rem; }
+span.team-profile-picture { display: flex; align-items: center; justify-content: center; background: var(--background); }
+.team-profile h2 { margin-top: 1rem; font-size: 1.4rem; line-height: 1.35; overflow-wrap: anywhere; }
+.team-profile-verified { display: flex; align-items: center; gap: .4rem; margin-top: .35rem; color: var(--accent-text); font-size: .9rem; font-weight: 600; }
+.team-profile h3 { margin-top: 1.25rem; font-size: .9rem; color: var(--muted); }
+.team-profile ul { margin: .35rem 0 0; padding: 0; list-style: none; line-height: 1.7; }
+.team-profile li { display: inline; }
+/* one flowing line, as on the team page; a new line never starts with the dot */
+.team-profile li:not(:last-child)::after { content: "\00a0\00b7  "; }
+.team-profile-discord { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: 1rem; font-weight: 600; text-decoration: underline; }
 .team-role[data-role-key="testers"] .team-member { break-inside: avoid; }
 .team-role[data-role-key="testers"] .team-avatar { flex-basis: 36px; width: 36px; height: 36px; }
 .team-role[data-role-key="testers"] .team-member-name h3 { font-size: .9375rem; }

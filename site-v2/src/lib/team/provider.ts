@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { publicTeamResponseSchema, type TeamDirectoryResult } from "./schema";
+import { discordIdOf, verifiedForMs } from "./verify";
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_AVATAR_BUNDLE_BYTES = 6 * 1024 * 1024;
@@ -73,10 +74,15 @@ export async function getTeamDirectory(): Promise<TeamDirectoryResult> {
     const directoryUrl = new URL(target.url);
     const groups = parsed.data.groups.map((group) => ({
       key: group.key,
-      members: group.members.map(({ avatar, ...member }) => ({
-        ...member,
-        avatarUrl: avatar === null ? null : resolveAvatar(avatar, directoryUrl.origin),
-      })),
+      members: group.members.map(({ avatar, id, ...member }) => {
+        const discordId = discordIdOf({ id, avatar });
+        return {
+          ...member,
+          avatarUrl: avatar === null ? null : resolveAvatar(avatar, directoryUrl.origin),
+          discordId,
+          verifiedForMs: verifiedForMs({ id: discordId ?? undefined, role_names: member.role_names }, parsed.data.checked_at),
+        };
+      }),
     }));
     if (!groups.some((group) => group.members.length > 0)) return { status: "empty" };
     return { status: "ready", directory: { groups } };

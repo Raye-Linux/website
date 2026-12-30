@@ -53,6 +53,11 @@ export function HomePage({ locale }: { locale: Locale }) {
               {t.download}
               <InEnglish locale={locale} short />
             </ButtonLink>
+            <ButtonLink variant="secondary" href={pageHref("team", locale)}>
+              <Users size={18} aria-hidden="true" />
+              {t.community.team}
+              <InEnglish locale={locale} short />
+            </ButtonLink>
             <div className="hero-links">
               <a href={pageHref("docs", locale)}>
                 <BookOpen size={16} aria-hidden="true" />

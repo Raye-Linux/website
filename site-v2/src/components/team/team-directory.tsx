@@ -4,6 +4,7 @@ import type { TeamDirectoryResult } from "@/lib/team/schema";
 import { TeamAvatarsProvider } from "./team-avatars-context";
 import { splitTeamGroups } from "@/lib/team/split";
 import { TeamMemberRow } from "./team-member";
+import { TeamProfileProvider } from "./team-profile";
 
 const categoryOrder = ["raye-team", "admins", "moderators", "developers", "translators", "contributors", "testers"] as const;
 
@@ -30,6 +31,7 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
 
   return (
     <TeamAvatarsProvider>
+      <TeamProfileProvider locale={locale}>
       <div className="team-directory">
         {categoryOrder.map((key) => {
           const group = [...(groups.get(key) ?? [])].sort((a, b) => collator.compare(a.name, b.name));
@@ -39,13 +41,15 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
               <h2 id={`role-${key}`}>{teamMessages[locale].categories[key]}</h2>
               <ul>
                 {group.map((member) => (
-                  <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale} />
+                  <TeamMemberRow key={`${member.name}:${member.avatarUrl ?? ""}`} member={member} locale={locale}
+                    category={teamMessages[locale].categories[key]} />
                 ))}
               </ul>
             </section>
           );
         })}
       </div>
+      </TeamProfileProvider>
     </TeamAvatarsProvider>
   );
 }
