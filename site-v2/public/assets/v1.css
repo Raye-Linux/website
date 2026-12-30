@@ -221,31 +221,8 @@ html { scroll-padding-top: 5rem; }
 
 /* steps */
 
-.step-list { margin: 1.25rem 0 1.5rem; padding: 0; list-style: none; counter-reset: step; }
-.step-list li {
-  position: relative;
-  padding: 0 0 1.3rem 2.75rem;
-  counter-increment: step;
-}
-.step-list li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0; top: 0.05rem;
-  width: 1.85rem; height: 1.85rem;
-  border: 1px solid var(--stroke-strong);
-  border-radius: 50%;
-  color: var(--accent-text);
-  font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.75rem;
-  text-align: center;
-}
-.step-list li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 0.92rem; top: 2.1rem; bottom: 0.25rem;
-  border-left: 1px solid var(--stroke-divider);
-}
+.step-list { margin: 1.25rem 0 1.5rem; padding: 0; list-style: none; }
+.step-list li { padding: 0 0 1.3rem; }
 .step-list p { margin: 0; color: var(--text-body); }
 
 /* home: what stays, what changes */
@@ -576,10 +553,6 @@ html { scroll-padding-top: 5rem; }
 /* the form in three steps */
 .step { margin: 0 0 1.75rem; padding: 0 0 1.75rem; border-bottom: 1px solid var(--stroke-divider); min-width: 0; }
 .step-title { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.3; }
-.step-num {
-  flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem;
-  border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.85rem; font-weight: 700;
-}
 .discord-link .field-label { margin-bottom: 0.2rem; }
 .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .link-row > p { margin: 0; }

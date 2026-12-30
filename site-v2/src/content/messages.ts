@@ -148,7 +148,7 @@ const fr: Messages = {
   download: "Télécharger Raye",
   hero: {
     title: ["Gardez vos habitudes Windows,", "sous Linux"],
-    body: "Un Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur de fichiers. Sans publicité ni suivi.",
+    body: "Un Linux gratuit avec un menu Démarrer, une barre des tâches et un Explorateur de fichiers. Il n'affiche pas de publicité et ne vous suit pas.",
     docsCta: "Documentation",
     whatsNewCta: "Nouveautés",
     note: "Version 3.0.1. Vous pouvez l'essayer depuis une clé USB sans toucher à Windows.",
@@ -179,7 +179,7 @@ const fr: Messages = {
       },
       {
         title: "Code ouvert",
-        body: "Les paquets Raye sont publiés avec leur code source. Pas de compte imposé à l'installation, pas de publicité, pas de télémétrie personnelle.",
+        body: "Les paquets Raye sont publiés avec leur code source. Pas de compte imposé à l'installation. Le menu Démarrer n'affiche pas de publicité et Raye n'envoie aucune télémétrie personnelle.",
         link: "Sécurité et confidentialité",
         href: "/fr/docs/securite/",
       },
@@ -298,7 +298,7 @@ const fr: Messages = {
       { page: "licenses", label: "Licences" },
     ],
     distroscope: { href: "https://www.distroscope.com/fr/distro/raye-linux/", label: "Raye Linux sur DistroScope" },
-    note: "Sans publicité ni suivi externe.",
+    note: "Ce site n'affiche aucune publicité et n'utilise aucun traceur externe.",
     contact: "Nous écrire",
   },
 };
@@ -335,7 +335,7 @@ const en: Messages = {
   download: "Download Raye",
   hero: {
     title: ["Keep your Windows habits,", "on Linux"],
-    body: "A free Linux with a Start menu, a taskbar and File Explorer. No ads, no tracking.",
+    body: "A free Linux with a Start menu, a taskbar and File Explorer. It has no ads and it does not track you.",
     docsCta: "Documentation",
     whatsNewCta: "What's new",
     note: "Version 3.0.1. You can try it from a USB stick without touching Windows.",
@@ -366,7 +366,7 @@ const en: Messages = {
       },
       {
         title: "Open source",
-        body: "Every Raye package is public on GitHub. Setup does not require an online account. No ads in the Start menu, no personal telemetry.",
+        body: "Every Raye package is public on GitHub. Setup does not require an online account. The Start menu shows no ads and Raye sends no personal telemetry.",
         link: "Security & privacy",
         href: "/en/docs/security/",
       },
@@ -485,7 +485,7 @@ const en: Messages = {
       { page: "licenses", label: "Licenses" },
     ],
     distroscope: { href: "https://www.distroscope.com/en/distro/raye-linux/", label: "Raye Linux on DistroScope" },
-    note: "No ads or external tracking.",
+    note: "This site shows no ads and does not use outside trackers.",
     contact: "Get in touch",
   },
 };
@@ -524,7 +524,7 @@ const ru: Messages = {
   download: "Скачать Raye",
   hero: {
     title: ["Привычки из Windows", "остаются с вами в Linux"],
-    body: "Бесплатный Linux с меню «Пуск», панелью задач и Проводником. Без рекламы и без слежки.",
+    body: "Бесплатный Linux с меню «Пуск», панелью задач и Проводником. В нём нет рекламы, и он не следит за вами.",
     docsCta: "Документация",
     whatsNewCta: "Что нового",
     note: "Версия 3.0.1. Её можно попробовать с USB-накопителя, не затрагивая Windows.",
@@ -674,7 +674,7 @@ const ru: Messages = {
       { page: "licenses", label: "Лицензии" },
     ],
     distroscope: { href: "https://www.distroscope.com/en/distro/raye-linux/", label: "Raye Linux на DistroScope" },
-    note: "Без рекламы и внешнего отслеживания.",
+    note: "На этом сайте нет рекламы и сторонних трекеров.",
     contact: "Связаться с нами",
   },
 };
@@ -713,7 +713,7 @@ const uk: Messages = {
   download: "Завантажити Raye",
   hero: {
     title: ["Ваші звички з Windows", "залишаються з вами в Linux"],
-    body: "Безкоштовний Linux із меню «Пуск», панеллю завдань і Файловим провідником. Без реклами та без стеження.",
+    body: "Безкоштовний Linux із меню «Пуск», панеллю завдань і Файловим провідником. У ньому немає реклами, і він не стежить за вами.",
     docsCta: "Документація",
     whatsNewCta: "Що нового",
     note: "Версія 3.0.1. Її можна спробувати з USB-накопичувача, не зачіпаючи Windows.",
@@ -863,7 +863,7 @@ const uk: Messages = {
       { page: "licenses", label: "Ліцензії" },
     ],
     distroscope: { href: "https://www.distroscope.com/en/distro/raye-linux/", label: "Raye Linux на DistroScope" },
-    note: "Без реклами та зовнішнього стеження.",
+    note: "На цьому сайті немає реклами та сторонніх трекерів.",
     contact: "Зв'язатися з нами",
   },
 };

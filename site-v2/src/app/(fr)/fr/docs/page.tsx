@@ -7,7 +7,7 @@ import { DocsLayout } from "@/components/docs/docs-layout";
 export function generateMetadata(): Metadata {
   const doc = getDocBySlug("fr");
   return {
-    title: doc ? `${doc.title} — Raye Linux` : "Documentation — Raye Linux",
+    title: doc ? `${doc.title} · Raye Linux` : "Documentation · Raye Linux",
     description: doc?.description ?? "Documentation complète de Raye Linux 1.0.",
     alternates: {
       canonical: "https://www.rayelinux.com/fr/docs/",

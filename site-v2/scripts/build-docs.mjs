@@ -280,25 +280,25 @@ Start with [what’s new in Raye Linux 3.0](/en/whats-new/), or choose a guide b
 
 ## Start here
 
-- **[Installing Raye Linux](/en/docs/installing/)** — system requirements, making a bootable USB stick, and running Raye Setup.
-- **[First steps](/en/docs/first-steps/)** — Start menu, File Explorer, Settings, Raye Store, and your optional Raye Account.
-- **[Installing next to Windows](/en/docs/windows-alongside/)** — keep Windows on the same PC with a clean boot menu.
+- **[Installing Raye Linux](/en/docs/installing/)**: system requirements, making a bootable USB stick, and running Raye Setup.
+- **[First steps](/en/docs/first-steps/)**: Start menu, File Explorer, Settings, Raye Store, and your optional Raye Account.
+- **[Installing next to Windows](/en/docs/windows-alongside/)**: keep Windows on the same PC with a clean boot menu.
 
 ## Daily use
 
-- **[Updates & channels](/en/docs/updates/)** — how background updates, "Update and restart", and Beta/Dev channels work.
-- **[Windows programs](/en/docs/windows-programs/)** — Raye Store recipes, double-clicking \`.exe\` installers, and honest compatibility limits.
-- **[Gaming & NVIDIA](/en/docs/gaming/)** — Steam, Game Mode, NVIDIA drivers, and what works with anti-cheat.
-- **[Hyprland & customization](/en/docs/hyprland/)** — switch between the standard desktop and Hyprland, move the taskbar, or customize the lock screen.
+- **[Updates & channels](/en/docs/updates/)**: how background updates, "Update and restart", and Beta/Dev channels work.
+- **[Windows programs](/en/docs/windows-programs/)**: Raye Store recipes, double-clicking \`.exe\` installers, and honest compatibility limits.
+- **[Gaming & NVIDIA](/en/docs/gaming/)**: Steam, Game Mode, NVIDIA drivers, and what works with anti-cheat.
+- **[Hyprland & customization](/en/docs/hyprland/)**: switch between the standard desktop and Hyprland, move the taskbar, or customize the lock screen.
 
 ## Hardware, security & help
 
-- **[Hardware & older PCs](/en/docs/hardware/)** — minimum requirements (2 GB RAM, 64-bit, 2 cores, UEFI or legacy BIOS) and tested machines.
-- **[Security & Secure Boot](/en/docs/security/)** — disk encryption, recovery keys, firewall, and privacy.
-- **[Forgot your password or PIN?](/en/docs/forgot-password/)** — set a new one with your security questions and keep your files.
-- **[What Raye does not do (yet)](/en/docs/not-in-raye/)** — honest gaps compared to Windows and what to use instead.
-- **[FAQ](/en/docs/faq/)** — quick answers to the most common questions.
-- **[Report a bug](/en/docs/report-a-bug/)** — how to collect logs and get help in Raye Community.
+- **[Hardware & older PCs](/en/docs/hardware/)**: minimum requirements (2 GB RAM, 64-bit, 2 cores, UEFI or legacy BIOS) and tested machines.
+- **[Security & Secure Boot](/en/docs/security/)**: disk encryption, recovery keys, firewall, and privacy.
+- **[Forgot your password or PIN?](/en/docs/forgot-password/)**: set a new one with your security questions and keep your files.
+- **[What Raye does not do (yet)](/en/docs/not-in-raye/)**: honest gaps compared to Windows and what to use instead.
+- **[FAQ](/en/docs/faq/)**: quick answers to the most common questions.
+- **[Report a bug](/en/docs/report-a-bug/)**: how to collect logs and get help in Raye Community.
 
 ## Need a human?
 
@@ -310,25 +310,25 @@ Découvrez [les nouveautés de Raye Linux 3.0](/nouveautes/) ou choisissez un gu
 
 ## Bien commencer
 
-- **[Installer Raye Linux](/docs/installer/)** — configuration requise, création de la clé USB et installation.
-- **[Premiers pas](/docs/premiers-pas/)** — menu Démarrer, Explorateur de fichiers, Paramètres, Raye Store et compte Raye facultatif.
-- **[Installer à côté de Windows](/docs/windows-a-cote/)** — garder Windows sur le même PC avec un menu au démarrage.
+- **[Installer Raye Linux](/docs/installer/)** : configuration requise, création de la clé USB et installation.
+- **[Premiers pas](/docs/premiers-pas/)** : menu Démarrer, Explorateur de fichiers, Paramètres, Raye Store et compte Raye facultatif.
+- **[Installer à côté de Windows](/docs/windows-a-cote/)** : garder Windows sur le même PC avec un menu au démarrage.
 
 ## Au quotidien
 
-- **[Mises à jour et canaux](/docs/mises-a-jour/)** — mises à jour en arrière-plan, « Mettre à jour et redémarrer », et canaux Bêta/Dev.
-- **[Programmes Windows](/docs/programmes-windows/)** — recettes du Raye Store, installateurs \`.exe\` et limites réelles de compatibilité.
-- **[Jeux et pilotes NVIDIA](/docs/jeux/)** — Steam, Mode Jeu, pilotes NVIDIA et état honnête des anti-triches.
-- **[Hyprland et personnalisation](/docs/hyprland/)** — passer du bureau standard à Hyprland, déplacer la barre des tâches ou personnaliser l'écran de verrouillage.
+- **[Mises à jour et canaux](/docs/mises-a-jour/)** : mises à jour en arrière-plan, « Mettre à jour et redémarrer », et canaux Bêta/Dev.
+- **[Programmes Windows](/docs/programmes-windows/)** : recettes du Raye Store, installateurs \`.exe\` et limites réelles de compatibilité.
+- **[Jeux et pilotes NVIDIA](/docs/jeux/)** : Steam, Mode Jeu, pilotes NVIDIA et état honnête des anti-triches.
+- **[Hyprland et personnalisation](/docs/hyprland/)** : passer du bureau standard à Hyprland, déplacer la barre des tâches ou personnaliser l'écran de verrouillage.
 
 ## Matériel, sécurité et aide
 
-- **[Matériel et vieux PC](/docs/materiel/)** — exigences minimales (2 Go de RAM, 64 bits, 2 cœurs, UEFI ou BIOS) et machines testées.
-- **[Sécurité et Secure Boot](/docs/securite/)** — chiffrement du disque, clé de récupération, pare-feu et confidentialité.
-- **[Mot de passe ou NIP oublié ?](/docs/mot-de-passe-oublie/)** — en choisir un nouveau avec vos questions de sécurité, sans perdre vos fichiers.
-- **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** — les manques assumés face à Windows et quoi utiliser à la place.
-- **[Questions fréquentes](/docs/faq/)** — réponses rapides aux questions les plus courantes.
-- **[Signaler un problème](/docs/signaler-un-probleme/)** — récupérer les journaux et obtenir de l'aide sur Raye Community.
+- **[Matériel et vieux PC](/docs/materiel/)** : exigences minimales (2 Go de RAM, 64 bits, 2 cœurs, UEFI ou BIOS) et machines testées.
+- **[Sécurité et Secure Boot](/docs/securite/)** : chiffrement du disque, clé de récupération, pare-feu et confidentialité.
+- **[Mot de passe ou NIP oublié ?](/docs/mot-de-passe-oublie/)** : en choisir un nouveau avec vos questions de sécurité, sans perdre vos fichiers.
+- **[Ce que Raye ne fait pas (encore)](/docs/pas-dans-raye/)** : les manques assumés face à Windows et quoi utiliser à la place.
+- **[Questions fréquentes](/docs/faq/)** : réponses rapides aux questions les plus courantes.
+- **[Signaler un problème](/docs/signaler-un-probleme/)** : récupérer les journaux et obtenir de l'aide sur Raye Community.
 
 ## Besoin d'aide ?
 
@@ -470,7 +470,7 @@ Straight answers to the questions people ask before installing Raye Linux.
 
 ## Is Raye Linux really free?
 
-Yes. Downloading, installing, and updating Raye Linux costs nothing. There are no ads, no paid tiers, and no forced subscriptions.
+Yes. Downloading, installing, and updating Raye Linux costs nothing. It has no ads, paid tiers or forced subscriptions.
 
 ## Do I need a Raye Account?
 
@@ -486,11 +486,11 @@ Yes. Raye Setup supports side-by-side installation (dual-boot) so you can choose
 
 ## How do updates work?
 
-Open **Settings → Raye Update**. Regular app and security updates install quietly in the background. Larger system or kernel updates wait until you click **Update and restart**.
+Open **Settings → Raye Update**. Regular app and security updates install in the background. Larger system or kernel updates wait until you click **Update and restart**.
 
 ## Does Raye collect telemetry?
 
-No personal telemetry, no ad IDs, and no usage tracking. Update checks only download signed package metadata from Raye mirrors. See our [Privacy policy](/en/privacy/).
+Raye sends no personal telemetry and has no advertising ID or usage tracking. Update checks only download signed package metadata from Raye mirrors. See our [Privacy policy](/en/privacy/).
 `,
     fr: `# Questions fréquentes
 
@@ -498,7 +498,7 @@ Des réponses directes aux questions que l'on se pose avant d'installer Raye Lin
 
 ## Raye Linux est-il vraiment gratuit ?
 
-Oui. Le téléchargement, l'installation et les mises à jour sont entièrement gratuits. Il n'y a aucune publicité, aucune version payante ni abonnement imposé.
+Oui. Le téléchargement, l'installation et les mises à jour sont entièrement gratuits. Il ne contient ni publicité, ni version payante, ni abonnement imposé.
 
 ## Faut-il un compte Raye ?
 
@@ -514,11 +514,11 @@ Oui. L'installateur Raye propose l'installation côte à côte (double démarrag
 
 ## Comment fonctionnent les mises à jour ?
 
-Ouvrez **Paramètres → Raye Update**. Les mises à jour courantes s'installent discrètement. Les mises à jour système ou noyau attendent que vous choisissiez **Mettre à jour et redémarrer**.
+Ouvrez **Paramètres → Raye Update**. Les mises à jour courantes s'installent en arrière-plan. Les mises à jour système ou noyau attendent que vous choisissiez **Mettre à jour et redémarrer**.
 
 ## Raye collecte-t-il de la télémétrie ?
 
-Aucune télémétrie personnelle, aucun identifiant publicitaire et aucun suivi d'usage. Les vérifications de mise à jour ne font que télécharger les métadonnées signées des paquets. Consultez notre [Politique de confidentialité](/confidentialite/).
+Raye n'envoie aucune télémétrie personnelle et n'a ni identifiant publicitaire ni suivi d'usage. Les vérifications de mise à jour ne font que télécharger les métadonnées signées des paquets. Consultez notre [Politique de confidentialité](/confidentialite/).
 `,
   },
   legal: {
@@ -528,10 +528,10 @@ Raye Linux is an open-source project. All legal documents are written in plain l
 
 ## Documents
 
-- **[Privacy Policy](/en/privacy/)** — what our website, accounts, and update servers store (and what they do not).
-- **[Legal Notice](/en/legal/)** — project ownership, hosting, and contact details.
-- **[Open-Source Licenses](/en/licenses/)** — GPL, MIT, Apache, and third-party notices for Raye packages.
-- **[Source Code](/en/source/)** — every public repository on GitHub and project mirrors.
+- **[Privacy Policy](/en/privacy/)**: what our website, accounts, and update servers store (and what they do not).
+- **[Legal Notice](/en/legal/)**: project ownership, hosting, and contact details.
+- **[Open-Source Licenses](/en/licenses/)**: GPL, MIT, Apache, and third-party notices for Raye packages.
+- **[Source Code](/en/source/)**: every public repository on GitHub and project mirrors.
 
 > Note: our legal pages are written by the Raye team in plain words; they have not been reviewed by a lawyer.
 `,
@@ -541,10 +541,10 @@ Raye Linux est un projet au code ouvert. Tous les documents légaux sont rédig�
 
 ## Documents
 
-- **[Politique de confidentialité](/confidentialite/)** — ce que le site, les comptes et les serveurs de mise à jour conservent (et ce qu'ils ne collectent pas).
-- **[Mentions légales](/mentions-legales/)** — éditeur du projet, hébergement et contact.
-- **[Licences libres](/licences/)** — GPL, MIT, Apache et mentions tierces des paquets Raye.
-- **[Code source](/code-source/)** — tous les dépôts publics sur GitHub et miroirs du projet.
+- **[Politique de confidentialité](/confidentialite/)** : ce que le site, les comptes et les serveurs de mise à jour conservent (et ce qu'ils ne collectent pas).
+- **[Mentions légales](/mentions-legales/)** : éditeur du projet, hébergement et contact.
+- **[Licences libres](/licences/)** : GPL, MIT, Apache et mentions tierces des paquets Raye.
+- **[Code source](/code-source/)** : tous les dépôts publics sur GitHub et miroirs du projet.
 
 > Note : ces pages sont rédigées par l'équipe Raye en mots simples ; elles n'ont pas été relues par un avocat.
 `,
