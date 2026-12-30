@@ -2,11 +2,9 @@ import { teamMessages } from "@/content/team";
 import type { PageLocale } from "@/lib/locales";
 import type { TeamDirectoryResult } from "@/lib/team/schema";
 import { TeamAvatarsProvider } from "./team-avatars-context";
-import { splitTeamGroups } from "@/lib/team/split";
+import { SECTION_ORDER, splitTeamGroups } from "@/lib/team/split";
 import { TeamMemberRow } from "./team-member";
 import { TeamProfileProvider } from "./team-profile";
-
-const categoryOrder = ["raye-team", "admins", "moderators", "developers", "translators", "contributors", "testers"] as const;
 
 export function TeamDirectoryState({ locale, status }: {
   locale: PageLocale;
@@ -25,7 +23,7 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
   if (result.status !== "ready") return <TeamDirectoryState locale={locale} status={result.status} />;
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
   const groups = splitTeamGroups(result.directory.groups);
-  if (!categoryOrder.some((key) => (groups.get(key)?.length ?? 0) > 0)) {
+  if (!SECTION_ORDER.some((key) => (groups.get(key)?.length ?? 0) > 0)) {
     return <TeamDirectoryState locale={locale} status="empty" />;
   }
 
@@ -33,7 +31,7 @@ export function TeamDirectory({ result, locale }: { result: TeamDirectoryResult;
     <TeamAvatarsProvider>
       <TeamProfileProvider locale={locale}>
       <div className="team-directory">
-        {categoryOrder.map((key) => {
+        {SECTION_ORDER.map((key) => {
           const group = [...(groups.get(key) ?? [])].sort((a, b) => collator.compare(a.name, b.name));
           if (!group.length) return null;
           return (
