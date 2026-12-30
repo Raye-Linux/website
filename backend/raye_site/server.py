@@ -12,6 +12,7 @@ import hmac
 import ipaddress
 import json
 import logging
+import os
 import re
 import signal
 import sys
@@ -288,8 +289,12 @@ class App:
 
     def public_team(self):
         with self._team_lock:
+            checked = {}
             try:
-                snapshot = json.loads((self.avatar_dir / team_avatars.ROSTER_FILE).read_text())
+                with (self.avatar_dir / team_avatars.ROSTER_FILE).open() as roster:
+                    snapshot = json.load(roster)
+                    # the grants worker replaces this file only after reading every member
+                    checked = {"checked_at": int(os.fstat(roster.fileno()).st_mtime)}
             except (OSError, ValueError):
                 snapshot = None
             rows = self.team.public_members() if snapshot is None else snapshot
@@ -297,7 +302,7 @@ class App:
             if self._team_cache:
                 expires, previous_rows, payload = self._team_cache
                 if now < expires and rows == previous_rows:
-                    return payload
+                    return {**payload, **checked}
             groups = {key: [] for key, _ in TEAM_GROUPS}
             if snapshot is None:
                 members = []
@@ -320,13 +325,15 @@ class App:
                 entry = {"name": name, "avatar": avatar, "roles": public_roles}
                 if role_names:
                     entry["role_names"] = role_names
+                if re.fullmatch(r"[0-9]{1,20}", discord_id or ""):
+                    entry["id"] = discord_id
                 for key in public_roles if snapshot is not None else public_roles[:1]:
                     groups[key].append(entry)
             payload = {"groups": [{"key": key, "members": members}
                                   for key, members in groups.items() if members]}
             self._team_cache = (now + 60, rows, payload)
             self._avatars_cache = None
-            return payload
+            return {**payload, **checked}
 
     def public_team_avatars(self):
         payload = self.public_team()

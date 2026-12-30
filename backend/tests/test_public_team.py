@@ -1,6 +1,7 @@
 import http.client
 import io
 import json
+import os
 import sqlite3
 import unittest
 import urllib.error
@@ -56,7 +57,7 @@ class PublicTeamTests(unittest.TestCase):
         member(self.db, "tester", ["public-beta"], 15)
         (self.directory / "123.png").write_bytes(team_avatars.PNG)
         expected = {"groups": [
-            {"key": "team", "members": [{"name": "newer", "roles": ["team"], "avatar": "/api/team/avatar/123.png"},
+            {"key": "team", "members": [{"name": "newer", "roles": ["team"], "avatar": "/api/team/avatar/123.png", "id": "123"},
                                         {"name": "older", "roles": ["team", "developers"], "avatar": None}]},
             {"key": "moderators", "members": [{"name": "mod", "roles": ["moderators", "developers"], "avatar": None}]},
             {"key": "developers", "members": [{"name": "dev", "roles": ["developers"], "avatar": None}]},
@@ -219,8 +220,17 @@ def test_discord_roster_includes_all_team_roles_without_member_only_accounts():
         assert {member["name"] for member in groups["testers"]} == {"test-mod", "og"}
         assert groups["moderators"] == [
             {"name": "test-mod", "avatar": None, "roles": ["moderators", "testers"],
-             "role_names": ["Beta Tester", "Moderator"]},
+             "role_names": ["Beta Tester", "Moderator"], "id": "13"},
         ]
         assert [member["name"] for member in groups["contributors"]] == ["contributor"]
         assert next(member for member in groups["testers"] if member["name"] == "og")["role_names"] == ["OG Tester"]
         assert set(groups) == {"testers", "moderators", "contributors"}
+        # checked_at is the time of the last complete read of the Discord member list,
+        # also when the groups themselves come from the cache
+        roster = app.avatar_dir / team_avatars.ROSTER_FILE
+        assert app.public_team()["checked_at"] == int(roster.stat().st_mtime)
+        os.utime(roster, (1000, 1000))
+        assert app.public_team()["checked_at"] == 1000
+        roster.unlink()
+        fallback = app.public_team()
+        assert "checked_at" not in fallback
