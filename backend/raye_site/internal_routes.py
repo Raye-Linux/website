@@ -119,7 +119,7 @@ def handle(h, method, path):
             if not repo or number <= 0:
                 raise ValueError("pr")
             from datetime import datetime, timezone
-            from . import ai_client
+            from . import ai_client, discord_text
             claude_key = ai_client.load_claude_key()
             claude_model = ai_client.default_claude_model()
             today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -149,7 +149,7 @@ def handle(h, method, path):
             )
             out = ai_client.chat_json(
                 None, None, prompt,
-                timeout=45, num_predict=500, temperature=0.1,
+                timeout=45, num_predict=1200, temperature=0.1,
                 claude_key=claude_key, claude_model=claude_model,
                 label=f"GitHub PR review {repo}#{number}", prefer_claude=True,
             )
@@ -158,23 +158,23 @@ def handle(h, method, path):
             verdict = str(out.get("verdict") or "changes_requested").lower()
             if verdict not in ("ok", "changes_requested", "suspicious"):
                 verdict = "changes_requested"
-            summary = str(out.get("summary") or "")[:600]
-            findings = [str(x)[:240] for x in (out.get("findings") or []) if str(x).strip()][:8]
+            summary = discord_text.whole(out.get("summary"), 1500)
+            findings = [discord_text.whole(x, 1000) for x in (out.get("findings") or []) if str(x).strip()][:8]
             return h._json(200, {"ok": True, "verdict": verdict, "summary": summary, "findings": findings})
         except Exception:
             return h._json(400, {"ok": False, "error": "bad_request"})
     if method == "POST" and tail == "pr-review-report":
         try:
             import json as _json
-            from . import grants, merge_queue
-            _, fields = h._read_body(16384)
+            from . import discord_text, grants, merge_queue
+            _, fields = h._read_body(65536)
             repo = str(fields.get("repo") or "")[:64]
             number = int(fields.get("number") or 0)
             head_sha = str(fields.get("head_sha") or "")[:64]
             author = str(fields.get("author") or "")[:80]
             title = str(fields.get("title") or "")[:200]
             verdict = str(fields.get("verdict") or "changes_requested")
-            summary = str(fields.get("summary") or "")[:500]
+            summary = discord_text.whole(fields.get("summary"), 1500)
             findings = fields.get("findings") if isinstance(fields.get("findings"), list) else []
             do_merge = fields.get("queue_merge") is True
             if not repo or number <= 0 or not head_sha:
@@ -191,15 +191,16 @@ def handle(h, method, path):
                 team_ch = dconf.get("team_channel")
                 if dc and team_ch:
                     badge = "✅ Auto-merge queued" if queued else ("🚨 Flagged" if verdict == "suspicious" else "🔎 Needs review")
-                    notes = ("\n" + "\n".join(f"- {str(x)[:160]}" for x in findings[:4])) if findings else ""
+                    notes = ("\n" + "\n".join(f"- {discord_text.whole(x, 1000)}" for x in findings[:20])) if findings else ""
                     msg = (
                         f"**Lio PR review** · {badge}\n"
                         f"`Raye-Linux/{repo}#{number}` by `{author}` — **{title}**\n"
                         f"https://github.com/Raye-Linux/{repo}/pull/{number}\n"
                         f"{summary}{notes}"
-                    )[:1900]
-                    dc.call("POST", f"/channels/{team_ch}/messages",
-                            {"content": msg, "allowed_mentions": {"parse": []}})
+                    )
+                    for part in discord_text.split(msg):
+                        dc.call("POST", f"/channels/{team_ch}/messages",
+                                {"content": part, "allowed_mentions": {"parse": []}})
             except Exception:
                 pass
             return h._json(200, {"ok": True, "queued_merge": queued})

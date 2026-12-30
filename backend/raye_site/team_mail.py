@@ -59,14 +59,16 @@ T = {
             "Every member has a Trust Score from 0 to 100. Yours starts at {score}, from your "
             "application (what you've done before, the links you gave, how clear it was).",
             "It goes up as you help: pull requests that get merged, builds and tests that pass, "
-            "useful bug reports and tests, being there regularly. Each pull request is checked "
-            "automatically (build, tests and a security review) before a human looks at it.",
+            "useful bug reports and tests, being there regularly. Always open your pull requests "
+            "against the `dev` branch, never `main`. Each one is checked automatically for bugs "
+            "and security. A clean one can be merged automatically, only into `dev`; a human "
+            "looks at the others.",
             "Level 0, now: your role on Discord{role_note}.",
             "Level 1: a safe copy of the repositories to try things. What you push there "
             "never reaches Raye Linux itself.",
             "Level 2, from a score of 70 and at least 3 days in the team: write access to the "
-            "Raye Linux repositories on branches, through pull requests. The main branch is "
-            "protected: everything goes through review and green tests.",
+            "Raye Linux repositories on branches, through pull requests against `dev`. Nothing "
+            "goes straight to `main`: everything goes through review and green tests.",
             "Level 3: access to the project's servers. It is always opened by hand, by the "
             "project's owner, never automatically.",
             "A pull request that hides a secret, a backdoor, a download-and-run script or a "
@@ -87,6 +89,9 @@ T = {
         "developer": "Important for developers: always fork or branch from the `dev` branch of "
                      "the exact repository listed in your task (https://github.com/Raye-Linux), "
                      "run tests locally, and open your pull request against `dev` (never `main`).",
+        "other": "Important if you send something to GitHub (a page, an image, a fix): start from "
+                 "the `dev` branch of the right repository and open your pull request against "
+                 "`dev`, never `main`. The guide: https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md",
         "next_title": "What to do now (step by step)",
         "next": [
             "1. Join the Discord server if you're not there yet: {discord}",
@@ -136,14 +141,15 @@ T = {
             "de vos réponses).",
             "Il monte quand vous aidez : pull requests acceptées, compilations et tests qui "
             "passent, rapports de bugs et tests utiles, présence régulière. Chaque pull request "
-            "est vérifiée automatiquement (compilation, tests et revue de sécurité) avant qu'un "
-            "humain la regarde.",
+            "va toujours vers la branche `dev`, jamais vers `main`, et est vérifiée automatiquement "
+            "(bugs et sécurité). Si tout est bon, elle peut être fusionnée automatiquement, "
+            "seulement dans `dev` ; un humain regarde les autres.",
             "Niveau 0, maintenant : votre rôle sur Discord{role_note}.",
             "Niveau 1 : une copie sans danger des dépôts pour essayer. Ce que vous y poussez "
             "n'arrive jamais dans Raye Linux.",
             "Niveau 2, à partir d'un score de 70 et d'au moins 3 jours dans l'équipe : l'accès "
-            "en écriture aux dépôts de Raye Linux sur des branches, par pull requests. La "
-            "branche principale est protégée : tout passe par une revue et des tests verts.",
+            "en écriture aux dépôts de Raye Linux sur des branches, par pull requests vers `dev`. "
+            "Rien ne va directement dans `main` : tout passe par une revue et des tests verts.",
             "Niveau 3 : l'accès aux serveurs du projet. Il est toujours ouvert à la main, par "
             "le propriétaire du projet, jamais automatiquement.",
             "Une pull request qui cache un secret, une porte dérobée, un script qui télécharge "
@@ -164,6 +170,9 @@ T = {
         "developer": "Important pour les développeurs : créez toujours votre branche à partir de `dev` "
                      "dans le dépôt exact indiqué dans votre tâche (https://github.com/Raye-Linux), "
                      "lancez les tests en local et ouvrez votre pull request vers `dev` (jamais `main`).",
+        "other": "Important si vous envoyez quelque chose sur GitHub (une page, une image, une correction) : "
+                 "partez de la branche `dev` du bon dépôt et ouvrez votre pull request vers `dev`, "
+                 "jamais `main`. Le guide : https://github.com/Raye-Linux/.github/blob/main/CONTRIBUTING.md",
         "next_title": "Et maintenant (étape par étape)",
         "next": [
             "1. Rejoignez le serveur Discord si ce n'est pas déjà fait : {discord}",
@@ -189,7 +198,7 @@ def _blocks(t, kind, values):
         how = t["how"] if kind == "accepted" else t["how"][1:]
         out.append(("h", t["how_title"]))
         out.append(("li", [s.format(**values) for s in how]))
-        if values["role_id"] in ("moderator", "translator", "developer") and kind == "accepted":
+        if values["role_id"] in ("moderator", "translator", "developer", "other") and kind == "accepted":
             out.append(("p", t[values["role_id"]]))
         out.append(("h", t["next_title"]))
         out.append(("li", [s.format(**values) for s in t["next"]]))
@@ -308,7 +317,7 @@ def dm_text(member):
             "Your score: {score} (level {level}). Nothing you have is taken away. Your score "
             "grows with merged pull requests, green builds and useful tests and reports; at 70 "
             "and after 3 days you get write access to the repositories through pull requests. "
-            "Every pull request is checked automatically. The details are in the email we sent "
+            "Always open them against `dev`. Each one is checked automatically. The details are in the email we sent "
             "you. Questions: ask in the team channels.").format(
         name=member["discord"], access=access_text(member["roles"], "en"),
         score=member["score"], level=member["level"])

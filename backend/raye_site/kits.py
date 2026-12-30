@@ -56,12 +56,13 @@ CATALOG = {
             "Contributors help without writing code: improving the docs, testing, sharing ideas "
             "and helping newcomers on Discord. It is the easiest way in and nothing technical is "
             "required. Your score grows with useful reports, good answers to newcomers and "
-            "pages you fix.")},
+            "pages you fix. If you send a pull request on GitHub, open it against the dev branch.")},
         "fr": {"name": "Contributeur", "definition": (
             "Les contributeurs aident sans écrire de code : améliorer la documentation, tester, "
             "proposer des idées et aider les nouveaux sur Discord. C'est la porte d'entrée la "
             "plus simple et rien de technique n'est demandé. Votre score monte avec des "
-            "rapports utiles, de bonnes réponses aux nouveaux et des pages corrigées.")}},
+            "rapports utiles, de bonnes réponses aux nouveaux et des pages corrigées. Si vous "
+            "envoyez une pull request sur GitHub, ouvrez-la vers la branche dev.")}},
     "moderator": {
         "en": {"name": "Moderator", "definition": (
             "Moderators keep the Discord server safe and friendly. You answer reports, warn, "
